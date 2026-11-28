@@ -22,8 +22,21 @@ func TestEachCallHasAClientSpanWithTheRouteAndTheInteractionIDAndNoSecretValue(t
 	require.NoError(t, err)
 	_, err = c.RegisterWith(t.Context(), p.bankIssuer(), redirectURIs)
 	require.NoError(t, err)
+	flow, err := c.PushAuthorisationRequest(t.Context(), p.authorisationRequest())
+	require.NoError(t, err)
+	_, err = c.ValidateAuthorisationResponse(
+		t.Context(),
+		p.bankJWT(p.bankKeys[0], p.responseClaims()),
+		p.responseCheck(),
+	)
+	require.NoError(t, err)
+	_, err = c.ExchangeCode(t.Context(), p.codeExchange())
+	require.NoError(t, err)
 
-	secrets := []string{registerToken, ssaValue, clientID, "page-size", "client_assertion", "eyJ"}
+	secrets := []string{
+		registerToken, ssaValue, clientID, "page-size", "client_assertion", "eyJ", requestURI, flow.State, flow.Nonce,
+		flow.CodeVerifier, flowCode, flowVerifier, accessToken, refreshToken, arrangementID,
+	}
 
 	var names []string
 
@@ -61,6 +74,9 @@ func TestEachCallHasAClientSpanWithTheRouteAndTheInteractionIDAndNoSecretValue(t
 		"GET /bank/.well-known/openid-configuration",
 		"GET " + ssa,
 		"POST /register",
+		"POST /par",
+		"GET /bank/jwks",
+		"POST /token",
 	}, names)
 
 	// The data holder gets the same interaction ID as the span.

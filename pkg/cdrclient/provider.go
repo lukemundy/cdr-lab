@@ -17,9 +17,12 @@ const (
 )
 
 type providerConfiguration struct {
-	Issuer               string `json:"issuer"`
-	TokenEndpoint        string `json:"token_endpoint"`
-	RegistrationEndpoint string `json:"registration_endpoint"`
+	Issuer                string `json:"issuer"`
+	JWKSURI               string `json:"jwks_uri"`
+	AuthorisationEndpoint string `json:"authorization_endpoint"`
+	PAREndpoint           string `json:"pushed_authorization_request_endpoint"`
+	TokenEndpoint         string `json:"token_endpoint"`
+	RegistrationEndpoint  string `json:"registration_endpoint"`
 }
 
 type providerCache struct {

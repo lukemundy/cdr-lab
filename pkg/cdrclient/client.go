@@ -55,6 +55,7 @@ type Client struct {
 	token   registerToken
 
 	providers providerCache
+	jwks      jwksCache
 }
 
 func New(cfg Config) (*Client, error) {
@@ -77,6 +78,7 @@ func newClient(cfg Config, tp trace.TracerProvider, now func() time.Time) (*Clie
 		public:    httpClient(tlsConfig(cfg.PublicRoots), tp),
 		now:       now,
 		providers: providerCache{entries: map[string]*providerEntry{}},
+		jwks:      jwksCache{entries: map[string]*jwksEntry{}},
 	}, nil
 }
 
