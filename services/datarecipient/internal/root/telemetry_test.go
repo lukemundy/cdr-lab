@@ -58,12 +58,12 @@ func assertNoSecretInTelemetry(
 	return outcomes
 }
 
-// secretPattern matches a value with only digits as a whole word, because a time, a duration or a random hex ID can
-// contain a short run of digits by chance. It matches each other value in any place.
+// secretPattern matches a value with only digits as a whole word, because a time, a duration, a random hex ID or a
+// group of a UUID can contain a short run of digits by chance. It matches each other value in any place.
 func secretPattern(secret string) *regexp.Regexp {
 	quoted := regexp.QuoteMeta(secret)
 	if strings.Trim(secret, "0123456789") == "" {
-		quoted = `(^|[^0-9a-z])` + quoted + `([^0-9a-z]|$)`
+		quoted = `(^|[^0-9a-z-])` + quoted + `([^0-9a-z-]|$)`
 	}
 
 	return regexp.MustCompile(`(?i)` + quoted)
@@ -77,6 +77,7 @@ func TestASecretOfDigitsMatchesOnlyAsAWholeWord(t *testing.T) {
 		`"time":"2026-11-29T08:00:00.574690Z"`: false,
 		"span 4f7469a0c1":                      false,
 		"duration 17469":                       false,
+		"x-fapi-interaction-id 1b4e28ba-2fa1-4d3b-7469-0242ac130003": false,
 	} {
 		assert.Equal(t, want, secretPattern("7469").MatchString(text), text)
 	}
