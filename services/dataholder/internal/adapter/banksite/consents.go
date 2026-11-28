@@ -61,7 +61,7 @@ type consentListJSON struct {
 
 func listConsents(reader ConsentReader, s sessions, now func() time.Time) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		customerNumber, ok := s.customerOf(r)
+		customerNumber, ok := s.SubjectOf(r)
 		if !ok {
 			s.refuse(w, r)
 			return

@@ -28,7 +28,7 @@ This area gives the sign-in, the sign-out and the session of a member, and the p
 - <a id="dr-0424"></a>**DR-0424** A member can have more than one session at the same time, with no limit. ([Judgement: a session of 24 hours with no inactivity timeout](#dr-0452))
 - <a id="dr-0425"></a>**DR-0425** The data recipient keeps the sessions in the memory of the process, and at most 10,000 sessions that did not end. A restart ends each session. ([Judgement: sessions in the memory of the process](#dr-0453))
 - <a id="dr-0426"></a>**DR-0426** When the data recipient has 10,000 sessions that did not end, it refuses a sign-in with 503. ([Judgement: sessions in the memory of the process](#dr-0453))
-- <a id="dr-0428"></a>**DR-0428** When the data recipient has 10,000 sessions that did not end, the place of the valid session of a sign-in request is free for that request only. ([the free place of the data holder](../../dataholder/design/online-bank-site-sign-in.md#dh-2043); [Judgement: sessions in the memory of the process](#dr-0453))
+- <a id="dr-0428"></a>**DR-0428** When the data recipient has 10,000 sessions that did not end, the place of the valid session of a sign-in request is free for that request only. ([the free place of a session store](../../../pkg/platform/websession/DESIGN.md#sess-0006); [Judgement: sessions in the memory of the process](#dr-0453))
 - <a id="dr-0427"></a>**DR-0427** After a session ends, its session ID gives no access. ([OWASP ASVS 5.0, 7.4.1][asvs-v7])
 
 ## Session cookie

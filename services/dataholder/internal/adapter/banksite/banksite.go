@@ -70,7 +70,7 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 		routes.Handle("GET /api/products", listProducts(ports.Products, ports.Now))
 		routes.Handle("GET /api/products/{productId}", readProduct(ports.Products, ports.Now))
 
-		s := newSessions(newSessionStore(maxSessions, ports.Now), ports.BrandID)
+		s := newSessions(ports.Now, ports.BrandID)
 		signedIn := routes.With(s.require)
 		routes.Handle("POST /api/customers", signUp(ports.Customers, s))
 		routes.Handle("POST /api/session", signIn(ports.Customers, s))

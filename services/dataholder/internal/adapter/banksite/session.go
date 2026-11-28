@@ -5,9 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/lukemundy/cdr-lab/pkg/platform/jsonhttp"
 	"github.com/lukemundy/cdr-lab/pkg/platform/problem"
+	"github.com/lukemundy/cdr-lab/pkg/platform/websession"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/app"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
@@ -33,30 +35,25 @@ const (
 // sessions joins the store to the session cookie of the brand. Cookies are not isolated by port, so the name has the
 // brand ID: a different bank on the same host has a cookie of its own.
 type sessions struct {
-	store      *sessionStore
-	cookieName string
+	websession.Sessions[string]
 }
 
-func newSessions(store *sessionStore, brandID string) sessions {
-	return sessions{store: store, cookieName: "__Host-bank-session-" + brandID}
-}
+const (
+	maxSessions     = 10_000
+	sessionLifetime = 24 * time.Hour
+)
 
-// customerOf gives the customer number of the valid session of the request. A handler of a page with the data of a
-// customer is behind require, and gets the customer with customerOf.
-func (s sessions) customerOf(r *http.Request) (customerNumber string, ok bool) {
-	cookie, err := r.Cookie(s.cookieName)
-	if err != nil {
-		return "", false
-	}
+func newSessions(now func() time.Time, brandID string) sessions {
+	store := websession.NewStore[string](maxSessions, sessionLifetime, now)
 
-	return s.store.customer(cookie.Value)
+	return sessions{websession.New(store, "bank-session-"+brandID, http.SameSiteStrictMode)}
 }
 
 // require gives 403 to a request with no valid session. With a session cookie, the problem has a type of its own, so
 // that the UI can say that the bank signed the consumer out, and the response expires the cookie.
 func (s sessions) require(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if _, ok := s.customerOf(r); !ok {
+		if _, ok := s.SubjectOf(r); !ok {
 			s.refuse(w, r)
 			return
 		}
@@ -67,53 +64,19 @@ func (s sessions) require(next http.Handler) http.Handler {
 
 // refuse is the response of require, for a handler whose session ended after require.
 func (s sessions) refuse(w http.ResponseWriter, r *http.Request) {
-	if _, err := r.Cookie(s.cookieName); err != nil {
+	if !s.HasCookie(r) {
 		problem.Write(w, http.StatusForbidden, "Sign in to online banking to see this page.")
 		return
 	}
 
-	s.expire(w)
+	s.Expire(w)
 	problem.WriteSessionEnded(w, http.StatusForbidden, "The bank signed you out. Sign in again.")
-}
-
-// start ends the session of the request in the place, so that each sign-in and sign-up has a new session ID.
-func (s sessions) start(w http.ResponseWriter, place *place, customerNumber string) {
-	http.SetCookie(w, &http.Cookie{
-		Name:     s.cookieName,
-		Value:    place.start(customerNumber),
-		Path:     "/",
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteStrictMode,
-	})
-}
-
-func (s sessions) endOf(r *http.Request) {
-	if cookie, err := r.Cookie(s.cookieName); err == nil {
-		s.store.end(cookie.Value)
-	}
-}
-
-func (s sessions) expire(w http.ResponseWriter) {
-	http.SetCookie(w, &http.Cookie{
-		Name:     s.cookieName,
-		Path:     "/",
-		MaxAge:   -1,
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteStrictMode,
-	})
 }
 
 // reserve gives a place for a sign-in or a sign-up, which replaces the session of the request. It writes 503 when the
 // store is full.
-func (s sessions) reserve(w http.ResponseWriter, r *http.Request) (*place, bool) {
-	var current string
-	if cookie, err := r.Cookie(s.cookieName); err == nil {
-		current = cookie.Value
-	}
-
-	place, err := s.store.reserve(current)
+func (s sessions) reserve(w http.ResponseWriter, r *http.Request) (*websession.Place[string], bool) {
+	place, err := s.Reserve(r)
 	if err != nil {
 		writeFull(w)
 		return nil, false
@@ -159,7 +122,7 @@ func signUp(customers Customers, s sessions) http.Handler {
 		if !ok {
 			return
 		}
-		defer place.release()
+		defer place.Release()
 
 		created, err := customers.Create(r.Context(), domain.Customer{
 			FirstName: request.FirstName, LastName: request.LastName, EmailAddress: request.EmailAddress,
@@ -169,7 +132,7 @@ func signUp(customers Customers, s sessions) http.Handler {
 			return
 		}
 
-		s.start(w, place, created.CustomerNumber)
+		s.Start(w, place, created.CustomerNumber)
 		jsonhttp.Write(w, http.StatusCreated, sessionCustomerOf(created))
 	})
 }
@@ -231,7 +194,7 @@ func signIn(customers Customers, s sessions) http.Handler {
 		if !ok {
 			return
 		}
-		defer place.release()
+		defer place.Release()
 
 		record, err := customers.Identify(r.Context(), request.Identifier)
 		if errors.Is(err, app.ErrCustomerNotFound) {
@@ -247,14 +210,14 @@ func signIn(customers Customers, s sessions) http.Handler {
 			return
 		}
 
-		s.start(w, place, record.Customer.CustomerNumber)
+		s.Start(w, place, record.Customer.CustomerNumber)
 		w.WriteHeader(http.StatusNoContent)
 	})
 }
 
 func readSession(customers Customers, s sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		customerNumber, ok := s.customerOf(r)
+		customerNumber, ok := s.SubjectOf(r)
 		if !ok {
 			s.refuse(w, r)
 			return
@@ -273,8 +236,8 @@ func readSession(customers Customers, s sessions) http.Handler {
 // signOut needs no session: the consumer is signed out after it in each case.
 func signOut(s sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		s.endOf(r)
-		s.expire(w)
+		s.EndOf(r)
+		s.Expire(w)
 		w.WriteHeader(http.StatusNoContent)
 	})
 }

@@ -146,6 +146,7 @@ This table is the registry of the codes. A new specification adds its code in th
 | `pkg/platform/problem` | `PROB` |
 | `pkg/platform/jsonhttp` | `BODY` |
 | `pkg/platform/email` | `MAIL` |
+| `pkg/platform/websession` | `SESS` |
 
 A code has 2 to 5 capital letters. It is not the name of a standard (`CDS`), and it is not near to an existing code (`CON` and `CONF`).
 

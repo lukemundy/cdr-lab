@@ -259,7 +259,7 @@ func TestASignUpCreatesTheCustomerAndStartsASession(t *testing.T) {
 	assert.JSONEq(t, `{"customerNumber": "00000001", "firstName": "Zebracorn", "lastName": "Quoll"}`, session.body)
 }
 
-// Verifies: DH-2034, DH-2047, DH-2048
+// Verifies: DH-2034, DH-2047, SESS-0009, SESS-0010
 func TestTheSessionCookieHasOnlyTheIDWithTheHostPrefixAndNoExpiry(t *testing.T) {
 	s := newSite(t, newCustomers(quoll))
 
@@ -406,7 +406,7 @@ func errorsOf(t *testing.T, resp response) string {
 	return string(body.Errors)
 }
 
-// Verifies: DH-2036, DH-2037
+// Verifies: DH-2036, SESS-0003
 func TestEachSignInStartsANewSessionAndEndsTheSessionOfTheRequest(t *testing.T) {
 	s := newSite(t, newCustomers(quoll))
 
@@ -418,7 +418,7 @@ func TestEachSignInStartsANewSessionAndEndsTheSessionOfTheRequest(t *testing.T) 
 	assert.Equal(t, http.StatusOK, s.readSession(second).status)
 }
 
-// Verifies: DH-2036, DH-2037
+// Verifies: DH-2036, SESS-0003
 func TestASignUpEndsTheSessionOfTheRequest(t *testing.T) {
 	s := newSite(t, newCustomers(quoll))
 	old := sessionCookie(t, s.signIn(quoll.CustomerNumber))
@@ -433,7 +433,7 @@ func TestASignUpEndsTheSessionOfTheRequest(t *testing.T) {
 	assert.Equal(t, http.StatusForbidden, s.readSession(old).status)
 }
 
-// Verifies: DH-2040
+// Verifies: SESS-0004
 func TestACustomerCanHaveMoreThanOneSession(t *testing.T) {
 	s := newSite(t, newCustomers(quoll))
 
@@ -466,7 +466,7 @@ func TestASessionCookieWithNoValidSessionSaysThatTheSessionEndedAndExpiresTheCoo
 	assertExpired(t, resp)
 }
 
-// Verifies: DH-2038
+// Verifies: DH-2038, DH-2039
 func TestASessionEnds24HoursAfterItsStart(t *testing.T) {
 	s := newSite(t, newCustomers(quoll))
 	cookie := sessionCookie(t, s.signIn(quoll.CustomerNumber))
@@ -478,7 +478,7 @@ func TestASessionEnds24HoursAfterItsStart(t *testing.T) {
 	assert.Equal(t, http.StatusForbidden, s.readSession(cookie).status)
 }
 
-// Verifies: DH-2032, DH-2044, DH-2049, DH-2050
+// Verifies: DH-2032, DH-2050, SESS-0007, SESS-0011
 func TestASignOutEndsTheSessionAndExpiresTheCookie(t *testing.T) {
 	s := newSite(t, newCustomers(quoll))
 	cookie := sessionCookie(t, s.signIn(quoll.CustomerNumber))
@@ -516,7 +516,7 @@ func TestTheSiteDoesNotUseTheSessionCookieOfADifferentBank(t *testing.T) {
 	assert.Equal(t, cookieName, sessionCookie(t, signOut).Name)
 }
 
-// Verifies: DH-2041, DH-2042, DH-2043
+// Verifies: DH-2041, DH-2042, SESS-0006
 func TestAFullStoreRefusesASignInAndASignUpWith503AndCreatesNoCustomer(t *testing.T) {
 	store := newCustomers(quoll)
 	s := newSite(t, store)
@@ -538,7 +538,7 @@ func TestAFullStoreRefusesASignInAndASignUpWith503AndCreatesNoCustomer(t *testin
 	assert.Equal(t, http.StatusNoContent, s.signIn(quoll.CustomerNumber).status)
 }
 
-// Verifies: DH-2042, DH-2043
+// Verifies: DH-2042, SESS-0006
 func TestAFullStoreAcceptsASignInThatEndsAValidSessionOfTheRequest(t *testing.T) {
 	s, last := fullSite(t, newCustomers(quoll))
 
@@ -550,7 +550,7 @@ func TestAFullStoreAcceptsASignInThatEndsAValidSessionOfTheRequest(t *testing.T)
 	assert.Equal(t, http.StatusServiceUnavailable, s.signIn(quoll.CustomerNumber).status)
 }
 
-// Verifies: DH-2042, DH-2043
+// Verifies: DH-2042, SESS-0006
 func TestAFullStoreAcceptsASignUpThatEndsAValidSessionOfTheRequest(t *testing.T) {
 	store := newCustomers(quoll)
 	s, last := fullSite(t, store)
@@ -566,7 +566,7 @@ func TestAFullStoreAcceptsASignUpThatEndsAValidSessionOfTheRequest(t *testing.T)
 	assert.Equal(t, http.StatusOK, s.readSession(sessionCookie(t, signUp)).status)
 }
 
-// Verifies: DH-2037, DH-2042, DH-2043
+// Verifies: DH-2042, SESS-0003, SESS-0006
 func TestAFullStoreKeepsTheValidSessionOfAFailedSignInOrSignUp(t *testing.T) {
 	signUp := `{"lastName": "Quoll", "emailAddress": "` + quoll.EmailAddress + `"}`
 

@@ -11,7 +11,7 @@ This area gives the API of the online bank site. The site API is JSON over HTTP 
 | <a id="dh-1702"></a>**DH-1702** | Read a current product | `GET /api/products/{productId}` | 200 | [CDS: Get Product Detail][cds-get-product-detail] |
 | <a id="dh-1703"></a>**DH-1703** | Sign up | `POST /api/customers` | 201 with the new customer, and the session cookie | [Judgement: a sign-up starts a session](online-bank-site-sign-in.md#dh-2103) |
 | <a id="dh-1704"></a>**DH-1704** | Sign in | `POST /api/session` | 204 with the session cookie | [the sign-in of a customer](online-bank-site-sign-in.md#dh-2023) |
-| <a id="dh-1705"></a>**DH-1705** | Read the customer of the session | `GET /api/session` | 200 with the `customerNumber`, the `firstName` and the `lastName` | [the session on the server](online-bank-site-sign-in.md#dh-2033) |
+| <a id="dh-1705"></a>**DH-1705** | Read the customer of the session | `GET /api/session` | 200 with the `customerNumber`, the `firstName` and the `lastName` | [the session on the server](../../../pkg/platform/websession/DESIGN.md#sess-0001) |
 | <a id="dh-1706"></a>**DH-1706** | Sign out | `DELETE /api/session` | 204, and the cookie expires, also with no valid session | [Judgement: 403 for a request with no valid session](#dh-1780) |
 | <a id="dh-1707"></a>**DH-1707** | List the accounts | `GET /api/accounts` | 200 | [CDS: Get Accounts][cds-get-accounts] |
 | <a id="dh-1708"></a>**DH-1708** | Read the balance of an account | `GET /api/accounts/{accountId}/balance` | 200 | [CDS: Get Account Balance][cds-get-account-balance] |
