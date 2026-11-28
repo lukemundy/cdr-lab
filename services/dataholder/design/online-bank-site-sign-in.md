@@ -46,27 +46,15 @@ This area gives the sign-up, the sign-in, the sign-out and the session of the on
 
 ## Session
 
-- <a id="dh-2033"></a>**DH-2033** The data holder keeps each session of the site on the server. ([RFC 10017, section 7.1][rfc10017-cookie-session]; [Judgement: one session cookie for a consumer UI with a sign-in (ADR 0014)][adr-0014])
 - <a id="dh-2034"></a>**DH-2034** The session cookie has only the session ID. The browser gets no token and no customer number. ([Judgement: one session cookie for a consumer UI with a sign-in (ADR 0014)][adr-0014])
-- <a id="dh-2035"></a>**DH-2035** The session ID is a random value from a cryptographic random source, with at least 128 bits of entropy. ([OWASP ASVS 5.0, 7.2.3][asvs-v7])
 - <a id="dh-2036"></a>**DH-2036** Each sign-in and each sign-up starts a new session with a new session ID. ([OWASP ASVS 5.0, 7.2.4][asvs-v7]; [OWASP Session Management Cheat Sheet][owasp-session])
-- <a id="dh-2037"></a>**DH-2037** When a sign-in or a sign-up starts a new session and its request has a session cookie, the session of that cookie ends. A sign-in or a sign-up that fails keeps that session. ([OWASP Session Management Cheat Sheet][owasp-session])
 - <a id="dh-2038"></a>**DH-2038** A session ends 24 hours after its start. ([OWASP ASVS 5.0, 7.1.1 and 7.1.2][asvs-v7]; [WCAG 2.2, SC 2.2.1][wcag-2-2-1]; [Judgement: no inactivity timeout](#dh-2107))
 - <a id="dh-2039"></a>**DH-2039** A session has no inactivity timeout. ([Judgement: no inactivity timeout](#dh-2107))
-- <a id="dh-2040"></a>**DH-2040** A customer can have more than one session at the same time, with no limit. ([Judgement: no inactivity timeout](#dh-2107))
 - <a id="dh-2041"></a>**DH-2041** The data holder keeps at most 10,000 sessions that did not end. ([Judgement: sessions in the memory of the process](#dh-2106))
-- <a id="dh-2042"></a>**DH-2042** When the data holder has 10,000 sessions that did not end and has no [free place for the request](#dh-2043), it refuses a sign-up or a sign-in with 503. A refused sign-up creates no customer. ([Judgement: sessions in the memory of the process](#dh-2106))
-- <a id="dh-2043"></a>**DH-2043** When the data holder has 10,000 sessions that did not end, the place of the valid session of a sign-up or a sign-in request is free for that request only. For example, a different request cannot take the place while the sign-in checks the identifier. ([Judgement: sessions in the memory of the process](#dh-2106))
-- <a id="dh-2044"></a>**DH-2044** After a session ends, its session ID gives no access. ([OWASP ASVS 5.0, 7.4.1][asvs-v7])
+- <a id="dh-2042"></a>**DH-2042** When the data holder has 10,000 sessions that did not end and has no [free place for the request](../../../pkg/platform/websession/DESIGN.md#sess-0006), it refuses a sign-up or a sign-in with 503. A refused sign-up creates no customer. ([Judgement: sessions in the memory of the process](#dh-2106))
 - <a id="dh-2045"></a>**DH-2045** When the data holder no longer has the customer of a session, the session is not valid. The data holder ends it at the next request of the session, also at a read of the session. ([Judgement: a session ends when the data holder does not have its customer](#dh-2112))
 - <a id="dh-2046"></a>**DH-2046** The name of the session cookie is `__Host-bank-session-<DATA_HOLDER_BRAND_ID>`, with the `dataHolderBrandId` of the instance. ([RFC 6265bis, section 4.1.3.2][rfc6265bis-host]; [Judgement: a `__Host-` session cookie with the brand ID in its name](#dh-2108))
-- <a id="dh-2047"></a>**DH-2047** The session cookie has these attributes. ([RFC 6265bis, section 4.1.3.2][rfc6265bis-host]; [OWASP Session Management Cheat Sheet][owasp-session])
-  - `Secure`
-  - `HttpOnly`
-  - `SameSite=Strict`
-  - `Path=/`
-- <a id="dh-2048"></a>**DH-2048** The session cookie has no `Domain`, no `Max-Age` and no `Expires`. Thus the browser removes the cookie when it closes. ([RFC 6265bis, section 4.1.3.2][rfc6265bis-host]; [Judgement: a `__Host-` session cookie with the brand ID in its name](#dh-2108))
-- <a id="dh-2049"></a>**DH-2049** The response to a sign-out expires the session cookie with `Max-Age=0`. ([OWASP ASVS 5.0, 7.4.1][asvs-v7])
+- <a id="dh-2047"></a>**DH-2047** The session cookie has `SameSite=Strict`. ([OWASP Session Management Cheat Sheet][owasp-session]; [the attributes of a session cookie](../../../pkg/platform/websession/DESIGN.md#sess-0009))
 - <a id="dh-2050"></a>**DH-2050** The response to a sign-out has no `Clear-Site-Data` header. ([MDN: Clear-Site-Data][mdn-clear-site-data]; [Judgement: no `Clear-Site-Data` at a sign-out](#dh-2109))
 - <a id="dh-2051"></a>**DH-2051** The only protection of the site against cross-site request forgery is [the refusal of cross-origin changes](../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0005). The site has no CSRF token. ([OWASP CSRF Prevention Cheat Sheet][owasp-csrf]; [Judgement: CSRF protection by the origin check](#dh-2110))
 - <a id="dh-2052"></a>**DH-2052** The sign-up, the sign-in and the sign-out are not `GET` requests. Thus the refusal of cross-origin changes also applies to them. ([OWASP CSRF Prevention Cheat Sheet][owasp-csrf]; [Judgement: CSRF protection by the origin check](#dh-2110))

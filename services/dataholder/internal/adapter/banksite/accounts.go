@@ -180,7 +180,7 @@ func writeAccountError(w http.ResponseWriter, r *http.Request, s sessions, err e
 	case errors.Is(err, app.ErrAccountNotFound):
 		problem.Write(w, http.StatusNotFound, "You have no account with this ID.")
 	case errors.Is(err, app.ErrCustomerNotFound):
-		s.endOf(r)
+		s.EndOf(r)
 		s.refuse(w, r)
 	default:
 		problem.WriteUnexpected(w, r, err, notCompleted)
@@ -189,7 +189,7 @@ func writeAccountError(w http.ResponseWriter, r *http.Request, s sessions, err e
 
 func listAccounts(reader AccountReader, s sessions, now func() time.Time) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		customerNumber, ok := s.customerOf(r)
+		customerNumber, ok := s.SubjectOf(r)
 		if !ok {
 			s.refuse(w, r)
 			return
@@ -225,7 +225,7 @@ func accountListOf(found app.CustomerAccounts, now time.Time) accountListJSON {
 
 func readBalance(reader AccountReader, s sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		customerNumber, ok := s.customerOf(r)
+		customerNumber, ok := s.SubjectOf(r)
 		if !ok {
 			s.refuse(w, r)
 			return
@@ -243,7 +243,7 @@ func readBalance(reader AccountReader, s sessions) http.Handler {
 
 func listTransactions(reader AccountReader, s sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		customerNumber, ok := s.customerOf(r)
+		customerNumber, ok := s.SubjectOf(r)
 		if !ok {
 			s.refuse(w, r)
 			return
@@ -287,7 +287,7 @@ const (
 
 func closeAccount(customers Customers, s sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		customerNumber, ok := s.customerOf(r)
+		customerNumber, ok := s.SubjectOf(r)
 		if !ok {
 			s.refuse(w, r)
 			return
@@ -345,7 +345,7 @@ type openRequest struct {
 // openAccount gives the new account as the list of the accounts gives it, also with its actions.
 func openAccount(opener AccountOpener, reader AccountReader, s sessions, now func() time.Time) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		customerNumber, ok := s.customerOf(r)
+		customerNumber, ok := s.SubjectOf(r)
 		if !ok {
 			s.refuse(w, r)
 			return

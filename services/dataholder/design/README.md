@@ -77,6 +77,7 @@ flowchart LR
 | `pkg/platform/operatorhttp` | [Operator interface library](../../../pkg/platform/operatorhttp/DESIGN.md) |
 | `pkg/platform/problem` | [Problem details library](../../../pkg/platform/problem/DESIGN.md) |
 | `pkg/platform/telemetry` | [Telemetry library](../../../pkg/platform/telemetry/DESIGN.md) |
+| `pkg/platform/websession` | [Web session library](../../../pkg/platform/websession/DESIGN.md) |
 
 ## Goals
 
@@ -167,4 +168,12 @@ flowchart LR
 - <a id="dh-1451"></a>**DH-1451** Moved to [the result of a success in a toast](../../../web/packages/web-platform/DESIGN.md#wcon-0016).
 - <a id="dh-1473"></a>**DH-1473** Moved to [the filter, the search, the sort and the page of a list are in the URL](../../../web/packages/web-platform/DESIGN.md#wcon-0001).
 - <a id="dh-1480"></a>**DH-1480** Removed.
+- <a id="dh-2033"></a>**DH-2033** Moved to [the sessions on the server](../../../pkg/platform/websession/DESIGN.md#sess-0001).
+- <a id="dh-2035"></a>**DH-2035** Moved to [the entropy of a session ID](../../../pkg/platform/websession/DESIGN.md#sess-0002).
+- <a id="dh-2037"></a>**DH-2037** Moved to [the end of the session of the request](../../../pkg/platform/websession/DESIGN.md#sess-0003).
+- <a id="dh-2040"></a>**DH-2040** Moved to [more than one session for a subject](../../../pkg/platform/websession/DESIGN.md#sess-0004).
+- <a id="dh-2043"></a>**DH-2043** Moved to [the free place of the request](../../../pkg/platform/websession/DESIGN.md#sess-0006).
+- <a id="dh-2044"></a>**DH-2044** Moved to [no access after the end of a session](../../../pkg/platform/websession/DESIGN.md#sess-0007).
+- <a id="dh-2048"></a>**DH-2048** Moved to [no `Domain`, no `Max-Age` and no `Expires`](../../../pkg/platform/websession/DESIGN.md#sess-0010).
+- <a id="dh-2049"></a>**DH-2049** Moved to [the expiry of the session cookie](../../../pkg/platform/websession/DESIGN.md#sess-0011).
 - <a id="dh-2091"></a>**DH-2091** Moved to [the selector of the stylesheet of the brand](../../../pkg/platform/branddir/DESIGN.md#brand-0023).

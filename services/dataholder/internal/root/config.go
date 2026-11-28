@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"regexp"
 	"strings"
 	"time"
 
@@ -16,6 +15,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/consolehttp"
 	"github.com/lukemundy/cdr-lab/pkg/platform/email"
 	"github.com/lukemundy/cdr-lab/pkg/platform/operatorhttp"
+	"github.com/lukemundy/cdr-lab/pkg/platform/websession"
 	"github.com/lukemundy/cdr-lab/services/dataholder/brands"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/banksite"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/branddir"
@@ -203,7 +203,7 @@ func loadAPIConfig() (apiConfig, error) {
 	}
 
 	if cfg.bankSite.Enabled {
-		if cfg.brandID = os.Getenv("DATA_HOLDER_BRAND_ID"); !cookieToken.MatchString(cfg.brandID) {
+		if cfg.brandID = os.Getenv("DATA_HOLDER_BRAND_ID"); !websession.ValidName(cfg.brandID) {
 			return apiConfig{}, errors.New(
 				"set DATA_HOLDER_BRAND_ID to the dataHolderBrandId of the brand on the Register, " +
 					"which names the session cookie of the online bank site, with only the characters of a cookie name",
@@ -213,9 +213,6 @@ func loadAPIConfig() (apiConfig, error) {
 
 	return cfg, nil
 }
-
-// cookieToken is the token of RFC 6265, section 4.1.1, which is the syntax of a cookie name.
-var cookieToken = regexp.MustCompile("^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 
 // loadBrand reads the brand from a preset of the data holder or from a brand directory, and validates it.
 func loadBrand() (branddir.Brand, error) {

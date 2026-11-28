@@ -23,7 +23,7 @@ type ConsentWithdrawer interface {
 // withdrawConsent reads no body, because a withdrawal ends only the arrangement of the path.
 func withdrawConsent(consents ConsentWithdrawer, s sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		customerNumber, ok := s.customerOf(r)
+		customerNumber, ok := s.SubjectOf(r)
 		if !ok {
 			s.refuse(w, r)
 			return
@@ -46,7 +46,7 @@ func withdrawConsent(consents ConsentWithdrawer, s sessions) http.Handler {
 		case errors.Is(err, domain.ErrArrangementNotFound):
 			problem.Write(w, http.StatusNotFound, "You have no consent with this ID.")
 		case errors.Is(err, app.ErrCustomerNotFound):
-			s.endOf(r)
+			s.EndOf(r)
 			s.refuse(w, r)
 		default:
 			problem.WriteUnexpected(w, r, err, notCompleted)
