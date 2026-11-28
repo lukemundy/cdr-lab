@@ -84,8 +84,7 @@ test("each bank of the bank selection page opens its consent page", async () => 
     .toBeVisible();
 });
 
-// Verifies: DR-0804, DR-0805, DR-0806, DR-0807, DR-0808, DR-0809, DR-0810, DR-0811, DR-0812, DR-0813, DR-0814,
-// DR-0815, DR-0816, DR-0818
+// Verifies: DR-0804, DR-0805, DR-0806, DR-0807, DR-0808, DR-0809, DR-0810, DR-0811, DR-0812, DR-0813, DR-0814, DR-0815, DR-0816, DR-0818
 test("the consent page gives each item of rule 4.11(3), and selects no sharing period and no optional data", async () => {
   serveSession();
   serveBanks();
