@@ -42,6 +42,22 @@ func (s Sessions[S]) SubjectOf(r *http.Request) (S, bool) {
 	return s.store.Subject(cookie.Value)
 }
 
+// SessionOf gives the subject and the ID of the valid session of the request, for example to bind a flow to it.
+func (s Sessions[S]) SessionOf(r *http.Request) (S, string, bool) {
+	cookie, err := r.Cookie(s.name)
+	if err != nil {
+		var none S
+		return none, "", false
+	}
+
+	subject, ok := s.store.Subject(cookie.Value)
+	if !ok {
+		return subject, "", false
+	}
+
+	return subject, cookie.Value, true
+}
+
 // Reserve gives a place for a sign-in or a sign-up, which replaces the session of the request, or ErrNoPlace.
 func (s Sessions[S]) Reserve(r *http.Request) (*Place[S], error) {
 	var current string

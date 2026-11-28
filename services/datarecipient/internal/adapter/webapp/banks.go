@@ -14,6 +14,8 @@ const logoPathPrefix = "/bank-logos/"
 
 type Banks interface {
 	Banks() []app.SelectableBank
+	// AccreditationNumber is the accreditation number of the data recipient on the Register.
+	AccreditationNumber() string
 	Logo(bankBrandID string) (app.Logo, bool)
 }
 
@@ -24,7 +26,8 @@ type bankBody struct {
 }
 
 type banksBody struct {
-	Banks []bankBody `json:"banks"`
+	Banks               []bankBody `json:"banks"`
+	AccreditationNumber string     `json:"accreditationNumber"`
 }
 
 func listBanks(banks Banks, details MemberDetails, s sessions) http.HandlerFunc {
@@ -33,7 +36,7 @@ func listBanks(banks Banks, details MemberDetails, s sessions) http.HandlerFunc 
 			return
 		}
 
-		body := banksBody{Banks: []bankBody{}}
+		body := banksBody{Banks: []bankBody{}, AccreditationNumber: banks.AccreditationNumber()}
 
 		for _, bank := range banks.Banks() {
 			b := bankBody{BankBrandID: bank.BrandID, BrandName: bank.Name}

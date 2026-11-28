@@ -229,19 +229,137 @@ paths:
               schema:
                 $ref: "#/components/schemas/BankList"
         "403":
-          description: >-
-            The request has no valid session, or the member has not given the member details. With a session cookie
-            whose session ended, the problem is a SessionEndedProblem and the response expires the cookie.
+          $ref: "#/components/responses/NoMemberDetails"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/consents:
+    post:
+      operationId: giveConsent
+      summary: Give a consent for a bank
+      description: >-
+        The data recipient records the collection consent and the use consent of the member, and the record of the
+        authorisation flow. The response gives the ID of the consent for the redirection notice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsentRequest"
+      responses:
+        "201":
+          description: The data recipient recorded the consent.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Consent"
+        "400":
+          $ref: "#/components/responses/RefusedValues"
+        "403":
+          $ref: "#/components/responses/NoMemberDetails"
+        "404":
+          description: The web app does not offer the bank.
           content:
             application/problem+json:
               schema:
-                oneOf:
-                  - $ref: "#/components/schemas/Problem"
-                  - $ref: "#/components/schemas/SessionEndedProblem"
+                $ref: "#/components/schemas/Problem"
+        "413":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/consents/{consentId}/authorisation:
+    post:
+      operationId: startAuthorisation
+      summary: Push the authorisation request of a consent to its bank
+      description: >-
+        The response gives the URL of the authorisation endpoint of the bank, which the web app opens in the browser.
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The bank accepted the pushed authorisation request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Authorisation"
+        "403":
+          $ref: "#/components/responses/NoMemberDetails"
+        "404":
+          description: The member has no consent with this ID that waits for an authorisation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: >-
+            The registration or the pushed authorisation request failed. The consent ends with no authorisation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/authorisation-responses:
+    post:
+      operationId: completeAuthorisation
+      summary: Complete an authorisation flow with the response that the bank sent to the redirect URI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CallbackRequest"
+      responses:
+        "200":
+          description: The flow ended. The outcome tells the member if the bank shares the data.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CallbackResult"
+        "400":
+          description: >-
+            The response is not valid, it was used, its flow is older than 30 minutes, or a different session started
+            its flow. The data recipient completes no flow.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          $ref: "#/components/responses/NoSession"
+        "413":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/connections:
+    get:
+      operationId: listConnections
+      summary: Get the connections of the member, the newest first
+      responses:
+        "200":
+          description: The connections.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionList"
+        "403":
+          $ref: "#/components/responses/NoMemberDetails"
         default:
           $ref: "#/components/responses/Error"
 components:
   responses:
+    NoMemberDetails:
+      description: >-
+        The request has no valid session, or the member has not given the member details. With a session cookie
+        whose session ended, the problem is a SessionEndedProblem and the response expires the cookie.
+      content:
+        application/problem+json:
+          schema:
+            oneOf:
+              - $ref: "#/components/schemas/Problem"
+              - $ref: "#/components/schemas/SessionEndedProblem"
     Error:
       description: An error.
       content:
@@ -269,15 +387,97 @@ components:
               - $ref: "#/components/schemas/Problem"
               - $ref: "#/components/schemas/SessionEndedProblem"
   schemas:
+    ConsentRequest:
+      type: object
+      additionalProperties: false
+      required: [bankBrandId, transactions, sharingPeriodDays, consentVersion]
+      properties:
+        bankBrandId:
+          type: string
+        transactions:
+          type: boolean
+          description: True when the member selected the transaction details. The account cluster is always in the consent.
+        sharingPeriodDays:
+          type: integer
+          description: One of 30, 90, 180 and 365. The value 0 is no selection.
+        consentVersion:
+          type: integer
+          description: The version of the text of the consent page that the member read.
+    Consent:
+      type: object
+      additionalProperties: false
+      required: [consentId]
+      properties:
+        consentId:
+          type: string
+    Authorisation:
+      type: object
+      additionalProperties: false
+      required: [authorisationUrl]
+      properties:
+        authorisationUrl:
+          type: string
+          description: The authorisation endpoint of the bank, with only client_id and request_uri in the query.
+    CallbackRequest:
+      type: object
+      additionalProperties: false
+      required: [response]
+      properties:
+        response:
+          type: string
+          description: The response parameter of the redirect URI, a JWT that the bank signed.
+    CallbackResult:
+      type: object
+      additionalProperties: false
+      required: [outcome, bankBrandId]
+      properties:
+        outcome:
+          type: string
+          enum: [connected, cancelled, notAuthorised, failed]
+          description: >-
+            connected: the bank shares the data. cancelled: the member cancelled at the bank. notAuthorised: the bank
+            did not authorise the sharing. failed: the connection failed after the authorisation.
+        bankBrandId:
+          type: string
+    ConnectionList:
+      type: object
+      additionalProperties: false
+      required: [connections]
+      properties:
+        connections:
+          type: array
+          items:
+            $ref: "#/components/schemas/Connection"
+    Connection:
+      type: object
+      additionalProperties: false
+      required: [consentId, bankBrandId, brandName, connectedAt]
+      properties:
+        consentId:
+          type: string
+        bankBrandId:
+          type: string
+        brandName:
+          type: string
+          description: The brand name on the Register, or "Your bank" when the Register no longer offers the bank.
+        logoPath:
+          type: string
+          description: The path of the copy of the logo on the origin of the web app.
+        connectedAt:
+          type: string
+          format: date-time
     BankList:
       type: object
       additionalProperties: false
-      required: [banks]
+      required: [banks, accreditationNumber]
       properties:
         banks:
           type: array
           items:
             $ref: "#/components/schemas/Bank"
+        accreditationNumber:
+          type: string
+          description: The accreditation number of the data recipient on the Register, for the consent page.
     Bank:
       type: object
       additionalProperties: false

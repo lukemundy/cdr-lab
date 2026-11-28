@@ -51,6 +51,7 @@ flowchart LR
 | `pkg/authserver` | [Authorisation server library](../../../pkg/authserver/design/README.md) |
 | `pkg/cdrclient` | [CDR client library](../../../pkg/cdrclient/DESIGN.md) |
 | `pkg/cds` | [CDS HTTP library](../../../pkg/cds/DESIGN.md) |
+| `pkg/eventsourcing` | None. |
 | `pkg/platform/asset` | [Fixed file library](../../../pkg/platform/asset/DESIGN.md) |
 | `pkg/platform/branddir` | [Brand directory library](../../../pkg/platform/branddir/DESIGN.md) |
 | `pkg/platform/consolehttp` | [Web UI library](../../../pkg/platform/consolehttp/DESIGN.md) |

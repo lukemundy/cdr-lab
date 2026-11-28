@@ -69,6 +69,12 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
   - [a collection run succeeded](data-collection.md#dr-1015), or [a collection run failed](data-collection.md#dr-1016)
   - the consent expired, or the consent was replaced
   - the data recipient deleted the collected data and the tokens of the consent
+- <a id="dr-0840"></a>**DR-0840** The error code of an authorisation flow with no authorisation is the OAuth error code of the bank, for example `access_denied`. When the bank gives no error code, the code is one of these values. ([JARM, section 2.1][jarm-response]; [Judgement: one business fact for each event type (ADR 0021)][adr-0021])
+  - `registration_failed`: [the registration at the bank failed](participation.md#dr-0729)
+  - `par_failed`: [the pushed authorisation request failed](authorisation.md#dr-0905)
+  - `token_failed`: [the token exchange or the validation of the ID token failed](authorisation.md#dr-0915)
+  - `flow_expired`: [the flow had no authorisation 30 minutes after the consent](#dr-0837)
+  - `unknown_error`: the error code of the bank does not have the format of an OAuth error code, for example `server error!`
 - <a id="dr-0832"></a>**DR-0832** Each version of the text of the consent page has an identifier, and the repository keeps the text of each version. ([CDR Rules][cdr-rules], rule 9.3(2)(h))
 - <a id="dr-0833"></a>**DR-0833** For each authorisation flow, the data recipient records the member, the time, the client IP address, the scopes and the sharing period in a table, not in an event. ([CDS: Authentication Flows][cds-authentication-flows]; [no personal information in an event](#dr-0829))
 
@@ -149,3 +155,4 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
 [cds-get-dh-brands]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-register-api_get-data-holder-brands
 [cds-request-object-submission]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#request-object-submission
 [cds-sharing-duration]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#requesting-sharing-duration
+[jarm-response]: https://openid.net/specs/oauth-v2-jarm.html#name-the-jwt-response-document

@@ -1,0 +1,35 @@
+package app_test
+
+import (
+	"flag"
+	"testing"
+	"time"
+
+	"github.com/lukemundy/cdr-lab/pkg/eventsourcing/eventsourcingtest"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
+)
+
+var update = flag.Bool("update", false, "write the event golden file in testdata")
+
+// The samples show that an event has only IDs, times, codes and the choices of the consent, and no personal
+// information other than the member ID.
+//
+// Verifies: RLS-0080, RLS-0081, RLS-0082, RLS-0083, RLS-0084, RLS-0085, RLS-0086, RLS-0087, RLS-0088, DR-0829
+func TestTheEncodedSampleOfEachEventTypeIsTheEventGoldenFile(t *testing.T) {
+	golden := eventsourcingtest.NewGolden("testdata/events.golden.json")
+	eventsourcingtest.Add(golden, app.ConsentType, []domain.ConsentEvent{
+		domain.ConsentGiven{
+			ConsentID: "0f7d3c1e-5b2a-4c8d-9e6f-1a2b3c4d5e6f", MemberID: 42,
+			BankBrandID: "d7385786-d8b1-4d4b-bb80-b21616df1a4d",
+			Scopes:      []string{"bank:accounts.basic:read", "bank:transactions:read"},
+			SharingDays: 90, ConsentVersion: 1,
+		},
+		domain.AuthorisationGranted{
+			CDRArrangementID: "5e4b0f0e-8f2a-4c11-9d55-2a7c0e1f9b31",
+			ExpiresAt:        time.Date(2027, 2, 27, 8, 0, 0, 0, time.UTC),
+		},
+		domain.AuthorisationNotGranted{ErrorCode: "access_denied"},
+	}...)
+	golden.Check(t, *update)
+}
