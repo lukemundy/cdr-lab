@@ -21,6 +21,11 @@ const pages = [
   },
   { url: "/privacy-policy", title: "Privacy policy", heading: "Privacy policy" },
   { url: "/cdr-policy", title: "CDR policy", heading: "CDR policy" },
+  { url: "/sign-up", title: "Sign up", heading: "Sign up" },
+  { url: "/sign-up/check-email", title: "Check your email", heading: "Check your email" },
+  { url: "/verify-email#token=abc", title: "Set your password", heading: "Set your password" },
+  { url: "/verify-email", title: "Set your password", heading: "This link does not work" },
+  { url: "/sign-in", title: "Sign in", heading: "Sign in" },
   { url: "/unknown", title: "Page not found", heading: "Page not found" },
 ];
 

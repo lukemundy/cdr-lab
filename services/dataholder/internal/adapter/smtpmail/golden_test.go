@@ -45,7 +45,7 @@ func TestTheOTPEmailOfEachPresetBrandIsTheGoldenFile(t *testing.T) {
 			}
 
 			brand := smtpmail.Brand{Name: preset.Name, Logo: preset.LogoPNG, Colours: colours}
-			html := send(t, brand, domain.OTPEmail("042137", "Budget App")).html
+			html := send(t, brand, domain.OTPEmail("042137", "Budget App")).HTML
 
 			golden(t, name+".html", html)
 		})

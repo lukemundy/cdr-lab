@@ -40,8 +40,11 @@ linters:
             - "!$test"
           allow:
             - $gostd
-            # Only a parser, with no I/O. The longer match wins over the deny of net.
+            # Only parsers, with no I/O. The longer match wins over the deny of net.
             - net/url
+            - net/mail
+            # Unicode normalisation, with no I/O.
+            - golang.org/x/text/unicode/norm
           deny:
             - pkg: context
               desc: domain operations do no I/O

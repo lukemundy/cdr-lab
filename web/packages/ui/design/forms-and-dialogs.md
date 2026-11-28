@@ -38,6 +38,7 @@ This area gives the dialogs, the form fields, the forms, the alerts and the toas
 - <a id="ui-0318"></a>**UI-0318** A file input is a native `input` element of type `file`, with a visible label and a style on its button. ([HTML: File Upload state][html-file]; [Judgement: a native file input](#ui-0353))
 - <a id="ui-0319"></a>**UI-0319** A file input opens the file chooser of the browser, and shows the name of the selected file. ([HTML: File Upload state][html-file])
 - <a id="ui-0320"></a>**UI-0320** The UI gets the text of the selected file. ([Judgement: a native file input](#ui-0353))
+- <a id="ui-0397"></a>**UI-0397** A password field has a toggle button "Show password" after the control. When the button is pressed, the field shows the password as text. A second press hides it again. The field keeps its `autocomplete` token, so that a password manager can fill it. ([NIST SP 800-63B-4, section 3.1.1.2][nist-63b-passwords]; [WCAG 2.2, SC 4.1.2][wcag-4-1-2])
 
 ## Forms
 
@@ -161,6 +162,7 @@ This area gives the dialogs, the form fields, the forms, the alerts and the toas
 [adr-0012]: ../../../../docs/adr/0012-utc-for-all-times.md
 [adr-0016]: ../../../../docs/adr/0016-design-system-on-shadcn-base-ui-and-dtcg-tokens.md
 [cnsl-csp]: ../../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0007
+[nist-63b-passwords]: https://pages.nist.gov/800-63-4/sp800-63b/authenticators/#passwordver
 [prob-field-errors]: ../../../../pkg/platform/problem/DESIGN.md#prob-0003
 [prob-pointer]: ../../../../pkg/platform/problem/DESIGN.md#prob-0004
 [apg-alertdialog]: https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/
@@ -179,4 +181,5 @@ This area gives the dialogs, the form fields, the forms, the alerts and the toas
 [wcag-3-3-1]: https://www.w3.org/TR/WCAG22/#error-identification
 [wcag-3-3-2]: https://www.w3.org/TR/WCAG22/#labels-or-instructions
 [wcag-3-3-4]: https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data
+[wcag-4-1-2]: https://www.w3.org/TR/WCAG22/#name-role-value
 [wcag-4-1-3]: https://www.w3.org/TR/WCAG22/#status-messages

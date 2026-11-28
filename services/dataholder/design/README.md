@@ -68,6 +68,7 @@ flowchart LR
 | `pkg/platform/branddir` | [Brand directory library](../../../pkg/platform/branddir/DESIGN.md) |
 | `pkg/platform/consolehttp` | [Web UI library](../../../pkg/platform/consolehttp/DESIGN.md) |
 | `pkg/platform/database` | [Database library](../../../pkg/platform/database/DESIGN.md) |
+| `pkg/platform/email` | [Email library](../../../pkg/platform/email/DESIGN.md) |
 | `pkg/platform/httproute` | None. |
 | `pkg/platform/httpserver` | [HTTP server library](../../../pkg/platform/httpserver/DESIGN.md) |
 | `pkg/platform/jobs` | None. |
@@ -153,6 +154,13 @@ flowchart LR
 - <a id="dh-0848"></a>**DH-0848** Moved to [no script in an SVG file of the brand](../../../pkg/platform/branddir/DESIGN.md#brand-0024).
 - <a id="dh-0854"></a>**DH-0854** Removed.
 - <a id="dh-0863"></a>**DH-0863** Moved to [no script in an SVG file of the brand](../../../pkg/platform/branddir/DESIGN.md#brand-0032).
+- <a id="dh-1244"></a>**DH-1244** Moved to [the sender name of an email](../../../pkg/platform/email/DESIGN.md#mail-0001).
+- <a id="dh-1245"></a>**DH-1245** Moved to [one valid `From` header](../../../pkg/platform/email/DESIGN.md#mail-0002).
+- <a id="dh-1246"></a>**DH-1246** Moved to [no display name in `MAIL_FROM`](../../../pkg/platform/email/DESIGN.md#mail-0003).
+- <a id="dh-1248"></a>**DH-1248** Moved to [the logo in a `multipart/related` body](../../../pkg/platform/email/DESIGN.md#mail-0005).
+- <a id="dh-1249"></a>**DH-1249** Moved to [no line longer than 998 characters](../../../pkg/platform/email/DESIGN.md#mail-0006).
+- <a id="dh-1250"></a>**DH-1250** Moved to [the transfer encoding `quoted-printable`](../../../pkg/platform/email/DESIGN.md#mail-0007).
+- <a id="dh-1281"></a>**DH-1281** Moved to [the brand name as the sender name](../../../pkg/platform/email/DESIGN.md#mail-0020).
 - <a id="dh-1448"></a>**DH-1448** Moved to [the `detail` of a refusal in the dialog or the form of the action](../../../web/packages/web-platform/DESIGN.md#wcon-0014).
 - <a id="dh-1449"></a>**DH-1449** Moved to [the current state after each action](../../../web/packages/web-platform/DESIGN.md#wcon-0015).
 - <a id="dh-1450"></a>**DH-1450** Moved to [the UI never sends an action again by itself](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0301).

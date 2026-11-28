@@ -8,10 +8,13 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/riverqueue/river"
 
 	"github.com/lukemundy/cdr-lab/pkg/platform/database"
 	"github.com/lukemundy/cdr-lab/pkg/platform/httpserver"
+	"github.com/lukemundy/cdr-lab/pkg/platform/jobs"
 	"github.com/lukemundy/cdr-lab/pkg/platform/telemetry"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/signupjobs"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/migrations"
 )
 
@@ -72,12 +75,27 @@ func serve(ctx context.Context, pool *pgxpool.Pool) error {
 		return fmt.Errorf("apply the database migrations: %w", err)
 	}
 
-	listeners, err := newListeners(ctx, pool, cfg)
+	signUps, err := newSignUps(pool, cfg)
 	if err != nil {
 		return err
 	}
 
-	return httpserver.ListenAndServe(ctx, listeners)
+	listeners, err := newListeners(ctx, pool, cfg, signUps)
+	if err != nil {
+		return err
+	}
+
+	workers := river.NewWorkers()
+	river.AddWorker(workers, signupjobs.Worker{SignUps: signUps})
+
+	client, err := jobs.NewWorkerClient(pool, workers, signupjobs.PeriodicJob(signupjobs.Interval))
+	if err != nil {
+		return fmt.Errorf("create the job client: %w", err)
+	}
+
+	return jobs.Run(ctx, client, func(ctx context.Context) error {
+		return httpserver.ListenAndServe(ctx, listeners)
+	})
 }
 
 func migrateOnStart(ctx context.Context, pool *pgxpool.Pool) error {

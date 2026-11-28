@@ -1,4 +1,5 @@
 import { ConsumerButton } from "@cdr-lab/ui/consumer-page";
+import { Link } from "@tanstack/react-router";
 
 import { useBrand, usePageTitle } from "./brand";
 import { BrandPhoto } from "./photo";
@@ -19,12 +20,11 @@ export function LandingPage() {
               Connect your banks with the Consumer Data Right. You choose what {name} sees, and you
               can stop sharing at any time.
             </p>
-            {/* The sign-up and the sign-in pages are not in the router yet, so the links are plain links. */}
             <div className="landing-actions">
-              <ConsumerButton href="/sign-up">Sign up</ConsumerButton>
-              <a href="/sign-in" className="landing-sign-in">
+              <ConsumerButton render={<Link to="/sign-up" />}>Sign up</ConsumerButton>
+              <Link to="/sign-in" className="landing-sign-in">
                 Sign in
-              </a>
+              </Link>
             </div>
           </div>
           <BrandPhoto file="hero.webp" className="landing-photo" />

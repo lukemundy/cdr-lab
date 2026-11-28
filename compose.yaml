@@ -437,6 +437,9 @@ services:
     depends_on:
       postgres-grants:
         condition: service_completed_successfully
+      # A sign-up sends its email in the request.
+      mail:
+        condition: service_healthy
 
   sorrel-migrate:
     <<: *lab-dns

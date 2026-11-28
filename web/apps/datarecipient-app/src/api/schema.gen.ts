@@ -21,6 +21,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sign-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a sign-up with an email address
+         * @description The response is the same for each email address that obeys the rules. The data recipient sends the verification email, or the email for an address that has a member.
+         */
+        post: operations["signUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-ups/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the email address of a pending sign-up with the token of its link, and set the password */
+        post: operations["verifySignUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -39,6 +76,32 @@ export interface components {
             status: number;
             detail: string;
         };
+        /** @description RFC 9457 problem details for values that the data recipient refuses. */
+        FieldErrorsProblem: {
+            /** @enum {string} */
+            type: "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0002";
+            /** @enum {string} */
+            title: "Values in the request are not valid";
+            status: number;
+            detail: string;
+            errors: components["schemas"]["FieldError"][];
+        };
+        FieldError: {
+            /** @description The JSON Pointer of the value in the request body, as a URI fragment, for example "#/email". */
+            pointer: string;
+            /** @description A text in plain language for the consumer, which says why the data recipient refuses the value. */
+            detail: string;
+        };
+        SignUpRequest: {
+            /** @description The email address of the consumer. */
+            email: string;
+        };
+        VerificationRequest: {
+            /** @description The token of the fragment of the verification link. */
+            token: string;
+            /** @description The new password of the member. */
+            password: string;
+        };
     };
     responses: {
         /** @description An error. */
@@ -48,6 +111,15 @@ export interface components {
             };
             content: {
                 "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The request body is not valid, or the data recipient refuses a value. Each value that the data recipient refuses has a field error with a text for the consumer. */
+        RefusedValues: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] | components["schemas"]["FieldErrorsProblem"];
             };
         };
     };
@@ -79,6 +151,74 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    signUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpRequest"];
+            };
+        };
+        responses: {
+            /** @description The data recipient sent an email to the address. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["RefusedValues"];
+            413: components["responses"]["Error"];
+            /** @description The data recipient could not send the email, and it kept nothing. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    verifySignUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description The data recipient made the member. It started no session. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["RefusedValues"];
+            /** @description The link does not work: it is not valid, it has expired or it was used. The response is the same for each of these cases. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            413: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
 }
 type FlattenedDeepRequired<T> = {
     [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
@@ -90,3 +230,5 @@ type ReadonlyArray<T> = [
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const brandPhotosValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Brand"]["photos"]> = ["hero.webp", "access.webp"];
 export const problemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Problem"]["type"]> = ["about:blank"];
+export const fieldErrorsProblemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldErrorsProblem"]["type"]> = ["https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0002"];
+export const fieldErrorsProblemTitleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldErrorsProblem"]["title"]> = ["Values in the request are not valid"];
