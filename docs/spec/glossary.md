@@ -316,6 +316,11 @@ The data holder asks for an authorisation. The data recipient asks for a consent
 
 - Lab term: a lab UI for a consumer in a browser: the consumer pages, the online bank site or the [web app](#web-app) of a data recipient ([design system][ui-design]).
 
+### Dark brand
+
+- Lab term: a brand whose page background has an OKLCH lightness of less than 0.5 ([dark brands](../../web/packages/ui/design/tokens-and-brands.md#ui-0037)). Each other brand is a light brand. A brand has one set of values, so a dark brand has no light mode. A mode is a second set of values for one brand, which the design system does not have. An email client has its own dark mode, which is not a mode of a brand.
+- Do not use for a dark brand: dark theme, dark mode.
+
 ### Design system
 
 - Lab term: the tokens, components and rules of the lab UIs in a browser ([design system][ui-design]).

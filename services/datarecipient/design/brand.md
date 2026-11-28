@@ -1,6 +1,6 @@
 # Mock data recipient: Brand
 
-This area gives the identity of the brand of an instance, the selection of the brand, the files of a brand directory and their validation, and the preset brands.
+This area gives the identity of the brand of an instance, the selection of the brand, the files of a brand directory and their validation, and the two preset brands `sorrel` and `basalt`.
 
 ## Identity of the brand
 
@@ -44,6 +44,7 @@ This area gives the identity of the brand of an instance, the selection of the b
   - [the files of each brand directory](../../../pkg/platform/branddir/DESIGN.md#brand-0001) and [the rules of the `brandName`](../../../pkg/platform/branddir/DESIGN.md#brand-0006)
   - [the validation of a brand directory](../../../pkg/platform/branddir/DESIGN.md#brand-0009)
   - [the text contrast of a brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0013) and [the focus ring contrast of a brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0014)
+  - for a dark brand, [the surfaces of a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0051) and [the status colours of a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0053)
 - <a id="dr-0118"></a>**DR-0118** `hero.webp` is 256 KiB or less and 1200 to 2400 pixels wide. Its aspect ratio is 4:3, with a tolerance of 2 %. ([Judgement: a hero photo of 4:3 for a phone screen](#dr-0152))
 - <a id="dr-0127"></a>**DR-0127** `access.webp` is 160 KiB or less and 800 to 1600 pixels wide. Its aspect ratio is 4:5, with a tolerance of 2 %. ([Judgement: a portrait photo of 4:5 next to a form](#dr-0154))
 - <a id="dr-0119"></a>**DR-0119** At start-up, the data recipient does not check the contrast of a brand. A check in the tests of the web workspace checks each preset brand. ([Judgement: a brand directory as the data holder has](#dr-0150))
@@ -56,6 +57,12 @@ This area gives the identity of the brand of an instance, the selection of the b
 - <a id="dr-0123"></a>**DR-0123** The primary colours of each preset brand are not the primary colours of a preset data holder brand. For example, `sorrel` has no yellow, red or blue primary colour. ([Judgement: two brands that are different in each part of their look](#dr-0153))
 - <a id="dr-0124"></a>**DR-0124** The brand names, the email addresses and the host names of each preset brand and of the lab configuration do not contain "Mock", "Example" or a similar word. ([the realistic names of the data holder](../../dataholder/design/brand.md#dh-0361))
 - <a id="dr-0125"></a>**DR-0125** An invented domain uses the top-level domain `.test`. For example, `sorrel.test`. ([RFC 6761, section 6.2][rfc6761-test])
+- <a id="dr-0128"></a>**DR-0128** The data recipient contains the preset brand `basalt`, with the brand name "Basalt". It has both photos, `hero.webp` and `access.webp`. ([Judgement: two brands that are different in each part of their look](#dr-0153))
+- <a id="dr-0129"></a>**DR-0129** `basalt` is [a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0037), with no light mode. ([Judgement: a dark brand with no light mode](#dr-0155))
+- <a id="dr-0130"></a>**DR-0130** The look of `basalt` is confident, modern, precise and energetic. Its primary colours are near basalt black `#16181B` and volcanic grey `#2C3036`. Its secondary colours are near electric lime `#C6F432` and ash `#E6E8EA`. ([Judgement: two brands that are different in each part of their look](#dr-0153))
+- <a id="dr-0131"></a>**DR-0131** The body font and the heading font of `basalt` are fonts of [the fixed set of the design system](../../../web/packages/ui/design/tokens-and-brands.md#ui-0041). Neither is a font of `sorrel`. ([Judgement: two brands that are different in each part of their look](#dr-0153))
+- <a id="dr-0132"></a>**DR-0132** The photos of `basalt` show dark rock, cities at night, portraits with high contrast, or objects on dark surfaces. They show no famous landmark, and no brand name, logo or text of a real organisation. ([Judgement: two brands that are different in each part of their look](#dr-0153))
+- <a id="dr-0133"></a>**DR-0133** The logo of `basalt` is a badge: its mark and its wordmark are on a dark plate inside the image. Thus the logo is legible on white and on the header colour. ([the logo on the header colour and on white](#dr-0116); [Judgement: a badge logo for a dark brand](#dr-0156))
 - <a id="dr-0126"></a>**DR-0126** Each photo of a preset brand has a licence that permits copies and distribution. `ATTRIBUTION.md` names each photo, its author and its licence. ([Unsplash License][unsplash-license])
 
 ## Judgements
@@ -90,6 +97,19 @@ This area gives the identity of the brand of an instance, the selection of the b
 - Basis: Step 3.3. The pages of the membership have a form, and the web app has a layout 1280 CSS pixels wide ([the web app is mobile-first](web-app.md#dr-0216)). The data holder gives the sizes of its photos for a pixel ratio of 2 ([photo sizes of the data holder](../../dataholder/design/brand.md#dh-0378)).
 - Reason: A portrait photo fills the side of a wide page next to a narrow form, and a crop of it gives a band above the form on a phone. A width of 800 to 1600 pixels is sharp at a pixel ratio of 2 in a panel up to 800 CSS pixels wide. The size limit keeps a brand with two photos far below the limit of the directory.
 
+### <a id="dr-0155"></a>DR-0155 A dark brand with no light mode
+
+- Kind: choice
+- Basis: Step 3.3. A brand can be dark, and a light mode and a dark mode for one brand are a non-goal ([ADR 0016][adr-0016]). The primary colours of `basalt` are [basalt black and volcanic grey](#dr-0130).
+- Reason: A dark brand shows that the web app and the design system work on a dark page, which a test of a light brand does not show. One set of values keeps the brand directory contract and the contrast checks as they are.
+
+### <a id="dr-0156"></a>DR-0156 A badge logo for a dark brand
+
+- Kind: choice
+- Basis: Step 3.2. The Register gives the logo of the brand to each data holder, which can show it on white ([the logo on the brand colour and on white](../../../web/packages/ui/design/consumer-pages.md#ui-0363)). Electric lime on white has a contrast of 1.28:1 ([WCAG 2.2, SC 1.4.11][wcag-1-4-11]).
+- Reason: A light logo for a dark header is not legible on white. A dark plate inside the image makes one file legible on each background, so the rule of the logo does not change.
+
+[adr-0016]: ../../../docs/adr/0016-design-system-on-shadcn-base-ui-and-dtcg-tokens.md
 [adr-0023]: ../../../docs/adr/0023-give-the-brand-of-a-data-holder-as-a-strict-brand-directory.md
 [cds-register-schemas]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-register-api-schemas
 [rfc6265-syntax]: https://www.rfc-editor.org/rfc/rfc6265#section-4.1.1

@@ -55,7 +55,7 @@ A production data holder does not have these features. Real components must not 
 - <a id="dh-1316"></a>**DH-1316** The legal entity name of each record is the brand name with "Limited". For example, "Wattle Bank Limited". ([CDS: Register API schemas][cds-register-schemas]; [Judgement: legal entity names that end with "Limited", and `.test` domains](#dh-1365))
 - <a id="dh-1317"></a>**DH-1317** The `websiteUri` of each record is `https://<name>bank.test`. For example, `https://wattlebank.test`. ([CDS: Register API schemas][cds-register-schemas]; [Judgement: legal entity names that end with "Limited", and `.test` domains](#dh-1365))
 - <a id="dh-1318"></a>**DH-1318** The lab starts with no profile. A service with no profile does not depend on a service of the profile. ([Compose: profiles][compose-profiles])
-- <a id="dh-1319"></a>**DH-1319** CI checks that the compose file is valid with the profile `all-banks` on. CI does not start the profile. ([Judgement: no CI job for the other preset brands](#dh-1366))
+- <a id="dh-1319"></a>**DH-1319** CI checks that the compose file is valid with the profile `all-banks` on. CI starts no other preset brand, except `redgum-bank` in [the CI job of the data recipient](../../datarecipient/design/deployment.md#dr-0623). ([Judgement: no CI job for the other preset brands](#dh-1366))
 - <a id="dh-1320"></a>**DH-1320** The conformance suite runs against the default preset brand only. ([Judgement: no CI job for the other preset brands](#dh-1366))
 - <a id="dh-1321"></a>**DH-1321** After `mise run down` or `mise run reset`, no container stays of a lab service that the compose file does not define. For example, a container of a renamed service goes. ([Compose: down][compose-down]; [Judgement: down and reset remove the orphan containers](#dh-1367))
 
@@ -150,7 +150,7 @@ A production data holder does not have these features. Real components must not 
 
 - Kind: choice
 - Basis: Step 3.3. No source requires a test of more than one brand.
-- Reason: The conformance suite runs against the default preset brand only. A CI job that starts the profile then proves only that three more containers start, at the cost of three more instances on a runner with one node. The lab deployment proves the four instances after the merge.
+- Reason: The conformance suite runs against the default preset brand only. A CI job that starts the profile then proves only that three more containers start, at the cost of three more instances on a runner with one node. The lab deployment proves the four instances after the merge. A browser test of a data recipient that connects two banks needs one more bank only.
 
 ### <a id="dh-2678"></a>DH-2678 The host as `host.docker.internal` for the lab services
 

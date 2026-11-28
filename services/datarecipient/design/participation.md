@@ -1,6 +1,6 @@
 # Mock data recipient: Participation
 
-This area gives the work of the data recipient as a participant of the CDR: its software product, its public listener and its JWKS, its signing keys and its client certificate, the calls to the Register, the list of banks and their logos, and the registration with each bank. The [CDR client library](../../../pkg/cdrclient/DESIGN.md) gives the protocol of each call.
+This area gives the work of the data recipient as a participant of the CDR: its software product, its public listener, its JWKS and its sector identifier document, its signing keys and its client certificate, the calls to the Register, the list of banks and their logos, and the registration with each bank. The [CDR client library](../../../pkg/cdrclient/DESIGN.md) gives the protocol of each call.
 
 ## Software product
 
@@ -8,14 +8,16 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 - <a id="dr-0701"></a>**DR-0701** The data recipient gets the base URIs of the Register from the settings `REGISTER_PUBLIC_BASE_URI` and `REGISTER_SECURE_BASE_URI`. Both are required, and they have no default. ([the base URI of the Register at the data holder](../../dataholder/design/registration-management.md#dh-0680); [Judgement: settings with no lab default](deployment.md#dr-0650))
 - <a id="dr-0702"></a>**DR-0702** The redirect URI of the software product is the base URI of the web app and the path `/connect/callback`. For example, `https://localhost:8585/connect/callback`. ([CDS: SSA Definition][cds-ssa-definition]; [Judgement: the redirect URI on the web app, and the JWKS on the public listener](#dr-0750))
 - <a id="dr-0703"></a>**DR-0703** The JWKS URI of the software product is the base URI of the public listener and the path `/jwks`. The recipient base URI is the base URI of the public listener. ([CDS: SSA Definition][cds-ssa-definition]; [Judgement: the redirect URI on the web app, and the JWKS on the public listener](#dr-0750))
+- <a id="dr-0730"></a>**DR-0730** The sector identifier URI of the software product is the base URI of the public listener and the path `/sector-identifier.json`. For example, `https://sorrel:8081/sector-identifier.json`. ([CDS: SSA Definition][cds-ssa-definition]; [Judgement: a sector identifier URI for each brand on its public listener](#dr-0756))
 
 ## Public listener
 
-- <a id="dr-0704"></a>**DR-0704** The data recipient has a public listener with TLS and no client authentication. It serves only the JWKS. ([CDS: Use of MTLS][cds-use-of-mtls]; [Judgement: listeners by TLS mode and audience (ADR 0025)][adr-0025]; [Judgement: no endpoint for the end of an arrangement before the dashboard](#dr-0751))
+- <a id="dr-0704"></a>**DR-0704** The data recipient has a public listener with TLS and no client authentication. It serves only the JWKS and the sector identifier document. ([CDS: Use of MTLS][cds-use-of-mtls]; [Judgement: listeners by TLS mode and audience (ADR 0025)][adr-0025]; [Judgement: no endpoint for the end of an arrangement before the dashboard](#dr-0751))
 - <a id="dr-0705"></a>**DR-0705** The public listener has [the TLS profile of the CDS library](../../../pkg/cds/DESIGN.md#cdsl-0041) and [requests no client certificate](../../../pkg/cds/DESIGN.md#cdsl-0043). ([CDS: Use of MTLS][cds-use-of-mtls])
 - <a id="dr-0706"></a>**DR-0706** The server certificate of the public listener is from the public CA of the deployment. It gets its certificate from a certificate file and a key file, and [uses a renewed certificate with no restart](../../../pkg/cds/DESIGN.md#cdsl-0089). ([CDS: Participant Endpoints][cds-participant-endpoints]; [the trust of a data holder for a JWKS](../../dataholder/design/registration.md#dh-0623))
-- <a id="dr-0707"></a>**DR-0707** A request for a path other than `/jwks` on the public listener gets 404 with no body. ([Judgement: listeners by TLS mode and audience (ADR 0025)][adr-0025])
+- <a id="dr-0707"></a>**DR-0707** A request for a path other than `/jwks` and `/sector-identifier.json` on the public listener gets 404 with no body. ([Judgement: listeners by TLS mode and audience (ADR 0025)][adr-0025])
 - <a id="dr-0708"></a>**DR-0708** The public listener has no `Host` allowlist and no session cookie. ([CDS: JSON Web Key Set endpoint][cds-jwks-endpoint]; [Judgement: a web app listener on a data recipient (ADR 0025)][adr-0025])
+- <a id="dr-0731"></a>**DR-0731** The sector identifier document is a JSON array with [the redirect URI of the software product](#dr-0702) as its only value. Its response has the media type `application/json`. ([OpenID Connect Registration, section 5][oidc-registration-sector]; [Judgement: a sector identifier URI for each brand on its public listener](#dr-0756))
 
 ## Signing keys and JWKS
 
@@ -91,6 +93,12 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 - Basis: Step 3.2. The CDS gives the `logoUri` of each brand and no rule for its use ([CDS: Register API schemas][cds-register-schemas]). In the lab, the logo is on a bank host that a browser on the host cannot reach.
 - Reason: A copy shows the logo in each deployment, and keeps the Content Security Policy of the web app at its own origin. An SVG can contain a script, so the copy has a policy that stops each script when a browser opens it directly.
 
+### <a id="dr-0756"></a>DR-0756 A sector identifier URI for each brand on its public listener
+
+- Kind: choice
+- Basis: Step 3.1. A data holder gives each consumer a pairwise `sub`. It uses the `sector_identifier_uri` when the client supplies one during registration ([CDS: Sub Claim][cds-sub-claim]). The `sector_identifier_uri` is optional ([CDS: SSA Definition][cds-ssa-definition]). With no `sector_identifier_uri`, the sector identifier is the host of the redirect URI, with no port ([OpenID Connect Core, section 8.1][oidc-core-pairwise]).
+- Reason: In the lab, the redirect URIs of the two preset brands are on `localhost`, so a bank gives the same `sub` to one consumer in two legal entities. A sector identifier URI on the host of the public listener gives each brand its own sector identifier in each deployment. A reference implementation then does not show a link between two organisations that a pairwise identifier stops.
+
 [adr-0025]: ../../../docs/adr/0025-group-the-listeners-of-a-service-by-tls-mode-and-audience.md
 [adr-0032]: ../../../docs/adr/0032-issue-each-cdr-certificate-of-a-deployment-through-the-register-and-renew-it-with-no-manual-step.md
 [cdr-rules]: https://www.legislation.gov.au/F2020L00094/latest/text
@@ -108,6 +116,9 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 [cds-registration-request]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#registration-request-using-jwt
 [cds-registration-response]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#registration-response
 [cds-ssa-definition]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#ssa-definition
+[cds-sub-claim]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#sub-claim
 [cds-use-of-mtls]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#use-of-mtls
 [fapi-algorithms]: https://openid.net/specs/openid-financial-api-part-2-1_0.html#algorithm-considerations
+[oidc-core-pairwise]: https://openid.net/specs/openid-connect-core-1_0.html#PairwiseAlg
+[oidc-registration-sector]: https://openid.net/specs/openid-connect-registration-1_0.html#SectorIdentifierValidation
 [owasp-file-upload]: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
