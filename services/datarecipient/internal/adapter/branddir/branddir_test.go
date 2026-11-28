@@ -3,6 +3,8 @@ package branddir_test
 import (
 	"bytes"
 	"encoding/binary"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -222,4 +224,33 @@ func TestThePresetSorrelHasTheBrandNameSorrel(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "Sorrel", brand.Name)
 	assert.Equal(t, []string{"access.webp", "hero.webp"}, brand.Photos())
+}
+
+func get(t *testing.T, mux *http.ServeMux, path string) *httptest.ResponseRecorder {
+	t.Helper()
+
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil))
+
+	return rec
+}
+
+// Verifies: DR-0214
+func TestTheWebAppGetsThePhotosAndTheFilesOfTheBrand(t *testing.T) {
+	hero := lossyWebP(1600, 1200, 100)
+	dir := validDir(t)
+	dir["hero.webp"] = &fstest.MapFile{Data: hero}
+	brand, err := branddir.Load(dir)
+	require.NoError(t, err)
+
+	mux := http.NewServeMux()
+	brand.RegisterWebApp(mux)
+
+	rec := get(t, mux, "/brand/hero.webp")
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, "image/webp", rec.Header().Get("Content-Type"))
+	assert.Equal(t, hero, rec.Body.Bytes())
+	assert.Equal(t, http.StatusOK, get(t, mux, "/brand/styles.css").Code)
+	assert.Equal(t, http.StatusOK, get(t, mux, "/brand/mark.svg").Code)
+	assert.Equal(t, http.StatusNotFound, get(t, mux, "/brand/access.webp").Code)
 }

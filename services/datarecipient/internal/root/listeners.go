@@ -33,7 +33,9 @@ func listeners(
 
 	web := http.NewServeMux()
 	if err := webapp.Register(web, ui, cfg.webAppHosts, webapp.Ports{
-		BrandFiles: func(routes *httproute.Routes) { cfg.brand.Register(routes) },
+		BrandFiles:  func(routes *httproute.Routes) { cfg.brand.RegisterWebApp(routes) },
+		BrandName:   cfg.brand.Name,
+		BrandPhotos: cfg.brand.Photos(),
 	}); err != nil {
 		return nil, fmt.Errorf("serve the web app: %w", err)
 	}

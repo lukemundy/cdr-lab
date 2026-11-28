@@ -1,4 +1,5 @@
 import "@cdr-lab/ui/consumer.css";
+import "./app.css";
 
 import { AppShell } from "@cdr-lab/web-platform/shell";
 import { createQueryClient } from "@cdr-lab/web-platform/query";
