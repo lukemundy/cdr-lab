@@ -48,13 +48,15 @@ brands:
   kestrel-bank:
     database: {name: kestrel_bank, ownerSecret: kestrel-bank-owner, serviceSecret: kestrel-bank-service}
     mail: {smtpAddress: "mail:1025", from: no-reply@kestrelbank.test}
+dataRecipients:
+  registerCacheInterval: 6h
 recipientBrands:
   sorrel:
     database: {name: sorrel, ownerSecret: sorrel-owner, serviceSecret: sorrel-service}
     mail: {smtpAddress: "mail:1025", from: no-reply@sorrel.test}
 ```
 
-A data recipient brand has no Register record yet, and no field of the Register in its values.
+The chart also gives each data recipient brand its Register record, with the URIs of its web app listener and of its public listener.
 
 A release `vX.Y.Z` publishes the chart as `oci://ghcr.io/lukemundy/cdr-lab/charts/cdr-lab`, version `X.Y.Z`, with the `appVersion` `vX.Y.Z`. The default tag of each image (Register, data holder, data recipient and `cdrlab`) is the `appVersion`. After the cluster job of CI passes on `main`, CI also publishes the chart with the version `0.0.0-g<short commit>`. The default tag of each image in that chart is the [image commit](../../docs/spec/glossary.md#image-commit) of the image. From a checkout, give the image tags, for example the commit of a published image:
 
@@ -96,7 +98,8 @@ The response gives each brand of the release with its base URIs. Give `-k` only 
 | `cdr-ca-bundle` | CA Job | `ca.crt`: the intermediate and the root certificate. |
 | `<brand>-secure-tls` | certificate Job and CronJob of the brand | `kubernetes.io/tls`: the CDR server certificate of the mTLS listener of the brand, and `ca.crt`. |
 | `register-public-tls`, `<brand>-public-tls` | cert-manager, or the team | `kubernetes.io/tls`: the certificate of the public listener. |
-| `<data recipient brand>-public-tls` | cert-manager, or the team | `kubernetes.io/tls`: the certificate of the web app listener of a data recipient brand. |
+| `<data recipient brand>-public-tls` | cert-manager, or the team | `kubernetes.io/tls`: the certificate of the web app listener and the public listener of a data recipient brand. |
+| `<data recipient brand>-client-tls` | certificate Job and CronJob of the data recipient brand | `kubernetes.io/tls`: the CDR client certificate of the software product of the brand, and `ca.crt`. |
 
 The Secrets that the Jobs write stay after an uninstall. Thus an install with the same values and the same databases gives the Register the same CA. To give your own mock CDR CA, make `cdr-ca-intermediate` and `cdr-ca-bundle` before the install. The CA Job does not change a CA that exists, and it fails when only one of the two Secrets exists.
 
@@ -291,6 +294,7 @@ brands:
 recipientBrands:
   sorrel:
     webApp: {host: sorrel.lab.example}
+    public: {host: cdr.sorrel.lab.example}
 ```
 
 When the platform gives a port for each listener instead, give the port of the Gateway listener in the values, for example `secure: {host: wattle.lab.example, port: 8443}`, and refer to that listener with `sectionName` or `port` in `routes.tls.parentRefs`. The base URI is then `https://wattle.lab.example:8443`.
@@ -339,7 +343,7 @@ The name of each Job has the revision of the release, for example `cdr-lab-ca-r2
 A fresh deployment deletes all data and the mock CDR CA:
 
 1. `helm uninstall cdr-lab --namespace lab`
-2. Delete the Secrets that the Jobs made: `kubectl delete secret --namespace lab cdr-ca-intermediate cdr-ca-bundle <brand>-secure-tls...`
+2. Delete the Secrets that the Jobs made: `kubectl delete secret --namespace lab cdr-ca-intermediate cdr-ca-bundle <brand>-secure-tls... <data recipient brand>-client-tls...`
 3. Make new, empty databases for the Register and each brand, with the same users.
 4. Install the chart again. The seed Jobs add the participants and the customers of the values.
 

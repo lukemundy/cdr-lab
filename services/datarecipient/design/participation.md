@@ -37,6 +37,7 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 - <a id="dr-0716"></a>**DR-0716** The data recipient gets the list of banks from [Get Data Holder Brands](../../../pkg/cdrclient/DESIGN.md#cdrc-0033) at start-up, and again each interval of the setting `REGISTER_CACHE_INTERVAL`. The setting is required, and it has no default. ([CDS: Participant Statuses][cds-participant-statuses]; [Judgement: a cache interval of the Register in the configuration](#dr-0753))
 - <a id="dr-0717"></a>**DR-0717** The data recipient gets the accreditation number again at each interval of the list of banks. ([CDS: Participant Statuses][cds-participant-statuses]; [Judgement: a cache interval of the Register in the configuration](#dr-0753))
 - <a id="dr-0718"></a>**DR-0718** When a call to the Register fails, the data recipient keeps the last list of banks and the last accreditation number, and tries again after one minute. ([CDS: Data Recipient Requirements][cds-dr-requirements])
+- <a id="dr-0732"></a>**DR-0732** Until the data recipient has its first list of banks and its first accreditation number, it tries again 5 seconds after a call to the Register fails. ([the readiness probe](../../../pkg/platform/httpserver/DESIGN.md#srv-0002); [Judgement: a short wait before the first copy of the Register](#dr-0757))
 - <a id="dr-0719"></a>**DR-0719** The web app offers only a bank whose brand status is `ACTIVE` and whose industries contain `banking`. ([CDS: Get Data Holder Brands][cds-get-dh-brands]; [Judgement: only active banks](#dr-0754))
 - <a id="dr-0720"></a>**DR-0720** The data recipient is not ready until it has a list of banks and an accreditation number. ([the readiness probe](../../../pkg/platform/httpserver/DESIGN.md#srv-0002))
 
@@ -98,6 +99,12 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 - Kind: choice
 - Basis: Step 3.1. A data holder gives each consumer a pairwise `sub`. It uses the `sector_identifier_uri` when the client supplies one during registration ([CDS: Sub Claim][cds-sub-claim]). The `sector_identifier_uri` is optional ([CDS: SSA Definition][cds-ssa-definition]). With no `sector_identifier_uri`, the sector identifier is the host of the redirect URI, with no port ([OpenID Connect Core, section 8.1][oidc-core-pairwise]).
 - Reason: In the lab, the redirect URIs of the two preset brands are on `localhost`, so a bank gives the same `sub` to one consumer in two legal entities. A sector identifier URI on the host of the public listener gives each brand its own sector identifier in each deployment. A reference implementation then does not show a link between two organisations that a pairwise identifier stops.
+
+### <a id="dr-0757"></a>DR-0757 A short wait before the first copy of the Register
+
+- Kind: choice
+- Basis: Step 3.3. The data recipient is not ready before its first copy of the Register ([the readiness of the data recipient](#dr-0720)). The Register gets the JWKS of the software product at each token request ([the JWKS of the software product at the Register](../../register/design/authorisation-server.md#reg-0454)), so the first call can fail while the public listener of the data recipient starts.
+- Reason: A wait of 1 minute after the first failure makes each start of the lab 1 minute longer. A wait of 5 seconds before the first copy costs a few calls to the Register, and only at start-up.
 
 [adr-0025]: ../../../docs/adr/0025-group-the-listeners-of-a-service-by-tls-mode-and-audience.md
 [adr-0032]: ../../../docs/adr/0032-issue-each-cdr-certificate-of-a-deployment-through-the-register-and-renew-it-with-no-manual-step.md

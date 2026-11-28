@@ -442,14 +442,35 @@ services:
       # The mail sink keeps each email, and delivers none.
       SMTP_ADDRESS: mail:1025
       MAIL_FROM: no-reply@sorrel.test
+      # The software product of Sorrel in services/register/seed/example.json.
+      SOFTWARE_PRODUCT_ID: 721450c3-5659-4316-aa02-934606b0f20c
+      REGISTER_PUBLIC_BASE_URI: https://register:8081
+      REGISTER_SECURE_BASE_URI: https://register:8083
+      # Short, so that a bank that a lab user adds shows in the web app within 1 minute.
+      REGISTER_CACHE_INTERVAL: 1m
+      # cdrlab up gets the client certificate from the Register (lab/certificates.json).
+      CLIENT_TLS_CERT_FILE: /tls/client.crt
+      CLIENT_TLS_KEY_FILE: /tls/client.key
+      CDR_CA_BUNDLE_FILE: /pki/cdr-ca-bundle.pem
+      # The public listener has the certificate of the web app, whose names include sorrel.
+      PUBLIC_TLS_CERT_FILE: /tls/public.crt
+      PUBLIC_TLS_KEY_FILE: /tls/public.key
+      # The Register and the banks have certificates from the mock public CA.
+      SSL_CERT_FILE: /pki/public-root.crt
     ports:
       - 127.0.0.1:8580:8080
+      - 127.0.0.1:8581:8081
       - 127.0.0.1:8585:8085
     volumes:
       - ./.lab/pki/sorrel:/tls:ro,z
+      - ./.lab/pki/cdr/ca-bundle.pem:/pki/cdr-ca-bundle.pem:ro,z
+      - ./.lab/pki/public/root.crt:/pki/public-root.crt:ro,z
     depends_on:
       postgres-grants:
         condition: service_completed_successfully
+      # The data recipient gets its copy of the Register at start-up.
+      register:
+        condition: service_healthy
       # A sign-up sends its email in the request.
       mail:
         condition: service_healthy

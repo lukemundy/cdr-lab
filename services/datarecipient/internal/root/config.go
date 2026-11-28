@@ -8,6 +8,9 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"time"
+
+	"github.com/google/uuid"
 
 	"github.com/lukemundy/cdr-lab/pkg/cds"
 	"github.com/lukemundy/cdr-lab/pkg/platform/email"
@@ -17,8 +20,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/webapp"
 )
 
-// config has only the settings that serve uses. Compose and the charts also give settings that only a later function
-// uses, for example REGISTER_CACHE_INTERVAL.
 type config struct {
 	brand branddir.Brand
 	// brandID is the dataRecipientBrandId of the brand on the Register. It names the session cookie.
@@ -29,6 +30,18 @@ type config struct {
 	// webAppBaseURI is the base URI of the links in the emails, with no trailing slash.
 	webAppBaseURI string
 	mail          email.Settings
+	participant   participantConfig
+}
+
+type participantConfig struct {
+	softwareProductID string
+	// The base URIs of the Register have no trailing slash.
+	registerPublicBaseURI string
+	registerSecureBaseURI string
+	registerCacheInterval time.Duration
+	clientCert            certificatePaths
+	cdrCABundle           string
+	publicCert            certificatePaths
 }
 
 // The listener, not the configuration, reads the files, because the reload lasts as long as the process.
@@ -68,26 +81,87 @@ func loadConfig() (config, error) {
 	}
 
 	if cfg.webAppBaseURI, err = loadBaseURI(os.Getenv("WEB_APP_BASE_URI")); err != nil {
-		return config{}, err
+		return config{}, errors.New("set WEB_APP_BASE_URI to the base URI that browsers use for the web app, " +
+			"for example https://localhost:8585")
 	}
 
 	if cfg.mail, err = email.LoadSettings("members", "no-reply@sorrel.test"); err != nil {
 		return config{}, err
 	}
 
+	if cfg.participant, err = loadParticipant(); err != nil {
+		return config{}, err
+	}
+
 	return cfg, nil
 }
+
+var errNotABaseURI = errors.New("not an absolute URI with no path, no query and no fragment")
 
 // loadBaseURI refuses a URI that is not an absolute HTTP or HTTPS URI with no path, no query and no fragment.
 func loadBaseURI(value string) (string, error) {
 	uri, err := url.Parse(value)
 	if err != nil || (uri.Scheme != "https" && uri.Scheme != "http") || uri.Host == "" || uri.User != nil ||
 		strings.Trim(uri.Path, "/") != "" || uri.RawQuery != "" || strings.Contains(value, "#") {
-		return "", errors.New("set WEB_APP_BASE_URI to the base URI that browsers use for the web app, " +
-			"for example https://localhost:8585")
+		return "", errNotABaseURI
 	}
 
 	return strings.TrimSuffix(value, "/"), nil
+}
+
+func loadParticipant() (participantConfig, error) {
+	var (
+		p    participantConfig
+		errs []error
+	)
+
+	p.softwareProductID = os.Getenv("SOFTWARE_PRODUCT_ID")
+	if uuid.Validate(p.softwareProductID) != nil {
+		errs = append(
+			errs,
+			errors.New("set SOFTWARE_PRODUCT_ID to the software product ID of the instance on the Register"),
+		)
+	}
+
+	for name, target := range map[string]*string{
+		"REGISTER_PUBLIC_BASE_URI": &p.registerPublicBaseURI, "REGISTER_SECURE_BASE_URI": &p.registerSecureBaseURI,
+	} {
+		uri, err := loadBaseURI(os.Getenv(name))
+		if err != nil || !strings.HasPrefix(uri, "https://") {
+			errs = append(
+				errs,
+				fmt.Errorf("set %s to an https base URI of the Register, for example https://register:8081", name),
+			)
+		}
+
+		*target = uri
+	}
+
+	interval, err := time.ParseDuration(os.Getenv("REGISTER_CACHE_INTERVAL"))
+	if err != nil || interval <= 0 {
+		errs = append(errs, errors.New("set REGISTER_CACHE_INTERVAL to the interval of the copy of the Register, "+
+			"for example 6h"))
+	}
+
+	p.registerCacheInterval = interval
+
+	p.clientCert = certificatePaths{cert: os.Getenv("CLIENT_TLS_CERT_FILE"), key: os.Getenv("CLIENT_TLS_KEY_FILE")}
+	if p.clientCert.cert == "" || p.clientCert.key == "" {
+		errs = append(errs, errors.New("set CLIENT_TLS_CERT_FILE and CLIENT_TLS_KEY_FILE to the client certificate "+
+			"and key that the Register issued for the software product"))
+	}
+
+	if p.cdrCABundle = os.Getenv("CDR_CA_BUNDLE_FILE"); p.cdrCABundle == "" {
+		errs = append(errs, errors.New("set CDR_CA_BUNDLE_FILE to the CA bundle of the CDR CA"))
+	}
+
+	p.publicCert = certificatePaths{cert: os.Getenv("PUBLIC_TLS_CERT_FILE"), key: os.Getenv("PUBLIC_TLS_KEY_FILE")}
+	if p.publicCert.cert == "" || p.publicCert.key == "" {
+		errs = append(errs, errors.New("set PUBLIC_TLS_CERT_FILE and PUBLIC_TLS_KEY_FILE to the TLS certificate and "+
+			"key of the public listener, from the public CA of the deployment"))
+	}
+
+	return p, errors.Join(errs...)
 }
 
 // loadBrand reads the brand from a preset of the data recipient or from a brand directory, and validates it.

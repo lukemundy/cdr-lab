@@ -18,6 +18,17 @@ brand:
   # kubectl create configmap <name> --from-file=<brand directory>.
   configMap: ""
 
+# The software product of the brand on the Register.
+softwareProduct:
+  id: ""
+
+# The base URIs of the Register, with no path, for example https://register:8081 and https://register:8083.
+register:
+  publicBaseURI: ""
+  secureBaseURI: ""
+  # The interval of the copy of the banks and of the accreditation number, for example 6h.
+  cacheInterval: ""
+
 # The web app listener (port 8085), with TLS.
 webApp:
   # The base URI that browsers use for the web app, for example https://sorrel.lab.example. The links of each email
@@ -48,5 +59,13 @@ database:
 
 # The names of existing Secrets. The chart makes no keys or certificates.
 pki:
-  # A kubernetes.io/tls Secret (tls.crt and tls.key) from the public CA of the deployment. The web app listener uses it.
+  # A kubernetes.io/tls Secret (tls.crt and tls.key) from the public CA of the deployment. The web app listener and the
+  # public listener (port 8081) use it.
   publicTLSSecret: ""
+  # A kubernetes.io/tls Secret with the client certificate that the Register issued for the software product.
+  clientTLSSecret: ""
+  # A Secret with the CDR CA bundle in the key ca.crt.
+  caBundleSecret: ""
+  # Optional. A Secret with the key ca.crt that the data recipient trusts when it calls the Register and the banks
+  # with TLS and no client certificate, instead of the system roots.
+  publicRootSecret: ""

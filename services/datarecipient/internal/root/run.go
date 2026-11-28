@@ -23,6 +23,7 @@ const (
 	internalPort = 8080
 	// Each listener has the same last digit in each service: the web app has the digit of the online bank site.
 	webAppPort = 8085
+	publicPort = 8081
 	// With the server shutdown, less than 10 seconds: the default wait before a container stop sends SIGKILL.
 	telemetryShutdownTimeout = 3 * time.Second
 )
@@ -80,7 +81,12 @@ func serve(ctx context.Context, pool *pgxpool.Pool) error {
 		return err
 	}
 
-	listeners, err := newListeners(ctx, pool, cfg, cases)
+	participant, err := newParticipant(ctx, pool, cfg)
+	if err != nil {
+		return err
+	}
+
+	listeners, err := newListeners(ctx, pool, cfg, cases, participant.ports(cfg))
 	if err != nil {
 		return err
 	}
@@ -94,6 +100,8 @@ func serve(ctx context.Context, pool *pgxpool.Pool) error {
 	}
 
 	return jobs.Run(ctx, client, func(ctx context.Context) error {
+		go participant.participation.Run(ctx)
+
 		return httpserver.ListenAndServe(ctx, listeners)
 	})
 }

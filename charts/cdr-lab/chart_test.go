@@ -239,8 +239,14 @@ func TestTheSeedHasTheRecordOfEachBrandWithTheSettingsOfItsDataHolder(t *testing
 func TestTheValuesCanAddParticipants(t *testing.T) {
 	s := seed(t, renderLint(t))
 
-	require.Len(t, s.DataRecipients, 1)
-	assert.Equal(t, "00000000-0000-4000-8000-0000000000a1", s.DataRecipients[0].LegalEntityID)
+	require.Len(t, s.DataRecipients, 2)
+	assert.Equal(
+		t,
+		"2f99074e-10b2-4f8c-9a7b-e813478d225c",
+		s.DataRecipients[0].LegalEntityID,
+		"the preset brand sorrel",
+	)
+	assert.Equal(t, "00000000-0000-4000-8000-0000000000a1", s.DataRecipients[1].LegalEntityID)
 }
 
 // Verifies: LAB-0020
@@ -319,7 +325,7 @@ func TestCertManagerIssuesEachPublicCertificateOnly(t *testing.T) {
 		"redgum-bank-public-tls":  {"redgum.lab.test", "redgum-bank"},
 		"harbour-bank-public-tls": {"harbour.lab.test", "harbour-bank"},
 		"kestrel-bank-public-tls": {"kestrel.lab.test", "kestrel-bank"},
-		"sorrel-public-tls":       {"sorrel.lab.test", "sorrel"},
+		"sorrel-public-tls":       {"sorrel.lab.test", "cdr.sorrel.lab.test", "sorrel"},
 	}
 
 	got := map[string][]string{}
@@ -389,7 +395,7 @@ func TestAJobAndADailyCronJobGetTheServerCertificateOfEachBrand(t *testing.T) {
 	assert.Equal(t, want, strs(container(t, job, "main"), "args"))
 	assert.Equal(t, want, strs(container(t, cron, "main"), "args"))
 	assert.Equal(t, "0 3 * * *", str(cron, "spec", "schedule"))
-	assert.Len(t, ofKind(objects, "CronJob"), 4)
+	assert.Len(t, ofKind(objects, "CronJob"), len(presetBrands)+1, "with the client certificate of sorrel")
 
 	args := strs(container(t, named(t, render(t), "Job", "test-cdr-lab-wattle-bank-cert-r1"), "main"), "args")
 	require.Len(t, args, 18)
@@ -471,6 +477,7 @@ func TestTheRoutesCoverEachTLSListenerAndTheCRLPath(t *testing.T) {
 		"kestrel.lab.test":       "kestrel-bank:8081",
 		"mtls.kestrel.lab.test":  "kestrel-bank:8083",
 		"sorrel.lab.test":        "sorrel:8085",
+		"cdr.sorrel.lab.test":    "sorrel:8081",
 	}, routes)
 
 	crl := ofKind(objects, "HTTPRoute")
@@ -569,6 +576,8 @@ func TestEachJobCanChangeOnlyItsOwnSecrets(t *testing.T) {
 	for _, brand := range presetBrands {
 		want["test-cdr-lab-"+brand+"-cert"] = []string{brand + "-secure-tls"}
 	}
+
+	want["test-cdr-lab-sorrel-cert"] = []string{"sorrel-client-tls"}
 
 	roles := ofKind(objects, "Role")
 	require.Len(t, roles, len(want))

@@ -1,0 +1,85 @@
+package root
+
+import (
+	"context"
+	"crypto/x509"
+	"fmt"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
+	"github.com/lukemundy/cdr-lab/pkg/cds"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registerclient"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/signingkeystore"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
+)
+
+// The web app serves the callback of the authorisation flows.
+const callbackPath = "/connect/callback"
+
+type participant struct {
+	cdr           *cdrclient.Client
+	participation *app.Participation
+}
+
+func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (participant, error) {
+	keys := signingkeystore.New(pool)
+	if err := keys.EnsureSigningKey(ctx); err != nil {
+		return participant{}, fmt.Errorf("create the signing key: %w", err)
+	}
+
+	signingKeys, err := keys.SigningKeys(ctx)
+	if err != nil {
+		return participant{}, fmt.Errorf("read the signing keys: %w", err)
+	}
+
+	bundle, err := cds.LoadCABundle(cfg.participant.cdrCABundle)
+	if err != nil {
+		return participant{}, err
+	}
+
+	cdrCAs := x509.NewCertPool()
+	for _, cert := range bundle {
+		cdrCAs.AddCert(cert)
+	}
+
+	clientCert, err := cfg.participant.clientCert.watch(ctx, "client")
+	if err != nil {
+		return participant{}, err
+	}
+
+	cdr, err := cdrclient.New(cdrclient.Config{
+		SoftwareProductID:     cfg.participant.softwareProductID,
+		DataRecipientBrandID:  cfg.brandID,
+		RegisterPublicBaseURI: cfg.participant.registerPublicBaseURI,
+		RegisterSecureBaseURI: cfg.participant.registerSecureBaseURI,
+		SigningKeys:           signingKeys,
+		ClientCertificate:     clientCert,
+		CDRCAs:                cdrCAs,
+	})
+	if err != nil {
+		return participant{}, err
+	}
+
+	return participant{
+		cdr: cdr,
+		participation: app.NewParticipation(
+			registerclient.Client{CDR: cdr}, cfg.brandID, cfg.participant.registerCacheInterval,
+		),
+	}, nil
+}
+
+func (p participant) ports(cfg config) participantPorts {
+	return participantPorts{
+		JWKS:        func() any { return p.cdr.JWKS() },
+		RedirectURI: cfg.webAppBaseURI + callbackPath,
+		Ready:       p.participation.Ready,
+	}
+}
+
+// participantPorts are the parts of the participant that the listeners serve.
+type participantPorts struct {
+	JWKS        func() any
+	RedirectURI string
+	Ready       func(context.Context) error
+}

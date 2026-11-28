@@ -130,6 +130,15 @@
     },
     {
       "kind": "client",
+      "legal-entity-id": "2f99074e-10b2-4f8c-9a7b-e813478d225c",
+      "software-product-id": "721450c3-5659-4316-aa02-934606b0f20c",
+      "cn": "Sorrel Web",
+      "o": "Sorrel",
+      "cert": ".lab/pki/sorrel/client.crt",
+      "key": ".lab/pki/sorrel/client.key"
+    },
+    {
+      "kind": "client",
       "legal-entity-id": "bd653a0f-cf64-40ae-b914-aa479f5fb725",
       "software-product-id": "33bfd771-cac1-44c2-8940-a82f529b6170",
       "cn": "Token Test Active",

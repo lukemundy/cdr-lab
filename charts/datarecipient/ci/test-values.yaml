@@ -17,5 +17,13 @@ database:
   name: sorrel
   ownerSecret: sorrel-owner
   serviceSecret: sorrel-service
+softwareProduct:
+  id: 721450c3-5659-4316-aa02-934606b0f20c
+register:
+  publicBaseURI: https://register.test:8081
+  secureBaseURI: https://register.test:8083
+  cacheInterval: 6h
 pki:
   publicTLSSecret: sorrel-public-tls
+  clientTLSSecret: sorrel-client-tls
+  caBundleSecret: cdr-ca-bundle

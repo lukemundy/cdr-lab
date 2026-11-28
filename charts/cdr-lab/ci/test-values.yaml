@@ -28,6 +28,8 @@ brands:
     mail:
       smtpAddress: mail.test:25
       from: no-reply@wattlebank.test
+dataRecipients:
+  registerCacheInterval: 1m
 recipientBrands:
   sorrel:
     database:

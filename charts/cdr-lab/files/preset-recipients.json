@@ -1,0 +1,46 @@
+{
+  "dataRecipients": [
+    {
+      "legalEntityId": "2f99074e-10b2-4f8c-9a7b-e813478d225c",
+      "legalEntityName": "Sorrel Pty Ltd",
+      "accreditationNumber": "ADR-SRL-0001",
+      "accreditationLevel": "UNRESTRICTED",
+      "logoUri": "https://localhost:8585/brand/logo.svg",
+      "status": "ACTIVE",
+      "dataRecipientBrands": [
+        {
+          "dataRecipientBrandId": "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6",
+          "brandName": "Sorrel",
+          "logoUri": "https://localhost:8585/brand/logo.svg",
+          "status": "ACTIVE",
+          "softwareProducts": [
+            {
+              "softwareProductId": "721450c3-5659-4316-aa02-934606b0f20c",
+              "softwareProductName": "Sorrel Web",
+              "softwareProductDescription": "Sorrel Web, the web app of the Sorrel data recipient",
+              "logoUri": "https://localhost:8585/brand/logo.svg",
+              "status": "ACTIVE",
+              "clientUri": "https://localhost:8585",
+              "redirectUris": [
+                "https://localhost:8585/connect/callback"
+              ],
+              "tosUri": "https://localhost:8585/cdr-policy",
+              "policyUri": "https://localhost:8585/cdr-policy",
+              "jwksUri": "https://sorrel:8081/jwks",
+              "sectorIdentifierUri": "https://sorrel:8081/sector-identifier.json",
+              "revocationUri": "https://sorrel:8081/arrangements/revoke",
+              "recipientBaseUri": "https://sorrel:8081",
+              "scopes": [
+                "openid",
+                "profile",
+                "bank:accounts.basic:read",
+                "bank:transactions:read",
+                "cdr:registration"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

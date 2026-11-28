@@ -86,8 +86,21 @@ controllers:
           WEB_APP_TLS_KEY_FILE: /tls/public/tls.key
           SMTP_ADDRESS: {{ include "datarecipient.required" (list "mail.smtpAddress" $v.mail.smtpAddress "the host:port of the SMTP server") | quote }}
           MAIL_FROM: {{ include "datarecipient.required" (list "mail.from" $v.mail.from "the sender address of the email") | quote }}
+          SOFTWARE_PRODUCT_ID: {{ include "datarecipient.required" (list "softwareProduct.id" $v.softwareProduct.id "the software product ID of the brand on the Register") | quote }}
+          REGISTER_PUBLIC_BASE_URI: {{ include "datarecipient.required" (list "register.publicBaseURI" $v.register.publicBaseURI "the public base URI of the Register") }}
+          REGISTER_SECURE_BASE_URI: {{ include "datarecipient.required" (list "register.secureBaseURI" $v.register.secureBaseURI "the secure base URI of the Register") }}
+          REGISTER_CACHE_INTERVAL: {{ include "datarecipient.required" (list "register.cacheInterval" $v.register.cacheInterval "the interval of the copy of the Register") | quote }}
+          CLIENT_TLS_CERT_FILE: /tls/client/tls.crt
+          CLIENT_TLS_KEY_FILE: /tls/client/tls.key
+          CDR_CA_BUNDLE_FILE: /pki/ca-bundle/ca.crt
+          PUBLIC_TLS_CERT_FILE: /tls/public/tls.crt
+          PUBLIC_TLS_KEY_FILE: /tls/public/tls.key
+          {{- if $v.pki.publicRootSecret }}
+          SSL_CERT_FILE: /pki/public-root/ca.crt
+          {{- end }}
         ports:
           - {name: internal, containerPort: 8080}
+          - {name: public, containerPort: 8081}
           - {name: web-app, containerPort: 8085}
         probes:
           liveness:
@@ -111,6 +124,7 @@ service:
     forceRename: {{ `{{ include "bjw-s.common.lib.chart.names.fullname" . }}` | quote }}
     ports:
       internal: {port: 8080}
+      public: {port: 8081}
       web-app: {port: 8085}
 
 persistence:
@@ -122,6 +136,32 @@ persistence:
         main:
           - path: /tls/public
             readOnly: true
+  client-tls:
+    type: secret
+    name: {{ include "datarecipient.required" (list "pki.clientTLSSecret" $v.pki.clientTLSSecret "the TLS Secret of the client certificate from the Register") }}
+    advancedMounts:
+      main:
+        main:
+          - path: /tls/client
+            readOnly: true
+  ca-bundle:
+    type: secret
+    name: {{ include "datarecipient.required" (list "pki.caBundleSecret" $v.pki.caBundleSecret "the Secret of the CDR CA bundle") }}
+    advancedMounts:
+      main:
+        main:
+          - path: /pki/ca-bundle
+            readOnly: true
+  {{- with $v.pki.publicRootSecret }}
+  public-root:
+    type: secret
+    name: {{ . }}
+    advancedMounts:
+      main:
+        main:
+          - path: /pki/public-root
+            readOnly: true
+  {{- end }}
   {{- if $v.brand.configMap }}
   # A directory mount, not subPath, so that the data recipient gets the files of the ConfigMap as one directory.
   brand:

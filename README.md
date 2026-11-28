@@ -130,6 +130,7 @@ All ports bind to `127.0.0.1`. The operator interfaces need the bearer token `la
 | 8380–8385 | `harbour-bank` | As 8180–8185 (`--all-banks`) |
 | 8480–8485 | `kestrel-bank` | As 8180–8185 (`--all-banks`) |
 | 8580 | `sorrel` | Internal (HTTP): health |
+| 8581 | `sorrel` | Public listener (TLS): JWKS and sector identifier document |
 | 8585 | `sorrel` | Web app (TLS) |
 | 8025 | `mail` | Mail sink |
 | 8443 | `openid` | OpenID conformance suite (profile `openid`) |

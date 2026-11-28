@@ -18,20 +18,30 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/websession"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/argon2id"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/memberstore"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/publicapi"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/smtpmail"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/webapp"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-func newListeners(ctx context.Context, pool *pgxpool.Pool, cfg config, cases useCases) ([]httpserver.Listener, error) {
-	cert, err := cfg.webAppCert.watch(ctx, "web app")
+func newListeners(
+	ctx context.Context, pool *pgxpool.Pool, cfg config, cases useCases, p participantPorts,
+) ([]httpserver.Listener, error) {
+	webAppCert, err := cfg.webAppCert.watch(ctx, "web app")
 	if err != nil {
 		return nil, err
 	}
 
-	return listeners(pool, cfg, cert, webapp.UI(), cases)
+	publicCert, err := cfg.participant.publicCert.watch(ctx, "public")
+	if err != nil {
+		return nil, err
+	}
+
+	return listeners(pool, cfg, listenerCertificates{webApp: webAppCert, public: publicCert}, webapp.UI(), cases, p)
 }
+
+type listenerCertificates struct{ webApp, public *cds.ServerCertificate }
 
 // useCases share one store of members, one mailer and one store of sessions.
 type useCases struct {
@@ -82,12 +92,22 @@ func newUseCases(pool *pgxpool.Pool, cfg config) (useCases, error) {
 	}, nil
 }
 
-// listeners has the internal listener, which serves only the health probes, and the web app listener.
+// listeners has the internal listener, which serves only the health probes, the web app listener and the public
+// listener.
 func listeners(
-	pool *pgxpool.Pool, cfg config, cert *cds.ServerCertificate, ui fs.FS, cases useCases,
+	pool *pgxpool.Pool, cfg config, certs listenerCertificates, ui fs.FS, cases useCases, p participantPorts,
 ) ([]httpserver.Listener, error) {
 	internal := http.NewServeMux()
-	httpserver.RegisterProbes(internal, pool.Ping)
+	httpserver.RegisterProbes(internal, func(ctx context.Context) error {
+		if err := pool.Ping(ctx); err != nil {
+			return err
+		}
+
+		return p.Ready(ctx)
+	})
+
+	public := http.NewServeMux()
+	publicapi.Register(public, publicapi.Ports{JWKS: p.JWKS, RedirectURI: p.RedirectURI})
 
 	web := http.NewServeMux()
 	if err := webapp.Register(web, ui, cfg.webAppHosts, webapp.Ports{
@@ -107,6 +127,8 @@ func listeners(
 	return []httpserver.Listener{
 		{Port: internalPort, Handler: telemetry.NewHTTPHandler(internal)},
 		// The web app has the TLS rules of a public listener, with a certificate from the public CA.
-		{Port: webAppPort, Handler: telemetry.NewHTTPHandler(web), TLSConfig: cds.TLSConfig(cert)},
+		{Port: webAppPort, Handler: telemetry.NewHTTPHandler(web), TLSConfig: cds.TLSConfig(certs.webApp)},
+		// The public listener requests no client certificate.
+		{Port: publicPort, Handler: telemetry.NewHTTPHandler(public), TLSConfig: cds.TLSConfig(certs.public)},
 	}, nil
 }

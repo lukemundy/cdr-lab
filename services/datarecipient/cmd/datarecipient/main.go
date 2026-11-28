@@ -2,7 +2,7 @@
 //
 // Usage:
 //
-//	datarecipient [serve]   serve the web app, and the health probes on the internal listener
+//	datarecipient [serve]   serve the web app, the public listener and the health probes on the internal listener
 //	datarecipient migrate   apply the database migrations, then stop
 //
 // Each subcommand reads the database connection from the libpq variables (PG*), and the telemetry settings from the
@@ -16,8 +16,19 @@
 // serve also needs these settings:
 //
 //	DATA_RECIPIENT_BRAND_ID                       the dataRecipientBrandId, which names the session cookie
+//	WEB_APP_BASE_URI                              the base URI that browsers use for the web app
 //	WEB_APP_ALLOWED_HOSTS                         the Host header values of the web app
 //	WEB_APP_TLS_CERT_FILE, WEB_APP_TLS_KEY_FILE   the certificate and key of the web app, from the public CA
+//	SMTP_ADDRESS, MAIL_FROM                       the SMTP server and the sender address of the emails
+//	SOFTWARE_PRODUCT_ID                           the software product of the instance on the Register
+//	REGISTER_PUBLIC_BASE_URI                      the base URI of the public APIs of the Register
+//	REGISTER_SECURE_BASE_URI                      the base URI of the secure APIs of the Register
+//	REGISTER_CACHE_INTERVAL                       the interval of the copy of the banks and the accreditation number
+//	CLIENT_TLS_CERT_FILE, CLIENT_TLS_KEY_FILE     the client certificate and key that the Register issued
+//	CDR_CA_BUNDLE_FILE                            the CA bundle of the CDR CA
+//	PUBLIC_TLS_CERT_FILE, PUBLIC_TLS_KEY_FILE     the certificate and key of the public listener, from the public CA
+//
+// SSL_CERT_FILE is optional. It gives the public CAs that the data recipient trusts, instead of the system roots.
 package main
 
 import (
