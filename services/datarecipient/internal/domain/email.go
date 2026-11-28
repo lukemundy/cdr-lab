@@ -5,6 +5,7 @@ const (
 	VerificationPath = "/verify-email"
 	SignInPath       = "/sign-in"
 	ResetPath        = "/reset-password"
+	NewPasswordPath  = "/new-password"
 )
 
 type Link struct {
@@ -63,6 +64,33 @@ func (c EmailContext) MemberEmail() Email {
 		},
 		Button: Link{Text: "Sign in", URL: baseURI + SignInPath},
 		Links:  []Link{{Text: "Reset your password", URL: baseURI + ResetPath}},
+	}
+}
+
+// ResetEmail has the reset link, with the token in the fragment.
+func (c EmailContext) ResetEmail(token Token) Email {
+	return Email{
+		Subject: "Reset your password for " + c.BrandName,
+		Heading: "Reset your password",
+		Paragraphs: []string{
+			"Someone asked to reset the password of your " + c.BrandName + " membership. " +
+				"To choose a new password, open the link.",
+			"The link is valid for 30 minutes, and it works one time.",
+			"If you did not ask for this, you can ignore this email. Your password does not change.",
+		},
+		Button: Link{Text: "Choose a new password", URL: c.BaseURI + NewPasswordPath + "#token=" + token.Value},
+	}
+}
+
+func (c EmailContext) PasswordChangedEmail() Email {
+	return Email{
+		Subject: "Your " + c.BrandName + " password changed",
+		Heading: "Your password changed",
+		Paragraphs: []string{
+			"The password of your " + c.BrandName + " membership changed. We signed you out on each device.",
+			"If you did not change it, reset your password now.",
+		},
+		Button: Link{Text: "Reset your password", URL: c.BaseURI + ResetPath},
 	}
 }
 

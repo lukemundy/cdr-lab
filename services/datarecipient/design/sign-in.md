@@ -21,26 +21,16 @@ This area gives the sign-in, the sign-out and the session of a member, and the p
 
 ## Session
 
-- <a id="dr-0420"></a>**DR-0420** The data recipient keeps each session on the server. The session cookie has only the session ID. ([RFC 10017, section 7.1][rfc10017-cookie-session]; [Judgement: one session cookie for a consumer UI with a sign-in (ADR 0014)][adr-0014])
-- <a id="dr-0421"></a>**DR-0421** The session ID is a random value from a cryptographic random source, with at least 128 bits of entropy. ([OWASP ASVS 5.0, 7.2.3][asvs-v7])
-- <a id="dr-0422"></a>**DR-0422** Each sign-in starts a new session with a new session ID. When the request has a session cookie, the session of that cookie ends. A sign-in that fails keeps that session. ([OWASP ASVS 5.0, 7.2.4][asvs-v7]; [OWASP Session Management Cheat Sheet][owasp-session])
+- <a id="dr-0422"></a>**DR-0422** Each sign-in starts a new session. ([OWASP ASVS 5.0, 7.2.4][asvs-v7]; [a new session ID that ends the session of the request](../../../pkg/platform/websession/DESIGN.md#sess-0003))
 - <a id="dr-0423"></a>**DR-0423** A session ends 24 hours after its start. It has no inactivity timeout. ([OWASP ASVS 5.0, 7.1.1 and 7.1.2][asvs-v7]; [WCAG 2.2, SC 2.2.1][wcag-2-2-1]; [Judgement: a session of 24 hours with no inactivity timeout](#dr-0452))
-- <a id="dr-0424"></a>**DR-0424** A member can have more than one session at the same time, with no limit. ([Judgement: a session of 24 hours with no inactivity timeout](#dr-0452))
 - <a id="dr-0425"></a>**DR-0425** The data recipient keeps the sessions in the memory of the process, and at most 10,000 sessions that did not end. A restart ends each session. ([Judgement: sessions in the memory of the process](#dr-0453))
-- <a id="dr-0426"></a>**DR-0426** When the data recipient has 10,000 sessions that did not end, it refuses a sign-in with 503. ([Judgement: sessions in the memory of the process](#dr-0453))
-- <a id="dr-0428"></a>**DR-0428** When the data recipient has 10,000 sessions that did not end, the place of the valid session of a sign-in request is free for that request only. ([the free place of a session store](../../../pkg/platform/websession/DESIGN.md#sess-0006); [Judgement: sessions in the memory of the process](#dr-0453))
-- <a id="dr-0427"></a>**DR-0427** After a session ends, its session ID gives no access. ([OWASP ASVS 5.0, 7.4.1][asvs-v7])
+- <a id="dr-0426"></a>**DR-0426** When the data recipient has 10,000 sessions that did not end and has no [free place for the request](../../../pkg/platform/websession/DESIGN.md#sess-0006), it refuses a sign-in with 503. ([Judgement: sessions in the memory of the process](#dr-0453))
 
 ## Session cookie
 
 - <a id="dr-0430"></a>**DR-0430** The name of the session cookie is `__Host-member-session-<DATA_RECIPIENT_BRAND_ID>`, with the brand ID of the instance. ([RFC 6265bis, section 4.1.3.2][rfc6265bis-host]; [Judgement: a cookie name with the brand ID](#dr-0454))
-- <a id="dr-0431"></a>**DR-0431** The session cookie has these attributes. ([RFC 6265bis, section 4.1.3.2][rfc6265bis-host]; [OWASP Session Management Cheat Sheet][owasp-session]; [Judgement: `SameSite=Lax` for the return from a data holder](#dr-0455))
-  - `Secure`
-  - `HttpOnly`
-  - `SameSite=Lax`
-  - `Path=/`
-- <a id="dr-0432"></a>**DR-0432** The session cookie has no `Domain`, no `Max-Age` and no `Expires`. ([RFC 6265bis, section 4.1.3.2][rfc6265bis-host])
-- <a id="dr-0433"></a>**DR-0433** The response to a sign-out expires the session cookie with `Max-Age=0`. It has no `Clear-Site-Data` header. ([OWASP ASVS 5.0, 7.4.1][asvs-v7]; [no `Clear-Site-Data` at a sign-out of the data holder](../../dataholder/design/online-bank-site-sign-in.md#dh-2050))
+- <a id="dr-0431"></a>**DR-0431** The session cookie has `SameSite=Lax`. ([the attributes of a session cookie](../../../pkg/platform/websession/DESIGN.md#sess-0009); [Judgement: `SameSite=Lax` for the return from a data holder](#dr-0455))
+- <a id="dr-0433"></a>**DR-0433** The response to a sign-out expires the session cookie. It has no `Clear-Site-Data` header. ([the expiry of the session cookie](../../../pkg/platform/websession/DESIGN.md#sess-0011); [no `Clear-Site-Data` at a sign-out of the data holder](../../dataholder/design/online-bank-site-sign-in.md#dh-2050))
 
 ## Password reset
 
@@ -98,7 +88,6 @@ This area gives the sign-in, the sign-out and the session of a member, and the p
 - Basis: Step 3.2. ASVS Level 3 requires that the time of a response does not show which accounts exist ([OWASP ASVS 5.0, 6.3.8][asvs-v6]). The data recipient sends an email in the request.
 - Reason: A reset request for an address with a member sends an email, and a request for a different address sends none, so the times are different. A sign-up sends one of two emails, so its times are almost the same. The lab accepts the difference.
 
-[adr-0014]: ../../../docs/adr/0014-web-uis-as-embedded-react-single-page-applications.md
 [asvs-v6]: https://github.com/OWASP/ASVS/blob/v5.0.0_release/5.0/en/0x15-V6-Authentication.md
 [asvs-v7]: https://github.com/OWASP/ASVS/blob/v5.0.0_release/5.0/en/0x16-V7-Session-Management.md
 [asvs-v8]: https://github.com/OWASP/ASVS/blob/v5.0.0_release/5.0/en/0x17-V8-Authorization.md
@@ -107,8 +96,6 @@ This area gives the sign-in, the sign-out and the session of a member, and the p
 [owasp-authentication]: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
 [owasp-csrf]: https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
 [owasp-forgot-password]: https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
-[owasp-session]: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
-[rfc10017-cookie-session]: https://www.rfc-editor.org/rfc/rfc10017#section-7.1
 [rfc6265-ports]: https://www.rfc-editor.org/rfc/rfc6265#section-8.5
 [rfc6265bis-host]: https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis#section-4.1.3.2
 [rfc6265bis-samesite]: https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis#section-5.6.7.1

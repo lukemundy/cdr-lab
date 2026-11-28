@@ -8,8 +8,10 @@ image:
   # Optional. With a digest, the image cannot change under the tag.
   digest: ""
 
-# Exactly one of preset and configMap.
 brand:
+  # The dataRecipientBrandId of the brand on the Register. It names the session cookie of the web app.
+  id: ""
+  # Exactly one of preset and configMap.
   # The name of a preset brand of the data recipient, for example sorrel.
   preset: ""
   # The name of an existing ConfigMap with the files of a brand directory, for example from

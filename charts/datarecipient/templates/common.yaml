@@ -43,6 +43,7 @@ capabilities:
 {{- if $v.brand.configMap -}}
   {{- $brand = dict "DATA_RECIPIENT_BRAND_DIR" "/brand" -}}
 {{- end -}}
+{{- $_ := set $brand "DATA_RECIPIENT_BRAND_ID" (include "datarecipient.required" (list "brand.id" $v.brand.id "the dataRecipientBrandId of the brand on the Register")) -}}
 {{- $_ := include "datarecipient.required" (list "webApp.allowedHosts" $v.webApp.allowedHosts "the Host header values of the web app") -}}
 {{- $owner := include "datarecipient.required" (list "database.ownerSecret" $v.database.ownerSecret "the Secret of the owner user") -}}
 {{- $service := include "datarecipient.required" (list "database.serviceSecret" $v.database.serviceSecret "the Secret of the service user") -}}

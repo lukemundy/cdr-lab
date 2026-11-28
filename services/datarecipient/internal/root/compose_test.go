@@ -39,6 +39,7 @@ func TestTheLabRunsTheDefaultPresetBrandWithNoProfile(t *testing.T) {
 
 	assert.Empty(t, service.Profiles)
 	assert.Equal(t, "sorrel", service.Environment["DATA_RECIPIENT_BRAND"])
+	assert.Equal(t, testBrandID, service.Environment["DATA_RECIPIENT_BRAND_ID"])
 	assert.Equal(t, "sorrel", service.Environment["PGDATABASE"])
 }
 

@@ -25,6 +25,7 @@ func TestTheDataRecipientRunsItsPresetBrandWithItsDatabaseAndMail(t *testing.T) 
 	vars := recipientMain(t, render(t), "sorrel")
 
 	assert.Equal(t, "sorrel", vars["DATA_RECIPIENT_BRAND"])
+	assert.Equal(t, "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6", vars["DATA_RECIPIENT_BRAND_ID"])
 	assert.Equal(t, "sorrel", vars["PGDATABASE"])
 	assert.Equal(t, "sorrel-service:username", vars["PGUSER"])
 	assert.Equal(t, "mail.test:25", vars["SMTP_ADDRESS"])

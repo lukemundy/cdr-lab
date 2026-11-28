@@ -17,6 +17,7 @@ The chart does not render when a required value is missing, and the error names 
 | Value | Required | Data recipient setting |
 |---|---|---|
 | `image.tag` | no | The commit of the image `image.repository` (default `ghcr.io/lukemundy/cdr-lab/datarecipient`). The default is the `appVersion` of the chart. `image.digest` is optional. |
+| `brand.id` | yes | `DATA_RECIPIENT_BRAND_ID`: the `dataRecipientBrandId` of the brand on the Register, which names the session cookie |
 | `brand.preset` or `brand.configMap` | exactly one | `DATA_RECIPIENT_BRAND`, or `DATA_RECIPIENT_BRAND_DIR` with the ConfigMap at `/brand` |
 | `webApp.baseURI` | yes | `WEB_APP_BASE_URI`: the base URI that browsers use. The links in the emails start with it. |
 | `webApp.allowedHosts` | yes | `WEB_APP_ALLOWED_HOSTS`: the `Host` allowlist of the web app |
@@ -28,6 +29,7 @@ For example, for the preset brand `sorrel`:
 
 ```yaml
 brand:
+  id: dbf04ed4-2e24-4899-80ba-b63a9b09e1c6
   preset: sorrel
 webApp:
   baseURI: https://sorrel.lab.example

@@ -33,10 +33,10 @@ func testListeners(t *testing.T) (internal, web httpserver.Listener) {
 	pool := databasetest.New(t)
 	require.NoError(t, migrate(t.Context(), pool))
 
-	signUps, err := newSignUps(pool, cfg)
+	cases, err := newUseCases(pool, cfg)
 	require.NoError(t, err)
 
-	got, err := listeners(pool, cfg, cert, ui, signUps)
+	got, err := listeners(pool, cfg, cert, ui, cases)
 	require.NoError(t, err)
 	require.Len(t, got, 2)
 

@@ -15,7 +15,7 @@ const brandConfigMap = "brand.configMap=sorrel-brand"
 // Verifies: DR-0616
 func TestEachRequiredValueFailsTheRenderWithItsName(t *testing.T) {
 	for _, value := range []string{
-		"image.tag", "webApp.baseURI", "webApp.allowedHosts", "mail.smtpAddress", "mail.from",
+		"image.tag", "brand.id", "webApp.baseURI", "webApp.allowedHosts", "mail.smtpAddress", "mail.from",
 		"database.host", "database.name", "database.ownerSecret", "database.serviceSecret", "pki.publicTLSSecret",
 	} {
 		_, err := charttest.Render(t, value+"=null")
@@ -45,6 +45,7 @@ func TestAPresetBrandNeedsNoFiles(t *testing.T) {
 	main := charttest.Main(t, objects)
 
 	assert.Equal(t, "sorrel", main.Vars()["DATA_RECIPIENT_BRAND"])
+	assert.Equal(t, "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6", main.Vars()["DATA_RECIPIENT_BRAND_ID"])
 	assert.NotContains(t, main.Vars(), "DATA_RECIPIENT_BRAND_DIR")
 
 	for _, v := range charttest.Pod(t, objects).Volumes {

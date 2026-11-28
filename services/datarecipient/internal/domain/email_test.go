@@ -35,9 +35,33 @@ func TestTheEmailForAnAddressWithAMemberLinksToTheSignInAndTheResetRequest(t *te
 		email.Links)
 }
 
+// Verifies: DR-0444, DR-0512
+func TestTheResetEmailHasTheLinkAndItsTimeAndSaysThatThePasswordDoesNotChangeWhenTheMemberIgnoresIt(t *testing.T) {
+	email := sorrel.ResetEmail(token)
+
+	assert.Equal(t, "https://localhost:8585/new-password#token="+token.Value, email.Button.URL)
+	assert.Contains(t, strings.Join(email.Paragraphs, " "), "valid for 30 minutes")
+	assert.Contains(t, strings.Join(email.Paragraphs, " "), "Your password does not change.")
+}
+
+// Verifies: DR-0513
+func TestTheEmailForAChangedPasswordSaysToResetThePasswordWhenTheMemberDidNotChangeIt(t *testing.T) {
+	email := sorrel.PasswordChangedEmail()
+
+	assert.Contains(t, strings.Join(email.Paragraphs, " "), "The password of your Sorrel membership changed.")
+	assert.Contains(t, strings.Join(email.Paragraphs, " "), "If you did not change it, reset your password now.")
+	assert.Equal(
+		t,
+		domain.Link{Text: "Reset your password", URL: "https://localhost:8585/reset-password"},
+		email.Button,
+	)
+}
+
 // Verifies: DR-0508, DR-0509
 func TestEachLinkStartsWithTheBaseURIAndNoSubjectHasALinkOrAToken(t *testing.T) {
-	for _, email := range []domain.Email{sorrel.VerificationEmail(token), sorrel.MemberEmail()} {
+	for _, email := range []domain.Email{
+		sorrel.VerificationEmail(token), sorrel.MemberEmail(), sorrel.ResetEmail(token), sorrel.PasswordChangedEmail(),
+	} {
 		for _, link := range append([]domain.Link{email.Button}, email.Links...) {
 			assert.True(t, strings.HasPrefix(link.URL, baseURI+"/"), link.URL)
 		}

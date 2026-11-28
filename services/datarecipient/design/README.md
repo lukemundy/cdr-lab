@@ -61,6 +61,7 @@ flowchart LR
 | `pkg/platform/lifecycle` | None. |
 | `pkg/platform/problem` | [Problem details library](../../../pkg/platform/problem/DESIGN.md) |
 | `pkg/platform/telemetry` | [Telemetry library](../../../pkg/platform/telemetry/DESIGN.md) |
+| `pkg/platform/websession` | [Web session library](../../../pkg/platform/websession/DESIGN.md) |
 
 ## Goals
 
@@ -90,4 +91,9 @@ flowchart LR
 
 ## Withdrawn
 
-None.
+- <a id="dr-0420"></a>**DR-0420** Moved to [the sessions on the server](../../../pkg/platform/websession/DESIGN.md#sess-0001).
+- <a id="dr-0421"></a>**DR-0421** Moved to [the entropy of a session ID](../../../pkg/platform/websession/DESIGN.md#sess-0002).
+- <a id="dr-0424"></a>**DR-0424** Moved to [more than one session for a subject](../../../pkg/platform/websession/DESIGN.md#sess-0004).
+- <a id="dr-0427"></a>**DR-0427** Moved to [no access after the end of a session](../../../pkg/platform/websession/DESIGN.md#sess-0007).
+- <a id="dr-0428"></a>**DR-0428** Moved to [the free place of the request](../../../pkg/platform/websession/DESIGN.md#sess-0006).
+- <a id="dr-0432"></a>**DR-0432** Moved to [no `Domain`, no `Max-Age` and no `Expires`](../../../pkg/platform/websession/DESIGN.md#sess-0010).

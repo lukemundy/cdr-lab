@@ -4,12 +4,12 @@ import { PasswordField } from "@cdr-lab/ui/form-field";
 import { Link as TextLink } from "@cdr-lab/ui/link";
 import { textOf } from "@cdr-lab/web-platform/form-values";
 import { ProblemError, refusalOf } from "@cdr-lab/web-platform/problem";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
 
 import { AccessLayout } from "./access";
 import { verifySignUp } from "./api/client";
 import { useBrand, usePageTitle } from "./brand";
+import { useLinkToken } from "./link-token";
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
@@ -23,22 +23,15 @@ declare module "@tanstack/react-router" {
 export function VerifyEmailPage() {
   usePageTitle("Set your password");
   const { name } = useBrand();
-  const hash = useLocation({ select: (location) => location.hash });
-  const [token] = useState(() => new URLSearchParams(hash).get("token") ?? "");
-  const [broken, setBroken] = useState(token === "");
+  const { token, broken, setBroken } = useLinkToken("/verify-email");
   const navigate = useNavigate();
-
-  // The address bar and the history then have no token.
-  useEffect(() => {
-    if (hash !== "") void navigate({ to: "/verify-email", hash: "", replace: true });
-  }, [hash, navigate]);
 
   async function submit(data: FormData): Promise<FormRefusal | undefined> {
     try {
       await verifySignUp(token, textOf(data, "password"));
     } catch (error) {
       if (error instanceof ProblemError && error.status === 410) {
-        setBroken(true);
+        setBroken();
         return undefined;
       }
       return refusalOf(error);

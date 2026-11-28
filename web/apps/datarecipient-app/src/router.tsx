@@ -6,9 +6,13 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 
+import { HomePage } from "./HomePage";
 import { LandingPage } from "./LandingPage";
+import { NewPasswordPage } from "./NewPasswordPage";
 import { NotFoundPage } from "./NotFoundPage";
 import { CdrPolicyPage, PrivacyPolicyPage } from "./policies";
+import { ResetPasswordPage } from "./ResetPasswordPage";
+import { SignedIn } from "./session";
 import { Shell } from "./shell";
 import { SignInPage } from "./SignInPage";
 import { CheckEmailPage, SignUpPage } from "./SignUpPage";
@@ -66,6 +70,28 @@ const signInRoute = createRoute({
   component: SignInPage,
 });
 
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/reset-password",
+  component: ResetPasswordPage,
+});
+
+const newPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/new-password",
+  component: NewPasswordPage,
+});
+
+const homeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/home",
+  component: () => (
+    <SignedIn>
+      <HomePage />
+    </SignedIn>
+  ),
+});
+
 const routeTree = rootRoute.addChildren([
   landingRoute,
   privacyPolicyRoute,
@@ -74,6 +100,9 @@ const routeTree = rootRoute.addChildren([
   checkEmailRoute,
   verifyEmailRoute,
   signInRoute,
+  resetPasswordRoute,
+  newPasswordRoute,
+  homeRoute,
 ]);
 
 export function createAppRouter(history?: RouterHistory) {

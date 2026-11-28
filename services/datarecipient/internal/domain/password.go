@@ -42,9 +42,14 @@ type PasswordContext struct {
 	Email     EmailAddress
 }
 
+// NormalisePassword gives the password in NFC, the form of each hash.
+func NormalisePassword(password string) string {
+	return norm.NFC.String(password)
+}
+
 // CheckPassword returns the password in NFC, or a ValidationError for the field password. The error says why.
 func CheckPassword(password string, context PasswordContext) (string, error) {
-	password = norm.NFC.String(password)
+	password = NormalisePassword(password)
 	length := utf8.RuneCountInString(password)
 
 	refuse := func(detail string) (string, error) { return "", fieldError("password", detail) }

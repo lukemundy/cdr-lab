@@ -431,6 +431,8 @@ services:
       PGPASSWORD: sorrel
       PGDATABASE: sorrel
       DATA_RECIPIENT_BRAND: sorrel
+      # The brand ID on the Register. It names the session cookie of the web app.
+      DATA_RECIPIENT_BRAND_ID: dbf04ed4-2e24-4899-80ba-b63a9b09e1c6
       # The links of each email open in a browser on the host.
       WEB_APP_BASE_URI: https://localhost:8585
       # The web app refuses other Host values, so that DNS rebinding cannot reach it.

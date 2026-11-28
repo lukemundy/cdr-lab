@@ -15,6 +15,7 @@
 //
 // serve also needs these settings:
 //
+//	DATA_RECIPIENT_BRAND_ID                       the dataRecipientBrandId, which names the session cookie
 //	WEB_APP_ALLOWED_HOSTS                         the Host header values of the web app
 //	WEB_APP_TLS_CERT_FILE, WEB_APP_TLS_KEY_FILE   the certificate and key of the web app, from the public CA
 package main

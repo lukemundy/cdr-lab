@@ -1,4 +1,4 @@
-package signupjobs_test
+package linkjobs_test
 
 import (
 	"context"
@@ -14,13 +14,15 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/database"
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
 	"github.com/lukemundy/cdr-lab/pkg/platform/jobs"
-	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/signupjobs"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/linkjobs"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/migrations"
 )
 
 type deletions struct {
 	done chan struct{}
 	err  error
+	// resets is the number of deletions of the password resets.
+	resets int
 }
 
 func (d *deletions) DeleteEndedSignUps(context.Context) (int64, error) {
@@ -29,17 +31,23 @@ func (d *deletions) DeleteEndedSignUps(context.Context) (int64, error) {
 	return 0, d.err
 }
 
-// Verifies: DR-0338
+func (d *deletions) DeleteEndedPasswordResets(context.Context) (int64, error) {
+	d.resets++
+
+	return 0, d.err
+}
+
+// Verifies: DR-0338, DR-0445
 func TestTheDeletionRunsAtTheStartAndThenAtEachInterval(t *testing.T) {
-	assert.LessOrEqual(t, signupjobs.Interval, 24*time.Hour)
+	assert.LessOrEqual(t, linkjobs.Interval, 24*time.Hour)
 
 	pool := databasetest.New(t)
 	require.NoError(t, database.Migrate(t.Context(), pool, migrations.FS))
 
 	signUps := &deletions{done: make(chan struct{}, 10)}
 	workers := river.NewWorkers()
-	river.AddWorker(workers, signupjobs.Worker{SignUps: signUps})
-	client, err := jobs.NewWorkerClient(pool, workers, signupjobs.PeriodicJob(time.Second))
+	river.AddWorker(workers, linkjobs.Worker{SignUps: signUps, Resets: signUps})
+	client, err := jobs.NewWorkerClient(pool, workers, linkjobs.PeriodicJob(time.Second))
 	require.NoError(t, err)
 	require.NoError(t, client.Start(t.Context()))
 	t.Cleanup(func() { _ = client.StopAndCancel(context.WithoutCancel(t.Context())) })
@@ -54,7 +62,7 @@ func TestTheDeletionRunsAtTheStartAndThenAtEachInterval(t *testing.T) {
 }
 
 func TestAFailedDeletionHasNoNewAttemptBecauseTheNextIntervalTriesAgain(t *testing.T) {
-	opts := signupjobs.Args{}.InsertOpts()
+	opts := linkjobs.Args{}.InsertOpts()
 
 	assert.Equal(t, 1, opts.MaxAttempts)
 	assert.True(t, opts.UniqueOpts.ByArgs)
@@ -64,9 +72,14 @@ func TestAFailedDeletionHasNoNewAttemptBecauseTheNextIntervalTriesAgain(t *testi
 func TestAFailedDeletionGivesRiverNoTextOfTheError(t *testing.T) {
 	signUps := &deletions{done: make(chan struct{}, 1), err: errors.New(`delete where email_key = 'name@example.test'`)}
 
-	err := signupjobs.Worker{SignUps: signUps}.Work(
-		t.Context(), &river.Job[signupjobs.Args]{JobRow: &rivertype.JobRow{Attempt: 1}},
+	err := linkjobs.Worker{SignUps: signUps, Resets: signUps}.Work(
+		t.Context(), &river.Job[linkjobs.Args]{JobRow: &rivertype.JobRow{Attempt: 1}},
 	)
 
-	require.EqualError(t, err, "the ended sign-ups were not deleted")
+	require.EqualError(
+		t,
+		err,
+		"the ended sign_up links were not deleted\nthe ended password_reset links were not deleted",
+	)
+	assert.Equal(t, 1, signUps.resets, "a failed deletion of the sign-ups does not stop the deletion of the resets")
 }

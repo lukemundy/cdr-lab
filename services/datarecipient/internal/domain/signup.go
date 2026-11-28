@@ -46,6 +46,8 @@ func NewPendingSignUp(email EmailAddress, token Token, now time.Time) PendingSig
 }
 
 type Member struct {
+	// ID is zero before the store adds the member.
+	ID    int64
 	Email EmailAddress
 	// PasswordHash is a PHC string that includes the parameters of the hash.
 	PasswordHash string

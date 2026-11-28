@@ -11,6 +11,7 @@ import (
 
 	"github.com/lukemundy/cdr-lab/pkg/cds"
 	"github.com/lukemundy/cdr-lab/pkg/platform/email"
+	"github.com/lukemundy/cdr-lab/pkg/platform/websession"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/brands"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/branddir"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/webapp"
@@ -20,6 +21,8 @@ import (
 // uses, for example REGISTER_CACHE_INTERVAL.
 type config struct {
 	brand branddir.Brand
+	// brandID is the dataRecipientBrandId of the brand on the Register. It names the session cookie.
+	brandID string
 	// webAppHosts are the Host header values of the web app, in lower case.
 	webAppHosts []string
 	webAppCert  certificatePaths
@@ -43,6 +46,13 @@ func loadConfig() (config, error) {
 
 	if cfg.brand, err = loadBrand(); err != nil {
 		return config{}, err
+	}
+
+	if cfg.brandID = os.Getenv("DATA_RECIPIENT_BRAND_ID"); !websession.ValidName(cfg.brandID) {
+		return config{}, errors.New(
+			"set DATA_RECIPIENT_BRAND_ID to the dataRecipientBrandId of the brand on the Register, " +
+				"which names the session cookie of the web app, with only the characters of a cookie name",
+		)
 	}
 
 	if cfg.webAppHosts, err = webapp.Settings.LoadAllowedHosts(); err != nil {

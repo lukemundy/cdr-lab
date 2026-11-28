@@ -76,6 +76,103 @@ paths:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
+  /api/session:
+    post:
+      operationId: signIn
+      summary: Sign in with the email address and the password, and start a session
+      description: >-
+        An unknown address and an incorrect password give the same 400. The session of the request, if any, ends. A
+        failed sign-in keeps it. A full session store gives 503.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignInRequest"
+      responses:
+        "204":
+          description: The data recipient started a session, and set the session cookie.
+        "400":
+          $ref: "#/components/responses/RefusedValues"
+        "413":
+          $ref: "#/components/responses/Error"
+        "503":
+          description: The data recipient has the maximum number of sessions.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Error"
+    get:
+      operationId: readSession
+      summary: Find out if the browser has a valid session
+      responses:
+        "204":
+          description: The browser has a valid session.
+        "403":
+          $ref: "#/components/responses/NoSession"
+        default:
+          $ref: "#/components/responses/Error"
+    delete:
+      operationId: signOut
+      summary: End the session of the browser
+      description: The response expires the session cookie, also when the browser has no valid session.
+      responses:
+        "204":
+          description: The session ended.
+        default:
+          $ref: "#/components/responses/Error"
+  /api/password-resets:
+    post:
+      operationId: requestPasswordReset
+      summary: Ask for a password reset link for an email address
+      description: >-
+        The response is the same for each email address that obeys the rules. The data recipient sends the reset email
+        only when a member has the address.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignUpRequest"
+      responses:
+        "202":
+          description: The data recipient sent the reset email when a member has the address.
+        "400":
+          $ref: "#/components/responses/RefusedValues"
+        "413":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/password-resets/confirmation:
+    post:
+      operationId: resetPassword
+      summary: Set a new password with the token of a reset link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationRequest"
+      responses:
+        "204":
+          description: >-
+            The data recipient changed the password and ended each session of the member. It started no session.
+        "400":
+          $ref: "#/components/responses/RefusedValues"
+        "410":
+          description: >-
+            The link does not work: it is not valid, it has expired or it was used. The response is the same for each
+            of these cases.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "413":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
 components:
   responses:
     Error:
@@ -94,6 +191,16 @@ components:
             oneOf:
               - $ref: "#/components/schemas/Problem"
               - $ref: "#/components/schemas/FieldErrorsProblem"
+    NoSession:
+      description: >-
+        The request has no valid session. With a session cookie, the problem is a SessionEndedProblem and the response
+        expires the cookie.
+      content:
+        application/problem+json:
+          schema:
+            oneOf:
+              - $ref: "#/components/schemas/Problem"
+              - $ref: "#/components/schemas/SessionEndedProblem"
   schemas:
     Brand:
       type: object
@@ -122,6 +229,22 @@ components:
           enum: [about:blank]
         title:
           type: string
+        status:
+          type: integer
+        detail:
+          type: string
+    SessionEndedProblem:
+      type: object
+      additionalProperties: false
+      description: RFC 9457 problem details for a session cookie with no valid session.
+      required: [type, title, status, detail]
+      properties:
+        type:
+          type: string
+          enum: ["https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010"]
+        title:
+          type: string
+          enum: [The session ended]
         status:
           type: integer
         detail:
@@ -166,6 +289,17 @@ components:
         email:
           type: string
           description: The email address of the consumer.
+    SignInRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          description: The email address of the member.
+        password:
+          type: string
+          description: The password of the member.
     VerificationRequest:
       type: object
       additionalProperties: false
@@ -173,7 +307,7 @@ components:
       properties:
         token:
           type: string
-          description: The token of the fragment of the verification link.
+          description: The token of the fragment of the verification link or of the reset link.
         password:
           type: string
           description: The new password of the member.
