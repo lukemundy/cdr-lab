@@ -55,7 +55,7 @@ func newRegister() *fakeRegister {
 }
 
 func newParticipation(register *fakeRegister) *app.Participation {
-	return app.NewParticipation(register, brandID, time.Minute)
+	return app.NewParticipation(register, nil, brandID, time.Minute)
 }
 
 // Verifies: DR-0715, DR-0716, DR-0719
@@ -97,7 +97,7 @@ func TestARefreshFailsWhenTheRegisterHasNoBrandOfTheInstance(t *testing.T) {
 // Verifies: DR-0717, DR-0718
 func TestAFailedRefreshKeepsTheLastValuesAndTriesAgainAfterOneMinute(t *testing.T) {
 	register := newRegister()
-	p := app.NewParticipation(register, brandID, 6*time.Hour)
+	p := app.NewParticipation(register, nil, brandID, 6*time.Hour)
 	require.NoError(t, p.Refresh(t.Context()))
 
 	assert.Equal(t, 6*time.Hour, p.NextRefresh(t.Context(), nil))
@@ -123,7 +123,7 @@ func TestAFailedRefreshKeepsTheLastValuesAndTriesAgainAfterOneMinute(t *testing.
 func TestBeforeTheFirstCopyAFailedRefreshTriesAgainAfter5Seconds(t *testing.T) {
 	register := newRegister()
 	register.banksErr = errors.New("the Register is not available")
-	p := app.NewParticipation(register, brandID, 6*time.Hour)
+	p := app.NewParticipation(register, nil, brandID, 6*time.Hour)
 
 	err := p.Refresh(t.Context())
 
@@ -132,7 +132,30 @@ func TestBeforeTheFirstCopyAFailedRefreshTriesAgainAfter5Seconds(t *testing.T) {
 }
 
 func TestAShortIntervalIsAlsoTheIntervalAfterAFailure(t *testing.T) {
-	p := app.NewParticipation(newRegister(), brandID, 2*time.Second)
+	p := app.NewParticipation(newRegister(), nil, brandID, 2*time.Second)
 
 	assert.Equal(t, 2*time.Second, p.NextRefresh(t.Context(), errors.New("the Register is not available")))
+}
+
+type recordedRegistrations struct {
+	banks  chan []domain.Bank
+	cancel context.CancelFunc
+}
+
+func (r recordedRegistrations) EnsureEach(_ context.Context, banks []domain.Bank) error {
+	r.banks <- banks
+
+	r.cancel()
+
+	return nil
+}
+
+// Verifies: DR-0725
+func TestEachRefreshRegistersAtTheOfferedBanks(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	registrations := recordedRegistrations{banks: make(chan []domain.Bank, 1), cancel: cancel}
+
+	app.NewParticipation(newRegister(), registrations, brandID, time.Hour).Run(ctx)
+
+	assert.Equal(t, []domain.Bank{wattle}, <-registrations.banks)
 }

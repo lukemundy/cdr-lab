@@ -10,6 +10,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 	"github.com/lukemundy/cdr-lab/pkg/cds"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registerclient"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registrationstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/signingkeystore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 )
@@ -19,6 +20,7 @@ const callbackPath = "/connect/callback"
 
 type participant struct {
 	cdr           *cdrclient.Client
+	registrations *app.Registrations
 	participation *app.Participation
 }
 
@@ -61,10 +63,13 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 		return participant{}, err
 	}
 
+	registrations := app.NewRegistrations(registrationstore.New(pool), cdr, cfg.webAppBaseURI+callbackPath)
+
 	return participant{
-		cdr: cdr,
+		cdr:           cdr,
+		registrations: registrations,
 		participation: app.NewParticipation(
-			registerclient.Client{CDR: cdr}, cfg.brandID, cfg.participant.registerCacheInterval,
+			registerclient.Client{CDR: cdr}, registrations, cfg.brandID, cfg.participant.registerCacheInterval,
 		),
 	}, nil
 }

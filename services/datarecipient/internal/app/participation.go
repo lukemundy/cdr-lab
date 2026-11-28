@@ -24,6 +24,10 @@ type Register interface {
 	DataRecipients(ctx context.Context) ([]DataRecipient, error)
 }
 
+type BankRegistrations interface {
+	EnsureEach(ctx context.Context, banks []domain.Bank) error
+}
+
 // DataRecipient is a legal entity of the Register, with the IDs of its brands.
 type DataRecipient struct {
 	AccreditationNumber string
@@ -34,9 +38,10 @@ var errNotReady = errors.New("the data recipient has no list of banks or no accr
 
 // Participation keeps a copy of the banks and of the accreditation number of the brand, from the Register.
 type Participation struct {
-	register Register
-	brandID  string
-	interval time.Duration
+	register      Register
+	registrations BankRegistrations
+	brandID       string
+	interval      time.Duration
 
 	mu            sync.RWMutex
 	banks         []domain.Bank
@@ -44,8 +49,11 @@ type Participation struct {
 	accreditation string
 }
 
-func NewParticipation(register Register, brandID string, interval time.Duration) *Participation {
-	return &Participation{register: register, brandID: brandID, interval: interval}
+// NewParticipation registers at each bank after each refresh. registrations can be nil.
+func NewParticipation(
+	register Register, registrations BankRegistrations, brandID string, interval time.Duration,
+) *Participation {
+	return &Participation{register: register, registrations: registrations, brandID: brandID, interval: interval}
 }
 
 // Refresh keeps the last value of each call that fails.
@@ -107,11 +115,25 @@ func (p *Participation) Run(ctx context.Context) {
 			)
 		}
 
+		p.registerAtBanks(ctx)
+
 		select {
 		case <-ctx.Done():
 			return
 		case <-time.After(p.NextRefresh(ctx, err)):
 		}
+	}
+}
+
+// A bank that refuses the registration gets a new attempt after the next refresh.
+func (p *Participation) registerAtBanks(ctx context.Context) {
+	if p.registrations == nil {
+		return
+	}
+
+	if err := p.registrations.EnsureEach(ctx, p.Banks()); err != nil {
+		slog.WarnContext(ctx, "the data recipient could not register at a bank; it tries again after the next refresh",
+			slog.Any("error", err))
 	}
 }
 

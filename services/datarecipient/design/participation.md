@@ -50,7 +50,7 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 
 ## Registration with a bank
 
-- <a id="dr-0725"></a>**DR-0725** Before the first authorisation flow at a bank, the data recipient [registers its software product](../../../pkg/cdrclient/DESIGN.md#cdrc-0040) with that bank, with a new SSA. ([CDS: Registration Request using JWT][cds-registration-request]; [CDS: Get Software Statement Assertion][cds-get-ssa])
+- <a id="dr-0725"></a>**DR-0725** After each update of the list of banks, the data recipient [registers its software product](../../../pkg/cdrclient/DESIGN.md#cdrc-0040) with each bank of the list that it has no registration with, with a new SSA. Thus it registers before the first authorisation flow at a bank. ([CDS: Registration Request using JWT][cds-registration-request]; [CDS: Get Software Statement Assertion][cds-get-ssa]; [Judgement: a registration with each bank after each update of the list](#dr-0758))
 - <a id="dr-0726"></a>**DR-0726** The data recipient keeps the client ID of each registration, with the brand ID of the bank. It uses the registration for each later flow at that bank. ([CDS: Registration Response][cds-registration-response])
 - <a id="dr-0727"></a>**DR-0727** Two flows that start at the same time at a bank with no registration give one registration. ([the one registration for each software product](../../dataholder/design/registration.md#dh-0632))
 - <a id="dr-0728"></a>**DR-0728** The registration request gives the redirect URI of the software product as its only redirect URI. ([CDS: Registration Request using JWT][cds-registration-request])
@@ -105,6 +105,12 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 - Kind: choice
 - Basis: Step 3.3. The data recipient is not ready before its first copy of the Register ([the readiness of the data recipient](#dr-0720)). The Register gets the JWKS of the software product at each token request ([the JWKS of the software product at the Register](../../register/design/authorisation-server.md#reg-0454)), so the first call can fail while the public listener of the data recipient starts.
 - Reason: A wait of 1 minute after the first failure makes each start of the lab 1 minute longer. A wait of 5 seconds before the first copy costs a few calls to the Register, and only at start-up.
+
+### <a id="dr-0758"></a>DR-0758 A registration with each bank after each update of the list
+
+- Kind: choice
+- Basis: Step 3.3. A software product registers with a data holder before its first authorisation flow at that data holder ([CDS: Registration Request using JWT][cds-registration-request]). The CDS gives no time for the registration.
+- Reason: A registration before a member picks a bank removes a wait from the first flow, and an engineer sees the registration of each bank of the lab after the start. A bank that refuses gets a new attempt at the next update, so a bank that starts later gets its registration with no restart.
 
 [adr-0025]: ../../../docs/adr/0025-group-the-listeners-of-a-service-by-tls-mode-and-audience.md
 [adr-0032]: ../../../docs/adr/0032-issue-each-cdr-certificate-of-a-deployment-through-the-register-and-renew-it-with-no-manual-step.md
