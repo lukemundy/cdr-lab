@@ -1,8 +1,8 @@
 # Umbrella chart
 
-A Helm chart that deploys the lab to one namespace of a Kubernetes cluster with one release: the mock CDR Register and a set of the four preset brands of the mock data holder. It makes the mock CDR CA when it is absent, gets the CDR certificates from the Register and renews them, and adds the participants and the customers of its values ([seed data](#seed-data)). The requirements are in the [umbrella chart specification](DESIGN.md), and the decisions are in [ADR 0033](../../docs/adr/0033-deploy-the-lab-to-a-cluster-with-one-umbrella-chart-that-derives-each-brand-from-its-register-record.md) and [ADR 0034](../../docs/adr/0034-expose-the-tls-listeners-of-a-cluster-deployment-with-optional-gateway-api-tlsroutes-in-passthrough-mode.md).
+A Helm chart that deploys the lab to one namespace of a Kubernetes cluster with one release: the mock CDR Register, a set of the four preset brands of the mock data holder, and the preset brand `sorrel` of the mock data recipient. It makes the mock CDR CA when it is absent, gets the CDR certificates from the Register and renews them, and adds the participants and the customers of its values ([seed data](#seed-data)). The requirements are in the [umbrella chart specification](DESIGN.md), and the decisions are in [ADR 0033](../../docs/adr/0033-deploy-the-lab-to-a-cluster-with-one-umbrella-chart-that-derives-each-brand-from-its-register-record.md) and [ADR 0034](../../docs/adr/0034-expose-the-tls-listeners-of-a-cluster-deployment-with-optional-gateway-api-tlsroutes-in-passthrough-mode.md).
 
-A namespace holds one release of the chart. The Services have the fixed names `register` and the name of each brand, for example `wattle-bank`, and the Secrets have fixed names. For a second lab, use a second namespace.
+A namespace holds one release of the chart. The Services have the fixed names `register` and the name of each brand, for example `wattle-bank` and `sorrel`, and the Secrets have fixed names. For a second lab, use a second namespace.
 
 The chart uses the [bjw-s common library chart](https://github.com/bjw-s-labs/helm-charts/tree/main/charts/library/common), as the [Register chart](../register/README.md) and the [data holder chart](../dataholder/README.md) do. It does not use those two charts as subcharts: a subchart gets its values only from the values files, but the chart must give each brand the brand ID and the base URIs of its Register record. Thus the chart builds the containers of the Register and of each brand itself, and a test fails when their variables differ from the service charts.
 
@@ -12,16 +12,16 @@ A brand from a brand directory needs the data holder chart, with its own record 
 
 The chart makes no PostgreSQL, no mail server, no cert-manager and no Gateway. Make these in the namespace of the release before the install:
 
-1. **The databases and the users.** A database for the Register and for each brand, each with an owner user that has `CREATEROLE` and a service user. The migrations create the roles `register_app` and `dataholder_app`, and the operator grants them to the service users ([ADR 0020](../../docs/adr/0020-service-migrations-create-roles-and-the-operator-creates-users.md)). Give each user as a Secret with the keys `username` and `password`. See [PostgreSQL with CloudNativePG](#postgresql-with-cloudnativepg).
+1. **The databases and the users.** A database for the Register, for each brand and for each data recipient brand, each with an owner user that has `CREATEROLE` and a service user. The migrations create the roles `register_app`, `dataholder_app` and `datarecipient_app`, and the operator grants them to the service users ([ADR 0020](../../docs/adr/0020-service-migrations-create-roles-and-the-operator-creates-users.md)). Give each user as a Secret with the keys `username` and `password`. See [PostgreSQL with CloudNativePG](#postgresql-with-cloudnativepg).
 2. **The operator token.** A Secret with the token in the key `token`, for example `kubectl create secret generic lab-operator-token --from-literal=token=$(openssl rand -hex 16)`. The Register, each brand and each Job of the chart use it.
 3. **The public TLS certificates.** Give a cert-manager issuer in `publicTLS.issuerRef`, or make the Secrets yourself. See [Public TLS certificates](#public-tls-certificates).
-4. **A mail server** for the one-time password emails of each brand, for example [Mailpit](https://mailpit.axllent.org). A brand sends no email until a consumer authorises.
+4. **A mail server** for the one-time password emails of each brand and the emails of each data recipient brand, for example [Mailpit](https://mailpit.axllent.org). A brand sends no email until a consumer authorises.
 
 Each pod must reach the CRL URL and each base URI that has an external host name. With external host names, the cluster must resolve them, and the pods must reach the Gateway (see [Routes](#routes)).
 
 ## Install
 
-`values.yaml` gives each value with a comment. The chart does not render when a required value is missing, and the error names the value. The values of a brand have no field of its Register record: the chart gives the brand ID, the names, the statuses and the base URIs from one source, so a brand cannot disagree with its record. The values file below runs the Register and the four preset brands, with no external host names:
+`values.yaml` gives each value with a comment. The chart does not render when a required value is missing, and the error names the value. The values of a brand have no field of its Register record: the chart gives the brand ID, the names, the statuses and the base URIs from one source, so a brand cannot disagree with its record. The values file below runs the Register, the four preset brands and the data recipient brand `sorrel`, with no external host names:
 
 ```yaml
 operator:
@@ -48,15 +48,22 @@ brands:
   kestrel-bank:
     database: {name: kestrel_bank, ownerSecret: kestrel-bank-owner, serviceSecret: kestrel-bank-service}
     mail: {smtpAddress: "mail:1025", from: no-reply@kestrelbank.test}
+dataRecipients:
+  sorrel:
+    database: {name: sorrel, ownerSecret: sorrel-owner, serviceSecret: sorrel-service}
+    mail: {smtpAddress: "mail:1025", from: no-reply@sorrel.test}
 ```
 
-A release `vX.Y.Z` publishes the chart as `oci://ghcr.io/lukemundy/cdr-lab/charts/cdr-lab`, version `X.Y.Z`, with the `appVersion` `vX.Y.Z`. The default tag of each image (Register, data holder and `cdrlab`) is the `appVersion`. After the cluster job of CI passes on `main`, CI also publishes the chart with the version `0.0.0-g<short commit>`. The default tag of each image in that chart is the [image commit](../../docs/spec/glossary.md#image-commit) of the image. From a checkout, give the image tags, for example the commit of a published image:
+A data recipient brand has no Register record yet, and no field of the Register in its values.
+
+A release `vX.Y.Z` publishes the chart as `oci://ghcr.io/lukemundy/cdr-lab/charts/cdr-lab`, version `X.Y.Z`, with the `appVersion` `vX.Y.Z`. The default tag of each image (Register, data holder, data recipient and `cdrlab`) is the `appVersion`. After the cluster job of CI passes on `main`, CI also publishes the chart with the version `0.0.0-g<short commit>`. The default tag of each image in that chart is the [image commit](../../docs/spec/glossary.md#image-commit) of the image. From a checkout, give the image tags, for example the commit of a published image:
 
 ```sh
 helm install cdr-lab oci://ghcr.io/lukemundy/cdr-lab/charts/cdr-lab --version X.Y.Z \
   --namespace lab --values my-values.yaml --wait --timeout 10m
 helm install cdr-lab charts/cdr-lab --namespace lab --values my-values.yaml \
-  --set images.register.tag=<commit>,images.dataholder.tag=<commit>,images.cdrlab.tag=<commit> --wait --timeout 10m
+  --set images.register.tag=<commit>,images.dataholder.tag=<commit>,images.datarecipient.tag=<commit>,images.cdrlab.tag=<commit> \
+  --wait --timeout 10m
 ```
 
 At the install:
@@ -89,10 +96,11 @@ The response gives each brand of the release with its base URIs. Give `-k` only 
 | `cdr-ca-bundle` | CA Job | `ca.crt`: the intermediate and the root certificate. |
 | `<brand>-secure-tls` | certificate Job and CronJob of the brand | `kubernetes.io/tls`: the CDR server certificate of the mTLS listener of the brand, and `ca.crt`. |
 | `register-public-tls`, `<brand>-public-tls` | cert-manager, or the team | `kubernetes.io/tls`: the certificate of the public listener. |
+| `<data recipient brand>-public-tls` | cert-manager, or the team | `kubernetes.io/tls`: the certificate of the web app listener of a data recipient brand. |
 
 The Secrets that the Jobs write stay after an uninstall. Thus an install with the same values and the same databases gives the Register the same CA. To give your own mock CDR CA, make `cdr-ca-intermediate` and `cdr-ca-bundle` before the install. The CA Job does not change a CA that exists, and it fails when only one of the two Secrets exists.
 
-The ServiceAccount of each Job and CronJob that writes a Secret can get, update, patch and delete only the Secrets that it writes, and create Secrets. The seed Jobs, the Register and the brands have no API access.
+The ServiceAccount of each Job and CronJob that writes a Secret can get, update, patch and delete only the Secrets that it writes, and create Secrets. The seed Jobs, the Register, the brands and the data recipient brands have no API access.
 
 ## Seed data
 
@@ -156,9 +164,9 @@ The log of a seed Job gives the participant identifiers and the number of custom
 
 ## Public TLS certificates
 
-With `publicTLS.issuerRef`, the chart makes a cert-manager Certificate for each public listener, with its Secret. The DNS names are the external host name and the Service name of the listener, and also the host name of the online bank site of a brand when the site is on. cert-manager issues no CDR certificate: the Register issues them.
+With `publicTLS.issuerRef`, the chart makes a cert-manager Certificate for each public listener and for each web app listener, with its Secret. The DNS names are the external host name and the Service name of the listener, and also the host name of the online bank site of a brand when the site is on. cert-manager issues no CDR certificate: the Register issues them.
 
-Without an issuer, make a `kubernetes.io/tls` Secret with the names of the table above for the Register and each brand, with the same DNS names.
+Without an issuer, make a `kubernetes.io/tls` Secret with the names of the table above for the Register, each brand and each data recipient brand, with the same DNS names.
 
 When the public certificates come from a private CA, give a Secret with only that CA certificate in the key `ca.crt` in `publicTLS.rootSecret`. The Register and each brand then trust that root instead of the system roots, for example when a brand calls the Register at `https://register:8081`. Do not give the Secret of the CA itself: each pod mounts the full Secret, with its key. For example, with a namespaced cert-manager CA:
 
@@ -191,7 +199,7 @@ kubectl create secret generic public-root \
 
 ## PostgreSQL with CloudNativePG
 
-A [CloudNativePG](https://cloudnative-pg.io) cluster in the namespace, with a managed role for each user and a `Database` for each service. Declare the roles `register_app` and `dataholder_app` (`login: false`) as managed roles too, and give them in `inRoles` of the service users: CloudNativePG does not try a grant again when the role did not exist, and the migrations accept a role that exists. Add one pair of users, Secrets and a `Database` for each brand of the release:
+A [CloudNativePG](https://cloudnative-pg.io) cluster in the namespace, with a managed role for each user and a `Database` for each service. Declare the roles `register_app`, `dataholder_app` and `datarecipient_app` (`login: false`) as managed roles too, and give them in `inRoles` of the service users: CloudNativePG does not try a grant again when the role did not exist, and the migrations accept a role that exists. Add one pair of users, Secrets and a `Database` for each brand and each data recipient brand of the release:
 
 ```yaml
 apiVersion: postgresql.cnpg.io/v1
@@ -204,6 +212,7 @@ spec:
     roles:
       - {name: register_app, ensure: present, login: false}
       - {name: dataholder_app, ensure: present, login: false}
+      - {name: datarecipient_app, ensure: present, login: false}
       - {name: register_owner, ensure: present, login: true, createrole: true, passwordSecret: {name: register-owner}}
       - {name: register, ensure: present, login: true, inRoles: [register_app], passwordSecret: {name: register-service}}
       - {name: wattle_bank_owner, ensure: present, login: true, createrole: true, passwordSecret: {name: wattle-bank-owner}}
@@ -232,7 +241,7 @@ The host of the values is the read-write Service of the cluster, `pg-rw`. CloudN
 
 ## Host names and base URIs
 
-Each TLS listener has an external host name and a port: the public and the mTLS listener of the Register and of each brand, and the online bank site of a brand when it is on. With no host name, a listener has its Service name and its port, for example `https://wattle-bank:8083`. With a host name and no port, the port is 443 and the base URI has no port, for example `https://mtls.wattle.lab.example`. The base URIs of the Register records, the settings of the data holders, the certificates and the Host allowlists come from these values.
+Each TLS listener has an external host name and a port: the public and the mTLS listener of the Register and of each brand, the online bank site of a brand when it is on, and the web app of each data recipient brand. With no host name, a listener has its Service name and its port, for example `https://wattle-bank:8083`. With a host name and no port, the port is 443 and the base URI has no port, for example `https://mtls.wattle.lab.example`. The base URIs of the Register records, the settings of the data holders and the data recipients, the certificates and the Host allowlists come from these values. The base URI of the web app is also the start of each link in the emails of the data recipient, so give a host name that the browsers of the lab users can reach.
 
 The brands always call the Register at `https://register:8081`. The CRL URL in each CDR certificate is `http://<public host of the Register>/crl/cdr-intermediate.crl`, or `http://register:8080/crl/cdr-intermediate.crl` with no host name. Each pod and each client must reach it.
 
@@ -279,6 +288,9 @@ brands:
   wattle-bank:
     public: {host: wattle.lab.example}
     secure: {host: mtls.wattle.lab.example}
+dataRecipients:
+  sorrel:
+    webApp: {host: sorrel.lab.example}
 ```
 
 When the platform gives a port for each listener instead, give the port of the Gateway listener in the values, for example `secure: {host: wattle.lab.example, port: 8443}`, and refer to that listener with `sectionName` or `port` in `routes.tls.parentRefs`. The base URI is then `https://wattle.lab.example:8443`.

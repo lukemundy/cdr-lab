@@ -172,7 +172,7 @@ mise run cluster:up && mise run cluster:conformance; mise run cluster:down
 
 ## Cluster deployment
 
-The umbrella chart [`charts/cdr-lab`](charts/cdr-lab/README.md) deploys the Register and the preset banks to one Kubernetes namespace ([specification](charts/cdr-lab/DESIGN.md)). Its README gives the prerequisites, an example values file and the operator access.
+The umbrella chart [`charts/cdr-lab`](charts/cdr-lab/README.md) deploys the Register, the preset banks and the data recipient `sorrel` to one Kubernetes namespace ([specification](charts/cdr-lab/DESIGN.md)). Its README gives the prerequisites, an example values file and the operator access.
 
 ## Licence
 

@@ -1,6 +1,6 @@
-# The release of the cluster job: the default preset brand, with no routes and no external host names. The
-# cluster:up task adds the image tags and the participants of the conformance suite from the Register seed. The
-# cluster:seed task reads the consoles to compare two installs.
+# The release of the cluster job: the default preset brand of the data holder and of the data recipient, with no
+# routes and no external host names. The cluster:up task adds the image tags and the participants of the conformance
+# suite from the Register seed. The cluster:seed task reads the consoles to compare two installs.
 operator:
   tokenSecret: lab-operator-token
 database:
@@ -44,3 +44,7 @@ brands:
             accountNumber: "9900000002"
             creditLimit: "500.00"
             openStatus: CLOSED
+dataRecipients:
+  sorrel:
+    database: {name: sorrel, ownerSecret: sorrel-owner, serviceSecret: sorrel-service}
+    mail: {smtpAddress: "mail:1025", from: no-reply@sorrel.test}

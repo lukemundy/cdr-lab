@@ -4,6 +4,8 @@ images:
     tag: 0123abc
   dataholder:
     tag: 4567def
+  datarecipient:
+    tag: 5678abc
   cdrlab:
     tag: 89abcde
 operator:
@@ -26,3 +28,12 @@ brands:
     mail:
       smtpAddress: mail.test:25
       from: no-reply@wattlebank.test
+dataRecipients:
+  sorrel:
+    database:
+      name: sorrel
+      ownerSecret: sorrel-owner
+      serviceSecret: sorrel-service
+    mail:
+      smtpAddress: mail.test:25
+      from: no-reply@sorrel.test

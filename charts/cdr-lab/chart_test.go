@@ -70,8 +70,8 @@ func TestOneReleaseRunsTheRegisterAndEachBrandWithTheServiceNames(t *testing.T) 
 		names = append(names, str(s, "metadata", "name"))
 	}
 
-	assert.ElementsMatch(t, append([]string{"register"}, presetBrands...), names)
-	assert.Len(t, ofKind(objects, "Deployment"), 5)
+	assert.ElementsMatch(t, append([]string{"register", "sorrel"}, presetBrands...), names)
+	assert.Len(t, ofKind(objects, "Deployment"), 6)
 }
 
 // Verifies: LAB-0002
@@ -89,7 +89,10 @@ func TestEachRequiredValueFailsTheRenderWithItsName(t *testing.T) {
 		"dataHolders.registerStatusInterval",
 		"brands.wattle-bank.database.name", "brands.wattle-bank.database.ownerSecret",
 		"brands.wattle-bank.database.serviceSecret", "brands.wattle-bank.mail.smtpAddress",
-		"brands.wattle-bank.mail.from",
+		"brands.wattle-bank.mail.from", "images.datarecipient.tag",
+		"dataRecipients.sorrel.database.name", "dataRecipients.sorrel.database.ownerSecret",
+		"dataRecipients.sorrel.database.serviceSecret", "dataRecipients.sorrel.mail.smtpAddress",
+		"dataRecipients.sorrel.mail.from",
 	} {
 		err := renderErr(t, set(value+"=")...)
 
@@ -305,7 +308,7 @@ func TestTheCRLURLIsOnThePublicHostOfTheRegister(t *testing.T) {
 		registerMain(t, renderLint(t))["CDR_INTERMEDIATE_CRL_URL"])
 }
 
-// Verifies: LAB-0040, LAB-0041, LAB-0044
+// Verifies: LAB-0040, LAB-0041, LAB-0044, LAB-0137
 func TestCertManagerIssuesEachPublicCertificateOnly(t *testing.T) {
 	objects := renderLint(t)
 	want := map[string][]string{
@@ -314,6 +317,7 @@ func TestCertManagerIssuesEachPublicCertificateOnly(t *testing.T) {
 		"redgum-bank-public-tls":  {"redgum.lab.test", "redgum-bank"},
 		"harbour-bank-public-tls": {"harbour.lab.test", "harbour-bank"},
 		"kestrel-bank-public-tls": {"kestrel.lab.test", "kestrel-bank"},
+		"sorrel-public-tls":       {"sorrel.lab.test", "sorrel"},
 	}
 
 	got := map[string][]string{}
@@ -464,6 +468,7 @@ func TestTheRoutesCoverEachTLSListenerAndTheCRLPath(t *testing.T) {
 		"mtls.harbour.lab.test":  "harbour-bank:8083",
 		"kestrel.lab.test":       "kestrel-bank:8081",
 		"mtls.kestrel.lab.test":  "kestrel-bank:8083",
+		"sorrel.lab.test":        "sorrel:8085",
 	}, routes)
 
 	crl := ofKind(objects, "HTTPRoute")
@@ -480,7 +485,7 @@ func TestTheRoutesCoverEachTLSListenerAndTheCRLPath(t *testing.T) {
 func TestWithRoutesEachTLSListenerNeedsAHost(t *testing.T) {
 	for _, listener := range []string{
 		"register.public", "register.secure", "brands.wattle-bank.public", "brands.wattle-bank.secure",
-		"brands.wattle-bank.bankSite", "brands.kestrel-bank.secure",
+		"brands.wattle-bank.bankSite", "brands.kestrel-bank.secure", "dataRecipients.sorrel.webApp",
 	} {
 		err := renderErr(t, append(slices.Clone(lintArgs), set(listener+".host=")...)...)
 
@@ -512,7 +517,8 @@ func TestNoRouteGoesToAnInternalListenerExceptTheCRLPath(t *testing.T) {
 // Verifies: LAB-0085, LAB-0087
 func TestTheDefaultTagOfEachImageIsTheAppVersion(t *testing.T) {
 	objects, err := charttest.RenderPackaged(t, "v1.2.3",
-		"images.register.tag=null", "images.dataholder.tag=null", "images.cdrlab.tag=null")
+		"images.register.tag=null", "images.dataholder.tag=null", "images.datarecipient.tag=null",
+		"images.cdrlab.tag=null")
 	require.NoError(t, err)
 
 	images := map[string]bool{}
@@ -524,9 +530,10 @@ func TestTheDefaultTagOfEachImageIsTheAppVersion(t *testing.T) {
 	}
 
 	assert.Equal(t, map[string]bool{
-		"ghcr.io/lukemundy/cdr-lab/register:v1.2.3":   true,
-		"ghcr.io/lukemundy/cdr-lab/dataholder:v1.2.3": true,
-		"ghcr.io/lukemundy/cdr-lab/cdrlab:v1.2.3":     true,
+		"ghcr.io/lukemundy/cdr-lab/register:v1.2.3":      true,
+		"ghcr.io/lukemundy/cdr-lab/dataholder:v1.2.3":    true,
+		"ghcr.io/lukemundy/cdr-lab/datarecipient:v1.2.3": true,
+		"ghcr.io/lukemundy/cdr-lab/cdrlab:v1.2.3":        true,
 	}, images)
 
 	assert.Equal(t, "ghcr.io/lukemundy/cdr-lab/register:0123abc",

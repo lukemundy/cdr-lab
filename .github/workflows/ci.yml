@@ -663,12 +663,19 @@ jobs:
   # The umbrella chart publishes from main only after the cluster job of its commit passes (charts/cdr-lab/DESIGN.md).
   # It waits for the image publish jobs, because its default tags are the image commits.
   cdr-lab-chart-publish:
-    needs: [changes, chart, cluster, register-image-publish, dataholder-image-publish, cdrlab-image-publish]
+    needs:
+      - changes
+      - chart
+      - cluster
+      - register-image-publish
+      - dataholder-image-publish
+      - datarecipient-image-publish
+      - cdrlab-image-publish
     if: >-
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
       needs.chart.result == 'success' && needs.cluster.result == 'success' && (needs.changes.outputs.chart == 'true' ||
       needs.register-image-publish.result == 'success' || needs.dataholder-image-publish.result == 'success' ||
-      needs.cdrlab-image-publish.result == 'success')
+      needs.datarecipient-image-publish.result == 'success' || needs.cdrlab-image-publish.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -696,7 +703,7 @@ jobs:
           chart="$RUNNER_TEMP/cdr-lab"
           cp -R charts/cdr-lab "$chart"
           want=()
-          for image in register dataholder cdrlab; do
+          for image in register dataholder datarecipient cdrlab; do
             tag=$(mise exec -- go run ./tools/release image-commit -service "$image" -image "$IMAGE_REPOSITORY/$image")
             TAG=$tag yq --inplace ".images.$image.tag = strenv(TAG)" "$chart/values.yaml"
             want+=("$IMAGE_REPOSITORY/$image:$tag")

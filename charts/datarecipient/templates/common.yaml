@@ -1,0 +1,138 @@
+{{- /* Helm's required accepts an empty list, so this check uses empty. */ -}}
+{{- define "datarecipient.required" -}}
+  {{- if empty (index . 1) -}}
+    {{- fail (printf "set %s: %s" (index . 0) (index . 2)) -}}
+  {{- end -}}
+  {{- index . 1 -}}
+{{- end -}}
+
+{{- define "datarecipient.secretKey" -}}
+valueFrom:
+  secretKeyRef:
+    name: {{ index . 0 }}
+    key: {{ index . 1 }}
+{{- end -}}
+
+{{- define "datarecipient.containerSecurityContext" -}}
+allowPrivilegeEscalation: false
+readOnlyRootFilesystem: true
+capabilities:
+  drop: [ALL]
+{{- end -}}
+
+{{- define "datarecipient.values" -}}
+{{- $v := .Values -}}
+{{- if eq (empty $v.brand.preset) (empty $v.brand.configMap) -}}
+  {{- fail "set exactly one of brand.preset (the name of a preset brand) and brand.configMap (the ConfigMap of a brand directory)" -}}
+{{- end -}}
+{{- $image := dict
+  "repository" $v.image.repository
+  "tag" (include "datarecipient.required" (list "image.tag" ($v.image.tag | default $.Chart.AppVersion) "the commit ID of the data recipient image, or a chart with an appVersion"))
+  "digest" $v.image.digest
+-}}
+{{- $database := dict
+  "PGHOST" (include "datarecipient.required" (list "database.host" $v.database.host "the PostgreSQL host"))
+  "PGPORT" ($v.database.port | toString)
+  "PGDATABASE" (include "datarecipient.required" (list "database.name" $v.database.name "the database of the brand"))
+  "PGSSLMODE" $v.database.sslMode
+-}}
+{{- with $v.telemetry.otlpEndpoint }}
+{{- $_ := set $database "OTEL_EXPORTER_OTLP_ENDPOINT" . }}
+{{- end }}
+{{- $brand := dict "DATA_RECIPIENT_BRAND" $v.brand.preset -}}
+{{- if $v.brand.configMap -}}
+  {{- $brand = dict "DATA_RECIPIENT_BRAND_DIR" "/brand" -}}
+{{- end -}}
+{{- $_ := include "datarecipient.required" (list "webApp.allowedHosts" $v.webApp.allowedHosts "the Host header values of the web app") -}}
+{{- $owner := include "datarecipient.required" (list "database.ownerSecret" $v.database.ownerSecret "the Secret of the owner user") -}}
+{{- $service := include "datarecipient.required" (list "database.serviceSecret" $v.database.serviceSecret "the Secret of the service user") -}}
+defaultPodOptions:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+
+controllers:
+  main:
+    replicas: 1
+    # One pod at a time, because the sessions are in the memory of the process.
+    strategy: Recreate
+    initContainers:
+      migrate:
+        order: 1
+        image: {{ toYaml $image | nindent 10 }}
+        args: [migrate]
+        env:
+          {{- toYaml $database | nindent 10 }}
+          PGUSER: {{ include "datarecipient.secretKey" (list $owner "username") | nindent 12 }}
+          PGPASSWORD: {{ include "datarecipient.secretKey" (list $owner "password") | nindent 12 }}
+        securityContext: {{ include "datarecipient.containerSecurityContext" . | nindent 10 }}
+    containers:
+      main:
+        image: {{ toYaml $image | nindent 10 }}
+        args: [serve]
+        env:
+          {{- toYaml $database | nindent 10 }}
+          {{- toYaml $brand | nindent 10 }}
+          PGUSER: {{ include "datarecipient.secretKey" (list $service "username") | nindent 12 }}
+          PGPASSWORD: {{ include "datarecipient.secretKey" (list $service "password") | nindent 12 }}
+          WEB_APP_BASE_URI: {{ include "datarecipient.required" (list "webApp.baseURI" $v.webApp.baseURI "the base URI that browsers use for the web app") }}
+          WEB_APP_ALLOWED_HOSTS: {{ $v.webApp.allowedHosts | join "," | quote }}
+          WEB_APP_TLS_CERT_FILE: /tls/public/tls.crt
+          WEB_APP_TLS_KEY_FILE: /tls/public/tls.key
+          SMTP_ADDRESS: {{ include "datarecipient.required" (list "mail.smtpAddress" $v.mail.smtpAddress "the host:port of the SMTP server") | quote }}
+          MAIL_FROM: {{ include "datarecipient.required" (list "mail.from" $v.mail.from "the sender address of the email") | quote }}
+        ports:
+          - {name: internal, containerPort: 8080}
+          - {name: web-app, containerPort: 8085}
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: {path: /livez, port: 8080}
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: {path: /readyz, port: 8080}
+          startup:
+            enabled: false
+        securityContext: {{ include "datarecipient.containerSecurityContext" . | nindent 10 }}
+
+service:
+  main:
+    controller: main
+    # A literal template, because the library can render the name only after it loads its defaults.
+    forceRename: {{ `{{ include "bjw-s.common.lib.chart.names.fullname" . }}` | quote }}
+    ports:
+      internal: {port: 8080}
+      web-app: {port: 8085}
+
+persistence:
+  public-tls:
+    type: secret
+    name: {{ include "datarecipient.required" (list "pki.publicTLSSecret" $v.pki.publicTLSSecret "the TLS Secret of the web app") }}
+    advancedMounts:
+      main:
+        main:
+          - path: /tls/public
+            readOnly: true
+  {{- if $v.brand.configMap }}
+  # A directory mount, not subPath, so that the data recipient gets the files of the ConfigMap as one directory.
+  brand:
+    type: configMap
+    name: {{ $v.brand.configMap }}
+    advancedMounts:
+      main:
+        main:
+          - path: /brand
+            readOnly: true
+  {{- end }}
+{{- end -}}
+
+{{- $_ := mustMergeOverwrite .Values (include "datarecipient.values" . | fromYaml) -}}
+{{- include "bjw-s.common.loader.all" . -}}
