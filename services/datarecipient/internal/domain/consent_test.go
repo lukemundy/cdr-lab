@@ -158,3 +158,57 @@ func TestAConsentIsGivenOneTimeAndAnOutcomeNeedsAConsent(t *testing.T) {
 	_, err = domain.HandleConsent(domain.ConsentState{}, domain.RefuseAuthorisation{ErrorCode: "access_denied"})
 	require.ErrorIs(t, err, domain.ErrConsentNotFound)
 }
+
+func authorised(t *testing.T, expires time.Time) domain.ConsentState {
+	t.Helper()
+
+	return apply(given(t), []domain.ConsentEvent{
+		domain.AuthorisationGranted{CDRArrangementID: "arr-1", ExpiresAt: expires},
+	})
+}
+
+// Verifies: DR-0834, DR-0830
+func TestAConsentExpiresAtTheEndOfItsSharingPeriodWithThatTime(t *testing.T) {
+	expires := time.Date(2027, 2, 27, 8, 0, 0, 0, time.UTC)
+
+	_, err := domain.HandleConsent(authorised(t, expires), domain.ExpireConsent{At: expires.Add(-time.Second)})
+	require.ErrorIs(t, err, domain.ErrConsentNotEnded, "before the end")
+
+	events, err := domain.HandleConsent(authorised(t, expires), domain.ExpireConsent{At: expires.Add(time.Minute)})
+	require.NoError(t, err)
+	assert.Equal(t, []domain.ConsentEvent{domain.ConsentExpired{ExpiredAt: expires}}, events)
+
+	expired := apply(authorised(t, expires), events)
+	_, err = domain.HandleConsent(expired, domain.ExpireConsent{At: expires.Add(time.Hour)})
+	require.ErrorIs(t, err, domain.ErrConsentNotEnded, "a second end")
+
+	_, err = domain.HandleConsent(given(t), domain.ExpireConsent{At: expires})
+	require.ErrorIs(t, err, domain.ErrConsentNotEnded, "a consent with no authorisation")
+}
+
+// Verifies: DR-0835, DR-0831
+func TestTheDeletionOfTheDataIsRecordedOneTimeAfterTheEnd(t *testing.T) {
+	expires := time.Date(2027, 2, 27, 8, 0, 0, 0, time.UTC)
+
+	_, err := domain.HandleConsent(authorised(t, expires), domain.RecordDataDeletion{})
+	require.ErrorIs(t, err, domain.ErrConsentNotEnded)
+
+	expired := apply(authorised(t, expires), []domain.ConsentEvent{domain.ConsentExpired{ExpiredAt: expires}})
+	events, err := domain.HandleConsent(expired, domain.RecordDataDeletion{})
+	require.NoError(t, err)
+	assert.Equal(t, []domain.ConsentEvent{domain.ConsentDataDeleted{}}, events)
+
+	_, err = domain.HandleConsent(apply(expired, events), domain.RecordDataDeletion{})
+	require.ErrorIs(t, err, domain.ErrConsentNotEnded)
+}
+
+// Verifies: DR-0837, DR-0830
+func TestAFlowThatExpiredRecordsTheTimeOfItsEnd(t *testing.T) {
+	ended := time.Date(2026, 11, 29, 8, 30, 0, 0, time.UTC)
+
+	events, err := domain.HandleConsent(given(t), domain.RefuseAuthorisation{ErrorCode: "flow_expired", EndedAt: ended})
+
+	require.NoError(t, err)
+	assert.Equal(t, []domain.ConsentEvent{domain.AuthorisationNotGranted{ErrorCode: "flow_expired", EndedAt: ended}},
+		events)
+}

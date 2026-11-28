@@ -30,6 +30,8 @@ func consentCodec() *eventsourcing.JSONCodec[domain.ConsentEvent] {
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentGiven](c, "ConsentGiven")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.AuthorisationGranted](c, "AuthorisationGranted")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.AuthorisationNotGranted](c, "AuthorisationNotGranted")
+	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentExpired](c, "ConsentExpired")
+	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentDataDeleted](c, "ConsentDataDeleted")
 
 	return c
 }

@@ -19,6 +19,7 @@ var (
 	_ app.FlowStore        = Store{}
 	_ app.TokenStore       = Store{}
 	_ app.ConnectionReader = Store{}
+	_ app.ConsentEndStore  = Store{}
 )
 
 func Projections() []eventstore.Projection {
@@ -32,21 +33,28 @@ func project(ctx context.Context, tx pgx.Tx, consentID string, recorded []events
 		return err
 	}
 
-	var authorisedAt, expiresAt *time.Time
+	var authorisedAt, expiresAt, expiredAt, deletedAt *time.Time
 
 	for _, r := range recorded {
-		if r.EventType == "AuthorisationGranted" {
+		switch r.EventType {
+		case "AuthorisationGranted":
 			authorisedAt, expiresAt = &r.RecordedAt, &state.ExpiresAt
+		case "ConsentExpired":
+			expiredAt = &state.ExpiresAt
+		case "ConsentDataDeleted":
+			deletedAt = &r.RecordedAt
 		}
 	}
 
 	_, err = tx.Exec(ctx, `
-		INSERT INTO consents (consent_id, member_id, bank_brand_id, given_at, authorised_at, expires_at, failure)
-		VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''))
+		INSERT INTO consents (consent_id, member_id, bank_brand_id, given_at, authorised_at, expires_at, failure,
+			expired_at, data_deleted_at)
+		VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), $8, $9)
 		ON CONFLICT (consent_id) DO UPDATE SET
-			authorised_at = excluded.authorised_at, expires_at = excluded.expires_at, failure = excluded.failure`,
+			authorised_at = excluded.authorised_at, expires_at = excluded.expires_at, failure = excluded.failure,
+			expired_at = excluded.expired_at, data_deleted_at = excluded.data_deleted_at`,
 		consentID, state.MemberID, state.Choices.BankBrandID, recorded[0].RecordedAt, authorisedAt, expiresAt,
-		state.ErrorCode,
+		state.ErrorCode, expiredAt, deletedAt,
 	)
 
 	return err
@@ -133,11 +141,42 @@ func (s Store) SaveTokens(ctx context.Context, consentID string, t app.Connectio
 func (s Store) Connections(ctx context.Context, memberID int64) ([]app.Connection, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT consent_id::text, bank_brand_id, authorised_at FROM consents
-		WHERE member_id = $1 AND authorised_at IS NOT NULL ORDER BY authorised_at DESC`, memberID,
+		WHERE member_id = $1 AND authorised_at IS NOT NULL AND expired_at IS NULL ORDER BY authorised_at DESC`,
+		memberID,
 	)
 	if err != nil {
 		return nil, err
 	}
 
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[app.Connection])
+}
+
+func (s Store) OpenFlowsStartedBefore(ctx context.Context, before time.Time) ([]app.OpenFlow, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT consent_id::text, started_at FROM authorisation_flows WHERE ended_at IS NULL AND started_at < $1
+		ORDER BY started_at`, before,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[app.OpenFlow])
+}
+
+func (s Store) ConsentsToEnd(ctx context.Context, at time.Time) ([]string, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT consent_id::text FROM consents WHERE expires_at <= $1 AND data_deleted_at IS NULL
+		ORDER BY expires_at`, at,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+
+func (s Store) DeleteTokens(ctx context.Context, consentID string) error {
+	_, err := s.pool.Exec(ctx, "DELETE FROM connection_tokens WHERE consent_id = $1", consentID)
+
+	return err
 }

@@ -38,6 +38,8 @@ var (
 	ErrConsentExists   = errors.New("the consent exists")
 	// ErrFlowEnded is a second outcome for the flow of a consent.
 	ErrFlowEnded = errors.New("the authorisation flow of the consent ended")
+	// ErrConsentNotEnded is an end or a deletion that the state of the consent does not permit yet, or a second one.
+	ErrConsentNotEnded = errors.New("the consent has not ended, or it ended before")
 )
 
 type ConsentForm struct {
@@ -123,6 +125,8 @@ type ConsentState struct {
 	CDRArrangementID string
 	ExpiresAt        time.Time
 	ErrorCode        string
+	Expired          bool
+	DataDeleted      bool
 }
 
 type ConsentCommand interface{ isConsentCommand() }
@@ -140,13 +144,26 @@ type GrantAuthorisation struct {
 	ExpiresAt        time.Time
 }
 
+// RefuseAuthorisation records a flow with no authorisation. EndedAt is the time of the end of a flow that expired,
+// and zero for an end at the time of the command.
 type RefuseAuthorisation struct {
 	ErrorCode string
+	EndedAt   time.Time
 }
+
+// ExpireConsent ends an authorised consent at the end of its sharing period.
+type ExpireConsent struct {
+	At time.Time
+}
+
+// RecordDataDeletion records the deletion of the collected data and of the tokens of a consent that ended.
+type RecordDataDeletion struct{}
 
 func (GiveConsent) isConsentCommand()         {}
 func (GrantAuthorisation) isConsentCommand()  {}
 func (RefuseAuthorisation) isConsentCommand() {}
+func (ExpireConsent) isConsentCommand()       {}
+func (RecordDataDeletion) isConsentCommand()  {}
 
 type ConsentEvent interface{ isConsentEvent() }
 
@@ -162,12 +179,22 @@ type AuthorisationGranted struct {
 }
 
 type AuthorisationNotGranted struct {
-	ErrorCode string `json:"errorCode"`
+	ErrorCode string    `json:"errorCode"`
+	EndedAt   time.Time `json:"endedAt,omitzero"`
 }
+
+// ConsentExpired has the time of the end of the sharing period, which is before the time of its record.
+type ConsentExpired struct {
+	ExpiredAt time.Time `json:"expiredAt"`
+}
+
+type ConsentDataDeleted struct{}
 
 func (ConsentGiven) isConsentEvent()            {}
 func (AuthorisationGranted) isConsentEvent()    {}
 func (AuthorisationNotGranted) isConsentEvent() {}
+func (ConsentExpired) isConsentEvent()          {}
+func (ConsentDataDeleted) isConsentEvent()      {}
 
 func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, error) {
 	if c, ok := command.(GiveConsent); ok {
@@ -184,6 +211,17 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 		return nil, ErrConsentNotFound
 	}
 
+	switch c := command.(type) {
+	case ExpireConsent:
+		return handleExpiry(state, c)
+	case RecordDataDeletion:
+		if !state.Expired || state.DataDeleted {
+			return nil, ErrConsentNotEnded
+		}
+
+		return []ConsentEvent{ConsentDataDeleted{}}, nil
+	}
+
 	if state.Outcome != ConsentPending {
 		return nil, ErrFlowEnded
 	}
@@ -192,10 +230,19 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 	case GrantAuthorisation:
 		return []ConsentEvent{AuthorisationGranted(c)}, nil
 	case RefuseAuthorisation:
-		return []ConsentEvent{AuthorisationNotGranted{ErrorCode: FlowErrorCode(c.ErrorCode)}}, nil
+		return []ConsentEvent{AuthorisationNotGranted{ErrorCode: FlowErrorCode(c.ErrorCode), EndedAt: c.EndedAt}}, nil
 	default:
 		return nil, fmt.Errorf("unknown consent command %T", command)
 	}
+}
+
+// handleExpiry gives the end of the sharing period as the time of the fact.
+func handleExpiry(state ConsentState, c ExpireConsent) ([]ConsentEvent, error) {
+	if state.Outcome != ConsentAuthorised || state.Expired || c.At.Before(state.ExpiresAt) {
+		return nil, ErrConsentNotEnded
+	}
+
+	return []ConsentEvent{ConsentExpired{ExpiredAt: state.ExpiresAt}}, nil
 }
 
 func ApplyConsent(state ConsentState, event ConsentEvent) ConsentState {
@@ -206,6 +253,10 @@ func ApplyConsent(state ConsentState, event ConsentEvent) ConsentState {
 		state.Outcome, state.CDRArrangementID, state.ExpiresAt = ConsentAuthorised, e.CDRArrangementID, e.ExpiresAt
 	case AuthorisationNotGranted:
 		state.Outcome, state.ErrorCode = ConsentNotAuthorised, e.ErrorCode
+	case ConsentExpired:
+		state.Expired = true
+	case ConsentDataDeleted:
+		state.DataDeleted = true
 	}
 
 	return state

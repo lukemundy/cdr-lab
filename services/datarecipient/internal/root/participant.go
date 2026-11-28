@@ -29,6 +29,7 @@ type participant struct {
 	participation *app.Participation
 	logos         *app.BankLogos
 	consents      app.Consents
+	consentEnds   app.ConsentEnds
 }
 
 func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (participant, error) {
@@ -80,6 +81,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 		app.AfterRefresh{Name: "copy the logo of each bank", Run: logos.Copy},
 	)
 	consents := consentstore.New(pool)
+	events := eventstore.New(pool, consentstore.Projections()...)
 
 	return participant{
 		cdr:           cdr,
@@ -87,10 +89,11 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 		participation: participation,
 		logos:         logos,
 		consents: app.Consents{
-			Store: eventstore.New(pool, consentstore.Projections()...), Flows: consents, Tokens: consents,
+			Store: events, Flows: consents, Tokens: consents,
 			Connections: consents, Banks: participation, Registrations: registrations, CDR: cdr,
 			RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString, Now: time.Now,
 		},
+		consentEnds: app.ConsentEnds{Store: events, Ends: consents, Flows: consents, Now: time.Now},
 	}, nil
 }
 
