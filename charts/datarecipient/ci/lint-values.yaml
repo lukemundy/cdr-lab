@@ -1,0 +1,4 @@
+# An overlay of test-values.yaml that turns on each optional part, for mise run lint:chart. It is not for a deployment.
+brand:
+  preset: ""
+  configMap: sorrel-brand

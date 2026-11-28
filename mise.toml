@@ -378,8 +378,8 @@ go run ./cli/cdrlab/cmd/cdrlab up -source "$@" ${usage_service:-}
 [tasks."cluster:up"]
 description = "Create a kind cluster and install the umbrella chart in it with the images of the lab, as the cluster job of CI does"
 depends = ["chart:deps"]
-# The images of the register and wattle-bank compose services (mise run build:images, or the images that CI loads),
-# and the image cdrlab (mise run build:index cli/cdrlab, then mise run image:load cdrlab cdrlab).
+# The images of the register, wattle-bank and sorrel compose services (mise run build:images, or the images that CI
+# loads), and the image cdrlab (mise run build:index cli/cdrlab, then mise run image:load cdrlab cdrlab).
 # CONFORMANCE_GO_CACHE, when it is set, is the host directory of the Go cache of the conformance suite.
 shell = "bash -c"
 run = """
@@ -408,7 +408,8 @@ mkdir -p .lab/kind/pki .lab/pki
 kind create cluster --name "$cluster" --config .lab/kind/cluster.yaml --wait 2m
 
 # A tag that is not latest, so that the kubelet uses the loaded image and does not pull.
-for image in register:"$(image_of register)" dataholder:"$(image_of wattle-bank)" cdrlab:cdrlab; do
+for image in register:"$(image_of register)" dataholder:"$(image_of wattle-bank)" datarecipient:"$(image_of sorrel)" \\
+  cdrlab:cdrlab; do
   docker tag "${image#*:}" "cdr-lab.local/${image%%:*}:$tag"
   kind load docker-image --name "$cluster" "cdr-lab.local/${image%%:*}:$tag"
 done
@@ -420,7 +421,8 @@ kubectl --context "kind-$cluster" create namespace lab
 # The lab users of lab/postgres/init.sql, and the operator token of compose.yaml.
 k create secret generic lab-operator-token --from-literal=token=lab-operator-token
 for user in register-owner:register_owner register-service:register \\
-  wattle-bank-owner:wattle_bank_owner wattle-bank-service:wattle_bank; do
+  wattle-bank-owner:wattle_bank_owner wattle-bank-service:wattle_bank \\
+  sorrel-owner:sorrel_owner sorrel-service:sorrel; do
   k create secret generic "${user%%:*}" --type=kubernetes.io/basic-auth \\
     --from-literal=username="${user#*:}" --from-literal=password="${user#*:}"
 done
@@ -449,6 +451,7 @@ cat > .lab/kind/images.yaml << EOF
 images:
   register: {repository: cdr-lab.local/register, tag: "$tag"}
   dataholder: {repository: cdr-lab.local/dataholder, tag: "$tag"}
+  datarecipient: {repository: cdr-lab.local/datarecipient, tag: "$tag"}
   cdrlab: {repository: cdr-lab.local/cdrlab, tag: "$tag"}
 EOF
 helm install cdr-lab charts/cdr-lab --kube-context "kind-$cluster" --namespace lab \\

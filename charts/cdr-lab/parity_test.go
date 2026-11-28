@@ -12,14 +12,15 @@ import (
 // The umbrella chart builds the containers itself, so a change to a service chart must also change it.
 func TestTheContainersHaveTheVariablesOfTheServiceCharts(t *testing.T) {
 	for _, c := range []struct {
-		desc                           string
-		umbrella, register, dataholder []string
+		desc                                          string
+		umbrella, register, dataholder, datarecipient []string
 	}{
 		{
-			desc:       "no optional part",
-			umbrella:   nil,
-			register:   set("telemetry.otlpEndpoint=", "seed.configMap=seed"),
-			dataholder: set("telemetry.otlpEndpoint="),
+			desc:          "no optional part",
+			umbrella:      nil,
+			register:      set("telemetry.otlpEndpoint=", "seed.configMap=seed"),
+			dataholder:    set("telemetry.otlpEndpoint="),
+			datarecipient: set("telemetry.otlpEndpoint="),
 		},
 		{
 			desc:     "each optional part",
@@ -27,6 +28,7 @@ func TestTheContainersHaveTheVariablesOfTheServiceCharts(t *testing.T) {
 			register: set("seed.configMap=seed", "pki.publicRootSecret=root", "console.enabled=true"),
 			dataholder: set("pki.publicRootSecret=root", "crlMaxAge=30s", "console.enabled=true",
 				"bankSite.enabled=true", "bankSite.allowedHosts={bank.test:8085}"),
+			datarecipient: nil,
 		},
 	} {
 		umbrella := render(t, c.umbrella...)
@@ -34,9 +36,11 @@ func TestTheContainersHaveTheVariablesOfTheServiceCharts(t *testing.T) {
 		for _, s := range []struct {
 			chart, umbrellaName string
 			args                []string
+			containers          []string
 		}{
-			{"../register", "test-cdr-lab-register", c.register},
-			{"../dataholder", "test-cdr-lab-wattle-bank", c.dataholder},
+			{"../register", "test-cdr-lab-register", c.register, []string{"migrate", "seed", "main"}},
+			{"../dataholder", "test-cdr-lab-wattle-bank", c.dataholder, []string{"migrate", "seed", "main"}},
+			{"../datarecipient", "test-cdr-lab-sorrel", c.datarecipient, []string{"migrate", "main"}},
 		} {
 			objects, err := charttest.RenderDir(t, s.chart, s.args...)
 			require.NoError(t, err)
@@ -44,7 +48,7 @@ func TestTheContainersHaveTheVariablesOfTheServiceCharts(t *testing.T) {
 			deployments := ofKind(objects, "Deployment")
 			require.Len(t, deployments, 1)
 
-			for _, name := range []string{"migrate", "seed", "main"} {
+			for _, name := range s.containers {
 				assert.Equal(t,
 					envNames(container(t, deployments[0], name)),
 					envNames(container(t, named(t, umbrella, "Deployment", s.umbrellaName), name)),

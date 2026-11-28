@@ -92,6 +92,10 @@ brands:
     mail:
       smtpAddress: mail.test:25
       from: no-reply@kestrelbank.test
+recipientBrands:
+  sorrel:
+    webApp:
+      host: sorrel.lab.test
 participants:
   dataRecipients:
     - legalEntityId: 00000000-0000-4000-8000-0000000000a1

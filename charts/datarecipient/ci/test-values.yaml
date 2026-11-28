@@ -1,0 +1,20 @@
+# Values that render the chart in the tests and in mise run lint:chart. They are not for a deployment.
+image:
+  tag: 0123abc
+brand:
+  preset: sorrel
+webApp:
+  baseURI: https://sorrel.test:8585
+  allowedHosts: [sorrel.test:8585]
+mail:
+  smtpAddress: mail.test:25
+  from: no-reply@sorrel.test
+telemetry:
+  otlpEndpoint: http://otel.test:4318
+database:
+  host: postgres.test
+  name: sorrel
+  ownerSecret: sorrel-owner
+  serviceSecret: sorrel-service
+pki:
+  publicTLSSecret: sorrel-public-tls

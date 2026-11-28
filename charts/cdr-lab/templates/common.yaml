@@ -39,6 +39,7 @@
 {{- $images := dict
   "register" (include "cdrlab.image" (list $v.images.register "register" $.Chart.AppVersion) | fromYaml)
   "dataholder" (include "cdrlab.image" (list $v.images.dataholder "dataholder" $.Chart.AppVersion) | fromYaml)
+  "datarecipient" (include "cdrlab.image" (list $v.images.datarecipient "datarecipient" $.Chart.AppVersion) | fromYaml)
   "cdrlab" (include "cdrlab.image" (list $v.images.cdrlab "cdrlab" $.Chart.AppVersion) | fromYaml)
 -}}
 
@@ -100,6 +101,30 @@
   {{- $_ := set $endpoints "resourceBaseUri" $secure.uri -}}
   {{- $seedHolders = append $seedHolders $record -}}
 {{- end -}}
+{{- /* The preset brands of services/datarecipient/brands. The chart gives them no Register record. */ -}}
+{{- $recipientPresets := list "sorrel" -}}
+{{- $recipients := dict -}}
+{{- range $name := keys ($v.recipientBrands | default dict) | sortAlpha -}}
+  {{- if not (has $name $recipientPresets) -}}
+    {{- fail (printf "recipientBrands.%s: the key of a data recipient must be the name of a preset brand: %s" $name ($recipientPresets | join ", ")) -}}
+  {{- end -}}
+  {{- $r := get $v.recipientBrands $name | default dict -}}
+  {{- $webApp := include "cdrlab.listener" (list $name 8085 $r.webApp (printf "recipientBrands.%s.webApp" $name)) | fromYaml -}}
+  {{- $tlsListeners = append $tlsListeners $webApp -}}
+  {{- $db := $r.database | default dict -}}
+  {{- $mail := $r.mail | default dict -}}
+  {{- $_ := set $recipients $name (dict
+    "webApp" $webApp
+    "webAppHosts" (list $webApp.hostHeader (printf "%s:8085" $name) | uniq)
+    "webAppNames" (list $webApp.host $name | uniq)
+    "dbName" (include "cdrlab.required" (list (printf "recipientBrands.%s.database.name" $name) $db.name "the database of the brand"))
+    "dbOwner" (include "cdrlab.required" (list (printf "recipientBrands.%s.database.ownerSecret" $name) $db.ownerSecret "the Secret of the owner user"))
+    "dbService" (include "cdrlab.required" (list (printf "recipientBrands.%s.database.serviceSecret" $name) $db.serviceSecret "the Secret of the service user"))
+    "smtpAddress" (include "cdrlab.required" (list (printf "recipientBrands.%s.mail.smtpAddress" $name) $mail.smtpAddress "the host:port of the SMTP server"))
+    "mailFrom" (include "cdrlab.required" (list (printf "recipientBrands.%s.mail.from" $name) $mail.from "the sender address of the email"))
+  ) -}}
+{{- end -}}
+
 {{- $seed := dict
   "dataHolders" (concat $seedHolders ($v.participants.dataHolders | default list))
   "dataRecipients" ($v.participants.dataRecipients | default list)
@@ -355,6 +380,60 @@ controllers:
   {{- end }}
   {{- end }}
 
+  {{- range $name, $r := $recipients }}
+  {{ $name }}:
+    replicas: 1
+    # One pod at a time, because the sessions are in the memory of the process.
+    strategy: Recreate
+    # The library needs a ServiceAccount when the release has more than one. The pod has no API access.
+    serviceAccount:
+      name: default
+    initContainers:
+      migrate:
+        order: 1
+        image: {{ toYaml $images.datarecipient | nindent 10 }}
+        args: [migrate]
+        env:
+          {{- toYaml $database | nindent 10 }}
+          PGDATABASE: {{ $r.dbName }}
+          PGUSER: {{ include "cdrlab.secretKey" (list $r.dbOwner "username") | nindent 12 }}
+          PGPASSWORD: {{ include "cdrlab.secretKey" (list $r.dbOwner "password") | nindent 12 }}
+        securityContext: {{ include "cdrlab.containerSecurityContext" $ | nindent 10 }}
+    containers:
+      main:
+        image: {{ toYaml $images.datarecipient | nindent 10 }}
+        args: [serve]
+        env:
+          {{- toYaml $database | nindent 10 }}
+          DATA_RECIPIENT_BRAND: {{ $name }}
+          PGDATABASE: {{ $r.dbName }}
+          PGUSER: {{ include "cdrlab.secretKey" (list $r.dbService "username") | nindent 12 }}
+          PGPASSWORD: {{ include "cdrlab.secretKey" (list $r.dbService "password") | nindent 12 }}
+          WEB_APP_BASE_URI: {{ $r.webApp.uri }}
+          WEB_APP_ALLOWED_HOSTS: {{ $r.webAppHosts | join "," | quote }}
+          WEB_APP_TLS_CERT_FILE: /tls/public/tls.crt
+          WEB_APP_TLS_KEY_FILE: /tls/public/tls.key
+          SMTP_ADDRESS: {{ $r.smtpAddress | quote }}
+          MAIL_FROM: {{ $r.mailFrom | quote }}
+        ports:
+          - {name: internal, containerPort: 8080}
+          - {name: web-app, containerPort: 8085}
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: {path: /livez, port: 8080}
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: {path: /readyz, port: 8080}
+          startup:
+            enabled: false
+        securityContext: {{ include "cdrlab.containerSecurityContext" $ | nindent 10 }}
+  {{- end }}
+
 service:
   register:
     controller: register
@@ -374,6 +453,14 @@ service:
       {{- if $b.site }}
       bank-site: {port: 8085}
       {{- end }}
+  {{- end }}
+  {{- range $name := keys $recipients }}
+  {{ $name }}:
+    controller: {{ $name }}
+    forceRename: {{ $name }}
+    ports:
+      internal: {port: 8080}
+      web-app: {port: 8085}
   {{- end }}
 
 # A change of a seed file restarts no pod, because the seed Jobs of each revision load the files.
@@ -429,6 +516,9 @@ persistence:
   {{ $name }}-public-tls: {{ include "cdrlab.secretMount" (list (printf "%s-public-tls" $name) "/tls/public" (dict $name (list "main"))) | nindent 4 }}
   {{ $name }}-secure-tls: {{ include "cdrlab.secretMount" (list (printf "%s-secure-tls" $name) "/tls/secure" (dict $name (list "main"))) | nindent 4 }}
   {{- end }}
+  {{- range $name := keys $recipients }}
+  {{ $name }}-public-tls: {{ include "cdrlab.secretMount" (list (printf "%s-public-tls" $name) "/tls/public" (dict $name (list "main"))) | nindent 4 }}
+  {{- end }}
 
 serviceAccount:
   ca: {}
@@ -478,6 +568,9 @@ route:
   {{- $routes = append $routes (list (printf "%s-bank-site" $name) $name $b.siteHost 8085) }}
   {{- end }}
   {{- end }}
+  {{- range $name, $r := $recipients }}
+  {{- $routes = append $routes (list (printf "%s-web-app" $name) $name $r.webApp.host 8085) }}
+  {{- end }}
   {{- range $routes }}
   {{ index . 0 }}:
     kind: TLSRoute
@@ -506,6 +599,9 @@ rawResources:
   {{- $certificates := dict "register-public-tls" (list $regPublic.host "register" | uniq) }}
   {{- range $name, $b := $brands }}
   {{- $_ := set $certificates (printf "%s-public-tls" $name) $b.publicNames }}
+  {{- end }}
+  {{- range $name, $r := $recipients }}
+  {{- $_ := set $certificates (printf "%s-public-tls" $name) $r.webAppNames }}
   {{- end }}
   {{- range $secret, $names := $certificates }}
   {{ $secret }}:

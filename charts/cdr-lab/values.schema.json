@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The values of a brand have only its deployment settings and its seed customers. The chart gives the fields of its Register record. A seed customer has the fields of the customer load file of the data holder, and the data holder checks their values.",
+  "description": "The values of a brand have only its deployment settings and its seed customers. The values of a data recipient brand have only its deployment settings. The chart gives the fields of its Register record. A seed customer has the fields of the customer load file of the data holder, and the data holder checks their values.",
   "type": "object",
   "properties": {
     "brands": {
@@ -34,24 +34,21 @@
               "enabled": { "type": "boolean" }
             }
           },
-          "database": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "name": { "type": "string" },
-              "ownerSecret": { "type": "string" },
-              "serviceSecret": { "type": "string" }
-            }
-          },
-          "mail": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "smtpAddress": { "type": "string" },
-              "from": { "type": "string" }
-            }
-          },
+          "database": { "$ref": "#/$defs/database" },
+          "mail": { "$ref": "#/$defs/mail" },
           "customers": { "type": "array", "items": { "$ref": "#/$defs/customer" } }
+        }
+      }
+    },
+    "recipientBrands": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "properties": {
+          "webApp": { "$ref": "#/$defs/listener" },
+          "database": { "$ref": "#/$defs/database" },
+          "mail": { "$ref": "#/$defs/mail" }
         }
       }
     },
@@ -119,6 +116,23 @@
       "properties": {
         "host": { "type": "string" },
         "port": { "$ref": "#/$defs/port" }
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "ownerSecret": { "type": "string" },
+        "serviceSecret": { "type": "string" }
+      }
+    },
+    "mail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "smtpAddress": { "type": "string" },
+        "from": { "type": "string" }
       }
     }
   }

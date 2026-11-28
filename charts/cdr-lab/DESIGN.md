@@ -1,6 +1,6 @@
 # Umbrella chart
 
-The umbrella chart `cdr-lab` deploys the lab to one namespace of a Kubernetes cluster with one Helm release: the mock CDR Register and a set of the four preset brands of the mock data holder. Its values give the seed data: the participants and the customers of each brand. It makes the mock CDR CA when it is absent, gets the CDR certificates from the Register and renews them, and gets the public TLS certificates from cert-manager or from existing Secrets. A [cluster deployment](../../docs/spec/glossary.md#cluster-deployment) is a lab, not a production service ([ADR 0033][adr-0033]).
+The umbrella chart `cdr-lab` deploys the lab to one namespace of a Kubernetes cluster with one Helm release: the mock CDR Register, a set of the four preset brands of the mock data holder, and a set of the preset brands of the mock data recipient. Its values give the seed data: the participants and the customers of each brand. It makes the mock CDR CA when it is absent, gets the CDR certificates from the Register and renews them, and gets the public TLS certificates from cert-manager or from existing Secrets. A [cluster deployment](../../docs/spec/glossary.md#cluster-deployment) is a lab, not a production service ([ADR 0033][adr-0033]).
 
 ## Context
 
@@ -37,7 +37,7 @@ None.
 
 ## Goals
 
-- One release that deploys the Register and a set of the preset brands, with no step on a host other than the databases and the Secrets of the deployment.
+- One release that deploys the Register, a set of the preset brands and a set of the preset data recipient brands, with no step on a host other than the databases and the Secrets of the deployment.
 - No way to give a brand values that disagree with its Register record.
 - The same participants and customers after a new install with the same values, and the new seed records of the values after an upgrade.
 - CDR certificates that the Register issues, and that are replaced before they expire with no manual step.
@@ -52,13 +52,13 @@ None.
 
 ## Release and namespace
 
-- <a id="lab-0001"></a>**LAB-0001** One release of the chart deploys the Register and each brand that the values give. ([Judgement: one umbrella chart (ADR 0033)][adr-0033])
+- <a id="lab-0001"></a>**LAB-0001** One release of the chart deploys the Register, each brand and each data recipient brand that the values give. ([Judgement: one umbrella chart (ADR 0033)][adr-0033])
 - <a id="lab-0002"></a>**LAB-0002** The chart puts each resource in the namespace of the release. ([Judgement: one umbrella chart (ADR 0033)][adr-0033])
-- <a id="lab-0003"></a>**LAB-0003** The Service of the Register has the name `register`. The Service of each brand has the name of its preset brand, for example `wattle-bank`. ([Judgement: the Service names of compose](#lab-0100))
+- <a id="lab-0003"></a>**LAB-0003** The Service of the Register has the name `register`. The Service of each brand and of each data recipient brand has the name of its preset brand, for example `wattle-bank` and `sorrel`. ([Judgement: the Service names of compose](#lab-0100))
 - <a id="lab-0004"></a>**LAB-0004** The chart README says that a namespace holds one release of the chart. ([Judgement: the Service names of compose](#lab-0100))
 - <a id="lab-0005"></a>**LAB-0005** No default value of the chart is a value of one deployment. When a value that each deployment must give is absent, the chart does not render, and the error names the value. ([Judgement: no default for a value of one deployment](../../services/dataholder/design/deployment.md#dh-1375))
 - <a id="lab-0006"></a>**LAB-0006** The operator console of each service and the online bank site of each brand are off by default. Each has a value that turns it on. ([Judgement: the lab-only UIs are off by default in the chart](../../services/dataholder/design/deployment.md#dh-1381))
-- <a id="lab-0007"></a>**LAB-0007** The chart makes no PostgreSQL. The values give the database host and name, and the Secrets of the owner user and of the service user, of the Register and of each brand. ([Judgement: one umbrella chart (ADR 0033)][adr-0033]; [ADR 0020][adr-0020])
+- <a id="lab-0007"></a>**LAB-0007** The chart makes no PostgreSQL. The values give the database host and name, and the Secrets of the owner user and of the service user, of the Register, of each brand and of each data recipient brand. ([Judgement: one umbrella chart (ADR 0033)][adr-0033]; [ADR 0020][adr-0020])
 - <a id="lab-0008"></a>**LAB-0008** The values give the name of an existing Secret with the operator token. The Register, each brand and each Job of the chart use that token. ([Judgement: one umbrella chart (ADR 0033)][adr-0033])
 
 ## Brands and participants
@@ -81,6 +81,8 @@ None.
 - <a id="lab-0019"></a>**LAB-0019** The values can give more participant records, in the format of the load file of the Register. For example, the data recipients of the conformance suite. ([Register: the load file uses the CDS field names](../../services/register/design/deployment.md#reg-0905); [Judgement: the chart makes the seed from its values](#lab-0103))
 - <a id="lab-0136"></a>**LAB-0136** The chart has the Register record of the default preset brand of the data recipient: its legal entity, its brand and its software product, with the identifiers, the names, the scopes and the statuses of the lab seed. It makes the URIs of the software product from the host names of the web app listener and of the public listener of the data recipient. ([the record of the data recipient in the lab](../../services/datarecipient/design/deployment.md#dr-0630); [Judgement: the chart has the Register record of each preset brand](#lab-0102))
 - <a id="lab-0020"></a>**LAB-0020** When a record of the more participants has the identifier of a preset brand or of its legal entity, the chart does not render. The error names the identifier. ([Judgement: the chart has the Register record of each preset brand](#lab-0102))
+- <a id="lab-0139"></a>**LAB-0139** The values give the data recipient brands of the release as a map, `recipientBrands`, beside the `brands` of the data holders. Each key is the name of a preset brand of the data recipient. For example, `sorrel`. The values of a data recipient brand give only its deployment settings, for example the host name of its web app listener, its database and its mail settings. ([the preset brands of the data recipient](../../services/datarecipient/design/brand.md#dr-0121); [the deployment of the default preset brand](../../services/datarecipient/design/deployment.md#dr-0615); [Judgement: the brands as a map with the preset names as keys](#lab-0101))
+- <a id="lab-0140"></a>**LAB-0140** When a key of `recipientBrands` is not the name of a preset brand of the data recipient, the chart does not render. The error gives the names. ([Judgement: the brands as a map with the preset names as keys](#lab-0101))
 - <a id="lab-0021"></a>**LAB-0021** The values can give a maximum CRL age for the data holders. The chart gives it to each brand. With no value, each brand uses the [default maximum CRL age](../../pkg/cds/DESIGN.md#cdsl-0053). ([data holder: the maximum CRL age](../../services/dataholder/design/api-standards.md#dh-0467); [Judgement: the maximum CRL age in the cluster job](#lab-0108))
 
 ## Seed data
@@ -98,6 +100,7 @@ None.
   - the public listener and the mTLS listener of the Register
   - the public listener and the mTLS listener of each brand
   - the listener of the online bank site of a brand, when the site is on
+  - the web app listener of each data recipient brand
 - <a id="lab-0031"></a>**LAB-0031** When the values give no host name for a listener, the host name is the name of its Service, and the port is the port of the listener. For example, `https://wattle-bank:8083` for the mTLS listener of `wattle-bank`. ([Judgement: the Service name when no host name is given](#lab-0104))
 - <a id="lab-0032"></a>**LAB-0032** When the values give a host name for a listener and no port, the port is 443. The base URI then has no port. For example, `https://mtls.wattle.lab.example`. ([RFC 9110, section 4.2.2][rfc9110-https]; [Judgement: separate host names on port 443 (ADR 0034)][adr-0034])
 - <a id="lab-0033"></a>**LAB-0033** The public base URI and the secure base URI of each service are `https://`, the host name of the listener and, when it is not 443, the port. ([Judgement: separate host names on port 443 (ADR 0034)][adr-0034])
@@ -154,6 +157,7 @@ None.
 - <a id="lab-0085"></a>**LAB-0085** When the values give no image tag, the chart of a release deploys the image with the tag `vX.Y.Z` of the release, for each image. ([Judgement: promote the tested image with no rebuild (ADR 0029)][adr-0029])
   - the Register image
   - the data holder image
+  - the data recipient image
   - the `cdrlab` image
 - <a id="lab-0086"></a>**LAB-0086** When the values give no image tag, a chart from `main` deploys, for each image, the image of its [image commit](../../docs/spec/glossary.md#image-commit) at the commit of the chart. ([Judgement: promote the tested image with no rebuild (ADR 0029)][adr-0029])
 - <a id="lab-0087"></a>**LAB-0087** A value of the image tag of each image overrides the default. ([Helm: charts][helm-charts])
@@ -171,7 +175,7 @@ None.
 - <a id="lab-0111"></a>**LAB-0111** The cluster job runs when an input of an image changes, when a chart changes, and when the conformance suite changes. ([Judgement: the image job runs for each input of the image](../../services/dataholder/design/deployment.md#dh-1372); [Judgement: a kind cluster in CI (ADR 0036)][adr-0036])
 - <a id="lab-0112"></a>**LAB-0112** The cluster job uses the images that the lab jobs of its commit tested. It builds no image of a service. ([Judgement: a kind cluster in CI (ADR 0036)][adr-0036])
 - <a id="lab-0113"></a>**LAB-0113** Before the install, the cluster job installs cert-manager with a CA issuer, a PostgreSQL with the set-up SQL files of the lab, and the mail sink. ([Judgement: a kind cluster in CI (ADR 0036)][adr-0036])
-- <a id="lab-0114"></a>**LAB-0114** The release of the cluster job runs the default preset brand only, with no route and no external host name. ([Judgement: one preset brand by default](../../services/dataholder/design/deployment.md#dh-1360))
+- <a id="lab-0114"></a>**LAB-0114** The release of the cluster job runs the default preset brand of the data holder and of the data recipient only, with no route and no external host name. ([Judgement: one preset brand by default](../../services/dataholder/design/deployment.md#dh-1360))
 - <a id="lab-0115"></a>**LAB-0115** The cluster job gets each CDR client certificate fixture of the suite from the Register issue path, before the suite starts. ([Judgement: CDR certificates from the Register (ADR 0032)][adr-0032])
 - <a id="lab-0116"></a>**LAB-0116** The cluster job fails when the suite fails. ([Judgement: a kind cluster in CI (ADR 0036)][adr-0036])
 - <a id="lab-0118"></a>**LAB-0118** `mise run lint:chart` renders the chart with each optional part on, also the routes, and checks the result against the Kubernetes and Gateway API schemas. ([Judgement: a kind cluster in CI (ADR 0036)][adr-0036])
@@ -181,7 +185,7 @@ None.
 
 - <a id="lab-0120"></a>**LAB-0120** Availability: each CDR certificate of the release is replaced at least 30 days before it expires, with no manual step. ([CA library: the validity of a CDR certificate](../../pkg/ca/DESIGN.md#ca-0026); [Judgement: a renewal window of 30 days](../../cli/cdrlab/design/certificates.md#cli-0101))
 - <a id="lab-0121"></a>**LAB-0121** Availability: each service uses a renewed certificate within 5 minutes after its Secret changes, with no restart. ([Kubernetes: Secrets as files][k8s-secret-files]; [the reload of a certificate file](../../pkg/cds/DESIGN.md#cdsl-0089))
-- <a id="lab-0122"></a>**LAB-0122** Availability: after an install, each brand passes its readiness probe within 10 minutes with no manual step, when the databases, the users and the Secrets of the values exist. ([Judgement: a ready brand within 10 minutes of an install](#lab-0106))
+- <a id="lab-0122"></a>**LAB-0122** Availability: after an install, each brand and each data recipient brand passes its readiness probe within 10 minutes with no manual step, when the databases, the users and the Secrets of the values exist. ([Judgement: a ready brand within 10 minutes of an install](#lab-0106))
 - <a id="lab-0123"></a>**LAB-0123** Security: 0 pods mount a Secret with the intermediate key, except the Register pod. ([Judgement: CDR certificates from the Register (ADR 0032)][adr-0032]; [Judgement: the Register is the CDR intermediate CA (ADR 0022)][adr-0022])
 - <a id="lab-0124"></a>**LAB-0124** Security: 0 Secrets of the release have the key of the mock CDR root. ([Judgement: CDR certificates from the Register (ADR 0032)][adr-0032])
 - <a id="lab-0125"></a>**LAB-0125** Security: the ServiceAccount of each Job and CronJob that writes a Secret can get, update, patch and delete only the Secrets that it writes, by name. It can also create Secrets in the namespace. It has no other permission. ([Kubernetes: RBAC][k8s-rbac]; [Judgement: CDR certificates from the Register (ADR 0032)][adr-0032])
