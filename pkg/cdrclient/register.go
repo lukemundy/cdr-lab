@@ -82,24 +82,19 @@ func (c *Client) registerAccessToken(ctx context.Context) (string, error) {
 		return "", err
 	}
 
-	assertion, err := c.clientAssertion(c.cfg.SoftwareProductID, issuer)
+	form, err := c.clientAuthentication(c.cfg.SoftwareProductID, issuer)
 	if err != nil {
 		return "", err
 	}
 
-	form := url.Values{
-		"grant_type":            {"client_credentials"},
-		"client_id":             {c.cfg.SoftwareProductID},
-		"scope":                 {registerScope},
-		"client_assertion_type": {assertionType},
-		"client_assertion":      {assertion},
-	}
+	form.Set("grant_type", "client_credentials")
+	form.Set("scope", registerScope)
 
 	requested := c.now()
 
 	resp, err := c.do(ctx, call{
 		method: http.MethodPost, target: provider.TokenEndpoint, route: endpointRoute(provider.TokenEndpoint),
-		mutual: true, contentType: "application/x-www-form-urlencoded", body: []byte(form.Encode()),
+		mutual: true, contentType: formContentType, body: []byte(form.Encode()),
 		accept: http.StatusOK,
 	})
 	if err != nil {

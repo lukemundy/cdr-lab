@@ -32,6 +32,7 @@ const (
 	registerToken     = "register-access-token"
 	ssaValue          = "header.ssa-claims.signature"
 	clientID          = "a1c2e3f4-registered-client"
+	requestURI        = "urn:ietf:params:oauth:request_uri:a8f3c1d2e4b5"
 )
 
 type testCA struct {
@@ -146,8 +147,10 @@ type participants struct {
 	public, secure *httptest.Server
 	clientCert     *staticCertificate
 	keys           []authserver.SigningKey
-	clock          *clock
-	spans          *tracetest.SpanRecorder
+	// bankKeys sign the authorisation responses and the ID tokens of the bank.
+	bankKeys []authserver.SigningKey
+	clock    *clock
+	spans    *tracetest.SpanRecorder
 
 	mu       sync.Mutex
 	requests []request
@@ -166,6 +169,11 @@ func newParticipants(t *testing.T) *participants {
 	require.NoError(t, err)
 
 	p.keys = []authserver.SigningKey{key}
+
+	bankKey, err := authserver.NewSigningKey()
+	require.NoError(t, err)
+
+	p.bankKeys = []authserver.SigningKey{bankKey}
 	p.clientCert = &staticCertificate{cert: p.cdrCA.issue(t, x509.ExtKeyUsageClientAuth)}
 
 	p.public = httptest.NewUnstartedServer(http.HandlerFunc(p.serve))
@@ -225,8 +233,17 @@ func (p *participants) defaultHandlers() map[string]http.HandlerFunc {
 		}),
 		"GET /bank/.well-known/openid-configuration": jsonHandler(http.StatusOK, map[string]any{
 			"issuer": p.bankIssuer(), "registration_endpoint": p.secure.URL + "/register",
+			"jwks_uri": p.public.URL + "/bank/jwks", "authorization_endpoint": p.public.URL + "/bank/authorize",
+			"pushed_authorization_request_endpoint": p.secure.URL + "/par", "token_endpoint": p.secure.URL + "/token",
 		}),
 		"POST /register": jsonHandler(http.StatusCreated, map[string]any{"client_id": clientID}),
+		"GET /bank/jwks": func(w http.ResponseWriter, r *http.Request) {
+			jsonHandler(http.StatusOK, authserver.PublicJWKS(p.currentBankKeys()))(w, r)
+		},
+		"POST /par": jsonHandler(http.StatusCreated, map[string]any{"request_uri": requestURI, "expires_in": 90}),
+		"POST /token": func(w http.ResponseWriter, r *http.Request) {
+			jsonHandler(http.StatusOK, p.tokenResponse(nil))(w, r)
+		},
 	}
 }
 

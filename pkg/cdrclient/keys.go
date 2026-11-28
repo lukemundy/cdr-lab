@@ -3,6 +3,7 @@ package cdrclient
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"time"
 
 	"github.com/go-jose/go-jose/v4"
@@ -16,6 +17,8 @@ const (
 	minKeyBits    = 2048
 	jwtLifetime   = 60 * time.Second
 	assertionType = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+
+	formContentType = "application/x-www-form-urlencoded"
 )
 
 func checkSigningKeys(keys []authserver.SigningKey) error {
@@ -77,4 +80,18 @@ func (c *Client) clientAssertion(clientID, issuer string) (string, error) {
 	claims["sub"] = clientID
 
 	return c.sign(claims)
+}
+
+// clientAuthentication gives the private_key_jwt form parameters for a token endpoint or a PAR endpoint.
+func (c *Client) clientAuthentication(clientID, issuer string) (url.Values, error) {
+	assertion, err := c.clientAssertion(clientID, issuer)
+	if err != nil {
+		return nil, err
+	}
+
+	return url.Values{
+		"client_id":             {clientID},
+		"client_assertion_type": {assertionType},
+		"client_assertion":      {assertion},
+	}, nil
 }
