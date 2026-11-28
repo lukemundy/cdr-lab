@@ -18,7 +18,11 @@ const wattleLogo =
   encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>');
 
 function serveBanks(banks: Bank[]) {
-  worker.use(http.get("/api/banks", ({ response }) => response(200).json({ banks })));
+  worker.use(
+    http.get("/api/banks", ({ response }) =>
+      response(200).json({ banks, accreditationNumber: "ADR-FRN-0001" }),
+    ),
+  );
 }
 
 const banks: Bank[] = [
