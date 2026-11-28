@@ -74,9 +74,45 @@ export async function saveMemberDetails(details: MemberDetails) {
 }
 
 export type Bank = components["schemas"]["Bank"];
+export type BankList = components["schemas"]["BankList"];
 
-export async function listBanks(signal: AbortSignal): Promise<Bank[]> {
+export async function listBanks(signal: AbortSignal): Promise<BankList> {
   const { data, error, response } = await api.GET("/api/banks", { signal });
   if (error) throw new ProblemError(error, response.status);
-  return data.banks;
+  return data;
+}
+
+export type ConsentRequest = components["schemas"]["ConsentRequest"];
+
+export async function giveConsent(consent: ConsentRequest): Promise<string> {
+  const { data, error, response } = await api.POST("/api/consents", { body: consent });
+  if (error) throw new ProblemError(error, response.status);
+  return data.consentId;
+}
+
+// startAuthorisation gives the URL of the authorisation endpoint of the bank.
+export async function startAuthorisation(consentId: string): Promise<string> {
+  const { data, error, response } = await api.POST("/api/consents/{consentId}/authorisation", {
+    params: { path: { consentId } },
+  });
+  if (error) throw new ProblemError(error, response.status);
+  return data.authorisationUrl;
+}
+
+export type CallbackResult = components["schemas"]["CallbackResult"];
+
+export async function completeAuthorisation(responseParameter: string): Promise<CallbackResult> {
+  const { data, error, response } = await api.POST("/api/authorisation-responses", {
+    body: { response: responseParameter },
+  });
+  if (error) throw new ProblemError(error, response.status);
+  return data;
+}
+
+export type Connection = components["schemas"]["Connection"];
+
+export async function listConnections(signal: AbortSignal): Promise<Connection[]> {
+  const { data, error, response } = await api.GET("/api/connections", { signal });
+  if (error) throw new ProblemError(error, response.status);
+  return data.connections;
 }

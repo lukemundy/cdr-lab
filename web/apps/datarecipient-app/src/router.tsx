@@ -7,10 +7,13 @@ import {
 } from "@tanstack/react-router";
 
 import { BankSelectionPage } from "./BankSelectionPage";
+import { CallbackPage } from "./CallbackPage";
+import { ConsentPage } from "./ConsentPage";
 import { HomePage } from "./HomePage";
 import { LandingPage } from "./LandingPage";
 import { MemberDetailsPage } from "./MemberDetailsPage";
 import { NewPasswordPage } from "./NewPasswordPage";
+import { NoticePage } from "./NoticePage";
 import { NotFoundPage } from "./NotFoundPage";
 import { CdrPolicyPage, PrivacyPolicyPage } from "./policies";
 import { ResetPasswordPage } from "./ResetPasswordPage";
@@ -84,14 +87,23 @@ const newPasswordRoute = createRoute({
   component: NewPasswordPage,
 });
 
+// A search value that is not one string is no value.
+const stringOf = (value: unknown) => (typeof value === "string" ? value : undefined);
+
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/home",
-  component: () => (
-    <SignedIn>
-      <HomePage />
-    </SignedIn>
-  ),
+  validateSearch: (search: Record<string, unknown>): { connected?: string | undefined } => ({
+    connected: stringOf(search.connected),
+  }),
+  component: function Home() {
+    const { connected } = homeRoute.useSearch();
+    return (
+      <SignedIn>
+        <HomePage connected={connected} />
+      </SignedIn>
+    );
+  },
 });
 
 const bankSelectionRoute = createRoute({
@@ -102,6 +114,49 @@ const bankSelectionRoute = createRoute({
       <BankSelectionPage />
     </SignedIn>
   ),
+});
+
+const consentRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/connect/$bankBrandId",
+  component: function Consent() {
+    const { bankBrandId } = consentRoute.useParams();
+    return (
+      <SignedIn>
+        <ConsentPage bankBrandId={bankBrandId} />
+      </SignedIn>
+    );
+  },
+});
+
+const noticeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/connect/$bankBrandId/notice/$consentId",
+  component: function Notice() {
+    const { bankBrandId, consentId } = noticeRoute.useParams();
+    return (
+      <SignedIn>
+        <NoticePage bankBrandId={bankBrandId} consentId={consentId} />
+      </SignedIn>
+    );
+  },
+});
+
+// The redirect URI of the software product (services/datarecipient/design/participation.md, DR-0702).
+const callbackRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/connect/callback",
+  validateSearch: (search: Record<string, unknown>): { response?: string | undefined } => ({
+    response: stringOf(search.response),
+  }),
+  component: function Callback() {
+    const { response } = callbackRoute.useSearch();
+    return (
+      <SignedIn>
+        <CallbackPage response={response} />
+      </SignedIn>
+    );
+  },
 });
 
 const memberDetailsRoute = createRoute({
@@ -126,6 +181,9 @@ const routeTree = rootRoute.addChildren([
   newPasswordRoute,
   homeRoute,
   bankSelectionRoute,
+  consentRoute,
+  noticeRoute,
+  callbackRoute,
   memberDetailsRoute,
 ]);
 

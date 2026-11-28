@@ -34,6 +34,7 @@ This area gives the dialogs, the form fields, the forms, the alerts and the toas
 - <a id="ui-0314"></a>**UI-0314** A checkbox group is a `fieldset` with a `legend`, which is the label of the group. ([WCAG 2.2, SC 1.3.1][wcag-1-3-1]; [GOV.UK Design System: Checkboxes][govuk-checkboxes])
 - <a id="ui-0315"></a>**UI-0315** A checkbox group has one help text and one error message, connected to the group. ([WCAG 2.2, SC 3.3.1][wcag-3-3-1]; [GOV.UK Design System: Checkboxes][govuk-checkboxes])
 - <a id="ui-0316"></a>**UI-0316** A link to a checkbox group goes to its first checkbox. ([GOV.UK Design System: Checkboxes][govuk-checkboxes])
+- <a id="ui-0403"></a>**UI-0403** A radio group is a `fieldset` with a `legend`, and a native `input` element of type `radio` with its label after it for each option. Like a checkbox group, it has one help text and one error message connected to the group, and a link to it goes to its first option. It has no selected option, unless the UI gives a default value. ([WCAG 2.2, SC 1.3.1][wcag-1-3-1]; [GOV.UK Design System: Radios][govuk-radios])
 - <a id="ui-0317"></a>**UI-0317** A group of related fields is a `fieldset`, with a `legend` that names the group. For example, the endpoints of a brand. ([WCAG 2.2, SC 1.3.1][wcag-1-3-1])
 - <a id="ui-0318"></a>**UI-0318** A file input is a native `input` element of type `file`, with a visible label and a style on its button. ([HTML: File Upload state][html-file]; [Judgement: a native file input](#ui-0353))
 - <a id="ui-0319"></a>**UI-0319** A file input opens the file chooser of the browser, and shows the name of the selected file. ([HTML: File Upload state][html-file])
@@ -180,6 +181,7 @@ This area gives the dialogs, the form fields, the forms, the alerts and the toas
 [baseui-csp]: https://base-ui.com/react/utils/csp-provider
 [baseui-toast]: https://base-ui.com/react/components/toast
 [govuk-checkboxes]: https://design-system.service.gov.uk/components/checkboxes/
+[govuk-radios]: https://design-system.service.gov.uk/components/radios/
 [govuk-error]: https://design-system.service.gov.uk/components/error-message/
 [govuk-error-summary]: https://design-system.service.gov.uk/components/error-summary/
 [govuk-question-pages]: https://design-system.service.gov.uk/patterns/question-pages/

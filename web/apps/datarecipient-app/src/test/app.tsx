@@ -51,6 +51,7 @@ export const worker = setupWorker(
     }),
   ),
   http.get("/api/member-details", ({ response }) => response(200).json(savedDetails)),
+  http.get("/api/connections", ({ response }) => response(200).json({ connections: [] })),
 );
 
 export function serveSession() {

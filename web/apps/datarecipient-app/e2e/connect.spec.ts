@@ -1,0 +1,120 @@
+import { randomUUID } from "node:crypto";
+
+import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
+import {
+  createAccount,
+  createCustomer,
+  type Customer,
+  uniqueAccountNumber,
+} from "@cdr-lab/web-platform/e2e/dataholder-lab";
+import { waitForEmails } from "@cdr-lab/web-platform/e2e/mail-sink";
+import { expect, test, type Page } from "@playwright/test";
+
+import { newMemberWithDetails, password, signIn } from "./member";
+
+const bank = "Wattle Bank";
+
+// The bank of the lab has no seed customers, so each test makes its own customer at wattle-bank, with one open
+// account, and its own member. All data is invented. The test runs also in CI, where the lab has no conformance data.
+async function newCustomer(): Promise<Customer & { account: string }> {
+  const customer = await createCustomer({
+    firstName: "Alex",
+    lastName: "Citizen",
+    emailAddress: `e2e-${randomUUID()}@example.test`,
+  });
+  const account = `Everyday ${randomUUID().slice(0, 8)}`;
+  await createAccount(customer.customerNumber, {
+    displayName: account,
+    productCategory: "TRANS_AND_SAVINGS_ACCOUNTS",
+    productName: "Everyday Account",
+    bsb: "372100",
+    accountNumber: uniqueAccountNumber(),
+  });
+  return { ...customer, account };
+}
+
+// otpOf reads the one-time password from the newest email to the customer.
+async function otpOf(customer: Customer, count: number): Promise<string> {
+  const [email] = await waitForEmails(customer.emailAddress, count);
+  const otp = /one-time password is ([0-9]{6})\./.exec(email?.text ?? "")?.[1];
+  if (!otp) throw new Error(`The email has no one-time password:\n${email?.text}`);
+  return otp;
+}
+
+// giveConsent goes from the home page to the page of the bank, with the transactions and a sharing period of 90 days.
+async function giveConsent(page: Page) {
+  await page.getByRole("main").getByRole("link", { name: "Connect a bank" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Connect a bank" })).toBeVisible();
+
+  const item = page.getByRole("main").getByRole("link", { name: bank });
+  // The copy of the logo is on the origin of the web app, and it loads (DR-0721, DR-0722).
+  const logo = item.locator("img.bank-logo");
+  await expect(logo).toHaveAttribute("src", /^\/bank-logos\/[\w-]+$/);
+  await expect
+    .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await item.click();
+
+  await expect(page.getByRole("heading", { level: 1, name: `Connect ${bank}` })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Transaction details" })).not.toBeChecked();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(page.getByRole("radio")).toHaveCount(4);
+  await expectNoAxeViolations(page);
+
+  await page.getByRole("checkbox", { name: "Transaction details" }).check();
+  await page.getByRole("radio", { name: "3 months (90 days)" }).check();
+  await page.getByRole("button", { name: "I agree" }).click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: `We are sending you to ${bank}` }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: `Continue to ${bank}` }).click();
+}
+
+// authenticate completes the customer number and the one-time password at the bank.
+async function authenticate(page: Page, customer: Customer) {
+  await page.getByLabel("Email address or customer number").fill(customer.customerNumber);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("One-time password").fill(await otpOf(customer, 1));
+  await page.getByRole("button", { name: "Continue" }).click();
+}
+
+// Verifies: DR-0800, DR-0801, DR-0802, DR-0818, DR-0824, DR-0900, DR-0906, DR-0912, DR-0917, DR-1101
+test("a member gives a consent, authorises at the bank with the one-time password, and returns with a connection", async ({
+  page,
+}) => {
+  const customer = await newCustomer();
+  const address = await newMemberWithDetails(page);
+  await signIn(page, address, password);
+  await expect(page.getByRole("heading", { level: 1, name: "Your banks" })).toBeVisible();
+
+  await giveConsent(page);
+  await authenticate(page, customer);
+
+  await page.getByRole("checkbox", { name: new RegExp(customer.account) }).check();
+  await page.getByRole("button", { name: "Share my data" }).click();
+
+  await expect(page).toHaveURL(/\/home\?connected=/);
+  await expect(page.getByText(`You connected ${bank}.`)).toBeVisible();
+  const connections = page.getByRole("list", { name: "Your connected banks" });
+  await expect(connections.getByRole("listitem")).toHaveText([bank]);
+  await expectNoAxeViolations(page);
+});
+
+// Verifies: DR-0910, DR-0911
+test("a member who cancels at the bank returns to the app with no connection", async ({ page }) => {
+  const customer = await newCustomer();
+  const address = await newMemberWithDetails(page);
+  await signIn(page, address, password);
+
+  await giveConsent(page);
+  await authenticate(page, customer);
+  await page.getByRole("button", { name: /^Cancel and go back to / }).click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: `You cancelled at ${bank}` }),
+  ).toBeVisible();
+  await expect(page.getByText(/collects no data from Wattle Bank\./)).toBeVisible();
+  await page.getByRole("link", { name: "Go to your banks" }).click();
+  await expect(page.getByText("You have no connected bank.")).toBeVisible();
+});
