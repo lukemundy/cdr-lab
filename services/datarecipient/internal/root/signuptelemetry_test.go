@@ -5,7 +5,6 @@ import (
 	"crypto/tls"
 	"encoding/base64"
 	"encoding/hex"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -16,7 +15,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
-	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
@@ -150,39 +148,7 @@ func TestTheSignUpPutsNoPasswordTokenOrEmailAddressInTheSpansMetricsOrLogs(t *te
 		secrets = append(secrets, hex.EncodeToString(hash[:]), base64.StdEncoding.EncodeToString(hash[:]))
 	}
 
-	var spanTexts []string
-
-	outcomes := map[string]int{}
-
-	for _, span := range spans.Ended() {
-		parts := []string{span.Name(), span.Status().Description}
-		for _, a := range span.Attributes() {
-			parts = append(parts, a.Value.String())
-			if a.Key == "app.outcome" {
-				outcomes[a.Value.AsString()]++
-			}
-		}
-
-		for _, e := range span.Events() {
-			parts = append(parts, e.Name)
-			for _, a := range e.Attributes {
-				parts = append(parts, a.Value.String())
-			}
-		}
-
-		spanTexts = append(spanTexts, strings.Join(parts, "\n"))
-	}
-
-	var rm metricdata.ResourceMetrics
-	require.NoError(t, metrics.Collect(t.Context(), &rm))
-
-	for name, text := range map[string]string{
-		"spans": strings.Join(spanTexts, "\n"), "metrics": fmt.Sprintf("%+v", rm), "logs": logs.String(),
-	} {
-		for _, secret := range secrets {
-			assert.NotContains(t, strings.ToLower(text), strings.ToLower(secret), name)
-		}
-	}
+	outcomes := assertNoSecretInTelemetry(t, spans, metrics, logs, secrets)
 
 	assert.Equal(t, map[string]int{"succeeded": 4, "refused": 1, "link_not_valid": 1, "failed": 1}, outcomes)
 }

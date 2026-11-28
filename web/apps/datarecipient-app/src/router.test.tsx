@@ -65,6 +65,18 @@ describe.each(presets)("with the preset $name", (preset) => {
     await expectNoAxeViolations(document.documentElement);
   });
 
+  test("the member details page passes the accessibility checks and has no horizontal scroll at 320 CSS px", async () => {
+    serveSession();
+    await showPreset(preset, "/member-details");
+
+    await expect
+      .element(page.getByRole("heading", { level: 1, name: "Your details" }))
+      .toBeVisible();
+    await expect.poll(() => document.title).toBe(`Your details - ${preset.brandName}`);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(narrowWidth);
+    await expectNoAxeViolations(document.documentElement);
+  });
+
   test("the landing page passes the accessibility checks at 1280 CSS px", async () => {
     await page.viewport(wideWidth, 900);
     await showPreset(preset, "/");

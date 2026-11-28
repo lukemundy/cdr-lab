@@ -173,6 +173,47 @@ paths:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
+  /api/member-details:
+    get:
+      operationId: readMemberDetails
+      summary: Get the member details of the member of the session
+      responses:
+        "200":
+          description: The member details.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberDetails"
+        "403":
+          $ref: "#/components/responses/NoSession"
+        "404":
+          description: The member has not given the member details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Error"
+    put:
+      operationId: saveMemberDetails
+      summary: Give or correct the member details of the member of the session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberDetails"
+      responses:
+        "204":
+          description: The data recipient kept the member details, in place of the earlier details.
+        "400":
+          $ref: "#/components/responses/RefusedValues"
+        "403":
+          $ref: "#/components/responses/NoSession"
+        "413":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
 components:
   responses:
     Error:
@@ -311,3 +352,40 @@ components:
         password:
           type: string
           description: The new password of the member.
+    MemberDetails:
+      type: object
+      additionalProperties: false
+      description: >-
+        The member details (services/datarecipient/design/sign-up.md). A read gives the values as the data recipient
+        keeps them, for example the mobile number in the E.164 form.
+      required:
+        [givenNames, familyName, oneName, dateOfBirth, mobileNumber, unit, streetNumber, streetName, suburb, state,
+         postcode]
+      properties:
+        givenNames:
+          type: string
+        familyName:
+          type: string
+          description: Empty when oneName is true. A save ignores it then.
+        oneName:
+          type: boolean
+          description: True when the member has only one name.
+        dateOfBirth:
+          type: string
+          description: The date in the form YYYY-MM-DD.
+        mobileNumber:
+          type: string
+        unit:
+          type: string
+          description: Empty when the address has no unit.
+        streetNumber:
+          type: string
+        streetName:
+          type: string
+        suburb:
+          type: string
+        state:
+          type: string
+          description: One of ACT, NSW, NT, QLD, SA, TAS, VIC and WA. A save refuses each other value.
+        postcode:
+          type: string

@@ -39,6 +39,10 @@ This area gives the dialogs, the form fields, the forms, the alerts and the toas
 - <a id="ui-0319"></a>**UI-0319** A file input opens the file chooser of the browser, and shows the name of the selected file. ([HTML: File Upload state][html-file])
 - <a id="ui-0320"></a>**UI-0320** The UI gets the text of the selected file. ([Judgement: a native file input](#ui-0353))
 - <a id="ui-0397"></a>**UI-0397** A password field has a toggle button "Show password" after the control. When the button is pressed, the field shows the password as text. A second press hides it again. The field keeps its `autocomplete` token, so that a password manager can fill it. ([NIST SP 800-63B-4, section 3.1.1.2][nist-63b-passwords]; [WCAG 2.2, SC 4.1.2][wcag-4-1-2])
+- <a id="ui-0398"></a>**UI-0398** A date field is a native `input` element of type `date`, in a form field. The UI sends its value in the form `YYYY-MM-DD`, with no time and no time zone. ([HTML: Date state][html-date])
+- <a id="ui-0399"></a>**UI-0399** A checkbox for one choice is a native `input` element of type `checkbox`, with its label after it. Its help text and its error message are connected to the checkbox. ([WCAG 2.2, SC 1.3.1][wcag-1-3-1]; [GOV.UK Design System: Checkboxes][govuk-checkboxes])
+- <a id="ui-0400"></a>**UI-0400** A form field can have a warning, which is text after the help text in the warning colours. The warning describes the control, and the field stays valid. ([WCAG 2.2, SC 1.4.1][wcag-1-4-1]; [Judgement: a warning that keeps the field valid](#ui-0402))
+- <a id="ui-0401"></a>**UI-0401** A text field for a telephone number has the type `tel`, so that a phone shows a keypad of digits. ([HTML: Telephone state][html-tel])
 
 ## Forms
 
@@ -159,6 +163,12 @@ This area gives the dialogs, the form fields, the forms, the alerts and the toas
 - Basis: Step 3.3. The server gives each field error of a refusal ([the field errors of a problem][prob-field-errors]), and no source requires a check in the browser.
 - Reason: The server keeps the only copy of the value rules, so a UI and its API cannot disagree. Some values never get to the server as the user typed them, for example a value that the UI does not send, or a format that the UI converts before it sends the value. A UI then checks the value in the browser, and its own specification gives the check with a judgement, so that each exception is a decision.
 
+### <a id="ui-0402"></a>UI-0402 A warning that keeps the field valid
+
+- Kind: choice
+- Basis: Step 3.3. No source gives a warning at a form field. A check that a UI specification gives with a judgement can find a value that is possibly a mistake, but also correct ([a form checks a value only when the specification of its UI gives the check](#ui-0325)).
+- Reason: An error stops a user who gave a correct value. A warning helps a user who made a mistake, and does not stop the others. Text, not only a colour, tells the user.
+
 [adr-0012]: ../../../../docs/adr/0012-utc-for-all-times.md
 [adr-0016]: ../../../../docs/adr/0016-design-system-on-shadcn-base-ui-and-dtcg-tokens.md
 [cnsl-csp]: ../../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0007
@@ -173,9 +183,12 @@ This area gives the dialogs, the form fields, the forms, the alerts and the toas
 [govuk-error]: https://design-system.service.gov.uk/components/error-message/
 [govuk-error-summary]: https://design-system.service.gov.uk/components/error-summary/
 [govuk-question-pages]: https://design-system.service.gov.uk/patterns/question-pages/
+[html-date]: https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date)
 [html-datetime-local]: https://html.spec.whatwg.org/multipage/input.html#local-date-and-time-state-(type=datetime-local)
 [html-file]: https://html.spec.whatwg.org/multipage/input.html#file-upload-state-(type=file)
+[html-tel]: https://html.spec.whatwg.org/multipage/input.html#telephone-state-(type=tel)
 [wcag-1-3-1]: https://www.w3.org/TR/WCAG22/#info-and-relationships
+[wcag-1-4-1]: https://www.w3.org/TR/WCAG22/#use-of-color
 [wcag-2-2-1]: https://www.w3.org/TR/WCAG22/#timing-adjustable
 [wcag-2-4-3]: https://www.w3.org/TR/WCAG22/#focus-order
 [wcag-3-3-1]: https://www.w3.org/TR/WCAG22/#error-identification

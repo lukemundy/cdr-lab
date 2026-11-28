@@ -8,6 +8,7 @@ import {
 
 import { HomePage } from "./HomePage";
 import { LandingPage } from "./LandingPage";
+import { MemberDetailsPage } from "./MemberDetailsPage";
 import { NewPasswordPage } from "./NewPasswordPage";
 import { NotFoundPage } from "./NotFoundPage";
 import { CdrPolicyPage, PrivacyPolicyPage } from "./policies";
@@ -92,6 +93,16 @@ const homeRoute = createRoute({
   ),
 });
 
+const memberDetailsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/member-details",
+  component: () => (
+    <SignedIn needsDetails={false}>
+      <MemberDetailsPage />
+    </SignedIn>
+  ),
+});
+
 const routeTree = rootRoute.addChildren([
   landingRoute,
   privacyPolicyRoute,
@@ -103,6 +114,7 @@ const routeTree = rootRoute.addChildren([
   resetPasswordRoute,
   newPasswordRoute,
   homeRoute,
+  memberDetailsRoute,
 ]);
 
 export function createAppRouter(history?: RouterHistory) {

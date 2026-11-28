@@ -11,7 +11,7 @@ import { createOpenApiHttp } from "openapi-msw";
 import { afterEach, beforeAll, beforeEach, expect } from "vitest";
 import { page } from "vitest/browser";
 
-import type { Brand } from "../api/client";
+import type { Brand, MemberDetails } from "../api/client";
 import type { paths } from "../api/schema.gen";
 import { createAppRouter } from "../router";
 
@@ -21,8 +21,23 @@ export function serveBrand(brand: Brand) {
   worker.use(http.get("/api/brand", ({ response }) => response(200).json(brand)));
 }
 
-// The brand and the session are initial handlers, so that a test can give a different one with worker.use. The
-// browser has no session at the start of each test.
+// Invented member details, as the data recipient gives them.
+export const savedDetails: MemberDetails = {
+  givenNames: "Alex",
+  familyName: "Citizen",
+  oneName: false,
+  dateOfBirth: "1990-03-15",
+  mobileNumber: "+61412345678",
+  unit: "",
+  streetNumber: "12",
+  streetName: "Example Street",
+  suburb: "Sampletown",
+  state: "NSW",
+  postcode: "2000",
+};
+
+// The brand, the session and the member details are initial handlers, so that a test can give a different one with
+// worker.use. The browser has no session at the start of each test. A member of a session has the member details.
 export const worker = setupWorker(
   http.get("/api/brand", ({ response }) =>
     response(200).json({ brandName: "Fernleaf", photos: [] }),
@@ -35,10 +50,24 @@ export const worker = setupWorker(
       detail: "Sign in to see this page.",
     }),
   ),
+  http.get("/api/member-details", ({ response }) => response(200).json(savedDetails)),
 );
 
 export function serveSession() {
   worker.use(http.get("/api/session", ({ response }) => response(204).empty()));
+}
+
+export function serveNoMemberDetails() {
+  worker.use(
+    http.get("/api/member-details", ({ response }) =>
+      response(404).json({
+        type: "about:blank",
+        title: "Not Found",
+        status: 404,
+        detail: "You have not given your details.",
+      }),
+    ),
+  );
 }
 
 // services/datarecipient/design/web-app.md, DR-0217: each page has no horizontal scroll at 320 CSS px.

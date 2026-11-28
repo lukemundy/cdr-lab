@@ -45,6 +45,9 @@ test("a sign-in sends the address and the password, and shows the home page with
   expect(router.state.location.pathname).toBe("/home");
   const header = page.getByRole("banner");
   await expect.element(header.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/home");
+  await expect
+    .element(header.getByRole("link", { name: "Your details" }))
+    .toHaveAttribute("href", "/member-details");
   await expect.element(header.getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 

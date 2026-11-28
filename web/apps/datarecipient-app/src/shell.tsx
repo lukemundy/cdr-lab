@@ -5,7 +5,7 @@ import { useRef, type ReactNode } from "react";
 
 import { signOut } from "./api/client";
 import { useBrand } from "./brand";
-import { sessionKey, useSession } from "./session";
+import { memberDetailsKey, sessionKey, useSession } from "./session";
 
 // The header and the footer of each page (services/datarecipient/design/web-app.md, Presentation and Statements).
 export function Shell({ children }: { children: ReactNode }) {
@@ -61,7 +61,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-// When the member is signed in, the header has the home page and the sign-out control
+// When the member is signed in, the header has the home page, the member details page and the sign-out control
 // (services/datarecipient/design/web-app.md, DR-0221).
 function SessionNavItems() {
   const session = useSession();
@@ -79,12 +79,14 @@ function SessionNavItems() {
       () => false,
     );
     if (signedOut) await navigate({ to: "/" });
+    queryClient.removeQueries({ queryKey: memberDetailsKey });
     await queryClient.resetQueries({ queryKey: sessionKey });
   }
 
   return (
     <>
       <ConsumerNavItem render={<Link to="/home" />}>Home</ConsumerNavItem>
+      <ConsumerNavItem render={<Link to="/member-details" />}>Your details</ConsumerNavItem>
       <ConsumerNavItem
         render={(props) => <button {...props} type="button" onClick={() => void end()} />}
       >

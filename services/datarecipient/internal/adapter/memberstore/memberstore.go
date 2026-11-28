@@ -1,5 +1,5 @@
-// Package memberstore keeps the members, the pending sign-ups and the password resets of the data recipient in
-// PostgreSQL.
+// Package memberstore keeps the members, the member details, the pending sign-ups and the password resets of the data
+// recipient in PostgreSQL.
 package memberstore
 
 import (
@@ -20,8 +20,9 @@ type Store struct {
 }
 
 var (
-	_ app.MemberStore = Store{}
-	_ app.ResetStore  = Store{}
+	_ app.MemberStore        = Store{}
+	_ app.ResetStore         = Store{}
+	_ app.MemberDetailsStore = Store{}
 )
 
 func New(pool *pgxpool.Pool) Store {
@@ -180,4 +181,40 @@ func (s Store) DeleteEndedPasswordResets(ctx context.Context, now time.Time) (in
 	tag, err := s.pool.Exec(ctx, "DELETE FROM password_resets WHERE expires_at <= $1", now)
 
 	return tag.RowsAffected(), err
+}
+
+func (s Store) MemberDetails(ctx context.Context, memberID int64) (domain.MemberDetails, bool, error) {
+	var d domain.MemberDetails
+
+	err := s.pool.QueryRow(ctx,
+		"SELECT given_names, family_name, date_of_birth, mobile_number, unit, street_number, street_name, suburb, "+
+			"state, postcode FROM member_details WHERE member_id = $1",
+		memberID,
+	).Scan(&d.GivenNames, &d.FamilyName, &d.DateOfBirth, &d.MobileNumber, &d.Unit, &d.StreetNumber, &d.StreetName,
+		&d.Suburb, &d.State, &d.Postcode)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.MemberDetails{}, false, nil
+	}
+
+	if err != nil {
+		return domain.MemberDetails{}, false, err
+	}
+
+	return d, true, nil
+}
+
+func (s Store) SaveMemberDetails(ctx context.Context, memberID int64, d domain.MemberDetails, now time.Time) error {
+	_, err := s.pool.Exec(ctx,
+		"INSERT INTO member_details (member_id, given_names, family_name, date_of_birth, mobile_number, unit, "+
+			"street_number, street_name, suburb, state, postcode, updated_at) "+
+			"VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) "+
+			"ON CONFLICT (member_id) DO UPDATE SET given_names = excluded.given_names, "+
+			"family_name = excluded.family_name, date_of_birth = excluded.date_of_birth, "+
+			"mobile_number = excluded.mobile_number, unit = excluded.unit, street_number = excluded.street_number, "+
+			"street_name = excluded.street_name, suburb = excluded.suburb, state = excluded.state, "+
+			"postcode = excluded.postcode, updated_at = excluded.updated_at",
+		memberID, d.GivenNames, d.FamilyName, d.DateOfBirth, d.MobileNumber, d.Unit, d.StreetNumber, d.StreetName,
+		d.Suburb, d.State, d.Postcode, now)
+
+	return err
 }

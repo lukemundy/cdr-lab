@@ -57,3 +57,18 @@ export async function resetPassword(token: string, password: string) {
   });
   if (error) throw new ProblemError(error, response.status);
 }
+
+export type MemberDetails = components["schemas"]["MemberDetails"];
+
+// readMemberDetails gives null when the member has not given the member details (404).
+export async function readMemberDetails(signal: AbortSignal): Promise<MemberDetails | null> {
+  const { data, error, response } = await api.GET("/api/member-details", { signal });
+  if (response.status === 404) return null;
+  if (error) throw new ProblemError(error, response.status);
+  return data;
+}
+
+export async function saveMemberDetails(details: MemberDetails) {
+  const { error, response } = await api.PUT("/api/member-details", { body: details });
+  if (error) throw new ProblemError(error, response.status);
+}
