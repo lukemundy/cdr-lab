@@ -196,3 +196,33 @@ test("a reset link that does not work says so and links to a new request", async
     .element(page.getByRole("link", { name: "Ask for a new link" }))
     .toHaveAttribute("href", "/reset-password");
 });
+
+// Verifies: DR-0445, DR-0449
+test("a second reset link in the same tab shows the form again after a link that does not work", async () => {
+  const tokens: unknown[] = [];
+  worker.use(
+    http.post("/api/password-resets/confirmation", async ({ request, response }) => {
+      const body = await request.json();
+      tokens.push(body.token);
+      return body.token === "old"
+        ? response(410).json({ type: "about:blank", title: "Gone", status: 410, detail: "No." })
+        : response(204).empty();
+    }),
+  );
+  const router = renderApp("/new-password#token=old");
+
+  await userEvent.fill(page.getByLabelText("New password"), "a new password for the river");
+  await userEvent.click(page.getByRole("button", { name: "Change password" }));
+  await expect
+    .element(page.getByRole("heading", { level: 1, name: "This link does not work" }))
+    .toBeVisible();
+
+  await router.navigate({ to: "/new-password", hash: "token=new" });
+
+  await userEvent.fill(page.getByLabelText("New password"), "a new password for the river");
+  await userEvent.click(page.getByRole("button", { name: "Change password" }));
+  await expect
+    .element(page.getByText("Your password changed. Sign in with your new password."))
+    .toBeVisible();
+  expect(tokens).toEqual(["old", "new"]);
+});
