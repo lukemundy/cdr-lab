@@ -50,6 +50,9 @@ type Ports struct {
 	Sessions *websession.Store[int64]
 	// BrandID is the brand ID of the instance, which names the session cookie.
 	BrandID string
+	// MemberDetails is the read and the save of the member details; a test can leave it nil. The routes need
+	// SignIns too.
+	MemberDetails MemberDetails
 }
 
 // Register returns an error when ui has no build of the UI or allowedHosts is empty.
@@ -71,6 +74,11 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 			routes.Handle("POST /api/session", signIn(ports.SignIns, s))
 			routes.Handle("GET /api/session", readSession(s))
 			routes.Handle("DELETE /api/session", signOut(s))
+
+			if ports.MemberDetails != nil {
+				routes.Handle("GET /api/member-details", readMemberDetails(ports.MemberDetails, s))
+				routes.Handle("PUT /api/member-details", saveMemberDetails(ports.MemberDetails, s))
+			}
 		}
 
 		if ports.Resets != nil {

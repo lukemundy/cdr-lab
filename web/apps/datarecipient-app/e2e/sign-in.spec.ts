@@ -1,41 +1,10 @@
-import { randomUUID } from "node:crypto";
-
 import { waitForEmails } from "@cdr-lab/web-platform/e2e/mail-sink";
 import { expect, test, type Page } from "@playwright/test";
 
-const password = "a quiet orange kayak on the river";
+// The member of each test has the member details, so that a sign-in shows the home page (DR-0409).
+import { linkOf, newAddress, newMemberWithDetails as newMember, password, signIn } from "./member";
+
 const newPassword = "a new password for the sleepy wombat";
-
-// Each test makes its own member, with an address that is unique to the test run (DR-0621). All data is invented.
-function newAddress() {
-  return `e2e-${randomUUID()}@example.test`;
-}
-
-function linkOf(text: string, path: string): string {
-  const link = new RegExp(`https://\\S+${path}#token=[\\w-]+`).exec(text)?.[0];
-  if (!link) throw new Error(`The email has no link to ${path}:\n${text}`);
-  return link;
-}
-
-async function newMember(page: Page): Promise<string> {
-  const address = newAddress();
-  await page.goto("/sign-up");
-  await page.getByRole("textbox", { name: "Email address" }).fill(address);
-  await page.getByRole("button", { name: "Continue" }).click();
-  const [email] = await waitForEmails(address);
-  await page.goto(linkOf(email?.text ?? "", "/verify-email"));
-  await page.getByLabel("New password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Set password" }).click();
-  await expect(page.getByText("Your email address is verified")).toBeVisible();
-  return address;
-}
-
-async function signIn(page: Page, address: string, value: string) {
-  await page.goto("/sign-in");
-  await page.getByRole("textbox", { name: "Email address" }).fill(address);
-  await page.getByLabel("Password", { exact: true }).fill(value);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
 
 async function requestReset(page: Page, address: string) {
   await page.goto("/sign-in");

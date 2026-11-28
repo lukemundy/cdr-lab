@@ -12,6 +12,7 @@ import { usePageTitle } from "./brand";
 import {
   clearSessionEnded,
   isSessionEnded,
+  memberDetailsKey,
   sessionKey,
   useSession,
   useSessionEndedRecord,
@@ -48,6 +49,8 @@ export function SignInPage() {
       return refusalOf(error);
     }
     clearSessionEnded(queryClient);
+    // The details of a member who signed in before in this browser are not the details of this member.
+    queryClient.removeQueries({ queryKey: memberDetailsKey });
     await queryClient.invalidateQueries({ queryKey: sessionKey });
     await navigate({ to: "/home" });
     return undefined;

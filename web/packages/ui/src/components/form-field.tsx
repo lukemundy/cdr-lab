@@ -15,6 +15,8 @@ export const controlClasses = cn(
 export type FormFieldProps = {
   label: string;
   description?: ReactNode;
+  // A text that the UI shows when a value is possibly a mistake, but not an error. The field stays valid.
+  warning?: string | undefined;
   // An error from the app or from the server for the value. The field is invalid while it is set. In a form, the
   // field also gets the error of its name from the server.
   error?: string | undefined;
@@ -27,6 +29,7 @@ export type FormFieldProps = {
 export function FormField({
   label,
   description,
+  warning,
   error,
   disabled,
   className,
@@ -43,6 +46,11 @@ export function FormField({
       {description && (
         <Field.Description className="text-sm text-fg-muted">{description}</Field.Description>
       )}
+      {warning && (
+        <Field.Description className="rounded-md border border-warning-border bg-warning-bg px-2 py-1 text-sm font-medium text-warning-fg">
+          {warning}
+        </Field.Description>
+      )}
       <Field.Error match={invalid} className="text-sm font-medium text-danger-fg">
         {error}
       </Field.Error>
@@ -55,12 +63,13 @@ type FieldTextProps = Omit<FormFieldProps, "children">;
 
 export type TextFieldProps = FieldTextProps &
   Omit<ComponentProps<"input">, "type" | "className" | "disabled"> & {
-    type?: "text" | "email" | "url" | "password";
+    type?: "text" | "email" | "url" | "password" | "tel";
   };
 
 export function TextField({
   label,
   description,
+  warning,
   error,
   disabled,
   className,
@@ -73,6 +82,7 @@ export function TextField({
     <FormField
       label={label}
       description={description}
+      warning={warning}
       error={binding.error}
       disabled={disabled}
       className={className}
@@ -192,6 +202,7 @@ export type SelectProps = FieldTextProps &
 export function Select({
   label,
   description,
+  warning,
   error,
   disabled,
   className,
@@ -205,6 +216,7 @@ export function Select({
     <FormField
       label={label}
       description={description}
+      warning={warning}
       error={binding.error}
       disabled={disabled}
       className={className}

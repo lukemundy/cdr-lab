@@ -263,3 +263,33 @@ test("a select with a placeholder has no selected value until the user chooses o
 
   await expect.element(select).toHaveValue("SPONSORED");
 });
+
+// Verifies: UI-0400
+test("a warning shows after the help text, describes the field and keeps the field valid", async () => {
+  const container = render(
+    <TextField
+      label="Postcode"
+      description="4 digits."
+      warning="Check your postcode. It does not usually start with 3 in this state."
+    />,
+  );
+  const field = page.getByRole("textbox", { name: "Postcode" });
+
+  await expect.element(page.getByText("Check your postcode.", { exact: false })).toBeVisible();
+  await expect.element(field).not.toHaveAttribute("aria-invalid");
+  await expect
+    .element(field)
+    .toHaveAccessibleDescription(
+      "4 digits. Check your postcode. It does not usually start with 3 in this state.",
+    );
+  await expectNoAxeViolations(container);
+});
+
+// Verifies: UI-0401
+test("a text field for a telephone number has the type tel", async () => {
+  render(<TextField label="Mobile number" type="tel" autoComplete="tel" />);
+
+  await expect
+    .element(page.getByRole("textbox", { name: "Mobile number" }))
+    .toHaveAttribute("type", "tel");
+});

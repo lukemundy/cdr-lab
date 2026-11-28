@@ -35,10 +35,11 @@ func newListeners(ctx context.Context, pool *pgxpool.Pool, cfg config, cases use
 
 // useCases share one store of members, one mailer and one store of sessions.
 type useCases struct {
-	signUps  app.SignUps
-	signIns  app.SignIns
-	resets   app.PasswordResets
-	sessions *websession.Store[int64]
+	signUps       app.SignUps
+	signIns       app.SignIns
+	resets        app.PasswordResets
+	sessions      *websession.Store[int64]
+	memberDetails app.MemberDetails
 }
 
 // newUseCases connects the use cases to the database and to the mail server of the configuration.
@@ -76,7 +77,8 @@ func newUseCases(pool *pgxpool.Pool, cfg config) (useCases, error) {
 			Members: members, Mail: mailer, Hasher: hasher, Sessions: sessions,
 			BrandName: cfg.brand.Name, BaseURI: cfg.webAppBaseURI, Now: time.Now, Random: random,
 		},
-		sessions: sessions,
+		sessions:      sessions,
+		memberDetails: app.MemberDetails{Store: members, Now: time.Now},
 	}, nil
 }
 
@@ -89,14 +91,15 @@ func listeners(
 
 	web := http.NewServeMux()
 	if err := webapp.Register(web, ui, cfg.webAppHosts, webapp.Ports{
-		BrandFiles:  func(routes *httproute.Routes) { cfg.brand.RegisterWebApp(routes) },
-		BrandName:   cfg.brand.Name,
-		BrandPhotos: cfg.brand.Photos(),
-		SignUps:     cases.signUps,
-		SignIns:     cases.signIns,
-		Resets:      cases.resets,
-		Sessions:    cases.sessions,
-		BrandID:     cfg.brandID,
+		BrandFiles:    func(routes *httproute.Routes) { cfg.brand.RegisterWebApp(routes) },
+		BrandName:     cfg.brand.Name,
+		BrandPhotos:   cfg.brand.Photos(),
+		SignUps:       cases.signUps,
+		SignIns:       cases.signIns,
+		Resets:        cases.resets,
+		Sessions:      cases.sessions,
+		BrandID:       cfg.brandID,
+		MemberDetails: cases.memberDetails,
 	}); err != nil {
 		return nil, fmt.Errorf("serve the web app: %w", err)
 	}

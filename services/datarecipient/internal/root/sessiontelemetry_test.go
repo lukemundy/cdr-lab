@@ -3,16 +3,16 @@ package root
 import (
 	"encoding/base64"
 	"encoding/hex"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
-	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 
 	"github.com/lukemundy/cdr-lab/pkg/platform/email/emailtest"
 	"github.com/lukemundy/cdr-lab/pkg/platform/httpserver"
@@ -46,6 +46,9 @@ func signInBody(address, password string) string {
 // for upper and lower case.
 // Verifies: DR-0001, DR-0002, DR-0003, DR-0448, DR-0514
 func TestTheSignInAndTheResetPutNoSecretOrEmailAddressInTheSpansMetricsOrLogs(t *testing.T) {
+	// The global providers take effect on the tracers and the meters that exist only at the first change, so the
+	// change is before the web app.
+	spans, metrics, logs := recordTelemetry(t)
 	server := emailtest.NewServer(t)
 	web, passwordHash := webAppWithMail(t, server)
 
@@ -60,8 +63,6 @@ func TestTheSignInAndTheResetPutNoSecretOrEmailAddressInTheSpansMetricsOrLogs(t 
 		`{"token": "`+verificationToken(t, server)+`", "password": "`+chosen+`"}`, http.StatusNoContent)
 
 	oldHash := passwordHash("quoll.dunnart@mail.test")
-
-	spans, metrics, logs := recordTelemetry(t)
 
 	session := call(t, web, http.MethodPost, "/api/session", signInBody(address, chosen), http.StatusNoContent).
 		Result().Cookies()[0]
@@ -103,47 +104,19 @@ func TestTheSignInAndTheResetPutNoSecretOrEmailAddressInTheSpansMetricsOrLogs(t 
 		base64.StdEncoding.EncodeToString(hash[:]),
 	}
 
-	var (
-		spanTexts []string
-		mailError int
-	)
+	outcomes := assertNoSecretInTelemetry(t, spans, metrics, logs, secrets)
 
-	outcomes := map[string]int{}
+	mailError := 0
 
 	for _, span := range spans.Ended() {
-		parts := []string{span.Name(), span.Status().Description}
-		for _, a := range span.Attributes() {
-			parts = append(parts, a.Value.String())
-			if a.Key == "app.outcome" {
-				outcomes[a.Value.AsString()]++
-
-				if span.Status().Code == codes.Error {
-					mailError++
-				}
-			}
-		}
-
-		for _, e := range span.Events() {
-			parts = append(parts, e.Name)
-			for _, a := range e.Attributes {
-				parts = append(parts, a.Value.String())
-			}
-		}
-
-		spanTexts = append(spanTexts, strings.Join(parts, "\n"))
-	}
-
-	var rm metricdata.ResourceMetrics
-	require.NoError(t, metrics.Collect(t.Context(), &rm))
-
-	for name, text := range map[string]string{
-		"spans": strings.Join(spanTexts, "\n"), "metrics": fmt.Sprintf("%+v", rm), "logs": logs.String(),
-	} {
-		for _, secret := range secrets {
-			assert.NotContains(t, strings.ToLower(text), strings.ToLower(secret), name)
+		hasOutcome := slices.ContainsFunc(span.Attributes(), func(a attribute.KeyValue) bool {
+			return a.Key == "app.outcome"
+		})
+		if hasOutcome && span.Status().Code == codes.Error {
+			mailError++
 		}
 	}
 
-	assert.Equal(t, map[string]int{"succeeded": 6, "refused": 3}, outcomes)
+	assert.Equal(t, map[string]int{"succeeded": 8, "refused": 3}, outcomes, "with the sign-up and the verification")
 	assert.Equal(t, 1, mailError, "the span of the reset request with a failed email has the error status")
 }

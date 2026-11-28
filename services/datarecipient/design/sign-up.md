@@ -77,7 +77,7 @@ This area gives the sign-up of a member, the verification of the email address, 
   | `VIC` | 3, 8 |
   | `WA` | 6 |
 
-- <a id="dr-0343"></a>**DR-0343** Each field of the member details has the `autocomplete` token of its purpose. ([WCAG 2.2, SC 1.3.5][wcag-1-3-5])
+- <a id="dr-0343"></a>**DR-0343** Each field of the member details has the `autocomplete` token of its purpose. The street number has no token, because HTML has no token for it. ([WCAG 2.2, SC 1.3.5][wcag-1-3-5]; [HTML: Autofill][html-autofill])
 
   | Field | Token |
   |---|---|
@@ -86,7 +86,7 @@ This area gives the sign-up of a member, the verification of the email address, 
   | Date of birth | `bday` |
   | Mobile number | `tel` |
   | Unit | `address-line2` |
-  | Street number and street name | `address-line1` |
+  | Street name | `address-line1` |
   | Suburb | `address-level2` |
   | State | `address-level1` |
   | Postcode | `postal-code` |
@@ -188,6 +188,7 @@ This area gives the sign-up of a member, the verification of the email address, 
 [asvs-v11]: https://github.com/OWASP/ASVS/blob/v5.0.0_release/5.0/en/0x20-V11-Cryptography.md
 [auspost-addressing]: https://auspost.com.au/business/marketing-and-communications/access-data-and-insights/address-data/addressing-guidelines
 [cdr-rules]: https://www.legislation.gov.au/F2020L00094/latest/text
+[html-autofill]: https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill
 [itu-e164]: https://www.itu.int/rec/T-REC-E.164
 [nist-63b-passwords]: https://pages.nist.gov/800-63-4/sp800-63b/authenticators/#passwordver
 [numbering-plan]: https://www.legislation.gov.au/F2025L00409/latest/text

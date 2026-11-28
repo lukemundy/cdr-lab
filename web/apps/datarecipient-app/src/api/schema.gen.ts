@@ -120,6 +120,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/member-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the member details of the member of the session */
+        get: operations["readMemberDetails"];
+        /** Give or correct the member details of the member of the session */
+        put: operations["saveMemberDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -178,6 +196,25 @@ export interface components {
             token: string;
             /** @description The new password of the member. */
             password: string;
+        };
+        /** @description The member details (services/datarecipient/design/sign-up.md). A read gives the values as the data recipient keeps them, for example the mobile number in the E.164 form. */
+        MemberDetails: {
+            givenNames: string;
+            /** @description Empty when oneName is true. A save ignores it then. */
+            familyName: string;
+            /** @description True when the member has only one name. */
+            oneName: boolean;
+            /** @description The date in the form YYYY-MM-DD. */
+            dateOfBirth: string;
+            mobileNumber: string;
+            /** @description Empty when the address has no unit. */
+            unit: string;
+            streetNumber: string;
+            streetName: string;
+            suburb: string;
+            /** @description One of ACT, NSW, NT, QLD, SA, TAS, VIC and WA. A save refuses each other value. */
+            state: string;
+            postcode: string;
         };
     };
     responses: {
@@ -433,6 +470,63 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            413: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    readMemberDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The member details. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberDetails"];
+                };
+            };
+            403: components["responses"]["NoSession"];
+            /** @description The member has not given the member details. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    saveMemberDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberDetails"];
+            };
+        };
+        responses: {
+            /** @description The data recipient kept the member details, in place of the earlier details. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["RefusedValues"];
+            403: components["responses"]["NoSession"];
             413: components["responses"]["Error"];
             default: components["responses"]["Error"];
         };

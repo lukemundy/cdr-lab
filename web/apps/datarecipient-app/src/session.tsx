@@ -1,10 +1,10 @@
 import { ProblemError } from "@cdr-lab/web-platform/problem";
-import { LoadingState } from "@cdr-lab/ui/states";
+import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
 import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Navigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 
-import { readSession, sessionEndedType } from "./api/client";
+import { readMemberDetails, readSession, sessionEndedType } from "./api/client";
 
 export const sessionKey = ["session"];
 
@@ -44,9 +44,26 @@ export function useSessionEndedRecord(): boolean {
   return record.data ?? false;
 }
 
+export const memberDetailsKey = ["member-details"];
+
+// The data is null when the member has not given the member details.
+export function useMemberDetails() {
+  return useQuery({
+    queryKey: memberDetailsKey,
+    queryFn: ({ signal }) => readMemberDetails(signal),
+  });
+}
+
+type SignedInProps = {
+  children: ReactNode;
+  // False only for the member details page, which the member sees before they give the details.
+  needsDetails?: boolean;
+};
+
 // A page with the data of a member needs a session. With no valid session, the web app shows the sign-in page
-// (services/datarecipient/design/sign-in.md, DR-0412).
-export function SignedIn({ children }: { children: ReactNode }) {
+// (services/datarecipient/design/sign-in.md, DR-0412). Until the member gives the member details, the web app shows
+// the member details page (services/datarecipient/design/sign-up.md, DR-0321).
+export function SignedIn({ children, needsDetails = true }: SignedInProps) {
   const session = useSession();
   const queryClient = useQueryClient();
 
@@ -56,5 +73,32 @@ export function SignedIn({ children }: { children: ReactNode }) {
 
   if (session.isPending) return <LoadingState label="Loading" />;
   if (session.isError) return <Navigate to="/sign-in" replace />;
+  if (!needsDetails) return children;
+  return <WithMemberDetails>{children}</WithMemberDetails>;
+}
+
+function WithMemberDetails({ children }: { children: ReactNode }) {
+  const details = useMemberDetails();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    recordSessionEnded(queryClient, details.error);
+  }, [queryClient, details.error]);
+
+  if (details.isPending) return <LoadingState label="Loading" />;
+  if (isSessionEnded(details.error)) return <Navigate to="/sign-in" replace />;
+  if (details.isError) {
+    return (
+      <div className="app-page">
+        <ErrorState
+          problem={{
+            title: "We could not get your details",
+            detail: "Try again in a few minutes.",
+          }}
+        />
+      </div>
+    );
+  }
+  if (details.data === null) return <Navigate to="/member-details" replace />;
   return children;
 }
