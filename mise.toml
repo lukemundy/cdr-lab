@@ -670,8 +670,9 @@ if [ ! -f .lab/pki/openid/truststore.p12 ]; then
     -passout pass:lab-truststore -out .lab/pki/openid/truststore.p12 && chmod 644 .lab/pki/openid/truststore.p12 || exit 1
 fi
 # The browser of the suite is on the compose network, so wattle-bank uses its issuer as the browser base URI until exit.
-trap 'docker-compose up --detach --wait wattle-bank' EXIT
-WATTLE_BANK_BROWSER_BASE_URL=https://wattle-bank:8081 docker-compose up --detach --wait wattle-bank || exit 1
+# The run also starts wattle-bank, and the empty value in the trap gives the default of compose.yaml.
+export WATTLE_BANK_BROWSER_BASE_URL=https://wattle-bank:8081
+trap 'WATTLE_BANK_BROWSER_BASE_URL= docker-compose up --detach --wait wattle-bank' EXIT
 docker-compose --profile openid run --rm --use-aliases openid-runner
 """
 
