@@ -64,6 +64,7 @@ This area gives the preset brands in the lab, their ports, their databases and t
 - <a id="dr-0622"></a>**DR-0622** The CI job of the data recipient image also starts `basalt`. It runs a browser test of the brand on `basalt`: the brand name, the logo, the colours, and the [automated accessibility checks](../../../web/packages/ui/design/accessibility.md#ui-0114) of each page that the test opens. The other browser tests run on `sorrel` only. ([Judgement: a short brand test on the second brand](#dr-0655))
 - <a id="dr-0623"></a>**DR-0623** The CI job of the data recipient image also starts `redgum-bank`. A browser test connects `wattle-bank` and `redgum-bank`. ([Judgement: a short brand test on the second brand](#dr-0655); [the other preset banks in CI](../../dataholder/design/deployment.md#dh-1319))
 - <a id="dr-0624"></a>**DR-0624** The cluster job of CI runs the default preset brand of the data recipient only. ([the release of the cluster job](../../../charts/cdr-lab/DESIGN.md#lab-0114))
+- <a id="dr-0626"></a>**DR-0626** After the install, the cluster job of CI fails when the default preset bank has no registration of the software product of the default preset brand within 2 minutes. ([the registration with each bank](participation.md#dr-0725); [the release of the cluster job](../../../charts/cdr-lab/DESIGN.md#lab-0114))
 - <a id="dr-0621"></a>**DR-0621** The browser tests make their own members, with an email address that is unique to the test run. ([Judgement: browser tests that read the mail sink](#dr-0651))
 
 ## Judgements

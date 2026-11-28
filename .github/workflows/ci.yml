@@ -640,6 +640,9 @@ jobs:
           docker load --input "$RUNNER_TEMP/cdrlab.tar"
           CONFORMANCE_GO_CACHE="$HOME/.cache/conformance-go" mise run cluster:up
 
+      - name: Check the registration of the data recipient with the bank
+        run: mise run cluster:registration
+
       # Before the suite, because the suite changes the statuses of participants and adds customers.
       - name: Check the seed Jobs with a fresh deployment and an upgrade
         run: mise run cluster:seed

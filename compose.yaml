@@ -471,6 +471,9 @@ services:
       # The data recipient gets its copy of the Register at start-up, and tries again until the Register answers.
       register:
         condition: service_started
+      # After the copy of the Register, the data recipient registers at each bank.
+      wattle-bank:
+        condition: service_started
       # A sign-up sends its email in the request.
       mail:
         condition: service_healthy
