@@ -33,8 +33,9 @@ type config struct {
 type apiConfig struct {
 	brand branddir.Brand
 	// publicBaseURL is also the issuer of the authorisation server.
-	publicBaseURL string
-	secureBaseURL string
+	publicBaseURL  string
+	secureBaseURL  string
+	browserBaseURL string
 	// registerJWKSURL is the URL of the keys that verify an SSA.
 	registerJWKSURL string
 	operator        operatorhttp.Config
@@ -123,6 +124,7 @@ func loadAPIConfig() (apiConfig, error) {
 	cfg := apiConfig{
 		publicBaseURL:   os.Getenv("PUBLIC_BASE_URL"),
 		secureBaseURL:   os.Getenv("SECURE_BASE_URL"),
+		browserBaseURL:  os.Getenv("BROWSER_BASE_URL"),
 		registerJWKSURL: os.Getenv("REGISTER_JWKS_URL"),
 	}
 
@@ -137,6 +139,12 @@ func loadAPIConfig() (apiConfig, error) {
 
 	if cfg.secureBaseURL == "" {
 		return apiConfig{}, errors.New("set SECURE_BASE_URL to the base URL that clients use for the secure APIs")
+	}
+
+	if cfg.browserBaseURL == "" {
+		return apiConfig{}, errors.New(
+			"set BROWSER_BASE_URL to the base URL of the public APIs that the browser of a consumer uses",
+		)
 	}
 
 	if cfg.registerJWKSURL == "" {

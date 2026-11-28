@@ -292,6 +292,7 @@ controllers:
           PGPASSWORD: {{ include "cdrlab.secretKey" (list $b.dbService "password") | nindent 12 }}
           DATA_HOLDER_BRAND_ID: {{ $b.id | quote }}
           PUBLIC_BASE_URL: {{ $b.public.uri }}
+          BROWSER_BASE_URL: {{ $b.public.uri }}
           PUBLIC_TLS_CERT_FILE: /tls/public/tls.crt
           PUBLIC_TLS_KEY_FILE: /tls/public/tls.key
           SECURE_BASE_URL: {{ $b.secure.uri }}

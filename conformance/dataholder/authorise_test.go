@@ -125,13 +125,18 @@ func (c *consumer) post(target *url.URL, form url.Values) webPage {
 	return c.do(req)
 }
 
+// authorisationEndpoint gives the issuer with the path of the authorization_endpoint, because the suite cannot reach
+// the browser base URI of the lab on the host.
 func authorisationEndpoint(t *testing.T, client registeredClient) string {
 	t.Helper()
 
 	endpoint := openIDConfiguration(t, client.issuer)["authorization_endpoint"]
 	require.IsType(t, "", endpoint)
 
-	return endpoint.(string)
+	browser, err := url.Parse(endpoint.(string))
+	require.NoError(t, err)
+
+	return client.issuer + browser.Path
 }
 
 // authorisationURL pushes a valid request object, and gives the URL that the software product sends the browser to.

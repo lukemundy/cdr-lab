@@ -166,6 +166,7 @@ func TestTheImageIsTheTagAndTheOptionalDigest(t *testing.T) {
 	}
 }
 
+// Verifies: DH-2676
 func TestTheDataHolderGetsItsConfiguration(t *testing.T) {
 	env := charttest.Main(t, charttest.MustRender(t)).Vars()
 
@@ -176,6 +177,7 @@ func TestTheDataHolderGetsItsConfiguration(t *testing.T) {
 		"PGSSLMODE":                   "require",
 		"DATA_HOLDER_BRAND_ID":        "00000000-0000-4000-8000-000000000001",
 		"PUBLIC_BASE_URL":             "https://bank.test:8081",
+		"BROWSER_BASE_URL":            "https://bank.test:8081",
 		"SECURE_BASE_URL":             "https://bank.test:8083",
 		"REGISTER_PUBLIC_BASE_URL":    "https://register.test:8081",
 		"REGISTER_JWKS_URL":           "https://register.test:8081/cdr-register/v1/jwks",

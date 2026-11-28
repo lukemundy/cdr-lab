@@ -260,18 +260,20 @@ func TestAParticipantWithAPresetIdentifierFails(t *testing.T) {
 	}
 }
 
-// Verifies: LAB-0030, LAB-0031, LAB-0032, LAB-0033
+// Verifies: LAB-0030, LAB-0031, LAB-0032, LAB-0033, DH-2676
 func TestTheBaseURIsComeFromTheHostsOrTheServiceNames(t *testing.T) {
 	objects := render(t)
 	assert.Equal(t, "https://register:8081", registerMain(t, objects)["PUBLIC_BASE_URL"])
 	assert.Equal(t, "https://register:8083", registerMain(t, objects)["SECURE_BASE_URL"])
 	assert.Equal(t, "https://wattle-bank:8081", brandMain(t, objects, "wattle-bank")["PUBLIC_BASE_URL"])
+	assert.Equal(t, "https://wattle-bank:8081", brandMain(t, objects, "wattle-bank")["BROWSER_BASE_URL"])
 	assert.Equal(t, "https://wattle-bank:8083", brandMain(t, objects, "wattle-bank")["SECURE_BASE_URL"])
 
 	objects = renderLint(t)
 	assert.Equal(t, "https://register.lab.test", registerMain(t, objects)["PUBLIC_BASE_URL"])
 	assert.Equal(t, "https://mtls.register.lab.test", registerMain(t, objects)["SECURE_BASE_URL"])
 	assert.Equal(t, "https://wattle.lab.test", brandMain(t, objects, "wattle-bank")["PUBLIC_BASE_URL"])
+	assert.Equal(t, "https://wattle.lab.test", brandMain(t, objects, "wattle-bank")["BROWSER_BASE_URL"])
 	assert.Equal(t, "https://mtls.wattle.lab.test:8443", brandMain(t, objects, "wattle-bank")["SECURE_BASE_URL"])
 
 	objects = renderLint(t, set("brands.wattle-bank.secure.port=443")...)
