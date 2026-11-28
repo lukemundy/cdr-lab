@@ -81,7 +81,7 @@ func TestAddMemberMakesTheMemberAndEndsEachPendingSignUpOfTheAddress(t *testing.
 	second := pendingSignUp(t, store, address(t, "NAME@example.test"), 2)
 	other := pendingSignUp(t, store, address(t, "other@example.test"), 3)
 
-	member := domain.Member{Email: address(t, "NAME@example.test"), PasswordHash: "$argon2id$hash"}
+	member := domain.Member{Email: address(t, "NAME@example.test"), PasswordHash: "an invented hash"}
 	require.NoError(t, store.AddMember(t.Context(), member, second.Hash, now))
 
 	exists, err := store.HasMember(t.Context(), "name@example.test")
@@ -115,12 +115,13 @@ func TestAddMemberForAnAddressWithAMemberIsAnErrorAndKeepsThePendingSignUp(t *te
 // Verifies: DR-0335
 func TestOfTwoLinksSubmittedAtTheSameTimeOnlyOneMakesTheMember(t *testing.T) {
 	store, pool := newStore(t)
-	email := address(t, "name@example.test")
 
 	for round := range 10 {
-		key := "round" + string(rune('a'+round)) + "@example.test"
-		email = address(t, key)
-		tokens := []domain.Token{pendingSignUp(t, store, email, byte(2*round+1)), pendingSignUp(t, store, email, byte(2*round+2))}
+		email := address(t, "round"+string(rune('a'+round))+"@example.test")
+		tokens := []domain.Token{
+			pendingSignUp(t, store, email, byte(2*round+1)),
+			pendingSignUp(t, store, email, byte(2*round+2)),
+		}
 
 		errs := make([]error, len(tokens))
 

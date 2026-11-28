@@ -119,8 +119,8 @@ func TestTheSignUpPutsNoPasswordTokenOrEmailAddressInTheSpansMetricsOrLogs(t *te
 	web, passwordHash := webAppWithMail(t, server)
 
 	const (
-		address  = "Bilby.Wombat@Mail.test"
-		password = "quokka numbat potoroo"
+		address = "Bilby.Wombat@Mail.test"
+		chosen  = "quokka numbat potoroo"
 	)
 
 	postJSON(t, web, "/api/sign-ups", `{"email": "`+address+`"}`, http.StatusAccepted)
@@ -131,9 +131,9 @@ func TestTheSignUpPutsNoPasswordTokenOrEmailAddressInTheSpansMetricsOrLogs(t *te
 	postJSON(t, web, "/api/sign-ups/verification",
 		`{"token": "`+first+`", "password": "bilby.wombat@mail.test"}`, http.StatusBadRequest)
 	postJSON(t, web, "/api/sign-ups/verification",
-		`{"token": "`+first+`", "password": "`+password+`"}`, http.StatusNoContent)
+		`{"token": "`+first+`", "password": "`+chosen+`"}`, http.StatusNoContent)
 	postJSON(t, web, "/api/sign-ups/verification",
-		`{"token": "`+second+`", "password": "`+password+`"}`, http.StatusGone)
+		`{"token": "`+second+`", "password": "`+chosen+`"}`, http.StatusGone)
 
 	postJSON(t, web, "/api/sign-ups", `{"email": "`+address+`"}`, http.StatusAccepted)
 	<-server.Messages
@@ -141,11 +141,12 @@ func TestTheSignUpPutsNoPasswordTokenOrEmailAddressInTheSpansMetricsOrLogs(t *te
 	server.RefuseRecipients()
 	postJSON(t, web, "/api/sign-ups", `{"email": "numbat.unknown@mail.test"}`, http.StatusServiceUnavailable)
 
-	secrets := []string{address, "bilby.wombat", "numbat.unknown", password, first, second, passwordHash(
+	secrets := []string{address, "bilby.wombat", "numbat.unknown", chosen, first, second, passwordHash(
 		"bilby.wombat@mail.test")}
 	for _, token := range []string{first, second} {
 		hash, ok := domain.HashToken(token)
 		require.True(t, ok)
+
 		secrets = append(secrets, hex.EncodeToString(hash[:]), base64.StdEncoding.EncodeToString(hash[:]))
 	}
 
@@ -156,7 +157,7 @@ func TestTheSignUpPutsNoPasswordTokenOrEmailAddressInTheSpansMetricsOrLogs(t *te
 	for _, span := range spans.Ended() {
 		parts := []string{span.Name(), span.Status().Description}
 		for _, a := range span.Attributes() {
-			parts = append(parts, a.Value.Emit())
+			parts = append(parts, a.Value.String())
 			if a.Key == "app.outcome" {
 				outcomes[a.Value.AsString()]++
 			}
@@ -165,7 +166,7 @@ func TestTheSignUpPutsNoPasswordTokenOrEmailAddressInTheSpansMetricsOrLogs(t *te
 		for _, e := range span.Events() {
 			parts = append(parts, e.Name)
 			for _, a := range e.Attributes {
-				parts = append(parts, a.Value.Emit())
+				parts = append(parts, a.Value.String())
 			}
 		}
 

@@ -4,7 +4,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { expectNoAxeViolations, expectTargetSize, expectVisibleFocus } from "../test/checks";
 import { render } from "../test/render";
-import { Select, TextArea, TextField } from "./form-field";
+import { PasswordField, Select, TextArea, TextField } from "./form-field";
 
 // Verifies: UI-0302
 test("a text field has a visible label, and the screen reader reads the label and the help text", async () => {
@@ -28,6 +28,28 @@ test("a password field hides its value, and a password manager can fill it", asy
 
   await expect.element(field).toHaveAttribute("type", "password");
   await expect.element(field).toHaveAttribute("autocomplete", "current-password");
+  await expectNoAxeViolations(container);
+});
+
+// Verifies: UI-0397
+test("a password field has a toggle button that shows the password as text and hides it again", async () => {
+  const container = render(
+    <PasswordField label="New password" name="password" autoComplete="new-password" />,
+  );
+  const field = page.getByLabelText("New password");
+  const toggle = page.getByRole("button", { name: "Show password" });
+
+  await expect.element(field).toHaveAttribute("type", "password");
+  await expect.element(field).toHaveAttribute("autocomplete", "new-password");
+  await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
+
+  await userEvent.click(toggle);
+  await expect.element(field).toHaveAttribute("type", "text");
+  await expect.element(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect.element(field).toHaveAttribute("autocomplete", "new-password");
+
+  await userEvent.click(toggle);
+  await expect.element(field).toHaveAttribute("type", "password");
   await expectNoAxeViolations(container);
 });
 

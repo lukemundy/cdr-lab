@@ -56,8 +56,10 @@ flowchart LR
 | `pkg/platform/email` | [Email library](../../../pkg/platform/email/DESIGN.md) |
 | `pkg/platform/httproute` | None. |
 | `pkg/platform/httpserver` | [HTTP server library](../../../pkg/platform/httpserver/DESIGN.md) |
+| `pkg/platform/jobs` | None. |
 | `pkg/platform/jsonhttp` | [JSON body library](../../../pkg/platform/jsonhttp/DESIGN.md) |
 | `pkg/platform/lifecycle` | None. |
+| `pkg/platform/problem` | [Problem details library](../../../pkg/platform/problem/DESIGN.md) |
 | `pkg/platform/telemetry` | [Telemetry library](../../../pkg/platform/telemetry/DESIGN.md) |
 
 ## Goals

@@ -12,7 +12,8 @@
     "./router-search": "./src/router-search.ts",
     "./test/shell": "./src/test/shell.tsx",
     "./e2e/checks": "./src/e2e/checks.ts",
-    "./e2e/dataholder-lab": "./src/e2e/dataholder-lab.ts"
+    "./e2e/dataholder-lab": "./src/e2e/dataholder-lab.ts",
+    "./e2e/mail-sink": "./src/e2e/mail-sink.ts"
   },
   "dependencies": {
     "@cdr-lab/ui": "workspace:*",

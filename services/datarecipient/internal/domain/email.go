@@ -24,8 +24,17 @@ type Email struct {
 	Links []Link
 }
 
-// VerificationEmail has the verification link, with the token in the fragment. baseURI has no trailing slash.
-func VerificationEmail(brand, baseURI string, token Token) Email {
+// EmailContext gives the brand name and the base URI of the links of an email.
+type EmailContext struct {
+	BrandName string
+	// BaseURI is the base URI of the web app, with no trailing slash.
+	BaseURI string
+}
+
+// VerificationEmail has the verification link, with the token in the fragment.
+func (c EmailContext) VerificationEmail(token Token) Email {
+	brand, baseURI := c.BrandName, c.BaseURI
+
 	return Email{
 		Subject: "Confirm your email address for " + brand,
 		Heading: "Confirm your email address",
@@ -40,7 +49,9 @@ func VerificationEmail(brand, baseURI string, token Token) Email {
 }
 
 // MemberEmail goes to an address that has a member, in place of the verification email.
-func MemberEmail(brand, baseURI string) Email {
+func (c EmailContext) MemberEmail() Email {
+	brand, baseURI := c.BrandName, c.BaseURI
+
 	return Email{
 		Subject: "Someone tried to sign up for " + brand + " with your email address",
 		Heading: "You already have a membership",

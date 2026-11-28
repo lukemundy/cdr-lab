@@ -31,8 +31,8 @@ func (f *fakeSignUps) SignUp(_ context.Context, address string) error {
 	return f.signUpErr
 }
 
-func (f *fakeSignUps) Verify(_ context.Context, token, password string) error {
-	f.token, f.password = token, password
+func (f *fakeSignUps) Verify(_ context.Context, verification app.Verification) error {
+	f.token, f.password = verification.Token, verification.Password
 
 	return f.verifyErr
 }
@@ -63,7 +63,7 @@ func post(t *testing.T, signUps *fakeSignUps, path, body string) (*httptest.Resp
 
 	attributes := map[string]string{}
 	for _, attribute := range spans.Ended()[0].Attributes() {
-		attributes[string(attribute.Key)] = attribute.Value.Emit()
+		attributes[string(attribute.Key)] = attribute.Value.String()
 	}
 
 	return rec, attributes

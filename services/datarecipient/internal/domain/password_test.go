@@ -62,12 +62,12 @@ func TestTheLengthCountsTheCodePointsAfterNFC(t *testing.T) {
 
 // Verifies: DR-0313
 func TestAPasswordKeepsEachCharacterAndEachSpace(t *testing.T) {
-	password := "  a horse 🐴 battery staple  "
+	value := "  a horse 🐴 battery staple  "
 
-	got, err := domain.CheckPassword(password, passwordContext(t))
+	got, err := domain.CheckPassword(value, passwordContext(t))
 
 	require.NoError(t, err)
-	assert.Equal(t, password, got)
+	assert.Equal(t, value, got)
 }
 
 // Verifies: DR-0315, DR-0316, DR-0317

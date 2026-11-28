@@ -26,6 +26,7 @@ func New(pool *pgxpool.Pool) Store {
 
 func (s Store) HasMember(ctx context.Context, emailKey string) (bool, error) {
 	var exists bool
+
 	err := s.pool.QueryRow(ctx, "SELECT EXISTS (SELECT FROM members WHERE email_key = $1)", emailKey).Scan(&exists)
 
 	return exists, err
@@ -59,7 +60,8 @@ func (s Store) PendingSignUp(
 	return pending, true, nil
 }
 
-// AddMember first locks each pending sign-up of the address, in the sequence of the IDs. Of two at the same time for one
+// AddMember first locks each pending sign-up of the address, in the sequence of the IDs. Of two at the same time for
+// one
 // address, the second thus waits for the first, and then finds its pending sign-up deleted.
 func (s Store) AddMember(ctx context.Context, member domain.Member, tokenHash [sha256.Size]byte, now time.Time) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {

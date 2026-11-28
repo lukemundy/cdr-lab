@@ -72,10 +72,9 @@ func loadConfig() (config, error) {
 func loadBaseURI(value string) (string, error) {
 	uri, err := url.Parse(value)
 	if err != nil || (uri.Scheme != "https" && uri.Scheme != "http") || uri.Host == "" || uri.User != nil ||
-		strings.Trim(uri.Path, "/") != "" || uri.RawQuery != "" || uri.Fragment != "" || strings.Contains(value, "#") {
-		return "", errors.New(
-			"set WEB_APP_BASE_URI to the base URI that browsers use for the web app, for example https://localhost:8585",
-		)
+		strings.Trim(uri.Path, "/") != "" || uri.RawQuery != "" || strings.Contains(value, "#") {
+		return "", errors.New("set WEB_APP_BASE_URI to the base URI that browsers use for the web app, " +
+			"for example https://localhost:8585")
 	}
 
 	return strings.TrimSuffix(value, "/"), nil

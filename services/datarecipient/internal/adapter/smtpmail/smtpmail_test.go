@@ -24,13 +24,17 @@ import (
 
 // Golden files: the test writes the HTML part of each email of each preset brand to testdata, and fails when the
 // output is different from the file. Run the test with -update to write the files again, and review the change in the
-// diff. The browser tests of the design system (web/packages/ui/src/email.test.ts) check the accessibility of these
+// diff. The browser tests of the design system (web/packages/ui/src/recipient-email.test.ts) check the accessibility of
+// these
 // emails.
 var update = flag.Bool("update", false, "write the golden files in testdata")
 
 var sorrel = smtpmail.Brand{Name: "Sorrel", Logo: emailtest.PNG(480, 96), Header: "#2d4a3e", HeaderText: "#ffffff"}
 
-var token = domain.NewToken([domain.TokenBytes]byte{7})
+var (
+	token       = domain.NewToken([domain.TokenBytes]byte{7})
+	sorrelLinks = domain.EmailContext{BrandName: "Sorrel", BaseURI: "https://localhost:8585"}
+)
 
 func send(t *testing.T, brand smtpmail.Brand, message domain.Email) emailtest.Email {
 	t.Helper()
@@ -45,8 +49,8 @@ func send(t *testing.T, brand smtpmail.Brand, message domain.Email) emailtest.Em
 
 func emails() map[string]domain.Email {
 	return map[string]domain.Email{
-		"verification": domain.VerificationEmail("Sorrel", "https://localhost:8585", token),
-		"member":       domain.MemberEmail("Sorrel", "https://localhost:8585"),
+		"verification": sorrelLinks.VerificationEmail(token),
+		"member":       sorrelLinks.MemberEmail(),
 	}
 }
 
@@ -66,8 +70,10 @@ func TestBothPartsGiveTheSameInformationWithThePasswordAndDemonstrationStatement
 	statements := domain.PasswordStatement("Sorrel") + "\r\n\r\n" + domain.DemonstrationStatement("Sorrel") + "\r\n"
 	assert.True(t, strings.HasSuffix(e.Text, statements), e.Text)
 
-	for _, value := range append([]string{message.Heading, message.Button.URL, message.Links[0].URL,
-		domain.PasswordStatement("Sorrel"), domain.DemonstrationStatement("Sorrel")}, message.Paragraphs...) {
+	for _, value := range append([]string{
+		message.Heading, message.Button.URL, message.Links[0].URL,
+		domain.PasswordStatement("Sorrel"), domain.DemonstrationStatement("Sorrel"),
+	}, message.Paragraphs...) {
 		assert.Contains(t, e.Text, value)
 		assert.Contains(t, e.HTML, value)
 	}
@@ -138,7 +144,7 @@ func labRoles(t *testing.T) map[string]string {
 
 		if reference, isReference := value["$value"].(string); isReference {
 			var target any = primitives
-			for _, part := range strings.Split(strings.Trim(reference, "{}"), ".") {
+			for part := range strings.SplitSeq(strings.Trim(reference, "{}"), ".") {
 				target = target.(map[string]any)[part]
 			}
 
@@ -156,7 +162,7 @@ func labRoles(t *testing.T) map[string]string {
 func readJSON(t *testing.T, path string) map[string]any {
 	t.Helper()
 
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // G304: the path is a constant of the test
 	require.NoError(t, err)
 
 	var v map[string]any
@@ -180,9 +186,10 @@ func TestEachEmailOfEachPresetBrandIsTheGoldenFile(t *testing.T) {
 		assert.Regexp(t, `^#[0-9a-f]{6}$`, header)
 		assert.Regexp(t, `^#[0-9a-f]{6}$`, text)
 
+		links := domain.EmailContext{BrandName: brand.Name, BaseURI: sorrelLinks.BaseURI}
 		for kind, message := range map[string]domain.Email{
-			"verification": domain.VerificationEmail(brand.Name, "https://localhost:8585", token),
-			"member":       domain.MemberEmail(brand.Name, "https://localhost:8585"),
+			"verification": links.VerificationEmail(token),
+			"member":       links.MemberEmail(),
 		} {
 			name := preset + "-" + kind + ".html"
 			names = append(names, name)

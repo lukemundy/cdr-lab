@@ -19,7 +19,9 @@ var message = email.Message{
 	To:      "alex@example.test",
 	Subject: "Your one-time password",
 	Text:    "Your one-time password is 042137.\n\nIt is valid for 5 minutes.\n",
-	HTML:    []byte(`<!doctype html><html lang="en-AU"><body><img src="cid:logo@bank.test"><p>042137</p></body></html>`),
+	HTML: []byte(
+		`<!doctype html><html lang="en-AU"><body><img src="cid:logo@bank.test"><p>042137</p></body></html>`,
+	),
 }
 
 func newSender(t *testing.T, address, brandName string) email.Sender {

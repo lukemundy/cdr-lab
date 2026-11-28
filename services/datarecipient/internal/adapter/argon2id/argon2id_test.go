@@ -2,7 +2,6 @@ package argon2id_test
 
 import (
 	"encoding/base64"
-	"regexp"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -20,7 +19,11 @@ func TestTheHashIsArgon2idWith19MiB2IterationsParallelism1AndASaltOf16Bytes(t *t
 	require.NoError(t, err)
 
 	// 16 bytes of salt are 22 characters of base64 with no padding, and 32 bytes of key are 43.
-	assert.Regexp(t, regexp.MustCompile(`^\$argon2id\$v=19\$m=19456,t=2,p=1\$[A-Za-z0-9+/]{22}\$[A-Za-z0-9+/]{43}$`), hash)
+	assert.Regexp(
+		t,
+		`^\$argon2id\$v=19\$m=19456,t=2,p=1\$[A-Za-z0-9+/]{22}\$[A-Za-z0-9+/]{43}$`,
+		hash,
+	)
 	assert.NotContains(t, hash, password)
 
 	other, err := argon2id.Hasher{}.Hash(password)
@@ -56,7 +59,9 @@ func TestAHashWithOtherParametersStillVerifies(t *testing.T) {
 }
 
 func TestAValueThatIsNotAHashIsAnError(t *testing.T) {
-	for _, hash := range []string{"", "plain", "$argon2i$v=19$m=4096,t=3,p=1$c29tZXNhbHQ$aGFzaA", "$argon2id$v=19$m=x$c29tZXNhbHQ$aGFzaA"} {
+	for _, hash := range []string{
+		"", "plain", "$argon2i$v=19$m=4096,t=3,p=1$c29tZXNhbHQ$aGFzaA", "$argon2id$v=19$m=x$c29tZXNhbHQ$aGFzaA",
+	} {
 		_, err := argon2id.Verify(hash, password)
 
 		assert.Error(t, err, hash)

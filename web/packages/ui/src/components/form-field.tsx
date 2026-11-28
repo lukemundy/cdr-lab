@@ -1,5 +1,5 @@
 import { Field } from "@base-ui/react/field";
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../lib/cn";
 import { focusRing } from "../lib/focus";
@@ -83,6 +83,60 @@ export function TextField({
         id={binding.id}
         {...props}
       />
+    </FormField>
+  );
+}
+
+export type PasswordFieldProps = FieldTextProps &
+  Omit<ComponentProps<"input">, "type" | "className" | "disabled"> & {
+    autoComplete: "new-password" | "current-password";
+  };
+
+// The control after the field shows the password as text, so that the user can check it
+// (web/packages/ui/design/forms-and-dialogs.md).
+export function PasswordField({
+  label,
+  description,
+  error,
+  disabled,
+  className,
+  id,
+  ...props
+}: PasswordFieldProps) {
+  const binding = useFormBinding(props.name, error, id);
+  const [shown, setShown] = useState(false);
+  return (
+    <FormField
+      label={label}
+      description={description}
+      error={binding.error}
+      disabled={disabled}
+      className={className}
+    >
+      <div className="flex gap-2">
+        <Field.Control
+          type={shown ? "text" : "password"}
+          autoCapitalize="none"
+          spellCheck={false}
+          className={cn(controlClasses, "h-control")}
+          id={binding.id}
+          {...props}
+        />
+        <button
+          type="button"
+          aria-pressed={shown}
+          aria-controls={binding.id}
+          disabled={disabled}
+          onClick={() => setShown((value) => !value)}
+          className={cn(
+            "h-control shrink-0 cursor-pointer rounded-md border border-border-strong bg-secondary px-control-x",
+            "text-sm font-medium text-fg hover:bg-surface",
+            focusRing,
+          )}
+        >
+          Show password
+        </button>
+      </div>
     </FormField>
   );
 }

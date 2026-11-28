@@ -32,14 +32,10 @@ func (Hasher) Hash(password string) (string, error) {
 		return "", fmt.Errorf("make the salt: %w", err)
 	}
 
-	return encode(memoryKiB, iterations, parallelism, salt, password), nil
-}
+	key := argon2.IDKey([]byte(password), salt, iterations, memoryKiB, parallelism, keyBytes)
 
-func encode(memory uint32, time uint32, threads uint8, salt []byte, password string) string {
-	key := argon2.IDKey([]byte(password), salt, time, memory, threads, keyBytes)
-
-	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s", argon2.Version, memory, time, threads,
-		base64.RawStdEncoding.EncodeToString(salt), base64.RawStdEncoding.EncodeToString(key))
+	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s", argon2.Version, memoryKiB, iterations, parallelism,
+		base64.RawStdEncoding.EncodeToString(salt), base64.RawStdEncoding.EncodeToString(key)), nil
 }
 
 // Verify uses the parameters of the hash, so that a hash with earlier parameters still verifies.
@@ -50,11 +46,11 @@ func Verify(hash, password string) (bool, error) {
 	}
 
 	var (
-		memory, time uint32
-		threads      uint8
+		memory, passes uint32
+		threads        uint8
 	)
 
-	if _, err := fmt.Sscanf(parts[3], "m=%d,t=%d,p=%d", &memory, &time, &threads); err != nil {
+	if _, err := fmt.Sscanf(parts[3], "m=%d,t=%d,p=%d", &memory, &passes, &threads); err != nil {
 		return false, errNotAHash
 	}
 
@@ -68,7 +64,14 @@ func Verify(hash, password string) (bool, error) {
 		return false, errNotAHash
 	}
 
-	got := argon2.IDKey([]byte(password), salt, time, memory, threads, uint32(len(key))) //nolint:gosec // G115: a key has 32 bytes.
+	got := argon2.IDKey(
+		[]byte(password),
+		salt,
+		passes,
+		memory,
+		threads,
+		uint32(len(key)),
+	)
 
 	return subtle.ConstantTimeCompare(got, key) == 1, nil
 }

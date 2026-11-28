@@ -31,7 +31,8 @@ func TestAnEmailAddressIsAnAddrSpecWithADomain(t *testing.T) {
 
 // Verifies: DR-0305
 func TestAnEmailAddressHas254CharactersAtMost(t *testing.T) {
-	domainPart := "@" + strings.Repeat("a", 60) + "." + strings.Repeat("b", 60) + "." + strings.Repeat("c", 60) + ".test"
+	label := strings.Repeat("a", 60)
+	domainPart := "@" + strings.Join([]string{label, label, label, "test"}, ".")
 	local := strings.Repeat("x", 254-len(domainPart))
 
 	_, err := domain.ParseEmailAddress(local + domainPart)

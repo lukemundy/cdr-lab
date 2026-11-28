@@ -11,11 +11,14 @@ import (
 
 const baseURI = "https://localhost:8585"
 
-var token = domain.NewToken([domain.TokenBytes]byte{7})
+var (
+	token  = domain.NewToken([domain.TokenBytes]byte{7})
+	sorrel = domain.EmailContext{BrandName: "Sorrel", BaseURI: baseURI}
+)
 
 // Verifies: DR-0330, DR-0510
 func TestTheVerificationEmailHasTheLinkAndItsTimeAndSaysThatTheConsumerCanIgnoreIt(t *testing.T) {
-	email := domain.VerificationEmail("Sorrel", baseURI, token)
+	email := sorrel.VerificationEmail(token)
 
 	assert.Equal(t, "https://localhost:8585/verify-email#token="+token.Value, email.Button.URL)
 	assert.Contains(t, strings.Join(email.Paragraphs, " "), "valid for 24 hours")
@@ -24,7 +27,7 @@ func TestTheVerificationEmailHasTheLinkAndItsTimeAndSaysThatTheConsumerCanIgnore
 
 // Verifies: DR-0511
 func TestTheEmailForAnAddressWithAMemberLinksToTheSignInAndTheResetRequest(t *testing.T) {
-	email := domain.MemberEmail("Sorrel", baseURI)
+	email := sorrel.MemberEmail()
 
 	assert.Contains(t, email.Paragraphs[0], "Someone tried to sign up for Sorrel with this email address.")
 	assert.Equal(t, domain.Link{Text: "Sign in", URL: "https://localhost:8585/sign-in"}, email.Button)
@@ -34,9 +37,7 @@ func TestTheEmailForAnAddressWithAMemberLinksToTheSignInAndTheResetRequest(t *te
 
 // Verifies: DR-0508, DR-0509
 func TestEachLinkStartsWithTheBaseURIAndNoSubjectHasALinkOrAToken(t *testing.T) {
-	for _, email := range []domain.Email{
-		domain.VerificationEmail("Sorrel", baseURI, token), domain.MemberEmail("Sorrel", baseURI),
-	} {
+	for _, email := range []domain.Email{sorrel.VerificationEmail(token), sorrel.MemberEmail()} {
 		for _, link := range append([]domain.Link{email.Button}, email.Links...) {
 			assert.True(t, strings.HasPrefix(link.URL, baseURI+"/"), link.URL)
 		}

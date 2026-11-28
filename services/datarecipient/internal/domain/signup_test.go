@@ -13,8 +13,7 @@ import (
 
 // Verifies: DR-0330, DR-0331
 func TestATokenHas256BitsAndOnlyItsSHA256GoesToTheDatabase(t *testing.T) {
-	var random [domain.TokenBytes]byte
-	random[0], random[31] = 1, 2
+	random := [domain.TokenBytes]byte{0: 1, 31: 2}
 
 	token := domain.NewToken(random)
 

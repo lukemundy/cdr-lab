@@ -29,8 +29,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label="Main">
             <ul className="app-nav">
-              {/* The sign-in page is not in the router yet, so the link is a plain link. */}
-              <ConsumerNavItem href="/sign-in">Sign in</ConsumerNavItem>
+              <ConsumerNavItem render={<Link to="/sign-in" />}>Sign in</ConsumerNavItem>
             </ul>
           </nav>
         </div>

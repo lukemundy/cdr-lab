@@ -45,7 +45,12 @@ func (m *memoryStore) PendingSignUp(
 	return domain.PendingSignUp{}, false, nil
 }
 
-func (m *memoryStore) AddMember(ctx context.Context, member domain.Member, hash [sha256.Size]byte, now time.Time) error {
+func (m *memoryStore) AddMember(
+	ctx context.Context,
+	member domain.Member,
+	hash [sha256.Size]byte,
+	now time.Time,
+) error {
 	if _, ok, _ := m.PendingSignUp(ctx, hash, now); !ok {
 		return app.ErrLinkNotValid
 	}
@@ -170,7 +175,7 @@ func TestASignUpForANewAddressKeepsAPendingSignUpWithNoPasswordAndSendsTheVerifi
 func TestASignUpForTheAddressOfAMemberKeepsNothingAndSendsTheMemberEmail(t *testing.T) {
 	f := newFixture()
 	require.NoError(t, f.signUps.SignUp(t.Context(), "name@example.test"))
-	require.NoError(t, f.signUps.Verify(t.Context(), f.tokenOf(t), password))
+	require.NoError(t, f.signUps.Verify(t.Context(), app.Verification{Token: f.tokenOf(t), Password: password}))
 
 	err := f.signUps.SignUp(t.Context(), "NAME@example.test")
 
@@ -207,7 +212,7 @@ func TestAValidLinkWithAPasswordThatObeysTheRulesMakesTheMember(t *testing.T) {
 	f := newFixture()
 	require.NoError(t, f.signUps.SignUp(t.Context(), "name@example.test"))
 
-	require.NoError(t, f.signUps.Verify(t.Context(), f.tokenOf(t), password))
+	require.NoError(t, f.signUps.Verify(t.Context(), app.Verification{Token: f.tokenOf(t), Password: password}))
 
 	member := f.store.members["name@example.test"]
 	assert.Equal(t, "hash:"+password, member.PasswordHash, "the store gets only the hash")
@@ -222,10 +227,17 @@ func TestOfTwoPendingSignUpsOnlyTheSubmittedLinkMakesTheMemberAndTheOtherLinkSto
 	second := f.tokenOf(t)
 	require.NotEqual(t, first, second, "each pending sign-up has its own link")
 
-	require.NoError(t, f.signUps.Verify(t.Context(), second, "the password of the second link"))
+	require.NoError(
+		t,
+		f.signUps.Verify(t.Context(), app.Verification{Token: second, Password: "the password of the second link"}),
+	)
 
 	assert.Equal(t, "hash:the password of the second link", f.store.members["name@example.test"].PasswordHash)
-	require.ErrorIs(t, f.signUps.Verify(t.Context(), first, password), app.ErrLinkNotValid)
+	require.ErrorIs(
+		t,
+		f.signUps.Verify(t.Context(), app.Verification{Token: first, Password: password}),
+		app.ErrLinkNotValid,
+	)
 	assert.Equal(t, "hash:the password of the second link", f.store.members["name@example.test"].PasswordHash)
 }
 
@@ -234,7 +246,7 @@ func TestALinkThatIsNotValidHasExpiredOrWasUsedGivesOneError(t *testing.T) {
 	f := newFixture()
 	require.NoError(t, f.signUps.SignUp(t.Context(), "used@example.test"))
 	used := f.tokenOf(t)
-	require.NoError(t, f.signUps.Verify(t.Context(), used, password))
+	require.NoError(t, f.signUps.Verify(t.Context(), app.Verification{Token: used, Password: password}))
 
 	require.NoError(t, f.signUps.SignUp(t.Context(), "expired@example.test"))
 	expired := f.tokenOf(t)
@@ -244,7 +256,12 @@ func TestALinkThatIsNotValidHasExpiredOrWasUsedGivesOneError(t *testing.T) {
 		"not valid": "not-a-token", "unknown": domain.NewToken([domain.TokenBytes]byte{99}).Value,
 		"expired": expired, "used": used,
 	} {
-		assert.ErrorIs(t, f.signUps.Verify(t.Context(), token, password), app.ErrLinkNotValid, name)
+		assert.ErrorIs(
+			t,
+			f.signUps.Verify(t.Context(), app.Verification{Token: token, Password: password}),
+			app.ErrLinkNotValid,
+			name,
+		)
 	}
 }
 
@@ -254,12 +271,12 @@ func TestAPasswordThatBreaksARuleIsRefusedAndTheLinkStaysValid(t *testing.T) {
 	require.NoError(t, f.signUps.SignUp(t.Context(), "name@example.test"))
 	token := f.tokenOf(t)
 
-	err := f.signUps.Verify(t.Context(), token, "name@example.test")
+	err := f.signUps.Verify(t.Context(), app.Verification{Token: token, Password: "name@example.test"})
 
 	var validation domain.ValidationError
 	require.ErrorAs(t, err, &validation)
 	assert.Equal(t, "password", validation.Errors[0].Field)
-	require.NoError(t, f.signUps.Verify(t.Context(), token, password))
+	require.NoError(t, f.signUps.Verify(t.Context(), app.Verification{Token: token, Password: password}))
 }
 
 // Verifies: DR-0338

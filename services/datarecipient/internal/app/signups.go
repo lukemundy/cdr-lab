@@ -68,8 +68,9 @@ func (s SignUps) SignUp(ctx context.Context, address string) error {
 		return fmt.Errorf("find the member of the address: %w", err)
 	}
 
+	links := domain.EmailContext{BrandName: s.BrandName, BaseURI: s.BaseURI}
 	if member {
-		return s.send(ctx, email, domain.MemberEmail(s.BrandName, s.BaseURI))
+		return s.send(ctx, email, links.MemberEmail())
 	}
 
 	var random [domain.TokenBytes]byte
@@ -77,7 +78,7 @@ func (s SignUps) SignUp(ctx context.Context, address string) error {
 	token := domain.NewToken(random)
 
 	// The email goes first, so that a failed send keeps no pending sign-up.
-	if err := s.send(ctx, email, domain.VerificationEmail(s.BrandName, s.BaseURI, token)); err != nil {
+	if err := s.send(ctx, email, links.VerificationEmail(token)); err != nil {
 		return err
 	}
 
@@ -96,10 +97,16 @@ func (s SignUps) send(ctx context.Context, email domain.EmailAddress, message do
 	return nil
 }
 
+// Verification is the token of the link of a pending sign-up and the password that the consumer sets on its page.
+type Verification struct {
+	Token    string
+	Password string
+}
+
 // Verify makes the member of the pending sign-up of the token, with the password. It returns ErrLinkNotValid, or a
 // domain.ValidationError for a password that does not obey the rules.
-func (s SignUps) Verify(ctx context.Context, tokenValue, password string) error {
-	hash, ok := domain.HashToken(tokenValue)
+func (s SignUps) Verify(ctx context.Context, verification Verification) error {
+	hash, ok := domain.HashToken(verification.Token)
 	if !ok {
 		return ErrLinkNotValid
 	}
@@ -113,7 +120,9 @@ func (s SignUps) Verify(ctx context.Context, tokenValue, password string) error 
 		return ErrLinkNotValid
 	}
 
-	password, err = domain.CheckPassword(password, domain.PasswordContext{BrandName: s.BrandName, Email: pending.Email})
+	password, err := domain.CheckPassword(
+		verification.Password, domain.PasswordContext{BrandName: s.BrandName, Email: pending.Email},
+	)
 	if err != nil {
 		return err
 	}

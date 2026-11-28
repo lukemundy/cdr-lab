@@ -45,7 +45,6 @@ func NewPendingSignUp(email EmailAddress, token Token, now time.Time) PendingSig
 	return PendingSignUp{Email: email, TokenHash: token.Hash, ExpiresAt: now.Add(VerificationValidity)}
 }
 
-// Member is the record of a consumer who controls the email address.
 type Member struct {
 	Email EmailAddress
 	// PasswordHash is a PHC string that includes the parameters of the hash.

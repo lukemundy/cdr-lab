@@ -9,6 +9,8 @@ The Apache License 2.0 does not apply to these parts of the repository. Each par
   licence in the LICENCE.md file of each directory.
 - The photos in services/dataholder/brands/ and services/datarecipient/brands/: under the Unsplash License, as the
   ATTRIBUTION.md file of each brand says.
+- services/datarecipient/internal/domain/blocklist/blocklist.txt: common passwords from the SecLists project
+  (https://github.com/danielmiessler/SecLists), under the MIT licence in the LICENCE.md file of the directory.
 - Third-party code in the images and the release archives: under the licences in /licenses/ of each image, and in
   licenses/ of each archive.
 

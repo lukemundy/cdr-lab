@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"strings"
 
@@ -22,16 +21,18 @@ import (
 const maxBodyBytes = 16 << 10
 
 // The outcomes of an operation, in the span attribute app.outcome. No outcome shows if an address has a member.
+type outcome string
+
 const (
-	outcomeSucceeded    = "succeeded"
-	outcomeRefused      = "refused"
-	outcomeLinkNotValid = "link_not_valid"
-	outcomeFailed       = "failed"
+	outcomeSucceeded    outcome = "succeeded"
+	outcomeRefused      outcome = "refused"
+	outcomeLinkNotValid outcome = "link_not_valid"
+	outcomeFailed       outcome = "failed"
 )
 
 type SignUps interface {
 	SignUp(ctx context.Context, address string) error
-	Verify(ctx context.Context, token, password string) error
+	Verify(ctx context.Context, verification app.Verification) error
 }
 
 type signUpRequest struct {
@@ -49,7 +50,7 @@ func signUp(signUps SignUps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var request signUpRequest
 		if err := jsonhttp.Decode(http.MaxBytesReader(w, r.Body, maxBodyBytes), &request); err != nil {
-			outcome(r, outcomeRefused)
+			setOutcome(r, outcomeRefused)
 			problem.WriteBodyRefusal(w, err, badBody)
 
 			return
@@ -59,7 +60,7 @@ func signUp(signUps SignUps) http.HandlerFunc {
 
 		switch {
 		case err == nil:
-			outcome(r, outcomeSucceeded)
+			setOutcome(r, outcomeSucceeded)
 			w.WriteHeader(http.StatusAccepted)
 		case writeValidation(w, r, err):
 		case errors.Is(err, app.ErrMailNotSent):
@@ -77,21 +78,21 @@ func verify(signUps SignUps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var request verificationRequest
 		if err := jsonhttp.Decode(http.MaxBytesReader(w, r.Body, maxBodyBytes), &request); err != nil {
-			outcome(r, outcomeRefused)
+			setOutcome(r, outcomeRefused)
 			problem.WriteBodyRefusal(w, err, badBody)
 
 			return
 		}
 
-		err := signUps.Verify(r.Context(), request.Token, request.Password)
+		err := signUps.Verify(r.Context(), app.Verification{Token: request.Token, Password: request.Password})
 
 		switch {
 		case err == nil:
-			outcome(r, outcomeSucceeded)
+			setOutcome(r, outcomeSucceeded)
 			w.WriteHeader(http.StatusNoContent)
 		case writeValidation(w, r, err):
 		case errors.Is(err, app.ErrLinkNotValid):
-			outcome(r, outcomeLinkNotValid)
+			setOutcome(r, outcomeLinkNotValid)
 			problem.Write(w, http.StatusGone,
 				"This link does not work. It is not valid, it has expired or it was used. Sign up again, or sign in.")
 		default:
@@ -108,7 +109,7 @@ func writeValidation(w http.ResponseWriter, r *http.Request, err error) bool {
 		return false
 	}
 
-	outcome(r, outcomeRefused)
+	setOutcome(r, outcomeRefused)
 
 	errs := make([]problem.FieldError, 0, len(validation.Errors))
 	for _, f := range validation.Errors {
@@ -120,19 +121,18 @@ func writeValidation(w http.ResponseWriter, r *http.Request, err error) bool {
 	return true
 }
 
-func outcome(r *http.Request, value string) {
-	trace.SpanFromContext(r.Context()).SetAttributes(attribute.String("app.outcome", value))
+func setOutcome(r *http.Request, value outcome) {
+	trace.SpanFromContext(r.Context()).SetAttributes(attribute.String("app.outcome", string(value)))
 }
 
 // failed records only the type of each error in the chain, because the text of an SMTP or a database error can
 // contain the email address.
 func failed(r *http.Request, err error) {
-	outcome(r, outcomeFailed)
+	setOutcome(r, outcomeFailed)
 
 	span := trace.SpanFromContext(r.Context())
 	span.SetStatus(codes.Error, "the operation failed")
 	span.SetAttributes(attribute.String("error.type", errorTypes(err)))
-	slog.ErrorContext(r.Context(), "the operation failed", "error.type", errorTypes(err))
 }
 
 // errorTypes gives the Go type of each error in the tree of err, for example
@@ -140,7 +140,7 @@ func failed(r *http.Request, err error) {
 func errorTypes(err error) string {
 	types := []string{fmt.Sprintf("%T", err)}
 
-	switch wrapped := err.(type) {
+	switch wrapped := err.(type) { //nolint:errorlint // the function walks the tree of err itself
 	case interface{ Unwrap() error }:
 		if inner := wrapped.Unwrap(); inner != nil {
 			types = append(types, errorTypes(inner))
