@@ -1,4 +1,5 @@
-// Package memberstore keeps the members and the pending sign-ups of the data recipient in PostgreSQL.
+// Package memberstore keeps the members, the pending sign-ups and the password resets of the data recipient in
+// PostgreSQL.
 package memberstore
 
 import (
@@ -18,7 +19,10 @@ type Store struct {
 	pool *pgxpool.Pool
 }
 
-var _ app.MemberStore = Store{}
+var (
+	_ app.MemberStore = Store{}
+	_ app.ResetStore  = Store{}
+)
 
 func New(pool *pgxpool.Pool) Store {
 	return Store{pool: pool}
@@ -102,6 +106,78 @@ func (s Store) AddMember(ctx context.Context, member domain.Member, tokenHash [s
 
 func (s Store) DeleteEndedSignUps(ctx context.Context, now time.Time) (int64, error) {
 	tag, err := s.pool.Exec(ctx, "DELETE FROM pending_sign_ups WHERE expires_at <= $1", now)
+
+	return tag.RowsAffected(), err
+}
+
+func (s Store) Member(ctx context.Context, emailKey string) (domain.Member, bool, error) {
+	return s.member(ctx, "SELECT id, email, email_key, password_hash FROM members WHERE email_key = $1", emailKey)
+}
+
+func (s Store) member(ctx context.Context, query string, args ...any) (domain.Member, bool, error) {
+	var m domain.Member
+
+	err := s.pool.QueryRow(ctx, query, args...).Scan(&m.ID, &m.Email.Address, &m.Email.Key, &m.PasswordHash)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.Member{}, false, nil
+	}
+
+	if err != nil {
+		return domain.Member{}, false, err
+	}
+
+	return m, true, nil
+}
+
+func (s Store) ReplacePasswordReset(ctx context.Context, reset domain.PasswordReset) error {
+	_, err := s.pool.Exec(ctx,
+		"INSERT INTO password_resets (member_id, token_hash, expires_at) VALUES ($1, $2, $3) "+
+			"ON CONFLICT (member_id) DO UPDATE SET token_hash = excluded.token_hash, expires_at = excluded.expires_at",
+		reset.MemberID, reset.TokenHash[:], reset.ExpiresAt)
+
+	return err
+}
+
+func (s Store) PasswordReset(
+	ctx context.Context, tokenHash [sha256.Size]byte, now time.Time,
+) (domain.Member, bool, error) {
+	return s.member(
+		ctx,
+		"SELECT m.id, m.email, m.email_key, m.password_hash FROM password_resets r "+
+			"JOIN members m ON m.id = r.member_id WHERE r.token_hash = $1 AND r.expires_at > $2",
+		tokenHash[:],
+		now,
+	)
+}
+
+// ResetPassword deletes the reset first, so that of two uses of one link at the same time only one changes the
+// password.
+func (s Store) ResetPassword(
+	ctx context.Context, tokenHash [sha256.Size]byte, passwordHash string, now time.Time,
+) error {
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		var memberID int64
+
+		err := tx.QueryRow(ctx,
+			"DELETE FROM password_resets WHERE token_hash = $1 AND expires_at > $2 RETURNING member_id",
+			tokenHash[:], now,
+		).Scan(&memberID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return app.ErrLinkNotValid
+		}
+
+		if err != nil {
+			return err
+		}
+
+		_, err = tx.Exec(ctx, "UPDATE members SET password_hash = $1 WHERE id = $2", passwordHash, memberID)
+
+		return err
+	})
+}
+
+func (s Store) DeleteEndedPasswordResets(ctx context.Context, now time.Time) (int64, error) {
+	tag, err := s.pool.Exec(ctx, "DELETE FROM password_resets WHERE expires_at <= $1", now)
 
 	return tag.RowsAffected(), err
 }

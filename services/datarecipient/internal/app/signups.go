@@ -12,8 +12,8 @@ import (
 )
 
 var (
-	// ErrMailNotSent is the error of a sign-up whose email the mail server did not take. The sign-up kept nothing.
-	ErrMailNotSent = errors.New("the email of the sign-up was not sent")
+	// ErrMailNotSent is the error of an email that the mail server did not take. A sign-up then kept nothing.
+	ErrMailNotSent = errors.New("the email was not sent")
 	// ErrLinkNotValid is one error for a link that is not valid, has expired or was used, and for an address that
 	// got a member after the sign-up.
 	ErrLinkNotValid = errors.New("the link does not work")
@@ -40,6 +40,7 @@ type Mailer interface {
 
 type PasswordHasher interface {
 	Hash(password string) (string, error)
+	Verify(hash, password string) (bool, error)
 }
 
 type SignUps struct {
@@ -90,7 +91,11 @@ func (s SignUps) SignUp(ctx context.Context, address string) error {
 }
 
 func (s SignUps) send(ctx context.Context, email domain.EmailAddress, message domain.Email) error {
-	if err := s.Mail.Send(ctx, email.Address, message); err != nil {
+	return send(ctx, s.Mail, email, message)
+}
+
+func send(ctx context.Context, mail Mailer, email domain.EmailAddress, message domain.Email) error {
+	if err := mail.Send(ctx, email.Address, message); err != nil {
 		return fmt.Errorf("%w: %w", ErrMailNotSent, err)
 	}
 

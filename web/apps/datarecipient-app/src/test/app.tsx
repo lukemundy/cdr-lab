@@ -21,12 +21,25 @@ export function serveBrand(brand: Brand) {
   worker.use(http.get("/api/brand", ({ response }) => response(200).json(brand)));
 }
 
-// The brand is an initial handler, so that a test can give a different one with worker.use.
+// The brand and the session are initial handlers, so that a test can give a different one with worker.use. The
+// browser has no session at the start of each test.
 export const worker = setupWorker(
   http.get("/api/brand", ({ response }) =>
     response(200).json({ brandName: "Fernleaf", photos: [] }),
   ),
+  http.get("/api/session", ({ response }) =>
+    response(403).json({
+      type: "about:blank",
+      title: "Forbidden",
+      status: 403,
+      detail: "Sign in to see this page.",
+    }),
+  ),
 );
+
+export function serveSession() {
+  worker.use(http.get("/api/session", ({ response }) => response(204).empty()));
+}
 
 // services/datarecipient/design/web-app.md, DR-0217: each page has no horizontal scroll at 320 CSS px.
 export const narrowWidth = 320;

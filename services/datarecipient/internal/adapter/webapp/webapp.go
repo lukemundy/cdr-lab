@@ -11,6 +11,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/consolehttp"
 	"github.com/lukemundy/cdr-lab/pkg/platform/httproute"
 	"github.com/lukemundy/cdr-lab/pkg/platform/jsonhttp"
+	"github.com/lukemundy/cdr-lab/pkg/platform/websession"
 )
 
 // The data recipient image copies the build of web/apps/datarecipient-app into dist, so a plain Go build has no UI.
@@ -41,6 +42,14 @@ type Ports struct {
 	BrandPhotos []string
 	// SignUps is the sign-up and the verification of the email address; a test can leave it nil.
 	SignUps SignUps
+	// SignIns is the sign-in; a test can leave it nil. The session routes then have no handler.
+	SignIns SignIns
+	// Resets is the password reset; a test can leave it nil.
+	Resets Resets
+	// Sessions has the sessions of the members. The password reset ends them too.
+	Sessions *websession.Store[int64]
+	// BrandID is the brand ID of the instance, which names the session cookie.
+	BrandID string
 }
 
 // Register returns an error when ui has no build of the UI or allowedHosts is empty.
@@ -55,6 +64,18 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 		if ports.SignUps != nil {
 			routes.Handle("POST /api/sign-ups", signUp(ports.SignUps))
 			routes.Handle("POST /api/sign-ups/verification", verify(ports.SignUps))
+		}
+
+		if ports.SignIns != nil {
+			s := newSessions(ports.Sessions, ports.BrandID)
+			routes.Handle("POST /api/session", signIn(ports.SignIns, s))
+			routes.Handle("GET /api/session", readSession(s))
+			routes.Handle("DELETE /api/session", signOut(s))
+		}
+
+		if ports.Resets != nil {
+			routes.Handle("POST /api/password-resets", requestReset(ports.Resets))
+			routes.Handle("POST /api/password-resets/confirmation", reset(ports.Resets))
 		}
 	})
 }

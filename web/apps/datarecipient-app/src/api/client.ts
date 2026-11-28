@@ -24,3 +24,36 @@ export async function verifySignUp(token: string, password: string) {
   });
   if (error) throw new ProblemError(error, response.status);
 }
+
+// The type of the 403 for a session cookie whose session ended (pkg/platform/problem/DESIGN.md, PROB-0010).
+export const sessionEndedType =
+  "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010" as const;
+
+export async function signIn(email: string, password: string) {
+  const { error, response } = await api.POST("/api/session", { body: { email, password } });
+  if (error) throw new ProblemError(error, response.status);
+}
+
+// readSession gives true for a valid session, and a ProblemError with 403 for no valid session.
+export async function readSession(signal: AbortSignal) {
+  const { error, response } = await api.GET("/api/session", { signal });
+  if (error) throw new ProblemError(error, response.status);
+  return true;
+}
+
+export async function signOut() {
+  const { error, response } = await api.DELETE("/api/session");
+  if (error) throw new ProblemError(error, response.status);
+}
+
+export async function requestPasswordReset(email: string) {
+  const { error, response } = await api.POST("/api/password-resets", { body: { email } });
+  if (error) throw new ProblemError(error, response.status);
+}
+
+export async function resetPassword(token: string, password: string) {
+  const { error, response } = await api.POST("/api/password-resets/confirmation", {
+    body: { token, password },
+  });
+  if (error) throw new ProblemError(error, response.status);
+}

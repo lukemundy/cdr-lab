@@ -11,7 +11,7 @@ This area gives the requirements for telemetry, secrets, least privilege, restar
   - an access token, a refresh token, an ID token or an authorisation code
   - a client assertion, a request object, an SSA, or a private key of the data recipient
 - <a id="dr-0002"></a>**DR-0002** Telemetry: a span, a metric or a log of the data recipient contains no personal information. For example, it contains no email address, no member details and no ID of a member. The client IP address is the only exception. ([no personal information in telemetry (ADR 0006)][adr-0006]; [Judgement: no member ID in telemetry](#dr-0050))
-- <a id="dr-0003"></a>**DR-0003** Telemetry: the span of each operation of the API that signs a member up, signs a member in, confirms a link or resets a password has its outcome, for example `refused` or `succeeded`. It does not say if a member has the email address. ([OWASP ASVS 5.0, 16.3.1][asvs-v16]; [the same response for each address](sign-up.md#dr-0307))
+- <a id="dr-0003"></a>**DR-0003** Telemetry: the span of each operation of the API that signs a member up, signs a member in, confirms a link or resets a password has its outcome, for example `refused` or `succeeded`. It does not say if a member has the email address. ([OWASP ASVS 5.0, 16.3.1][asvs-v16]; [the same response for each address](sign-up.md#dr-0307); [Judgement: the status of a span with a failed email](#dr-0053))
 - <a id="dr-0004"></a>**DR-0004** Telemetry: the data recipient sends its telemetry through the telemetry library, with the service name `datarecipient`. ([the telemetry library](../../../pkg/platform/telemetry/DESIGN.md#tele-0001))
 - <a id="dr-0005"></a>**DR-0005** Restart: after a restart, the data recipient has the same members, member details and pending sign-ups. A restart ends each session. ([Judgement: sessions in the memory of the process](sign-in.md#dr-0453))
 - <a id="dr-0017"></a>**DR-0017** Restart: after a restart, the data recipient has the same signing keys, registrations, consents, connections, tokens, collected data and scheduled runs. A restart ends each authorisation flow in progress. ([Judgement: sessions in the memory of the process](sign-in.md#dr-0453); [Judgement: a restart keeps the data, and not the flows or the sessions](../../dataholder/design/non-functional-requirements.md#dh-0022))
@@ -34,6 +34,12 @@ This area gives the requirements for telemetry, secrets, least privilege, restar
 - Kind: choice
 - Basis: Step 3.3. ADR 0006 permits a keyed HMAC of an identifier ([ADR 0006][adr-0006]). The ID of a member identifies a person, with the database.
 - Reason: No ID is the least complex, and it needs no key. A trace ID finds the spans of one request, and the outcome of each operation gives the counts.
+
+### <a id="dr-0053"></a>DR-0053 The status of a span with a failed email
+
+- Kind: conflict
+- Basis: Step 3.2. The span of a request records a failure of an email that does not change the response ([a failure of a different email](email.md#dr-0514)). A reset request sends an email only when a member has the address ([the reset email](sign-in.md#dr-0442)).
+- Reason: The span of a reset request with a failed email has the error status, and its outcome stays the same for each address. Thus the telemetry shows that a member has the address. The telemetry backend is for the lab operator, who can read the members in the database. The span has no email address.
 
 ### <a id="dr-0051"></a>DR-0051 A sign-in of 500 ms with the hash
 

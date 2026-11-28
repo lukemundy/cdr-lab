@@ -1,8 +1,11 @@
 import { ConsumerFooter, ConsumerNavItem, PasswordStatement } from "@cdr-lab/ui/consumer-page";
-import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, type ReactNode } from "react";
 
+import { signOut } from "./api/client";
 import { useBrand } from "./brand";
+import { sessionKey, useSession } from "./session";
 
 // The header and the footer of each page (services/datarecipient/design/web-app.md, Presentation and Statements).
 export function Shell({ children }: { children: ReactNode }) {
@@ -29,7 +32,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label="Main">
             <ul className="app-nav">
-              <ConsumerNavItem render={<Link to="/sign-in" />}>Sign in</ConsumerNavItem>
+              <SessionNavItems />
             </ul>
           </nav>
         </div>
@@ -55,5 +58,38 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
       </ConsumerFooter>
     </div>
+  );
+}
+
+// When the member is signed in, the header has the home page and the sign-out control
+// (services/datarecipient/design/web-app.md, DR-0221).
+function SessionNavItems() {
+  const session = useSession();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  if (!session.isSuccess) {
+    return <ConsumerNavItem render={<Link to="/sign-in" />}>Sign in</ConsumerNavItem>;
+  }
+
+  // After a failed sign-out, the session can still be valid, and the new query of the session shows it.
+  async function end() {
+    const signedOut = await signOut().then(
+      () => true,
+      () => false,
+    );
+    if (signedOut) await navigate({ to: "/" });
+    await queryClient.resetQueries({ queryKey: sessionKey });
+  }
+
+  return (
+    <>
+      <ConsumerNavItem render={<Link to="/home" />}>Home</ConsumerNavItem>
+      <ConsumerNavItem
+        render={(props) => <button {...props} type="button" onClick={() => void end()} />}
+      >
+        Sign out
+      </ConsumerNavItem>
+    </>
   );
 }

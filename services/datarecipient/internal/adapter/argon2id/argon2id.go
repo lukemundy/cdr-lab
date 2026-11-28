@@ -39,7 +39,7 @@ func (Hasher) Hash(password string) (string, error) {
 }
 
 // Verify uses the parameters of the hash, so that a hash with earlier parameters still verifies.
-func Verify(hash, password string) (bool, error) {
+func (Hasher) Verify(hash, password string) (bool, error) {
 	parts := strings.Split(hash, "$")
 	if len(parts) != 6 || parts[0] != "" || parts[1] != "argon2id" || parts[2] != fmt.Sprintf("v=%d", argon2.Version) {
 		return false, errNotAHash

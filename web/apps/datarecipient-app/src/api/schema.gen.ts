@@ -58,6 +58,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find out if the browser has a valid session */
+        get: operations["readSession"];
+        put?: never;
+        /**
+         * Sign in with the email address and the password, and start a session
+         * @description An unknown address and an incorrect password give the same 400. The session of the request, if any, ends. A failed sign-in keeps it. A full session store gives 503.
+         */
+        post: operations["signIn"];
+        /**
+         * End the session of the browser
+         * @description The response expires the session cookie, also when the browser has no valid session.
+         */
+        delete: operations["signOut"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-resets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for a password reset link for an email address
+         * @description The response is the same for each email address that obeys the rules. The data recipient sends the reset email only when a member has the address.
+         */
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-resets/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password with the token of a reset link */
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -73,6 +135,15 @@ export interface components {
             /** @enum {string} */
             type: "about:blank";
             title: string;
+            status: number;
+            detail: string;
+        };
+        /** @description RFC 9457 problem details for a session cookie with no valid session. */
+        SessionEndedProblem: {
+            /** @enum {string} */
+            type: "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010";
+            /** @enum {string} */
+            title: "The session ended";
             status: number;
             detail: string;
         };
@@ -96,8 +167,14 @@ export interface components {
             /** @description The email address of the consumer. */
             email: string;
         };
+        SignInRequest: {
+            /** @description The email address of the member. */
+            email: string;
+            /** @description The password of the member. */
+            password: string;
+        };
         VerificationRequest: {
-            /** @description The token of the fragment of the verification link. */
+            /** @description The token of the fragment of the verification link or of the reset link. */
             token: string;
             /** @description The new password of the member. */
             password: string;
@@ -120,6 +197,15 @@ export interface components {
             };
             content: {
                 "application/problem+json": components["schemas"]["Problem"] | components["schemas"]["FieldErrorsProblem"];
+            };
+        };
+        /** @description The request has no valid session. With a session cookie, the problem is a SessionEndedProblem and the response expires the cookie. */
+        NoSession: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] | components["schemas"]["SessionEndedProblem"];
             };
         };
     };
@@ -219,6 +305,138 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    readSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The browser has a valid session. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["NoSession"];
+            default: components["responses"]["Error"];
+        };
+    };
+    signIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInRequest"];
+            };
+        };
+        responses: {
+            /** @description The data recipient started a session, and set the session cookie. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["RefusedValues"];
+            413: components["responses"]["Error"];
+            /** @description The data recipient has the maximum number of sessions. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    signOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The session ended. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpRequest"];
+            };
+        };
+        responses: {
+            /** @description The data recipient sent the reset email when a member has the address. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["RefusedValues"];
+            413: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description The data recipient changed the password and ended each session of the member. It started no session. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["RefusedValues"];
+            /** @description The link does not work: it is not valid, it has expired or it was used. The response is the same for each of these cases. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            413: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
 }
 type FlattenedDeepRequired<T> = {
     [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
@@ -230,5 +448,7 @@ type ReadonlyArray<T> = [
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const brandPhotosValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Brand"]["photos"]> = ["hero.webp", "access.webp"];
 export const problemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Problem"]["type"]> = ["about:blank"];
+export const sessionEndedProblemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SessionEndedProblem"]["type"]> = ["https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010"];
+export const sessionEndedProblemTitleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SessionEndedProblem"]["title"]> = ["The session ended"];
 export const fieldErrorsProblemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldErrorsProblem"]["type"]> = ["https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0002"];
 export const fieldErrorsProblemTitleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldErrorsProblem"]["title"]> = ["Values in the request are not valid"];

@@ -2,6 +2,7 @@
 image:
   tag: 0123abc
 brand:
+  id: dbf04ed4-2e24-4899-80ba-b63a9b09e1c6
   preset: sorrel
 webApp:
   baseURI: https://sorrel.test:8585

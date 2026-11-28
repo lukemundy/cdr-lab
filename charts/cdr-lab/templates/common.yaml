@@ -101,12 +101,12 @@
   {{- $_ := set $endpoints "resourceBaseUri" $secure.uri -}}
   {{- $seedHolders = append $seedHolders $record -}}
 {{- end -}}
-{{- /* The preset brands of services/datarecipient/brands. The chart gives them no Register record. */ -}}
-{{- $recipientPresets := list "sorrel" -}}
+{{- /* The preset brands of services/datarecipient/brands, with the brand ID of compose.yaml. */ -}}
+{{- $recipientPresets := dict "sorrel" "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6" -}}
 {{- $recipients := dict -}}
 {{- range $name := keys ($v.recipientBrands | default dict) | sortAlpha -}}
-  {{- if not (has $name $recipientPresets) -}}
-    {{- fail (printf "recipientBrands.%s: the key of a data recipient must be the name of a preset brand: %s" $name ($recipientPresets | join ", ")) -}}
+  {{- if not (hasKey $recipientPresets $name) -}}
+    {{- fail (printf "recipientBrands.%s: the key of a data recipient must be the name of a preset brand: %s" $name (keys $recipientPresets | sortAlpha | join ", ")) -}}
   {{- end -}}
   {{- $r := get $v.recipientBrands $name | default dict -}}
   {{- $webApp := include "cdrlab.listener" (list $name 8085 $r.webApp (printf "recipientBrands.%s.webApp" $name)) | fromYaml -}}
@@ -114,6 +114,7 @@
   {{- $db := $r.database | default dict -}}
   {{- $mail := $r.mail | default dict -}}
   {{- $_ := set $recipients $name (dict
+    "brandId" (get $recipientPresets $name)
     "webApp" $webApp
     "webAppHosts" (list $webApp.hostHeader (printf "%s:8085" $name) | uniq)
     "webAppNames" (list $webApp.host $name | uniq)
@@ -407,6 +408,7 @@ controllers:
         env:
           {{- toYaml $database | nindent 10 }}
           DATA_RECIPIENT_BRAND: {{ $name }}
+          DATA_RECIPIENT_BRAND_ID: {{ $r.brandId | quote }}
           PGDATABASE: {{ $r.dbName }}
           PGUSER: {{ include "cdrlab.secretKey" (list $r.dbService "username") | nindent 12 }}
           PGPASSWORD: {{ include "cdrlab.secretKey" (list $r.dbService "password") | nindent 12 }}

@@ -35,11 +35,11 @@ func TestAHashVerifiesOnlyItsPassword(t *testing.T) {
 	hash, err := argon2id.Hasher{}.Hash(password)
 	require.NoError(t, err)
 
-	ok, err := argon2id.Verify(hash, password)
+	ok, err := argon2id.Hasher{}.Verify(hash, password)
 	require.NoError(t, err)
 	assert.True(t, ok)
 
-	ok, err = argon2id.Verify(hash, password+" ")
+	ok, err = argon2id.Hasher{}.Verify(hash, password+" ")
 	require.NoError(t, err)
 	assert.False(t, ok)
 }
@@ -52,7 +52,7 @@ func TestAHashWithOtherParametersStillVerifies(t *testing.T) {
 	hash := "$argon2id$v=19$m=4096,t=3,p=1$" + base64.RawStdEncoding.EncodeToString(salt) + "$" +
 		base64.RawStdEncoding.EncodeToString(key)
 
-	ok, err := argon2id.Verify(hash, password)
+	ok, err := argon2id.Hasher{}.Verify(hash, password)
 
 	require.NoError(t, err)
 	assert.True(t, ok)
@@ -62,7 +62,7 @@ func TestAValueThatIsNotAHashIsAnError(t *testing.T) {
 	for _, hash := range []string{
 		"", "plain", "$argon2i$v=19$m=4096,t=3,p=1$c29tZXNhbHQ$aGFzaA", "$argon2id$v=19$m=x$c29tZXNhbHQ$aGFzaA",
 	} {
-		_, err := argon2id.Verify(hash, password)
+		_, err := argon2id.Hasher{}.Verify(hash, password)
 
 		assert.Error(t, err, hash)
 	}

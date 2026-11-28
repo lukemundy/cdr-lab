@@ -19,7 +19,10 @@ import (
 // testBrandDir is a valid brand directory with the brand name "Fernleaf".
 const testBrandDir = "../adapter/branddir/testdata/valid"
 
-const webAppHost = "localhost:8585"
+const (
+	webAppHost  = "localhost:8585"
+	testBrandID = "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6"
+)
 
 // certificateFiles writes one self-signed certificate and its key.
 func certificateFiles(t *testing.T) (certFile, keyFile string) {
@@ -52,6 +55,7 @@ func serveSettings(t *testing.T) map[string]string {
 
 	return map[string]string{
 		"DATA_RECIPIENT_BRAND_DIR": testBrandDir,
+		"DATA_RECIPIENT_BRAND_ID":  testBrandID,
 		"WEB_APP_ALLOWED_HOSTS":    webAppHost,
 		"WEB_APP_TLS_CERT_FILE":    certFile,
 		"WEB_APP_TLS_KEY_FILE":     keyFile,
@@ -79,6 +83,7 @@ func TestTheConfigurationLoadsWhenEachSettingIsPresent(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "Fernleaf", cfg.brand.Name)
+	assert.Equal(t, testBrandID, cfg.brandID)
 	assert.Equal(t, []string{webAppHost}, cfg.webAppHosts)
 	assert.NotEmpty(t, cfg.webAppCert.cert)
 	assert.NotEmpty(t, cfg.webAppCert.key)
@@ -87,11 +92,12 @@ func TestTheConfigurationLoadsWhenEachSettingIsPresent(t *testing.T) {
 	assert.Equal(t, "no-reply@fernleaf.test", cfg.mail.From)
 }
 
-// Verifies: DR-0011, DR-0206, DR-0207, DR-0500
+// Verifies: DR-0011, DR-0102, DR-0206, DR-0207, DR-0500
 func TestServeDoesNotStartWithoutASettingAndTheErrorNamesIt(t *testing.T) {
 	// The error of a missing brand names the two brand settings.
 	tests := map[string]string{
 		"DATA_RECIPIENT_BRAND_DIR": "DATA_RECIPIENT_BRAND",
+		"DATA_RECIPIENT_BRAND_ID":  "DATA_RECIPIENT_BRAND_ID",
 		"WEB_APP_ALLOWED_HOSTS":    "WEB_APP_ALLOWED_HOSTS",
 		"WEB_APP_TLS_CERT_FILE":    "WEB_APP_TLS_CERT_FILE",
 		"WEB_APP_TLS_KEY_FILE":     "WEB_APP_TLS_KEY_FILE",
@@ -107,6 +113,20 @@ func TestServeDoesNotStartWithoutASettingAndTheErrorNamesIt(t *testing.T) {
 			_, err := loadConfig()
 
 			assert.ErrorContains(t, err, want)
+		})
+	}
+}
+
+// Verifies: DR-0103
+func TestServeDoesNotStartWithABrandIDThatACookieNameCannotContain(t *testing.T) {
+	for _, value := range []string{"a b", "brand;id", "brand=id"} {
+		t.Run(value, func(t *testing.T) {
+			setServe(t)
+			t.Setenv("DATA_RECIPIENT_BRAND_ID", value)
+
+			_, err := loadConfig()
+
+			assert.ErrorContains(t, err, "DATA_RECIPIENT_BRAND_ID")
 		})
 	}
 }

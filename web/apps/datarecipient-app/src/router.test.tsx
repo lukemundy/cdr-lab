@@ -8,6 +8,7 @@ import {
   presets,
   renderApp,
   serveBrand,
+  serveSession,
   showPreset,
   wideWidth,
   worker,
@@ -26,6 +27,13 @@ const pages = [
   { url: "/verify-email#token=abc", title: "Set your password", heading: "Set your password" },
   { url: "/verify-email", title: "Set your password", heading: "This link does not work" },
   { url: "/sign-in", title: "Sign in", heading: "Sign in" },
+  { url: "/reset-password", title: "Reset your password", heading: "Reset your password" },
+  {
+    url: "/new-password#token=abc",
+    title: "Choose a new password",
+    heading: "Choose a new password",
+  },
+  { url: "/new-password", title: "Choose a new password", heading: "This link does not work" },
   { url: "/unknown", title: "Page not found", heading: "Page not found" },
 ];
 
@@ -47,6 +55,15 @@ describe.each(presets)("with the preset $name", (preset) => {
       await expectNoAxeViolations(document.documentElement);
     },
   );
+
+  test("the home page passes the accessibility checks and has no horizontal scroll at 320 CSS px", async () => {
+    serveSession();
+    await showPreset(preset, "/home");
+
+    await expect.element(page.getByRole("heading", { level: 1, name: "Your banks" })).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(narrowWidth);
+    await expectNoAxeViolations(document.documentElement);
+  });
 
   test("the landing page passes the accessibility checks at 1280 CSS px", async () => {
     await page.viewport(wideWidth, 900);

@@ -19,6 +19,7 @@ import (
 type memoryStore struct {
 	members map[string]domain.Member
 	pending []domain.PendingSignUp
+	resets  []domain.PasswordReset
 }
 
 func (m *memoryStore) HasMember(_ context.Context, key string) (bool, error) {
@@ -59,6 +60,7 @@ func (m *memoryStore) AddMember(
 		return app.ErrMemberExists
 	}
 
+	member.ID = int64(len(m.members) + 1)
 	m.members[member.Email.Key] = member
 
 	var kept []domain.PendingSignUp
@@ -110,9 +112,20 @@ func (m *memoryMail) Send(_ context.Context, to string, email domain.Email) erro
 }
 
 // prefixHasher is not a password hash: it keeps the tests fast and shows the password that it got.
-type prefixHasher struct{}
+type prefixHasher struct {
+	// verified has the hash of each Verify call.
+	verified *[]string
+}
 
 func (prefixHasher) Hash(password string) (string, error) { return "hash:" + password, nil }
+
+func (h prefixHasher) Verify(hash, password string) (bool, error) {
+	if h.verified != nil {
+		*h.verified = append(*h.verified, hash)
+	}
+
+	return hash == "hash:"+password, nil
+}
 
 type fixture struct {
 	store   *memoryStore
