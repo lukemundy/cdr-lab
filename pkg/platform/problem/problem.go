@@ -64,8 +64,34 @@ func WriteSessionEnded(w http.ResponseWriter, status int, detail string) {
 
 // WriteUnexpected does not log or show the message of err, because database errors can contain query arguments.
 func WriteUnexpected(w http.ResponseWriter, r *http.Request, err error, detail string) {
-	slog.ErrorContext(r.Context(), "request failed", "error.type", fmt.Sprintf("%T", err))
+	attrs := []any{"error.type", ErrorTypes(err)}
+
+	var database interface{ SQLState() string }
+	if errors.As(err, &database) {
+		attrs = append(attrs, "db.response.status_code", database.SQLState())
+	}
+
+	slog.ErrorContext(r.Context(), "request failed", attrs...)
 	Write(w, http.StatusInternalServerError, detail)
+}
+
+// ErrorTypes gives the Go type of each error in the tree of err, for example
+// "*fmt.wrapErrors *errors.errorString *net.OpError".
+func ErrorTypes(err error) string {
+	types := []string{fmt.Sprintf("%T", err)}
+
+	switch wrapped := err.(type) { //nolint:errorlint // the function walks the tree of err itself
+	case interface{ Unwrap() error }:
+		if inner := wrapped.Unwrap(); inner != nil {
+			types = append(types, ErrorTypes(inner))
+		}
+	case interface{ Unwrap() []error }:
+		for _, inner := range wrapped.Unwrap() {
+			types = append(types, ErrorTypes(inner))
+		}
+	}
+
+	return strings.Join(types, " ")
 }
 
 type FieldError struct {

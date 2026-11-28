@@ -3,9 +3,7 @@ package webapp
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
-	"strings"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -132,24 +130,5 @@ func failed(r *http.Request, err error) {
 
 	span := trace.SpanFromContext(r.Context())
 	span.SetStatus(codes.Error, "the operation failed")
-	span.SetAttributes(attribute.String("error.type", errorTypes(err)))
-}
-
-// errorTypes gives the Go type of each error in the tree of err, for example
-// "*fmt.wrapErrors *errors.errorString *net.OpError".
-func errorTypes(err error) string {
-	types := []string{fmt.Sprintf("%T", err)}
-
-	switch wrapped := err.(type) { //nolint:errorlint // the function walks the tree of err itself
-	case interface{ Unwrap() error }:
-		if inner := wrapped.Unwrap(); inner != nil {
-			types = append(types, errorTypes(inner))
-		}
-	case interface{ Unwrap() []error }:
-		for _, inner := range wrapped.Unwrap() {
-			types = append(types, errorTypes(inner))
-		}
-	}
-
-	return strings.Join(types, " ")
+	span.SetAttributes(attribute.String("error.type", problem.ErrorTypes(err)))
 }

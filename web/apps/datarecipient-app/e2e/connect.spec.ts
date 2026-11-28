@@ -14,6 +14,9 @@ import { newMemberWithDetails, password, signIn } from "./member";
 
 const bank = "Wattle Bank";
 
+// The wait for the copy of the logo can take one refresh of the Register.
+test.describe.configure({ timeout: 120_000 });
+
 // The bank of the lab has no seed customers, so each test makes its own customer at wattle-bank, with one open
 // account, and its own member. All data is invented. The test runs also in CI, where the lab has no conformance data.
 async function newCustomer(): Promise<Customer & { account: string }> {
@@ -47,12 +50,16 @@ async function giveConsent(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Connect a bank" })).toBeVisible();
 
   const item = page.getByRole("main").getByRole("link", { name: bank });
-  // The copy of the logo is on the origin of the web app, and it loads (DR-0721, DR-0722).
+  // The copy of the logo is on the origin of the web app, and it loads (DR-0721, DR-0722). A bank that started after
+  // the data recipient gets its copy at the next refresh of the Register, which is 1 minute in the lab.
   const logo = item.locator("img.bank-logo");
-  await expect(logo).toHaveAttribute("src", /^\/bank-logos\/[\w-]+$/);
-  await expect
-    .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBeGreaterThan(0);
+  await expect(async () => {
+    await page.reload();
+    await expect(logo).toHaveAttribute("src", /^\/bank-logos\/[\w-]+$/, { timeout: 1000 });
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth), { timeout: 2000 })
+      .toBeGreaterThan(0);
+  }).toPass({ timeout: 90_000 });
   await item.click();
 
   await expect(page.getByRole("heading", { level: 1, name: `Connect ${bank}` })).toBeVisible();

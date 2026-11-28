@@ -54,6 +54,29 @@ func TestAnUnexpectedErrorLogsOnlyTheTypeOfTheError(t *testing.T) {
 	assert.NotContains(t, logs.String(), "10.0.0.1")
 }
 
+type databaseError struct{ code string }
+
+func (e databaseError) Error() string    { return "duplicate key value (email)=(name@example.test)" }
+func (e databaseError) SQLState() string { return e.code }
+
+// Verifies: PROB-0015
+func TestAnUnexpectedErrorLogsEachTypeOfItsChainAndTheCodeOfADatabaseError(t *testing.T) {
+	var logs bytes.Buffer
+
+	previous := slog.Default()
+
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
+	problem.WriteUnexpected(httptest.NewRecorder(), req,
+		fmt.Errorf("add the member: %w", databaseError{code: "23505"}), "The service failed.")
+
+	assert.Contains(t, logs.String(), `"error.type":"*fmt.wrapError problem_test.databaseError"`)
+	assert.Contains(t, logs.String(), `"db.response.status_code":"23505"`)
+	assert.NotContains(t, logs.String(), "name@example.test")
+}
+
 // Verifies: PROB-0002, PROB-0003, PROB-0004, PROB-0006
 func TestFieldErrorsHaveTheFieldErrorsType(t *testing.T) {
 	rec := httptest.NewRecorder()

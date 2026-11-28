@@ -190,5 +190,5 @@ func mailFailed(r *http.Request, err error) {
 
 	span := trace.SpanFromContext(r.Context())
 	span.SetStatus(codes.Error, "the email was not sent")
-	span.SetAttributes(attribute.String("error.type", errorTypes(err)))
+	span.SetAttributes(attribute.String("error.type", problem.ErrorTypes(err)))
 }
