@@ -615,8 +615,10 @@ jq --compact-output --arg dir "$pki/" '.cdr[] | select(.kind == "client") |
 # records of only the brands of the release.
 k delete job conformance --ignore-not-found --wait
 presets=$(yq '.brands | keys | join(",")' lab/kind/values.yaml)
+# In the cluster, the browser base URI of a brand is its public base URI, which is the Service name in the kind values.
 docker-compose --profile test config --format json | jq --arg presets "$presets" '.services.conformance |
-  .environment.REGISTER_PRESET_BRANDS = $presets | {
+  .environment.REGISTER_PRESET_BRANDS = $presets |
+  .environment.DATAHOLDER_BROWSER_BASE_URL = "https://wattle-bank:8081" | {
   apiVersion: "batch/v1", kind: "Job", metadata: {name: "conformance"},
   spec: {backoffLimit: 0, activeDeadlineSeconds: 1800, template: {metadata: {labels: {app: "conformance"}}, spec: {
     restartPolicy: "Never", enableServiceLinks: false,
@@ -667,6 +669,9 @@ if [ ! -f .lab/pki/openid/truststore.p12 ]; then
   openssl pkcs12 -export -nokeys -in .lab/pki/public/root.crt -jdktrust anyExtendedKeyUsage \
     -passout pass:lab-truststore -out .lab/pki/openid/truststore.p12 && chmod 644 .lab/pki/openid/truststore.p12 || exit 1
 fi
+# The browser of the suite is on the compose network, so wattle-bank uses its issuer as the browser base URI until exit.
+trap 'docker-compose up --detach --wait wattle-bank' EXIT
+WATTLE_BANK_BROWSER_BASE_URL=https://wattle-bank:8081 docker-compose up --detach --wait wattle-bank || exit 1
 docker-compose --profile openid run --rm --use-aliases openid-runner
 """
 

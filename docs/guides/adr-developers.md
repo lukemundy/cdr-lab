@@ -67,11 +67,46 @@ http --verify .lab/pki/public/root.crt https://localhost:8081/cdr-register/v1/al
 
 To change or remove a record, use the operator console of the Register (`http://localhost:8080`), or make a new lab: a load does not change a record that exists.
 
-## Run your software on the lab network
+## Run your software on the host
 
-A browser on the host cannot reach the authorisation pages of a brand, because the base URIs of the compose lab are compose host names, for example `https://wattle-bank:8081` ([CDR-218](https://linear.app/mundy/issue/CDR-218) tracks this limit). Thus run your software and its tests as a container on the compose network `cdr-lab_default`, and drive the authorisation over HTTP from there.
+Your software and a browser can run on the host, with no container. The brand gives the browser its authorisation pages at a URL on the host: the `authorization_endpoint` of its OpenID Provider configuration is `https://localhost:8181/authorize` for Wattle Bank ([data holder: the browser base URI](../../services/dataholder/design/authorisation-server.md#dh-2669)). The other URIs of the brand and of the Register stay on the compose host names.
 
-The Register and the brand get your JWKS from the `jwksUri` over TLS, and they trust only the public root of the lab. Thus give the host names of your URIs a certificate from the mock public CA, and give them to the container as network aliases:
+The Register and the brand get your JWKS from the `jwksUri` over TLS, from inside their containers. They reach the host at the name `host.docker.internal`, and they trust only the public root of the lab. Thus:
+
+1. In the participant load file, put the `jwksUri` and the `recipientBaseUri` on `https://host.docker.internal:<port>`, and the `redirectUris` on `https://localhost:<port>`. For example, `https://host.docker.internal:9443/jwks` and `https://localhost:9443/callback`.
+
+2. Get a certificate from the mock public CA for the two names:
+
+   ```sh
+   ./cdrlab public-cert issue -dir .lab/pki -cert budget/web.crt -key budget/web.key host.docker.internal localhost
+   ```
+
+3. Serve your software with this certificate on all interfaces of the host, for example `0.0.0.0:9443`. A server that listens only on `127.0.0.1` does not get the requests from the containers.
+
+4. Make sure that a container of the lab can get your JWKS:
+
+   ```sh
+   docker run --rm --network cdr-lab_default --add-host host.docker.internal:host-gateway \
+     --volume "$PWD/.lab/pki/public:/pki:ro" docker.io/curlimages/curl:8.17.0 \
+     --silent --show-error --cacert /pki/root.crt https://host.docker.internal:9443/jwks
+   ```
+
+The host does not resolve the compose host names, and the host ports of a brand are not its container ports. Thus your software sends each request to the host URL, and it uses the compose URI where a value must agree with the Register or the brand: the `issuer` that it validates, and the `aud` of each client assertion, SSA request and registration request.
+
+| Item | Compose URI (the `issuer` and the `aud`) | Host URL (where your software sends the request) |
+|---|---|---|
+| Register public APIs and JWKS (TLS) | `https://register:8081` | `https://localhost:8081` |
+| Register secure APIs and token endpoint (mTLS) | `https://register:8083` | `https://localhost:8083` |
+| Wattle Bank public APIs, OpenID Provider configuration and JWKS (TLS) | `https://wattle-bank:8081` | `https://localhost:8181` |
+| Wattle Bank secure APIs: registration, PAR, token (mTLS) | `https://wattle-bank:8083` | `https://localhost:8183` |
+| Wattle Bank authorisation endpoint (browser) | none | `https://localhost:8181/authorize` |
+| Mail sink API | `http://mail:8025` | `http://localhost:8025` |
+
+The other banks have the same pattern in their port blocks, for example `https://localhost:8281` for Redgum Bank ([lab deployment](../../README.md#lab-deployment)). Use `.lab/pki/cdr/ca-bundle.pem` to trust the mTLS servers, and `.lab/pki/public/root.crt` to trust the TLS servers. The [Register specification](../../services/register/design/README.md) and the [data holder specification](../../services/dataholder/design/README.md) give the APIs and their rules.
+
+### Run your software on the lab network
+
+As an alternative, run your software and its tests as a container on the compose network `cdr-lab_default`, with the host names of your URIs as network aliases. Your software then uses the compose URIs for all requests. A browser on the host still gets the authorisation pages at `https://localhost:8181`, so a browser test must run on the host. Give the aliases a certificate from the mock public CA:
 
 ```sh
 ./cdrlab public-cert issue -dir .lab/pki -cert budget/web.crt -key budget/web.key -key-readable-by-all \
@@ -83,19 +118,7 @@ docker run --rm --network cdr-lab_default --volume "$PWD/.lab/pki/public:/pki:ro
   docker.io/curlimages/curl:8.17.0 --silent --show-error --cacert /pki/root.crt https://web.budget.example/jwks
 ```
 
-The last command checks that the lab can get your JWKS. In the container, your software uses these URLs and files:
-
-| Item | Value |
-|---|---|
-| Register public APIs and JWKS (TLS) | `https://register:8081` |
-| Register secure APIs and token endpoint (mTLS), for example Get SSA | `https://register:8083` |
-| OpenID Provider configuration of Wattle Bank | `https://wattle-bank:8081/.well-known/openid-configuration` |
-| Mail sink API | `http://mail:8025` |
-| Client certificate and key | `/budget/client.crt`, `/budget/client.key` |
-| Trust for the mTLS servers | `/pki/cdr/ca-bundle.pem` |
-| Trust for the TLS servers | `/pki/public/root.crt` |
-
-The [Register specification](../../services/register/design/README.md) and the [data holder specification](../../services/dataholder/design/README.md) give the APIs and their rules.
+The last command makes sure that the lab can get your JWKS. In the container, your software finds the client certificate and key at `/budget/client.crt` and `/budget/client.key`, and the trust files at `/pki/cdr/ca-bundle.pem` and `/pki/public/root.crt`.
 
 ## Add test customers
 

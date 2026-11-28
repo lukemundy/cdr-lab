@@ -68,12 +68,13 @@ func apiListeners(
 	}
 
 	authServer, err := authserver.NewDataHolder(authserver.DataHolderConfig{
-		Issuer:        cfg.publicBaseURL,
-		SecureBaseURL: cfg.secureBaseURL,
-		Scopes:        domain.SupportedScopes(),
-		Clients:       registrationstore.Clients{Reader: parts.registrations},
-		JTIs:          jtistore.AuthServer{Store: jtis},
-		SigningKeys:   parts.signingKeys.SigningKeys,
+		Issuer:         cfg.publicBaseURL,
+		SecureBaseURL:  cfg.secureBaseURL,
+		BrowserBaseURL: cfg.browserBaseURL,
+		Scopes:         domain.SupportedScopes(),
+		Clients:        registrationstore.Clients{Reader: parts.registrations},
+		JTIs:           jtistore.AuthServer{Store: jtis},
+		SigningKeys:    parts.signingKeys.SigningKeys,
 		Pages: consumerpages.New(
 			cfg.brand.Name,
 			parts.registrations,

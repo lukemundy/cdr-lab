@@ -106,6 +106,7 @@ controllers:
           PGPASSWORD: {{ include "dataholder.secretKey" (list $service "password") | nindent 12 }}
           DATA_HOLDER_BRAND_ID: {{ include "dataholder.required" (list "brand.id" $v.brand.id "the dataHolderBrandId of the brand on the Register") | quote }}
           PUBLIC_BASE_URL: {{ include "dataholder.required" (list "publicBaseURL" $v.publicBaseURL "the base URL of the public APIs") }}
+          BROWSER_BASE_URL: {{ $v.publicBaseURL }}
           PUBLIC_TLS_CERT_FILE: /tls/public/tls.crt
           PUBLIC_TLS_KEY_FILE: /tls/public/tls.key
           SECURE_BASE_URL: {{ include "dataholder.required" (list "secureBaseURL" $v.secureBaseURL "the base URL of the secure APIs") }}

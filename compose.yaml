@@ -58,6 +58,8 @@ x-dataholder-environment: &dataholder-environment
 services:
   register:
     <<: *lab-dns
+    # A lab user can serve the JWKS of a software product on the host, at https://host.docker.internal:<port>.
+    extra_hosts: ["host.docker.internal:host-gateway"]
     image: ${CDRLAB_REGISTER_IMAGE:-cdr-lab-register}
     build: &register-build
       context: .
@@ -135,6 +137,7 @@ services:
   # The default preset bank. The Register gives the service name of each bank as the host of the base URIs of its brand.
   wattle-bank:
     <<: *lab-dns
+    extra_hosts: ["host.docker.internal:host-gateway"]
     image: ${CDRLAB_DATAHOLDER_IMAGE:-cdr-lab-wattle-bank}
     build: *dataholder-build
     environment:
@@ -147,6 +150,8 @@ services:
       # A preset brand (services/dataholder/brands). Its brand name is the brandName on the Register.
       DATA_HOLDER_BRAND: wattle-bank
       PUBLIC_BASE_URL: https://wattle-bank:8081
+      # The openid-conformance task sets the issuer, because the browser of the OpenID suite is on the network.
+      BROWSER_BASE_URL: ${WATTLE_BANK_BROWSER_BASE_URL:-https://localhost:8181}
       SECURE_BASE_URL: https://wattle-bank:8083
       # The operator interface and the console refuse other Host values, so that DNS rebinding cannot reach them. Clients
       # on the compose network use port 8080, and the host uses port 8180.
@@ -205,6 +210,7 @@ services:
   # The three other preset banks have the same settings as wattle-bank, with their own names and ports.
   redgum-bank:
     <<: *lab-dns
+    extra_hosts: ["host.docker.internal:host-gateway"]
     profiles: [all-banks]
     image: ${CDRLAB_DATAHOLDER_IMAGE:-cdr-lab-redgum-bank}
     build: *dataholder-build
@@ -217,6 +223,7 @@ services:
       DATA_HOLDER_BRAND_ID: 4967dd80-2cd2-43c3-8b13-f6faafb684ad
       DATA_HOLDER_BRAND: redgum-bank
       PUBLIC_BASE_URL: https://redgum-bank:8081
+      BROWSER_BASE_URL: https://localhost:8281
       SECURE_BASE_URL: https://redgum-bank:8083
       INTERNAL_ALLOWED_HOSTS: redgum-bank:8080,127.0.0.1:8280,localhost:8280
       MAIL_FROM: no-reply@redgumbank.test
@@ -271,6 +278,7 @@ services:
 
   harbour-bank:
     <<: *lab-dns
+    extra_hosts: ["host.docker.internal:host-gateway"]
     profiles: [all-banks]
     image: ${CDRLAB_DATAHOLDER_IMAGE:-cdr-lab-harbour-bank}
     build: *dataholder-build
@@ -283,6 +291,7 @@ services:
       DATA_HOLDER_BRAND_ID: 366f7b1c-93c7-4b84-9c92-ab2456614095
       DATA_HOLDER_BRAND: harbour-bank
       PUBLIC_BASE_URL: https://harbour-bank:8081
+      BROWSER_BASE_URL: https://localhost:8381
       SECURE_BASE_URL: https://harbour-bank:8083
       INTERNAL_ALLOWED_HOSTS: harbour-bank:8080,127.0.0.1:8380,localhost:8380
       MAIL_FROM: no-reply@harbourbank.test
@@ -337,6 +346,7 @@ services:
 
   kestrel-bank:
     <<: *lab-dns
+    extra_hosts: ["host.docker.internal:host-gateway"]
     profiles: [all-banks]
     image: ${CDRLAB_DATAHOLDER_IMAGE:-cdr-lab-kestrel-bank}
     build: *dataholder-build
@@ -349,6 +359,7 @@ services:
       DATA_HOLDER_BRAND_ID: 1ee54312-624b-4679-bf33-cf4af113f934
       DATA_HOLDER_BRAND: kestrel-bank
       PUBLIC_BASE_URL: https://kestrel-bank:8081
+      BROWSER_BASE_URL: https://localhost:8481
       SECURE_BASE_URL: https://kestrel-bank:8083
       INTERNAL_ALLOWED_HOSTS: kestrel-bank:8080,127.0.0.1:8480,localhost:8480
       MAIL_FROM: no-reply@kestrelbank.test
@@ -476,6 +487,8 @@ services:
       DATAHOLDER_INTERNAL_URL: http://wattle-bank:8080
       DATAHOLDER_OPERATOR_TOKEN: lab-operator-token
       DATAHOLDER_STATUS_INTERVAL: *dataholder-status-interval
+      # The BROWSER_BASE_URL of wattle-bank. The suite cannot reach it, and sends the browser requests to the issuer.
+      DATAHOLDER_BROWSER_BASE_URL: https://localhost:8181
       MAIL_SINK_URL: http://mail:8025
       # The Wattle Bank brand of services/register/seed/example.json.
       DATAHOLDER_BRAND_ID: d7385786-d8b1-4d4b-bb80-b21616df1a4d

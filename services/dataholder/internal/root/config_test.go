@@ -65,6 +65,7 @@ func apiSettings(t *testing.T) map[string]string {
 	return map[string]string{
 		"DATA_HOLDER_BRAND_DIR":  testBrandDir,
 		"PUBLIC_BASE_URL":        "https://bank.example",
+		"BROWSER_BASE_URL":       "https://localhost:8181",
 		"PUBLIC_TLS_CERT_FILE":   certFile,
 		"PUBLIC_TLS_KEY_FILE":    keyFile,
 		"SECURE_BASE_URL":        "https://mtls.bank.example",
@@ -123,6 +124,7 @@ func TestTheConfigurationLoadsWhenEachSettingIsPresent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "https://bank.example", cfg.api.publicBaseURL)
 	assert.Equal(t, "https://mtls.bank.example", cfg.api.secureBaseURL)
+	assert.Equal(t, "https://localhost:8181", cfg.api.browserBaseURL)
 	assert.Equal(t, operatorhttp.Config{
 		Token: "test-operator-token", AllowedHosts: []string{operatorHost},
 	}, cfg.api.operator)
@@ -147,7 +149,7 @@ func TestEachModeLoadsWithOnlyTheSettingsThatItUses(t *testing.T) {
 	}
 }
 
-// Verifies: DH-0011
+// Verifies: DH-0011, DH-2669
 func TestEachModeNeedsEachSettingThatItUses(t *testing.T) {
 	for name, m := range map[string]mode{"serve": serveMode, "api": apiMode, "worker": workerMode} {
 		for absent := range settingsOf(t, m) {

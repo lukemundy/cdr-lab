@@ -69,7 +69,7 @@ func getDataHolder(t *testing.T, cfg authserver.DataHolderConfig, target string)
 	return rec
 }
 
-// Verifies: AUTH-0001, AUTH-0004, AUTH-0005
+// Verifies: AUTH-0001, AUTH-0004, AUTH-0005, AUTH-0254
 func TestTheDataHolderConfigurationHasEachFieldThatTheCDSRequires(t *testing.T) {
 	rec := getDataHolder(t, dataHolderConfig(t), "/.well-known/openid-configuration")
 
@@ -119,6 +119,21 @@ func TestTheDataHolderEndpointURLsHaveNoDoubleSlashWhenABaseURLEndsWithASlash(t 
 	assert.Equal(t, "https://id.bank.example", configuration["issuer"])
 	assert.Equal(t, "https://id.bank.example/jwks", configuration["jwks_uri"])
 	assert.Equal(t, "https://mtls.bank.example/token", configuration["token_endpoint"])
+}
+
+// Verifies: AUTH-0254
+func TestTheAuthorisationEndpointIsOnTheBrowserBaseURIWhenTheServiceGivesOne(t *testing.T) {
+	cfg := dataHolderConfig(t)
+	cfg.BrowserBaseURL = "https://localhost:8181/"
+
+	rec := getDataHolder(t, cfg, "/.well-known/openid-configuration")
+
+	var configuration map[string]any
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &configuration))
+	assert.Equal(t, "https://localhost:8181/authorize", configuration["authorization_endpoint"])
+	assert.Equal(t, "https://id.bank.example", configuration["issuer"])
+	assert.Equal(t, "https://id.bank.example/jwks", configuration["jwks_uri"])
+	assert.Equal(t, "https://mtls.bank.example/par", configuration["pushed_authorization_request_endpoint"])
 }
 
 // Verifies: AUTH-0006

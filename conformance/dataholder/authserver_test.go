@@ -100,7 +100,7 @@ func TestTheOpenIDProviderConfigurationHasEachFieldAndValueOfTheDesign(t *testin
 
 	endpoints := map[string]string{
 		"jwks_uri":                              brand.EndpointDetail.InfosecBaseURI,
-		"authorization_endpoint":                brand.EndpointDetail.InfosecBaseURI,
+		"authorization_endpoint":                labtest.Env(t, "DATAHOLDER_BROWSER_BASE_URL"),
 		"registration_endpoint":                 brand.EndpointDetail.ResourceBaseURI,
 		"token_endpoint":                        brand.EndpointDetail.ResourceBaseURI,
 		"userinfo_endpoint":                     brand.EndpointDetail.ResourceBaseURI,

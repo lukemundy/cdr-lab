@@ -71,9 +71,11 @@ type DataHolderConfig struct {
 	Issuer string
 	// SecureBaseURL is the base URL of the mTLS endpoints.
 	SecureBaseURL string
-	Scopes        []string
-	Clients       DataHolderClientStore
-	JTIs          JTIStore
+	// BrowserBaseURL is optional. With no value, the authorisation endpoint is on the issuer.
+	BrowserBaseURL string
+	Scopes         []string
+	Clients        DataHolderClientStore
+	JTIs           JTIStore
 	// SigningKeys gives the keys of the data holder. The first key signs. The JWKS publishes all keys.
 	SigningKeys func(context.Context) ([]SigningKey, error)
 	// JWKSTransport is optional: nil is http.DefaultTransport.
@@ -104,11 +106,18 @@ func NewDataHolder(cfg DataHolderConfig) (*DataHolder, error) {
 		cfg.JTIs == nil || cfg.SigningKeys == nil || cfg.Pages == nil ||
 		cfg.Grants == nil || cfg.RevokedTokens == nil ||
 		cfg.Arrangements == nil || cfg.ClientStatuses == nil {
-		return nil, errors.New("authserver: all fields of DataHolderConfig except JWKSTransport are required")
+		return nil, errors.New(
+			"authserver: all fields of DataHolderConfig except JWKSTransport and BrowserBaseURL are required",
+		)
 	}
 
 	cfg.Issuer = strings.TrimSuffix(cfg.Issuer, "/")
 	cfg.SecureBaseURL = strings.TrimSuffix(cfg.SecureBaseURL, "/")
+	cfg.BrowserBaseURL = strings.TrimSuffix(cfg.BrowserBaseURL, "/")
+
+	if cfg.BrowserBaseURL == "" {
+		cfg.BrowserBaseURL = cfg.Issuer
+	}
 
 	jwksClient := NewJWKSClient(cfg.JWKSTransport)
 
@@ -471,7 +480,7 @@ func (d *DataHolder) configuration(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, dataHolderConfigurationJSON{
 		Issuer:                        d.cfg.Issuer,
 		JWKSURI:                       public + dataHolderJWKSPath,
-		AuthorisationEndpoint:         public + dataHolderAuthorisationPath,
+		AuthorisationEndpoint:         d.cfg.BrowserBaseURL + dataHolderAuthorisationPath,
 		RegistrationEndpoint:          secure + dataHolderRegistrationPath,
 		TokenEndpoint:                 secure + dataHolderTokenPath,
 		UserInfoEndpoint:              secure + dataHolderUserInfoPath,
