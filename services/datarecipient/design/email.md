@@ -5,7 +5,7 @@ This area gives the emails that the data recipient sends to a consumer, their co
 ## Sending
 
 - <a id="dr-0500"></a>**DR-0500** The data recipient sends each email through the SMTP server of the setting `SMTP_ADDRESS`, from the address of the setting `MAIL_FROM`. Both settings are required, and they have no default. ([RFC 5321][rfc5321]; [Judgement: the mail settings of the data holder](#dr-0550))
-- <a id="dr-0501"></a>**DR-0501** The `From` header has the brand name as its display name and the address of `MAIL_FROM` as its address. The header is valid for each brand name that the brand directory permits. ([RFC 5322, section 3.4][rfc5322-3-4]; [the `From` header of the data holder](../../dataholder/design/consumer-authentication.md#dh-1245))
+- <a id="dr-0501"></a>**DR-0501** The `From` header has the brand name as its display name and the address of `MAIL_FROM` as its address. The header is valid for each brand name that the brand directory permits. ([RFC 5322, section 3.4][rfc5322-3-4]; [the sender name of an email](../../../pkg/platform/email/DESIGN.md#mail-0001); [one valid `From` header](../../../pkg/platform/email/DESIGN.md#mail-0002))
 - <a id="dr-0502"></a>**DR-0502** When the data recipient cannot send the email of a sign-up, the sign-up gives 503 and keeps no pending sign-up. Each branch of a sign-up sends an email, so the 503 does not show if a member has the address. ([Judgement: no change without its email](#dr-0551))
 - <a id="dr-0514"></a>**DR-0514** When the data recipient cannot send a different email, the response of the request does not change, and the span of the request records the failure. For example, a reset request for an address with a member gives the same response when the mail server is down. ([OWASP ASVS 5.0, 6.3.8][asvs-v6])
 - <a id="dr-0503"></a>**DR-0503** The response to the request that sends an email does not say if the data recipient sent an email. ([OWASP ASVS 5.0, 6.3.8][asvs-v6]; [the same response for each address](sign-up.md#dr-0307))
@@ -16,7 +16,7 @@ This area gives the emails that the data recipient sends to a consumer, their co
 - <a id="dr-0515"></a>**DR-0515** The header of each email has the header colour of the brand, with the text colour of the header. The body of each email has the colours of the lab brand, for each brand. For example, an email of `basalt` has a dark header and a light body. ([an email of a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0054); [Judgement: a brand header and a lab body in each email](#dr-0552))
 - <a id="dr-0516"></a>**DR-0516** Each pair of text and background colours of an email has the contrast checks. The header has a pair of the brand, and the body has pairs of the lab brand. ([WCAG 2.2, SC 1.4.3][wcag-1-4-3]; [the text contrast of a brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0013))
 - <a id="dr-0517"></a>**DR-0517** The HTML part of an email has no `color-scheme` meta element and no styles for a dark mode. ([Litmus: dark mode for email][litmus-dark-mode]; [Judgement: a brand header and a lab body in each email](#dr-0552))
-- <a id="dr-0505"></a>**DR-0505** Each email has a plain text part and an HTML part with the same information, as the OTP email of the data holder has. ([the parts of the OTP email](../../dataholder/design/consumer-authentication.md#dh-1247); [the logo in a `multipart/related` body](../../dataholder/design/consumer-authentication.md#dh-1248); [the transfer encoding](../../dataholder/design/consumer-authentication.md#dh-1250))
+- <a id="dr-0505"></a>**DR-0505** Each email has a plain text part and an HTML part with the same information, as the OTP email of the data holder has. ([the parts of an email](../../../pkg/platform/email/DESIGN.md#mail-0004); [the logo in a `multipart/related` body](../../../pkg/platform/email/DESIGN.md#mail-0005); [the transfer encoding](../../../pkg/platform/email/DESIGN.md#mail-0007))
 - <a id="dr-0506"></a>**DR-0506** Each email has the password statement and the demonstration statement at its end. ([the password statement](web-app.md#dr-0224); [the demonstration statement](web-app.md#dr-0225))
 - <a id="dr-0507"></a>**DR-0507** The text of each email is in plain language. ([plain language in a consumer UI](../../../web/packages/ui/design/content.md#ui-0142))
 - <a id="dr-0508"></a>**DR-0508** Each link of an email starts with the base URI of the web app. ([the base URI of the web app](web-app.md#dr-0207))
@@ -34,7 +34,7 @@ This area gives the emails that the data recipient sends to a consumer, their co
 ### <a id="dr-0550"></a>DR-0550 The mail settings of the data holder
 
 - Kind: choice
-- Basis: Step 3.3. The data holder sends its OTP email with the settings `SMTP_ADDRESS` and `MAIL_FROM` ([the email of the data holder](../../dataholder/design/consumer-authentication.md#dh-1244)).
+- Basis: Step 3.3. The data holder sends its OTP email with the settings `SMTP_ADDRESS` and `MAIL_FROM` ([the mail settings of the email library](../../../pkg/platform/email/DESIGN.md#mail-0008)).
 - Reason: The same settings let a lab user configure the mail of each kind of instance in the same way.
 
 ### <a id="dr-0551"></a>DR-0551 No change without its email

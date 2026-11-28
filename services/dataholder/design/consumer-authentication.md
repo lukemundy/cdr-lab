@@ -1,6 +1,6 @@
 # Mock data holder: Consumer authentication
 
-This area gives the authentication of a consumer with a one-time password, the OTP email and the user identifiers of a customer. The [authorisation](authorisation.md) gives the page that follows the authentication. The [authorisation server library](../../../pkg/authserver/design/authorisation-request.md) gives the authorisation request that starts the flow.
+This area gives the authentication of a consumer with a one-time password, the OTP email and the user identifiers of a customer. The [authorisation](authorisation.md) gives the page that follows the authentication. The [authorisation server library](../../../pkg/authserver/design/authorisation-request.md) gives the authorisation request that starts the flow. The [email library](../../../pkg/platform/email/DESIGN.md) gives the sender, the parts and the encoding of the OTP email.
 
 ## User identifiers
 
@@ -48,13 +48,7 @@ This area gives the authentication of a consumer with a one-time password, the O
 - <a id="dh-1241"></a>**DH-1241** The OTP email says that the OTP is only for the sharing of CDR data. ([CDS: One-Time Password Credential Requirements][cds-otp]; [CX Guidelines: Redirect to Web with One Time Password][cx-otp])
 - <a id="dh-1242"></a>**DH-1242** The OTP email says that the data recipient does not need the password of the consumer to get CDR data. ([CDS: Common Authentication Standards][cds-cx-authentication])
 - <a id="dh-1243"></a>**DH-1243** The subject of the OTP email does not contain the OTP. For example, "Your one-time password to share data with Acme Budget". ([Judgement: no OTP in the subject](#dh-1280))
-- <a id="dh-1244"></a>**DH-1244** The `From` header has the brand name as its display name and the sender address of the configuration as its address. ([RFC 5322, section 3.4][rfc5322-3-4]; [one source of the brand name](brand.md#dh-0305); [Judgement: the brand name as the sender name](#dh-1281))
-- <a id="dh-1245"></a>**DH-1245** The `From` header is one valid header line for each brand name that the brand directory permits. This includes a name with special characters or with characters that are not ASCII. ([RFC 5322, section 3.4][rfc5322-3-4]; [RFC 2047, section 5][rfc2047-5]; [no control character in the brand name](../../../pkg/platform/branddir/DESIGN.md#brand-0007))
-- <a id="dh-1246"></a>**DH-1246** When the sender address setting has a display name, the data holder does not start. The error names the setting. For example, the value `Wattle Bank <no-reply@wattlebank.test>` stops the start. ([Judgement: the brand name as the sender name](#dh-1281))
-- <a id="dh-1247"></a>**DH-1247** The OTP email has a plain text part and an HTML part, which give the same information. They are in a `multipart/alternative` body, with the plain text part first. ([RFC 2046, section 5.1.4][rfc2046-5-1-4]; [Judgement: a multipart email with quoted-printable parts and inline styles](#dh-1282))
-- <a id="dh-1248"></a>**DH-1248** The HTML part and the logo are in a `multipart/related` body. The HTML part refers to the logo with a `cid:` URL. ([RFC 2387][rfc2387]; [RFC 2392][rfc2392]; [Judgement: the brand directory of a data holder (ADR 0023)][adr-0023])
-- <a id="dh-1249"></a>**DH-1249** No line of the message is longer than 998 characters. ([RFC 5322, section 2.1.1][rfc5322-2-1-1])
-- <a id="dh-1250"></a>**DH-1250** The plain text part and the HTML part have the transfer encoding `quoted-printable`. ([RFC 5322, section 2.1.1][rfc5322-2-1-1]; [Judgement: a multipart email with quoted-printable parts and inline styles](#dh-1282))
+- <a id="dh-1247"></a>**DH-1247** The plain text part and the HTML part of the OTP email give the same information. ([the parts of an email](../../../pkg/platform/email/DESIGN.md#mail-0004); [Judgement: a multipart email with quoted-printable parts and inline styles](#dh-1282))
 - <a id="dh-1251"></a>**DH-1251** The only image of the OTP email is `logo.png` of the brand directory, in the email. The email loads no content from a different location. ([Judgement: the brand directory of a data holder (ADR 0023)][adr-0023])
 - <a id="dh-1252"></a>**DH-1252** The header of the HTML part shows the logo on the brand colour. The text alternative of the logo is the brand name. ([WCAG 2.2, SC 1.1.1][wcag-1-1-1])
 - <a id="dh-1253"></a>**DH-1253** The HTML part uses only inline styles, with literal sRGB colours in hex notation from the tokens of the brand, and a system font stack. For example, `color: #1a3d2b`. ([caniemail: style element][caniemail-style]; [caniemail: CSS variables][caniemail-css-variables]; [caniemail: modern colour functions][caniemail-modern-colour]; [Judgement: a multipart email with quoted-printable parts and inline styles](#dh-1282))
@@ -128,12 +122,6 @@ These rules are lab-only. A production data holder has its own channel for the O
 - Basis: Step 3.3. No source gives a rule for the subject of an OTP email.
 - Reason: A device can show the subject of an email on a locked screen. Then a different person can read the OTP.
 
-### <a id="dh-1281"></a>DH-1281 The brand name as the sender name
-
-- Kind: choice
-- Basis: Step 3.3. No source gives the sender of an OTP email.
-- Reason: The consumer sees which brand sent the OTP. The brand directory stays the one source of the name, and a display name in the setting can disagree with it. An error at start-up is better than an error at the first OTP.
-
 ### <a id="dh-1282"></a>DH-1282 A multipart email with quoted-printable parts and inline styles
 
 - Kind: choice
@@ -193,11 +181,6 @@ These rules are lab-only. A production data holder has its own channel for the O
 [cx-otp]: https://cx.dsb.gov.au/authenticate/redirect-with-one-time-password
 [digital-id-standards]: https://www.legislation.gov.au/F2024L01435/latest/text
 [rfc2046-5-1-4]: https://www.rfc-editor.org/rfc/rfc2046#section-5.1.4
-[rfc2047-5]: https://www.rfc-editor.org/rfc/rfc2047#section-5
-[rfc2387]: https://www.rfc-editor.org/rfc/rfc2387
-[rfc2392]: https://www.rfc-editor.org/rfc/rfc2392
-[rfc5322-2-1-1]: https://www.rfc-editor.org/rfc/rfc5322#section-2.1.1
-[rfc5322-3-4]: https://www.rfc-editor.org/rfc/rfc5322#section-3.4
 [rfc6749-authorisation-errors]: https://www.rfc-editor.org/rfc/rfc6749#section-4.1.2.1
 [support-error-scenarios]: https://cdr-support.zendesk.com/hc/en-us/articles/5729181240591
 [support-otp]: https://cdr-support.zendesk.com/hc/en-us/articles/6140553082255

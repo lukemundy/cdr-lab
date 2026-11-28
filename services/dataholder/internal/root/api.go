@@ -54,7 +54,7 @@ func apiListeners(
 	transactions := transactionstore.New(pool)
 	disclosures := disclosurestore.New(pool)
 
-	mailer, err := smtpmail.New(cfg.smtpAddress, cfg.mailFrom, smtpmail.Brand{
+	mailer, err := smtpmail.New(cfg.mail.SMTPAddress, cfg.mail.From, smtpmail.Brand{
 		Name: cfg.brand.Name, Logo: cfg.brand.LogoPNG, Colours: smtpmail.RoleColours(cfg.brand.Colours),
 	})
 	if err != nil {

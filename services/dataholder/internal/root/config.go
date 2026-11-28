@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"net/mail"
 	"os"
 	"regexp"
 	"strings"
@@ -15,6 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/cds"
 	"github.com/lukemundy/cdr-lab/pkg/cds/revocation"
 	"github.com/lukemundy/cdr-lab/pkg/platform/consolehttp"
+	"github.com/lukemundy/cdr-lab/pkg/platform/email"
 	"github.com/lukemundy/cdr-lab/pkg/platform/operatorhttp"
 	"github.com/lukemundy/cdr-lab/services/dataholder/brands"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/banksite"
@@ -38,18 +38,15 @@ type apiConfig struct {
 	// registerJWKSURL is the URL of the keys that verify an SSA.
 	registerJWKSURL string
 	operator        operatorhttp.Config
-	// smtpAddress is the host and port of the SMTP server that takes the emails to customers.
-	smtpAddress string
-	// mailFrom is the sender address of those emails.
-	mailFrom   string
-	fixedOTPs  domain.FixedOTPs
-	publicCert certificatePaths
-	secureCert certificatePaths
-	cdrCAs     []*x509.Certificate
-	crlMaxAge  time.Duration
-	console    consolehttp.Config
-	consoleUI  fs.FS
-	bankSite   consolehttp.Config
+	mail            email.Settings
+	fixedOTPs       domain.FixedOTPs
+	publicCert      certificatePaths
+	secureCert      certificatePaths
+	cdrCAs          []*x509.Certificate
+	crlMaxAge       time.Duration
+	console         consolehttp.Config
+	consoleUI       fs.FS
+	bankSite        consolehttp.Config
 	// brandID is the dataHolderBrandId of the brand on the Register. Only the online bank site uses it.
 	brandID string
 }
@@ -127,8 +124,6 @@ func loadAPIConfig() (apiConfig, error) {
 		publicBaseURL:   os.Getenv("PUBLIC_BASE_URL"),
 		secureBaseURL:   os.Getenv("SECURE_BASE_URL"),
 		registerJWKSURL: os.Getenv("REGISTER_JWKS_URL"),
-		smtpAddress:     os.Getenv("SMTP_ADDRESS"),
-		mailFrom:        os.Getenv("MAIL_FROM"),
 	}
 
 	var err error
@@ -148,21 +143,8 @@ func loadAPIConfig() (apiConfig, error) {
 		return apiConfig{}, errors.New("set REGISTER_JWKS_URL to the URL of the Register JWKS, which verifies each SSA")
 	}
 
-	if cfg.smtpAddress == "" {
-		return apiConfig{}, errors.New(
-			"set SMTP_ADDRESS to the host and port of the SMTP server that takes the emails to customers",
-		)
-	}
-
-	if cfg.mailFrom == "" {
-		return apiConfig{}, errors.New("set MAIL_FROM to the sender address of the emails to customers")
-	}
-
-	// The brand name is the display name of the sender, and the brand directory is its only source.
-	if from, err := mail.ParseAddress(cfg.mailFrom); err != nil || from.Name != "" || from.Address != cfg.mailFrom {
-		return apiConfig{}, errors.New(
-			"MAIL_FROM: give only the sender address, with no display name, for example no-reply@bank.test",
-		)
+	if cfg.mail, err = email.LoadSettings("customers", "no-reply@bank.test"); err != nil {
+		return apiConfig{}, err
 	}
 
 	if cfg.operator, err = operatorhttp.LoadConfig(); err != nil {
