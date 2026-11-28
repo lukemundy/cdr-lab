@@ -120,6 +120,7 @@ func listeners(
 		Sessions:      cases.sessions,
 		BrandID:       cfg.brandID,
 		MemberDetails: cases.memberDetails,
+		Banks:         p.Banks,
 	}); err != nil {
 		return nil, fmt.Errorf("serve the web app: %w", err)
 	}

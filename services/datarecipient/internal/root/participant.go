@@ -9,6 +9,7 @@ import (
 
 	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 	"github.com/lukemundy/cdr-lab/pkg/cds"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/banklogo"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registerclient"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registrationstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/signingkeystore"
@@ -22,6 +23,7 @@ type participant struct {
 	cdr           *cdrclient.Client
 	registrations *app.Registrations
 	participation *app.Participation
+	logos         *app.BankLogos
 }
 
 func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (participant, error) {
@@ -64,13 +66,18 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 	}
 
 	registrations := app.NewRegistrations(registrationstore.New(pool), cdr, cfg.webAppBaseURI+callbackPath)
+	// SSL_CERT_FILE gives the public CA of the deployment as the system roots, as for the public calls of cdrclient.
+	logos := app.NewBankLogos(banklogo.Source{Client: banklogo.NewClient(nil)})
 
 	return participant{
 		cdr:           cdr,
 		registrations: registrations,
 		participation: app.NewParticipation(
-			registerclient.Client{CDR: cdr}, registrations, cfg.brandID, cfg.participant.registerCacheInterval,
+			registerclient.Client{CDR: cdr}, cfg.brandID, cfg.participant.registerCacheInterval,
+			app.AfterRefresh{Name: "register at each bank", Run: registrations.EnsureEach},
+			app.AfterRefresh{Name: "copy the logo of each bank", Run: logos.Copy},
 		),
+		logos: logos,
 	}, nil
 }
 
@@ -79,6 +86,7 @@ func (p participant) ports(cfg config) participantPorts {
 		JWKS:        func() any { return p.cdr.JWKS() },
 		RedirectURI: cfg.webAppBaseURI + callbackPath,
 		Ready:       p.participation.Ready,
+		Banks:       app.BankSelection{Participation: p.participation, Logos: p.logos},
 	}
 }
 
@@ -87,4 +95,5 @@ type participantPorts struct {
 	JWKS        func() any
 	RedirectURI string
 	Ready       func(context.Context) error
+	Banks       app.BankSelection
 }

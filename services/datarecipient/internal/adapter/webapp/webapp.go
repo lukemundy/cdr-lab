@@ -53,6 +53,8 @@ type Ports struct {
 	// MemberDetails is the read and the save of the member details; a test can leave it nil. The routes need
 	// SignIns too.
 	MemberDetails MemberDetails
+	// Banks is the bank selection; a test can leave it nil. The bank list needs SignIns and MemberDetails too.
+	Banks Banks
 }
 
 // Register returns an error when ui has no build of the UI or allowedHosts is empty.
@@ -63,6 +65,10 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 		}
 
 		routes.Handle("GET /api/brand", brand(ports))
+
+		if ports.Banks != nil {
+			routes.Handle("GET "+logoPathPrefix+"{bankBrandId}", bankLogo(ports.Banks))
+		}
 
 		if ports.SignUps != nil {
 			routes.Handle("POST /api/sign-ups", signUp(ports.SignUps))
@@ -78,6 +84,10 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 			if ports.MemberDetails != nil {
 				routes.Handle("GET /api/member-details", readMemberDetails(ports.MemberDetails, s))
 				routes.Handle("PUT /api/member-details", saveMemberDetails(ports.MemberDetails, s))
+			}
+
+			if ports.MemberDetails != nil && ports.Banks != nil {
+				routes.Handle("GET /api/banks", listBanks(ports.Banks, ports.MemberDetails, s))
 			}
 		}
 

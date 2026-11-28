@@ -6,6 +6,7 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 
+import { BankSelectionPage } from "./BankSelectionPage";
 import { HomePage } from "./HomePage";
 import { LandingPage } from "./LandingPage";
 import { MemberDetailsPage } from "./MemberDetailsPage";
@@ -93,6 +94,16 @@ const homeRoute = createRoute({
   ),
 });
 
+const bankSelectionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/connect",
+  component: () => (
+    <SignedIn>
+      <BankSelectionPage />
+    </SignedIn>
+  ),
+});
+
 const memberDetailsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/member-details",
@@ -114,6 +125,7 @@ const routeTree = rootRoute.addChildren([
   resetPasswordRoute,
   newPasswordRoute,
   homeRoute,
+  bankSelectionRoute,
   memberDetailsRoute,
 ]);
 

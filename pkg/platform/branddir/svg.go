@@ -15,6 +15,23 @@ const svgNamespace = "http://www.w3.org/2000/svg"
 // checkSVG checks the structure only, and gives the aspect ratio of the viewBox. The library serves the file in a
 // sandbox, so a script in it cannot run.
 func checkSVG(data []byte, square bool) (float64, error) {
+	root, err := svgRoot(data)
+	if err != nil {
+		return 0, err
+	}
+
+	return checkViewBox(root, square)
+}
+
+// CheckSVG checks only that the data is well-formed XML with one svg root element in the SVG namespace. Serve the file
+// with SVGPolicy.
+func CheckSVG(data []byte) error {
+	_, err := svgRoot(data)
+
+	return err
+}
+
+func svgRoot(data []byte) (xml.StartElement, error) {
 	decoder := xml.NewDecoder(bytes.NewReader(data))
 
 	var root *xml.StartElement
@@ -28,14 +45,14 @@ func checkSVG(data []byte, square bool) (float64, error) {
 		}
 
 		if err != nil {
-			return 0, errors.New("the file is not well-formed XML: " + err.Error())
+			return xml.StartElement{}, errors.New("the file is not well-formed XML: " + err.Error())
 		}
 
 		switch t := tok.(type) {
 		case xml.StartElement:
 			if depth == 0 {
 				if root != nil {
-					return 0, errors.New("the file has more than one root element")
+					return xml.StartElement{}, errors.New("the file has more than one root element")
 				}
 
 				root = &t
@@ -46,20 +63,20 @@ func checkSVG(data []byte, square bool) (float64, error) {
 			depth--
 		case xml.CharData:
 			if depth == 0 && len(bytes.TrimSpace(t)) > 0 {
-				return 0, errors.New("the file has text outside the root element")
+				return xml.StartElement{}, errors.New("the file has text outside the root element")
 			}
 		}
 	}
 
 	if root == nil {
-		return 0, errors.New("the file has no root element")
+		return xml.StartElement{}, errors.New("the file has no root element")
 	}
 
 	if root.Name.Space != svgNamespace || root.Name.Local != "svg" {
-		return 0, errors.New("the root element is not svg in the SVG namespace " + svgNamespace)
+		return xml.StartElement{}, errors.New("the root element is not svg in the SVG namespace " + svgNamespace)
 	}
 
-	return checkViewBox(*root, square)
+	return *root, nil
 }
 
 func checkViewBox(svg xml.StartElement, square bool) (float64, error) {

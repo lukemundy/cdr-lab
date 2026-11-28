@@ -72,3 +72,11 @@ export async function saveMemberDetails(details: MemberDetails) {
   const { error, response } = await api.PUT("/api/member-details", { body: details });
   if (error) throw new ProblemError(error, response.status);
 }
+
+export type Bank = components["schemas"]["Bank"];
+
+export async function listBanks(signal: AbortSignal): Promise<Bank[]> {
+  const { data, error, response } = await api.GET("/api/banks", { signal });
+  if (error) throw new ProblemError(error, response.status);
+  return data.banks;
+}
