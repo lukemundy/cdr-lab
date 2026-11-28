@@ -1,14 +1,15 @@
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
-import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 
-import { type Bank, listBanks } from "./api/client";
+import type { Bank } from "./api/client";
+import { useBanks } from "./banks";
 import { usePageTitle } from "./brand";
 
-// The bank selection page lists each bank that the web app offers, in the sequence that the API gives
-// (services/datarecipient/design/consent.md, DR-0801).
+// The bank selection page lists each bank that the web app offers, in the sequence that the API gives, and each bank
+// opens its consent page (services/datarecipient/design/consent.md, DR-0801 and DR-0802).
 export function BankSelectionPage() {
   usePageTitle("Connect a bank");
-  const banks = useQuery({ queryKey: ["banks"], queryFn: ({ signal }) => listBanks(signal) });
+  const banks = useBanks();
 
   return (
     <div className="app-page">
@@ -19,15 +20,21 @@ export function BankSelectionPage() {
           problem={{ title: "We could not get the banks", detail: "Try again in a few minutes." }}
         />
       )}
-      {banks.data?.length === 0 && <p>No bank is available now. Try again later.</p>}
-      {banks.data && banks.data.length > 0 && (
+      {banks.data?.banks.length === 0 && <p>No bank is available now. Try again later.</p>}
+      {banks.data && banks.data.banks.length > 0 && (
         <>
           <p>Select the bank that has your accounts.</p>
           <ul className="bank-list">
-            {banks.data.map((bank) => (
-              <li key={bank.bankBrandId} className="bank-item">
-                <BankLogo bank={bank} />
-                <span className="bank-name">{bank.brandName}</span>
+            {banks.data.banks.map((bank) => (
+              <li key={bank.bankBrandId}>
+                <Link
+                  to="/connect/$bankBrandId"
+                  params={{ bankBrandId: bank.bankBrandId }}
+                  className="bank-item"
+                >
+                  <BankLogo bank={bank} />
+                  <span className="bank-name">{bank.brandName}</span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -39,7 +46,7 @@ export function BankSelectionPage() {
 
 // The name of the bank is next to the logo, so the logo has no text alternative of its own. With no copy of the
 // logo, the initial of the name is in its place (services/datarecipient/design/participation.md, DR-0723).
-export function BankLogo({ bank }: { bank: Bank }) {
+export function BankLogo({ bank }: { bank: Pick<Bank, "brandName" | "logoPath"> }) {
   if (bank.logoPath) return <img className="bank-logo" src={bank.logoPath} alt="" />;
   return (
     <span className="bank-logo bank-initial" aria-hidden="true">

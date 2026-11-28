@@ -102,7 +102,7 @@
     padding-block: var(--ds-space-6) var(--ds-space-10);
   }
 
-  .app a:not(.cp-button, .app-home, .app-skip) {
+  .app a:not(.cp-button, .app-home, .app-skip, .bank-item) {
     color: var(--ds-color-link);
     text-decoration: underline;
     text-underline-offset: 0.2em;
@@ -211,6 +211,34 @@
     border: 1px solid var(--ds-color-border);
     border-radius: var(--ds-radius-md);
     background: var(--ds-color-surface);
+  }
+
+  .app a.bank-item {
+    color: var(--ds-color-fg);
+    text-decoration: none;
+  }
+
+  .app a.bank-item:hover {
+    border-color: var(--ds-color-border-strong);
+  }
+
+  /* The consent page (services/datarecipient/design/consent.md, DR-0804 to DR-0822). */
+  .consent-bank {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-4);
+  }
+
+  .consent-page section {
+    margin-block: var(--ds-space-6);
+  }
+
+  .consent-page ul {
+    padding-inline-start: var(--ds-space-6);
+  }
+
+  .connection-list {
+    margin-block: var(--ds-space-4);
   }
 
   .bank-logo {
