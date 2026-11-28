@@ -1,8 +1,12 @@
 package banklogo_test
 
 import (
+	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -72,4 +76,40 @@ func TestTheSourceRefusesARedirectAStatusThatIsNotOKAndAURLThatIsNotHTTPS(t *tes
 			require.Error(t, err)
 		})
 	}
+}
+
+// The lab and the charts give the public CA of the deployment in SSL_CERT_FILE, which replaces the system roots of the
+// process. The child process has only that setting, so it proves the trust of NewClient(nil).
+//
+// Verifies: DR-0713, DR-0721
+func TestAClientWithNoTransportTrustsTheCAOfSSLCertFile(t *testing.T) {
+	if uri := os.Getenv("BANKLOGO_TEST_URI"); uri != "" {
+		_, data, err := banklogo.Source{Client: banklogo.NewClient(nil)}.Logo(t.Context(), uri)
+		require.NoError(t, err)
+		require.Equal(t, svg, string(data))
+
+		return
+	}
+
+	server, _ := bank(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "image/svg+xml")
+		_, _ = w.Write([]byte(svg))
+	})
+
+	ca := filepath.Join(t.TempDir(), "public-root.crt")
+	require.NoError(t, os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{
+		Type: "CERTIFICATE", Bytes: server.Certificate().Raw,
+	}), 0o600))
+
+	run := func(certFile string) error {
+		//nolint:gosec // G204: the command is the test binary, which runs only this test again
+		child := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^"+t.Name()+"$")
+
+		child.Env = append(os.Environ(), "BANKLOGO_TEST_URI="+server.URL+"/brand/logo.svg", "SSL_CERT_FILE="+certFile)
+
+		return child.Run()
+	}
+
+	require.NoError(t, run(ca), "a logo from a host with a certificate of the CA of SSL_CERT_FILE")
+	require.Error(t, run(filepath.Join(t.TempDir(), "missing.crt")), "with no trust in the CA")
 }

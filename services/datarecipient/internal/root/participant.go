@@ -66,7 +66,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 	}
 
 	registrations := app.NewRegistrations(registrationstore.New(pool), cdr, cfg.webAppBaseURI+callbackPath)
-	// The system roots trust the public CA of the deployment, which issued the certificate of each bank host.
+	// SSL_CERT_FILE gives the public CA of the deployment as the system roots, as for the public calls of cdrclient.
 	logos := app.NewBankLogos(banklogo.Source{Client: banklogo.NewClient(nil)})
 
 	return participant{
