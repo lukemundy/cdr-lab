@@ -9,7 +9,18 @@
   "consent/AuthorisationNotGranted": {
     "schemaVersion": 1,
     "payload": {
-      "errorCode": "access_denied"
+      "errorCode": "flow_expired",
+      "endedAt": "2026-11-29T08:30:00Z"
+    }
+  },
+  "consent/ConsentDataDeleted": {
+    "schemaVersion": 1,
+    "payload": {}
+  },
+  "consent/ConsentExpired": {
+    "schemaVersion": 1,
+    "payload": {
+      "expiredAt": "2027-02-27T08:00:00Z"
     }
   },
   "consent/ConsentGiven": {

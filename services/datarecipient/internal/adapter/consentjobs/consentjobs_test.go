@@ -1,0 +1,83 @@
+package consentjobs_test
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/lukemundy/cdr-lab/pkg/platform/database"
+	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
+	"github.com/lukemundy/cdr-lab/pkg/platform/jobs"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/consentjobs"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/migrations"
+)
+
+type ends struct {
+	done     chan struct{}
+	err      error
+	consents int
+}
+
+func (e *ends) ExpireFlows(context.Context) (int, error) {
+	e.done <- struct{}{}
+
+	return 0, e.err
+}
+
+func (e *ends) ExpireConsents(context.Context) (int, error) {
+	e.consents++
+
+	return 0, e.err
+}
+
+// Verifies: DR-0835, DR-0837
+func TestTheEndRunsAtTheStartAndThenAtEachInterval(t *testing.T) {
+	assert.LessOrEqual(t, consentjobs.Interval+30*time.Minute, time.Hour)
+
+	pool := databasetest.New(t)
+	require.NoError(t, database.Migrate(t.Context(), pool, migrations.FS))
+
+	e := &ends{done: make(chan struct{}, 10)}
+	workers := river.NewWorkers()
+	river.AddWorker(workers, consentjobs.Worker{Ends: e})
+	client, err := jobs.NewWorkerClient(pool, workers, consentjobs.PeriodicJob(time.Second))
+	require.NoError(t, err)
+	require.NoError(t, client.Start(t.Context()))
+	t.Cleanup(func() { _ = client.StopAndCancel(context.WithoutCancel(t.Context())) })
+
+	for i := range 2 {
+		select {
+		case <-e.done:
+		case <-time.After(10 * time.Second):
+			t.Fatalf("end %d did not occur", i+1)
+		}
+	}
+}
+
+func TestAFailedEndHasNoNewAttemptBecauseTheNextIntervalTriesAgain(t *testing.T) {
+	opts := consentjobs.Args{}.InsertOpts()
+
+	assert.Equal(t, 1, opts.MaxAttempts)
+	assert.True(t, opts.UniqueOpts.ByArgs)
+	assert.NotContains(t, opts.UniqueOpts.ByState, rivertype.JobStateCompleted)
+}
+
+func TestAFailedEndGivesRiverNoTextOfTheError(t *testing.T) {
+	e := &ends{done: make(chan struct{}, 1), err: errors.New(`update where consent_id = 'secret'`)}
+
+	err := consentjobs.Worker{
+		Ends: e,
+	}.Work(
+		t.Context(),
+		&river.Job[consentjobs.Args]{JobRow: &rivertype.JobRow{Attempt: 1}},
+	)
+
+	require.EqualError(t, err, "the expired flow items did not end\nthe expired consent items did not end")
+	assert.Equal(t, 1, e.consents, "a failed end of the flows does not stop the end of the consents")
+}

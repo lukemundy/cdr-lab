@@ -139,3 +139,73 @@ func TestTheStoreKeepsTheTokensOfAConnection(t *testing.T) {
 	assert.Equal(t, "arr-1", arrangementID)
 	assert.Equal(t, "refresh", refresh)
 }
+
+// Verifies: DR-0834, DR-0835
+func TestAnExpiredConsentIsNoConnectionAndItsEndIsRecorded(t *testing.T) {
+	pool, events, store := newStores(t)
+	expires := startedAt.Add(90 * 24 * time.Hour)
+
+	give(t, events, first)
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.GrantAuthorisation{
+		CDRArrangementID: "arr-1", ExpiresAt: expires,
+	}))
+	require.NoError(t, store.SaveTokens(t.Context(), first, app.ConnectionTokens{
+		CDRArrangementID: "arr-1", AccessToken: "access", AccessTokenExpiresAt: startedAt,
+		RefreshToken: "refresh", RefreshTokenExpiresAt: expires,
+	}))
+
+	toEnd, err := store.ConsentsToEnd(t.Context(), expires.Add(-time.Second))
+	require.NoError(t, err)
+	assert.Empty(t, toEnd, "before the end of the sharing period")
+
+	toEnd, err = store.ConsentsToEnd(t.Context(), expires)
+	require.NoError(t, err)
+	assert.Equal(t, []string{first}, toEnd)
+
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.ExpireConsent{At: expires}))
+
+	connections, err := store.Connections(t.Context(), 42)
+	require.NoError(t, err)
+	assert.Empty(t, connections, "an expired consent is no connection")
+
+	require.NoError(t, store.DeleteTokens(t.Context(), first))
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.RecordDataDeletion{}))
+
+	toEnd, err = store.ConsentsToEnd(t.Context(), expires.Add(time.Hour))
+	require.NoError(t, err)
+	assert.Empty(t, toEnd, "an end with the deletion recorded")
+
+	var tokens int
+	require.NoError(t, pool.QueryRow(t.Context(), "SELECT count(*) FROM connection_tokens").Scan(&tokens))
+	assert.Zero(t, tokens)
+
+	var expiredAt time.Time
+	require.NoError(t, pool.QueryRow(t.Context(), "SELECT expired_at FROM consents").Scan(&expiredAt))
+	assert.True(t, expires.Equal(expiredAt))
+}
+
+// Verifies: DR-0837
+func TestTheOpenFlowsStartedBeforeATimeAreTheFlowsThatHaveNotEnded(t *testing.T) {
+	_, _, store := newStores(t)
+
+	for i, id := range []string{first, second} {
+		require.NoError(t, store.RecordFlow(t.Context(), app.FlowRecord{
+			ConsentID: id, MemberID: 42, ClientIP: "192.0.2.10", Scopes: []string{"openid"}, SharingDays: 90,
+			StartedAt: startedAt.Add(time.Duration(i) * time.Hour),
+		}))
+	}
+
+	ended, err := store.EndFlow(t.Context(), second, startedAt)
+	require.NoError(t, err)
+	require.True(t, ended)
+
+	open, err := store.OpenFlowsStartedBefore(t.Context(), startedAt.Add(2*time.Hour))
+	require.NoError(t, err)
+	require.Len(t, open, 1)
+	assert.Equal(t, first, open[0].ConsentID)
+	assert.True(t, startedAt.Equal(open[0].StartedAt))
+
+	open, err = store.OpenFlowsStartedBefore(t.Context(), startedAt)
+	require.NoError(t, err)
+	assert.Empty(t, open)
+}

@@ -29,7 +29,11 @@ func TestTheEncodedSampleOfEachEventTypeIsTheEventGoldenFile(t *testing.T) {
 			CDRArrangementID: "5e4b0f0e-8f2a-4c11-9d55-2a7c0e1f9b31",
 			ExpiresAt:        time.Date(2027, 2, 27, 8, 0, 0, 0, time.UTC),
 		},
-		domain.AuthorisationNotGranted{ErrorCode: "access_denied"},
+		domain.AuthorisationNotGranted{
+			ErrorCode: "flow_expired", EndedAt: time.Date(2026, 11, 29, 8, 30, 0, 0, time.UTC),
+		},
+		domain.ConsentExpired{ExpiredAt: time.Date(2027, 2, 27, 8, 0, 0, 0, time.UTC)},
+		domain.ConsentDataDeleted{},
 	}...)
 	golden.Check(t, *update)
 }
