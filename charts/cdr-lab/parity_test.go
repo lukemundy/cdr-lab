@@ -28,7 +28,7 @@ func TestTheContainersHaveTheVariablesOfTheServiceCharts(t *testing.T) {
 			register: set("seed.configMap=seed", "pki.publicRootSecret=root", "console.enabled=true"),
 			dataholder: set("pki.publicRootSecret=root", "crlMaxAge=30s", "console.enabled=true",
 				"bankSite.enabled=true", "bankSite.allowedHosts={bank.test:8085}"),
-			datarecipient: nil,
+			datarecipient: set("pki.publicRootSecret=root"),
 		},
 	} {
 		umbrella := render(t, c.umbrella...)

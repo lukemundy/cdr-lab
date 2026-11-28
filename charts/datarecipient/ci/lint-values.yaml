@@ -2,3 +2,5 @@
 brand:
   preset: ""
   configMap: sorrel-brand
+pki:
+  publicRootSecret: public-root

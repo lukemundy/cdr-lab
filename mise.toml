@@ -440,12 +440,12 @@ k create secret generic public-root \\
 k wait --for=condition=Available deployment/postgres deployment/mail --timeout 5m
 
 # The participants of the Register seed of compose, except the preset brands, which the chart gives.
-jq --slurpfile preset charts/cdr-lab/files/preset-brands.json '
-  ($preset[0].dataHolders | map(.legalEntityId)) as $presets |
-  {participants: {
-    dataHolders: [.dataHolders[] | select(.legalEntityId as $id | $presets | index($id) | not)],
-    dataRecipients: .dataRecipients
-  }}' services/register/seed/example.json > .lab/kind/participants.json
+jq --slurpfile preset charts/cdr-lab/files/preset-brands.json \\
+  --slurpfile recipients charts/cdr-lab/files/preset-recipients.json '
+  ($preset[0].dataHolders + $recipients[0].dataRecipients | map(.legalEntityId)) as $presets |
+  def own: select(.legalEntityId as $id | $presets | index($id) | not);
+  {participants: {dataHolders: [.dataHolders[] | own], dataRecipients: [.dataRecipients[] | own]}}' \\
+  services/register/seed/example.json > .lab/kind/participants.json
 
 # The cluster:seed task installs the release again with the same files.
 cat > .lab/kind/images.yaml << EOF
@@ -551,7 +551,8 @@ snapshot first
 # A fresh deployment, with the steps of the chart README: the PostgreSQL pod gets new, empty databases.
 helm uninstall cdr-lab --kube-context kind-cdr-lab --namespace lab --wait --timeout 5m
 k delete secret cdr-ca-intermediate cdr-ca-bundle \\
-  $(yq '.brands | keys | .[] | . + "-secure-tls"' lab/kind/values.yaml)
+  $(yq '.brands | keys | .[] | . + "-secure-tls"' lab/kind/values.yaml) \\
+  $(yq '.recipientBrands | keys | .[] | . + "-client-tls"' lab/kind/values.yaml)
 k rollout restart deployment/postgres
 k rollout status deployment/postgres --timeout 5m
 helm_release install lab/kind/values.yaml

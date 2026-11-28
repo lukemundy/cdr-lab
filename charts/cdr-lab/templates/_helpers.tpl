@@ -57,6 +57,16 @@ digest: {{ . }}
 {{- toYaml $records -}}
 {{- end -}}
 
+{{- /* The Register record of each preset brand of the data recipient, by the name of the brand. */ -}}
+{{- define "cdrlab.presetRecipientRecords" -}}
+{{- $records := dict -}}
+{{- range (.Files.Get "files/preset-recipients.json" | fromJson).dataRecipients -}}
+  {{- $brand := first .dataRecipientBrands -}}
+  {{- $_ := set $records ($brand.brandName | lower) . -}}
+{{- end -}}
+{{- toYaml $records -}}
+{{- end -}}
+
 {{- define "cdrlab.secretMount" -}}
 type: secret
 name: {{ index . 0 }}

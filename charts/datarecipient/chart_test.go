@@ -17,6 +17,8 @@ func TestEachRequiredValueFailsTheRenderWithItsName(t *testing.T) {
 	for _, value := range []string{
 		"image.tag", "brand.id", "webApp.baseURI", "webApp.allowedHosts", "mail.smtpAddress", "mail.from",
 		"database.host", "database.name", "database.ownerSecret", "database.serviceSecret", "pki.publicTLSSecret",
+		"softwareProduct.id", "register.publicBaseURI", "register.secureBaseURI", "register.cacheInterval",
+		"pki.clientTLSSecret", "pki.caBundleSecret",
 	} {
 		_, err := charttest.Render(t, value+"=null")
 
@@ -155,34 +157,53 @@ func TestTheDataRecipientGetsItsConfiguration(t *testing.T) {
 		"SMTP_ADDRESS":                "mail.test:25",
 		"MAIL_FROM":                   "no-reply@sorrel.test",
 		"OTEL_EXPORTER_OTLP_ENDPOINT": "http://otel.test:4318",
+		"SOFTWARE_PRODUCT_ID":         "721450c3-5659-4316-aa02-934606b0f20c",
+		"REGISTER_PUBLIC_BASE_URI":    "https://register.test:8081",
+		"REGISTER_SECURE_BASE_URI":    "https://register.test:8083",
+		"REGISTER_CACHE_INTERVAL":     "6h",
+		"CLIENT_TLS_CERT_FILE":        "/tls/client/tls.crt",
+		"CLIENT_TLS_KEY_FILE":         "/tls/client/tls.key",
+		"CDR_CA_BUNDLE_FILE":          "/pki/ca-bundle/ca.crt",
+		"PUBLIC_TLS_CERT_FILE":        "/tls/public/tls.crt",
+		"PUBLIC_TLS_KEY_FILE":         "/tls/public/tls.key",
 	} {
 		assert.Equal(t, want, env[name], name)
 	}
 }
 
-// Verifies: DR-0204
-func TestTheWebAppSecretIsMountedReadOnlyAsADirectory(t *testing.T) {
-	objects := charttest.MustRender(t)
+// Verifies: DR-0204, DR-0706, DR-0712
+func TestEachSecretIsMountedReadOnlyAsADirectory(t *testing.T) {
+	objects := charttest.MustRender(t, "pki.publicRootSecret=public-root")
 
-	var secrets []string
+	paths := map[string]string{}
+	volumes := map[string]string{}
 
 	for _, v := range charttest.Pod(t, objects).Volumes {
-		secrets = append(secrets, v.Secret.SecretName)
+		volumes[v.Name] = v.Secret.SecretName
 	}
 
-	assert.Equal(t, []string{"sorrel-public-tls"}, secrets)
-
 	main := charttest.Main(t, objects)
-	require.Len(t, main.VolumeMounts, 1)
-	assert.True(t, main.VolumeMounts[0].ReadOnly)
-	assert.Equal(t, "/tls/public", main.VolumeMounts[0].MountPath)
-	assert.Empty(t, main.VolumeMounts[0].SubPath)
+	for _, m := range main.VolumeMounts {
+		assert.True(t, m.ReadOnly, m.MountPath)
+		assert.Empty(t, m.SubPath, m.MountPath)
+
+		paths[volumes[m.Name]] = m.MountPath
+	}
+
+	assert.Equal(t, map[string]string{
+		"sorrel-public-tls": "/tls/public",
+		"sorrel-client-tls": "/tls/client",
+		"cdr-ca-bundle":     "/pki/ca-bundle",
+		"public-root":       "/pki/public-root",
+	}, paths)
+	assert.Equal(t, "/pki/public-root/ca.crt", main.Vars()["SSL_CERT_FILE"])
+	assert.NotContains(t, charttest.Main(t, charttest.MustRender(t)).Vars(), "SSL_CERT_FILE")
 }
 
-// Verifies: DR-0014, DR-0203
-func TestTheContainerAndTheServiceGiveTheInternalAndTheWebAppListeners(t *testing.T) {
+// Verifies: DR-0014, DR-0203, DR-0637
+func TestTheContainerAndTheServiceGiveTheInternalThePublicAndTheWebAppListeners(t *testing.T) {
 	objects := charttest.MustRender(t)
-	want := map[string]int{"internal": 8080, "web-app": 8085}
+	want := map[string]int{"internal": 8080, "public": 8081, "web-app": 8085}
 
 	assert.Equal(t, want, charttest.ServicePorts(t, objects), "Service ports")
 
@@ -247,4 +268,9 @@ func TestWithNoOTLPEndpointNoContainerGetsATelemetryVariable(t *testing.T) {
 			assert.NotContains(t, name, "OTEL_", c.Name)
 		}
 	}
+}
+
+// Verifies: DR-0625
+func TestTheServiceReachesAPodThatIsNotReady(t *testing.T) {
+	assert.True(t, charttest.Only(t, charttest.MustRender(t), "Service").Spec.PublishNotReadyAddresses)
 }

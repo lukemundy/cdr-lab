@@ -96,6 +96,8 @@ recipientBrands:
   sorrel:
     webApp:
       host: sorrel.lab.test
+    public:
+      host: cdr.sorrel.lab.test
 participants:
   dataRecipients:
     - legalEntityId: 00000000-0000-4000-8000-0000000000a1

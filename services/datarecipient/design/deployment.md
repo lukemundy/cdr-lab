@@ -52,8 +52,9 @@ This area gives the preset brands in the lab, their ports, their databases and t
 - <a id="dr-0612"></a>**DR-0612** CI publishes the chart of the data recipient from `main` as `oci://ghcr.io/lukemundy/cdr-lab/charts/datarecipient`, with the rules of the chart of the data holder. ([the publication of the data holder chart](../../dataholder/design/deployment.md#dh-1331); [the gate of the chart](../../dataholder/design/deployment.md#dh-1332))
 - <a id="dr-0613"></a>**DR-0613** One image and one chart serve all brands. Brands differ only in the values of the chart and in the brand directory. ([one artifact for all brands of the data holder](../../dataholder/design/deployment.md#dh-1340))
 - <a id="dr-0614"></a>**DR-0614** The chart runs one pod, and it stops the pod before it starts a new pod. ([Judgement: sessions in the memory of the process](sign-in.md#dr-0453))
+- <a id="dr-0625"></a>**DR-0625** The Service of each data recipient brand in a cluster deployment also sends requests to a pod that is not ready. ([Kubernetes: Service][k8s-service]; [Judgement: a Service that reaches a pod that is not ready](#dr-0656))
 - <a id="dr-0615"></a>**DR-0615** The umbrella chart deploys each preset brand of the data recipient that its values give. Its example values give `sorrel` and `basalt`. ([Judgement: one umbrella chart for the lab (ADR 0033)][adr-0033])
-- <a id="dr-0616"></a>**DR-0616** In a cluster deployment, the values of the chart give the mail server, the public TLS certificates, the base URI of the web app, the base URI of the public listener, the software product ID and the cache interval of the Register. The chart has no default for them. ([Judgement: settings with no lab default](#dr-0650))
+- <a id="dr-0616"></a>**DR-0616** In a cluster deployment, the values of the chart give the mail server, the public TLS certificates, the client certificate, the CDR CA bundle, the base URI of the web app, the software product ID, the base URIs of the Register and the cache interval of the Register. The chart has no default for them. ([Judgement: settings with no lab default](#dr-0650))
 - <a id="dr-0617"></a>**DR-0617** The umbrella chart has the Register record of each preset brand of the data recipient that it deploys. It makes the URIs from the host names of the web app listener and of the public listener. ([the Register record of the data recipient in the umbrella chart](../../../charts/cdr-lab/DESIGN.md#lab-0136))
 - <a id="dr-0618"></a>**DR-0618** In a cluster deployment, each TLS listener of the data recipient has one external host name, which the browser and the pods both reach. ([the pods reach each external host name](../../../charts/cdr-lab/DESIGN.md#lab-0037); [Judgement: separate host names on port 443 (ADR 0034)][adr-0034])
 
@@ -103,6 +104,13 @@ This area gives the preset brands in the lab, their ports, their databases and t
 - Basis: Step 3.3. The journeys of the web app are the same in each brand. The automated accessibility checks find the contrast of the rendered text, so they find a component that ignores the colours of a dark brand ([the automated checks](../../../web/packages/ui/design/accessibility.md#ui-0114)).
 - Reason: A short test on `basalt` finds a part of the web app that ignores the brand, at less cost than each journey on two brands. A connection to two banks needs a second bank that runs, and one more bank is the least cost.
 
+### <a id="dr-0656"></a>DR-0656 A Service that reaches a pod that is not ready
+
+- Kind: conflict
+- Basis: Step 3.2. The data recipient is ready only after it gets a Register access token ([the readiness of the data recipient](participation.md#dr-0720)). The Register gets the JWKS of the software product at each token request ([the JWKS of the software product at the Register](../../register/design/authorisation-server.md#reg-0454)). A Service sends a request only to a ready pod, unless it publishes the addresses of the pods that are not ready ([Kubernetes: Service][k8s-service]).
+- Reason: With only ready pods, the Register cannot get the JWKS, and the pod never becomes ready. A Service that reaches each pod lets the Register get the JWKS. Before the pod is ready, the web app can get a request, and it works with no copy of the Register.
+
+[k8s-service]: https://kubernetes.io/docs/reference/kubernetes-api/service-resources/service-v1/#ServiceSpec
 [adr-0002]: ../../../docs/adr/0002-data-store.md
 [adr-0020]: ../../../docs/adr/0020-service-migrations-create-roles-and-the-operator-creates-users.md
 [adr-0025]: ../../../docs/adr/0025-group-the-listeners-of-a-service-by-tls-mode-and-audience.md

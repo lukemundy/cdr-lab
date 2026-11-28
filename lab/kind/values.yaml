@@ -44,6 +44,8 @@ brands:
             accountNumber: "9900000002"
             creditLimit: "500.00"
             openStatus: CLOSED
+dataRecipients:
+  registerCacheInterval: 1m
 recipientBrands:
   sorrel:
     database: {name: sorrel, ownerSecret: sorrel-owner, serviceSecret: sorrel-service}

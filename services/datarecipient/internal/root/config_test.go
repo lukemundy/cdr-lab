@@ -22,6 +22,8 @@ const testBrandDir = "../adapter/branddir/testdata/valid"
 const (
 	webAppHost  = "localhost:8585"
 	testBrandID = "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6"
+	// The software product ID of sorrel in the lab seed.
+	testSoftwareProductID = "721450c3-5659-4316-aa02-934606b0f20c"
 )
 
 // certificateFiles writes one self-signed certificate and its key.
@@ -62,6 +64,15 @@ func serveSettings(t *testing.T) map[string]string {
 		"WEB_APP_BASE_URI":         "https://" + webAppHost,
 		"SMTP_ADDRESS":             "mail.example:25",
 		"MAIL_FROM":                "no-reply@fernleaf.test",
+		"SOFTWARE_PRODUCT_ID":      testSoftwareProductID,
+		"REGISTER_PUBLIC_BASE_URI": "https://register.example:8081",
+		"REGISTER_SECURE_BASE_URI": "https://register.example:8083/",
+		"REGISTER_CACHE_INTERVAL":  "1m",
+		"CLIENT_TLS_CERT_FILE":     certFile,
+		"CLIENT_TLS_KEY_FILE":      keyFile,
+		"CDR_CA_BUNDLE_FILE":       certFile,
+		"PUBLIC_TLS_CERT_FILE":     certFile,
+		"PUBLIC_TLS_KEY_FILE":      keyFile,
 	}
 }
 
@@ -90,9 +101,16 @@ func TestTheConfigurationLoadsWhenEachSettingIsPresent(t *testing.T) {
 	assert.Equal(t, "https://localhost:8585", cfg.webAppBaseURI)
 	assert.Equal(t, "mail.example:25", cfg.mail.SMTPAddress)
 	assert.Equal(t, "no-reply@fernleaf.test", cfg.mail.From)
+	assert.Equal(t, testSoftwareProductID, cfg.participant.softwareProductID)
+	assert.Equal(t, "https://register.example:8081", cfg.participant.registerPublicBaseURI)
+	assert.Equal(t, "https://register.example:8083", cfg.participant.registerSecureBaseURI)
+	assert.Equal(t, time.Minute, cfg.participant.registerCacheInterval)
+	assert.NotEmpty(t, cfg.participant.clientCert.key)
+	assert.NotEmpty(t, cfg.participant.cdrCABundle)
+	assert.NotEmpty(t, cfg.participant.publicCert.key)
 }
 
-// Verifies: DR-0011, DR-0102, DR-0206, DR-0207, DR-0500
+// Verifies: DR-0011, DR-0102, DR-0206, DR-0207, DR-0500, DR-0700, DR-0701, DR-0712, DR-0716
 func TestServeDoesNotStartWithoutASettingAndTheErrorNamesIt(t *testing.T) {
 	// The error of a missing brand names the two brand settings.
 	tests := map[string]string{
@@ -104,6 +122,15 @@ func TestServeDoesNotStartWithoutASettingAndTheErrorNamesIt(t *testing.T) {
 		"WEB_APP_BASE_URI":         "WEB_APP_BASE_URI",
 		"SMTP_ADDRESS":             "SMTP_ADDRESS",
 		"MAIL_FROM":                "MAIL_FROM",
+		"SOFTWARE_PRODUCT_ID":      "SOFTWARE_PRODUCT_ID",
+		"REGISTER_PUBLIC_BASE_URI": "REGISTER_PUBLIC_BASE_URI",
+		"REGISTER_SECURE_BASE_URI": "REGISTER_SECURE_BASE_URI",
+		"REGISTER_CACHE_INTERVAL":  "REGISTER_CACHE_INTERVAL",
+		"CLIENT_TLS_CERT_FILE":     "CLIENT_TLS_CERT_FILE",
+		"CLIENT_TLS_KEY_FILE":      "CLIENT_TLS_KEY_FILE",
+		"CDR_CA_BUNDLE_FILE":       "CDR_CA_BUNDLE_FILE",
+		"PUBLIC_TLS_CERT_FILE":     "PUBLIC_TLS_CERT_FILE",
+		"PUBLIC_TLS_KEY_FILE":      "PUBLIC_TLS_KEY_FILE",
 	}
 	for name, want := range tests {
 		t.Run(name, func(t *testing.T) {

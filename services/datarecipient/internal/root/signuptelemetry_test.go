@@ -2,7 +2,6 @@ package root
 
 import (
 	"bytes"
-	"crypto/tls"
 	"encoding/base64"
 	"encoding/hex"
 	"log/slog"
@@ -18,7 +17,6 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
-	"github.com/lukemundy/cdr-lab/pkg/cds"
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
 	"github.com/lukemundy/cdr-lab/pkg/platform/email/emailtest"
 	"github.com/lukemundy/cdr-lab/pkg/platform/httpserver"
@@ -58,18 +56,13 @@ func webAppWithMail(t *testing.T, server *emailtest.Server) (httpserver.Listener
 	cfg, err := loadConfig()
 	require.NoError(t, err)
 
-	pair, err := tls.LoadX509KeyPair(cfg.webAppCert.cert, cfg.webAppCert.key)
-	require.NoError(t, err)
-	cert, err := cds.NewServerCertificate(t.Context(), "web app", pair)
-	require.NoError(t, err)
-
 	pool := databasetest.New(t)
 	require.NoError(t, migrate(t.Context(), pool))
 
 	cases, err := newUseCases(pool, cfg)
 	require.NoError(t, err)
 
-	got, err := listeners(pool, cfg, cert, ui, cases)
+	got, err := listeners(pool, cfg, testCertificates(t, cfg), ui, cases, readyParticipant)
 	require.NoError(t, err)
 
 	passwordHash := func(key string) string {

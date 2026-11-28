@@ -111,11 +111,16 @@ dataHolders:
 #             - {type: PAYMENT, status: POSTED, description: Coffee, amount: "-4.50", age: P1D}
 brands: {}
 
-# The data recipient brands of the release, which are not the data recipients of the Register seed (participants). Each
-# key is the name of a preset brand of the data recipient: sorrel. The chart gives no Register record for them. Each
-# brand has these values:
+dataRecipients:
+  # The interval of the copy of the banks and of the accreditation number in each data recipient brand, for example 6h.
+  # Required when the release has a data recipient brand.
+  registerCacheInterval: ""
+
+# The data recipient brands of the release. Each key is the name of a preset brand of the data recipient: sorrel. The
+# chart gives each brand its Register record. Each brand has these values:
 #
 #   webApp: {host: "", port: null}   # the web app listener; its base URI is also the base URI of the links in emails
+#   public: {host: "", port: null}   # the public listener of the JWKS and the sector identifier document
 #   database: {name: "", ownerSecret: "", serviceSecret: ""}   # required
 #   mail: {smtpAddress: "", from: ""}   # required
 recipientBrands: {}

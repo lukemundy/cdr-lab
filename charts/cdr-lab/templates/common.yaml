@@ -7,7 +7,14 @@
   {{- end -}}
 {{- end -}}
 
+{{- $recipientRecords := include "cdrlab.presetRecipientRecords" . | fromYaml -}}
 {{- $presetIDs := list -}}
+{{- range $recipientRecords -}}
+  {{- $presetIDs = append $presetIDs .legalEntityId -}}
+  {{- range .dataRecipientBrands -}}
+    {{- $presetIDs = append $presetIDs .dataRecipientBrandId -}}
+  {{- end -}}
+{{- end -}}
 {{- range $records -}}
   {{- $presetIDs = append $presetIDs .legalEntityId -}}
   {{- range .dataHolderBrands -}}
@@ -18,6 +25,9 @@
   {{- $ids := list .legalEntityId -}}
   {{- range .dataHolderBrands -}}
     {{- $ids = append $ids .dataHolderBrandId -}}
+  {{- end -}}
+  {{- range .dataRecipientBrands -}}
+    {{- $ids = append $ids .dataRecipientBrandId -}}
   {{- end -}}
   {{- range $ids -}}
     {{- if has . $presetIDs -}}
@@ -101,23 +111,44 @@
   {{- $_ := set $endpoints "resourceBaseUri" $secure.uri -}}
   {{- $seedHolders = append $seedHolders $record -}}
 {{- end -}}
-{{- /* The preset brands of services/datarecipient/brands, with the brand ID of compose.yaml. */ -}}
-{{- $recipientPresets := dict "sorrel" "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6" -}}
 {{- $recipients := dict -}}
+{{- $seedRecipients := list -}}
 {{- range $name := keys ($v.recipientBrands | default dict) | sortAlpha -}}
-  {{- if not (hasKey $recipientPresets $name) -}}
-    {{- fail (printf "recipientBrands.%s: the key of a data recipient must be the name of a preset brand: %s" $name (keys $recipientPresets | sortAlpha | join ", ")) -}}
+  {{- if not (hasKey $recipientRecords $name) -}}
+    {{- fail (printf "recipientBrands.%s: the key of a data recipient must be the name of a preset brand: %s" $name (keys $recipientRecords | sortAlpha | join ", ")) -}}
   {{- end -}}
   {{- $r := get $v.recipientBrands $name | default dict -}}
+  {{- $record := get $recipientRecords $name | deepCopy -}}
+  {{- $brandRecord := first $record.dataRecipientBrands -}}
+  {{- $product := first $brandRecord.softwareProducts -}}
   {{- $webApp := include "cdrlab.listener" (list $name 8085 $r.webApp (printf "recipientBrands.%s.webApp" $name)) | fromYaml -}}
-  {{- $tlsListeners = append $tlsListeners $webApp -}}
+  {{- $public := include "cdrlab.listener" (list $name 8081 $r.public (printf "recipientBrands.%s.public" $name)) | fromYaml -}}
+  {{- $tlsListeners = concat $tlsListeners (list $webApp $public) -}}
+  {{- $logo := printf "%s/brand/logo.svg" $webApp.uri -}}
+  {{- $_ := set $record "logoUri" $logo -}}
+  {{- $_ := set $brandRecord "logoUri" $logo -}}
+  {{- $_ := set $product "logoUri" $logo -}}
+  {{- $_ := set $product "clientUri" $webApp.uri -}}
+  {{- $_ := set $product "redirectUris" (list (printf "%s/connect/callback" $webApp.uri)) -}}
+  {{- $_ := set $product "policyUri" (printf "%s/cdr-policy" $webApp.uri) -}}
+  {{- $_ := set $product "tosUri" (printf "%s/cdr-policy" $webApp.uri) -}}
+  {{- $_ := set $product "jwksUri" (printf "%s/jwks" $public.uri) -}}
+  {{- $_ := set $product "sectorIdentifierUri" (printf "%s/sector-identifier.json" $public.uri) -}}
+  {{- $_ := set $product "revocationUri" (printf "%s/arrangements/revoke" $public.uri) -}}
+  {{- $_ := set $product "recipientBaseUri" $public.uri -}}
+  {{- $seedRecipients = append $seedRecipients $record -}}
   {{- $db := $r.database | default dict -}}
   {{- $mail := $r.mail | default dict -}}
   {{- $_ := set $recipients $name (dict
-    "brandId" (get $recipientPresets $name)
+    "brandId" $brandRecord.dataRecipientBrandId
+    "brandName" $brandRecord.brandName
+    "legalEntityId" $record.legalEntityId
+    "softwareProductId" $product.softwareProductId
+    "softwareProductName" $product.softwareProductName
     "webApp" $webApp
+    "public" $public
     "webAppHosts" (list $webApp.hostHeader (printf "%s:8085" $name) | uniq)
-    "webAppNames" (list $webApp.host $name | uniq)
+    "publicNames" (list $webApp.host $public.host $name | uniq)
     "dbName" (include "cdrlab.required" (list (printf "recipientBrands.%s.database.name" $name) $db.name "the database of the brand"))
     "dbOwner" (include "cdrlab.required" (list (printf "recipientBrands.%s.database.ownerSecret" $name) $db.ownerSecret "the Secret of the owner user"))
     "dbService" (include "cdrlab.required" (list (printf "recipientBrands.%s.database.serviceSecret" $name) $db.serviceSecret "the Secret of the service user"))
@@ -126,9 +157,13 @@
   ) -}}
 {{- end -}}
 
+{{- $cacheInterval := "" -}}
+{{- if $recipients -}}
+  {{- $cacheInterval = include "cdrlab.required" (list "dataRecipients.registerCacheInterval" $v.dataRecipients.registerCacheInterval "the interval of the copy of the Register in each data recipient brand") -}}
+{{- end -}}
 {{- $seed := dict
   "dataHolders" (concat $seedHolders ($v.participants.dataHolders | default list))
-  "dataRecipients" ($v.participants.dataRecipients | default list)
+  "dataRecipients" (concat $seedRecipients ($v.participants.dataRecipients | default list))
 -}}
 
 {{- if $v.routes.enabled -}}
@@ -142,7 +177,7 @@
 {{- end -}}
 
 {{- $brandControllers := dict -}}
-{{- range $name := keys $brands -}}
+{{- range $name := concat (keys $brands) (keys $recipients) -}}
   {{- $_ := set $brandControllers $name (list "main") -}}
 {{- end -}}
 {{- $allControllers := merge (dict "register" (list "main")) $brandControllers -}}
@@ -352,34 +387,7 @@ controllers:
   {{- $certArgs = concat $certArgs (list "-dns" .) }}
   {{- end }}
   {{- $certArgs = concat $certArgs (list "-secret" (printf "%s-secure-tls" $name)) }}
-  {{- range $kind := list "cert" "renew" }}
-  {{ $name }}-{{ $kind }}:
-    {{- if eq $kind "cert" }}
-    type: job
-    forceRename: {{ printf "%s-%s-cert-r%d" $fullname $name $.Release.Revision | quote }}
-    job:
-      # The Register can start after the Job. The Job tries again, and it fails after 10 minutes.
-      backoffLimit: 20
-      activeDeadlineSeconds: 600
-    {{- else }}
-    type: cronjob
-    cronjob:
-      schedule: {{ $v.certificates.schedule | quote }}
-      backoffLimit: 20
-      activeDeadlineSeconds: 600
-    {{- end }}
-    serviceAccount:
-      identifier: {{ $name }}-cert
-    pod:
-      automountServiceAccountToken: true
-    containers:
-      main:
-        image: {{ toYaml $images.cdrlab | nindent 10 }}
-        args: {{ toYaml $certArgs | nindent 10 }}
-        env:
-          REGISTER_OPERATOR_TOKEN: {{ include "cdrlab.secretKey" (list $token "token") | nindent 12 }}
-        securityContext: {{ include "cdrlab.containerSecurityContext" $ | nindent 10 }}
-  {{- end }}
+  {{- include "cdrlab.certJobs" (dict "root" $ "name" $name "fullname" $fullname "args" $certArgs "image" $images.cdrlab "token" $token) | nindent 2 }}
   {{- end }}
 
   {{- range $name, $r := $recipients }}
@@ -418,8 +426,21 @@ controllers:
           WEB_APP_TLS_KEY_FILE: /tls/public/tls.key
           SMTP_ADDRESS: {{ $r.smtpAddress | quote }}
           MAIL_FROM: {{ $r.mailFrom | quote }}
+          SOFTWARE_PRODUCT_ID: {{ $r.softwareProductId | quote }}
+          REGISTER_PUBLIC_BASE_URI: https://register:8081
+          REGISTER_SECURE_BASE_URI: https://register:8083
+          REGISTER_CACHE_INTERVAL: {{ $cacheInterval | quote }}
+          CLIENT_TLS_CERT_FILE: /tls/client/tls.crt
+          CLIENT_TLS_KEY_FILE: /tls/client/tls.key
+          CDR_CA_BUNDLE_FILE: /pki/ca-bundle/ca.crt
+          PUBLIC_TLS_CERT_FILE: /tls/public/tls.crt
+          PUBLIC_TLS_KEY_FILE: /tls/public/tls.key
+          {{- if $v.publicTLS.rootSecret }}
+          SSL_CERT_FILE: /pki/public-root/ca.crt
+          {{- end }}
         ports:
           - {name: internal, containerPort: 8080}
+          - {name: public, containerPort: 8081}
           - {name: web-app, containerPort: 8085}
         probes:
           liveness:
@@ -435,6 +456,9 @@ controllers:
           startup:
             enabled: false
         securityContext: {{ include "cdrlab.containerSecurityContext" $ | nindent 10 }}
+
+  {{- $certArgs := list "cert" "issue" "-register-url" "http://register:8080" "-kind" "client" "-legal-entity-id" $r.legalEntityId "-software-product-id" $r.softwareProductId "-cn" $r.softwareProductName "-o" $r.brandName "-secret" (printf "%s-client-tls" $name) }}
+  {{- include "cdrlab.certJobs" (dict "root" $ "name" $name "fullname" $fullname "args" $certArgs "image" $images.cdrlab "token" $token) | nindent 2 }}
   {{- end }}
 
 service:
@@ -461,8 +485,11 @@ service:
   {{ $name }}:
     controller: {{ $name }}
     forceRename: {{ $name }}
+    # The Register gets the JWKS before the pod is ready, because the pod is ready only after a Register token.
+    publishNotReadyAddresses: true
     ports:
       internal: {port: 8080}
+      public: {port: 8081}
       web-app: {port: 8085}
   {{- end }}
 
@@ -521,19 +548,20 @@ persistence:
   {{- end }}
   {{- range $name := keys $recipients }}
   {{ $name }}-public-tls: {{ include "cdrlab.secretMount" (list (printf "%s-public-tls" $name) "/tls/public" (dict $name (list "main"))) | nindent 4 }}
+  {{ $name }}-client-tls: {{ include "cdrlab.secretMount" (list (printf "%s-client-tls" $name) "/tls/client" (dict $name (list "main"))) | nindent 4 }}
   {{- end }}
 
 serviceAccount:
   ca: {}
   # No Role binds it: the seed Jobs call only the operator interfaces.
   seed: {}
-  {{- range $name := keys $brands }}
+  {{- range $name := concat (keys $brands) (keys $recipients) }}
   {{ $name }}-cert: {}
   {{- end }}
 
 rbac:
   roles:
-    {{- range $id, $secrets := merge (dict "ca" (list "cdr-ca-intermediate" "cdr-ca-bundle")) (include "cdrlab.certSecrets" $brands | fromYaml) }}
+    {{- range $id, $secrets := merge (dict "ca" (list "cdr-ca-intermediate" "cdr-ca-bundle")) (include "cdrlab.certSecrets" (dict "brands" $brands "recipients" $recipients) | fromYaml) }}
     {{ $id }}:
       type: Role
       rules:
@@ -552,7 +580,7 @@ rbac:
         identifier: ca
       subjects:
         - identifier: ca
-    {{- range $name := keys $brands }}
+    {{- range $name := concat (keys $brands) (keys $recipients) }}
     {{ $name }}-cert:
       type: RoleBinding
       roleRef:
@@ -572,7 +600,7 @@ route:
   {{- end }}
   {{- end }}
   {{- range $name, $r := $recipients }}
-  {{- $routes = append $routes (list (printf "%s-web-app" $name) $name $r.webApp.host 8085) }}
+  {{- $routes = concat $routes (list (list (printf "%s-web-app" $name) $name $r.webApp.host 8085) (list (printf "%s-public" $name) $name $r.public.host 8081)) }}
   {{- end }}
   {{- range $routes }}
   {{ index . 0 }}:
@@ -604,7 +632,7 @@ rawResources:
   {{- $_ := set $certificates (printf "%s-public-tls" $name) $b.publicNames }}
   {{- end }}
   {{- range $name, $r := $recipients }}
-  {{- $_ := set $certificates (printf "%s-public-tls" $name) $r.webAppNames }}
+  {{- $_ := set $certificates (printf "%s-public-tls" $name) $r.publicNames }}
   {{- end }}
   {{- range $secret, $names := $certificates }}
   {{ $secret }}:
@@ -639,9 +667,45 @@ containers:
     securityContext: {{ include "cdrlab.containerSecurityContext" .root | nindent 6 }}
 {{- end -}}
 
+{{- /* The Job that gets a CDR certificate of a brand from the Register after each install and upgrade, and the CronJob
+that renews it. */ -}}
+{{- define "cdrlab.certJobs" -}}
+{{- range $kind := list "cert" "renew" }}
+{{ $.name }}-{{ $kind }}:
+  {{- if eq $kind "cert" }}
+  type: job
+  forceRename: {{ printf "%s-%s-cert-r%d" $.fullname $.name $.root.Release.Revision | quote }}
+  job:
+    # The Register can start after the Job. The Job tries again, and it fails after 10 minutes.
+    backoffLimit: 20
+    activeDeadlineSeconds: 600
+  {{- else }}
+  type: cronjob
+  cronjob:
+    schedule: {{ $.root.Values.certificates.schedule | quote }}
+    backoffLimit: 20
+    activeDeadlineSeconds: 600
+  {{- end }}
+  serviceAccount:
+    identifier: {{ $.name }}-cert
+  pod:
+    automountServiceAccountToken: true
+  containers:
+    main:
+      image: {{ toYaml $.image | nindent 8 }}
+      args: {{ toYaml $.args | nindent 8 }}
+      env:
+        REGISTER_OPERATOR_TOKEN: {{ include "cdrlab.secretKey" (list $.token "token") | nindent 10 }}
+      securityContext: {{ include "cdrlab.containerSecurityContext" $.root | nindent 8 }}
+{{- end }}
+{{- end -}}
+
 {{- define "cdrlab.certSecrets" -}}
-{{- range $name := keys . | sortAlpha }}
+{{- range $name := keys .brands | sortAlpha }}
 {{ $name }}-cert: [{{ $name }}-secure-tls]
+{{- end }}
+{{- range $name := keys .recipients | sortAlpha }}
+{{ $name }}-cert: [{{ $name }}-client-tls]
 {{- end }}
 {{- end -}}
 

@@ -1,7 +1,9 @@
 package root
 
 import (
+	"context"
 	"crypto/tls"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -20,14 +22,24 @@ var ui = fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>Web app
 func testListeners(t *testing.T) (internal, web httpserver.Listener) {
 	t.Helper()
 
+	got := buildListeners(t, readyParticipant)
+
+	return got[0], got[1]
+}
+
+var readyParticipant = participantPorts{
+	JWKS:        func() any { return map[string]any{"keys": []any{}} },
+	RedirectURI: "https://" + webAppHost + callbackPath,
+	Ready:       func(context.Context) error { return nil },
+}
+
+// buildListeners gives the internal, the web app and the public listener of the settings of setServe.
+func buildListeners(t *testing.T, p participantPorts) []httpserver.Listener {
+	t.Helper()
+
 	setServe(t)
 
 	cfg, err := loadConfig()
-	require.NoError(t, err)
-
-	pair, err := tls.LoadX509KeyPair(cfg.webAppCert.cert, cfg.webAppCert.key)
-	require.NoError(t, err)
-	cert, err := cds.NewServerCertificate(t.Context(), "web app", pair)
 	require.NoError(t, err)
 
 	pool := databasetest.New(t)
@@ -36,11 +48,29 @@ func testListeners(t *testing.T) (internal, web httpserver.Listener) {
 	cases, err := newUseCases(pool, cfg)
 	require.NoError(t, err)
 
-	got, err := listeners(pool, cfg, cert, ui, cases)
+	got, err := listeners(pool, cfg, testCertificates(t, cfg), ui, cases, p)
 	require.NoError(t, err)
-	require.Len(t, got, 2)
+	require.Len(t, got, 3)
 
-	return got[0], got[1]
+	return got
+}
+
+func testCertificates(t *testing.T, cfg config) listenerCertificates {
+	t.Helper()
+
+	load := func(paths certificatePaths, name string) *cds.ServerCertificate {
+		pair, err := tls.LoadX509KeyPair(paths.cert, paths.key)
+		require.NoError(t, err)
+		cert, err := cds.NewServerCertificate(t.Context(), name, pair)
+		require.NoError(t, err)
+
+		return cert
+	}
+
+	return listenerCertificates{
+		webApp: load(cfg.webAppCert, "web app"),
+		public: load(cfg.participant.publicCert, "public"),
+	}
 }
 
 func send(t *testing.T, listener httpserver.Listener, host, path string) *httptest.ResponseRecorder {
@@ -120,4 +150,26 @@ func TestTheWebAppGivesTheBrandOfTheInstance(t *testing.T) {
 	brand := send(t, web, webAppHost, "/api/brand")
 	require.Equal(t, http.StatusOK, brand.Code)
 	assert.JSONEq(t, `{"brandName": "Fernleaf", "photos": []}`, brand.Body.String())
+}
+
+// Verifies: DR-0637, DR-0704, DR-0705
+func TestThePublicListenerHasTLSWithNoClientCertificateAndServesTheJWKS(t *testing.T) {
+	public := buildListeners(t, readyParticipant)[2]
+
+	assert.Equal(t, 8081, public.Port)
+	require.NotNil(t, public.TLSConfig)
+	assert.Equal(t, tls.NoClientCert, public.TLSConfig.ClientAuth)
+	assert.Equal(t, http.StatusOK, send(t, public, "sorrel:8081", "/jwks").Code)
+	assert.Equal(t, http.StatusNotFound, send(t, public, "sorrel:8081", "/").Code)
+}
+
+// Verifies: DR-0720
+func TestTheDataRecipientIsNotReadyWithoutItsCopyOfTheRegister(t *testing.T) {
+	notReady := readyParticipant
+	notReady.Ready = func(context.Context) error { return errors.New("no copy of the Register") }
+
+	internal := buildListeners(t, notReady)[0]
+
+	assert.Equal(t, http.StatusServiceUnavailable, send(t, internal, "10.1.2.3:8080", "/readyz").Code)
+	assert.Equal(t, http.StatusOK, send(t, internal, "10.1.2.3:8080", "/livez").Code)
 }

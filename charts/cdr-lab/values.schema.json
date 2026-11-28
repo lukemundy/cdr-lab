@@ -47,6 +47,7 @@
         "additionalProperties": false,
         "properties": {
           "webApp": { "$ref": "#/$defs/listener" },
+          "public": { "$ref": "#/$defs/listener" },
           "database": { "$ref": "#/$defs/database" },
           "mail": { "$ref": "#/$defs/mail" }
         }

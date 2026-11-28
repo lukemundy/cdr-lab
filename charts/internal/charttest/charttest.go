@@ -27,8 +27,9 @@ type Object struct {
 		Strategy struct {
 			Type string `yaml:"type"`
 		} `yaml:"strategy"`
-		Ports    []Port `yaml:"ports"`
-		Template struct {
+		Ports                    []Port `yaml:"ports"`
+		PublishNotReadyAddresses bool   `yaml:"publishNotReadyAddresses"`
+		Template                 struct {
 			Spec PodSpec `yaml:"spec"`
 		} `yaml:"template"`
 	} `yaml:"spec"`

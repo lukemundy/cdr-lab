@@ -43,10 +43,10 @@ func TestTheLabRunsTheDefaultPresetBrandWithNoProfile(t *testing.T) {
 	assert.Equal(t, "sorrel", service.Environment["PGDATABASE"])
 }
 
-// Verifies: DR-0602, DR-0603
+// Verifies: DR-0602, DR-0603, DR-0637
 func TestTheLabPublishesTheListenersOfSorrelInItsPortBlockOnTheLoopbackOnly(t *testing.T) {
 	var want []string
-	for _, port := range []int{internalPort, webAppPort} {
+	for _, port := range []int{internalPort, publicPort, webAppPort} {
 		want = append(want, fmt.Sprintf("127.0.0.1:%d:%d", 8580+port%10, port))
 	}
 
@@ -60,4 +60,14 @@ func TestTheLabGivesSorrelTheMailSinkAndTheBaseURIOfTheHost(t *testing.T) {
 	assert.Equal(t, "mail:1025", env["SMTP_ADDRESS"])
 	assert.Equal(t, "no-reply@sorrel.test", env["MAIL_FROM"])
 	assert.Equal(t, "https://localhost:8585", env["WEB_APP_BASE_URI"])
+}
+
+// Verifies: DR-0635, DR-0636
+func TestTheLabGivesSorrelItsSoftwareProductAndTheRegisterOnTheLabNetwork(t *testing.T) {
+	env := sorrelService(t).Environment
+
+	assert.Equal(t, testSoftwareProductID, env["SOFTWARE_PRODUCT_ID"])
+	assert.Equal(t, "https://register:8081", env["REGISTER_PUBLIC_BASE_URI"])
+	assert.Equal(t, "https://register:8083", env["REGISTER_SECURE_BASE_URI"])
+	assert.Equal(t, "1m", env["REGISTER_CACHE_INTERVAL"])
 }
