@@ -25,7 +25,10 @@ flowchart LR
 
 ## Library specifications
 
-None.
+| Library | Specification |
+|---|---|
+| `pkg/authserver` | [Authorisation server library](../authserver/design/README.md) |
+| `pkg/cds` | [CDS HTTP library](../cds/DESIGN.md) |
 
 ## Goals
 
@@ -50,6 +53,7 @@ None.
 - <a id="cdrc-0005"></a>**CDRC-0005** The library does not follow an HTTP redirect in a response of the Register or of a data holder. It gives the redirect to the service as an error. ([Judgement: no redirect from a CDR endpoint](#cdrc-0050))
 - <a id="cdrc-0006"></a>**CDRC-0006** Performance: each call stops after 30 seconds, when the service gives no shorter limit. ([Judgement: limits of 30 seconds and 10 MiB for each call](#cdrc-0051))
 - <a id="cdrc-0007"></a>**CDRC-0007** The library reads a response body of 10 MiB at most. It refuses a larger body. ([Judgement: limits of 30 seconds and 10 MiB for each call](#cdrc-0051))
+- <a id="cdrc-0091"></a>**CDRC-0091** Each call to the Register or to a data holder has an `x-fapi-interaction-id` that is a new random RFC 4122 UUID. ([CDS: HTTP Headers][cds-http-headers]; [Judgement: a new interaction ID for each call](#cdrc-0055))
 
 ## Keys and client authentication
 
@@ -148,7 +152,6 @@ None.
 ## Resource calls
 
 - <a id="cdrc-0090"></a>**CDRC-0090** Each call to a resource API has the access token as a bearer token, the `x-v` that the service gives and no `x-min-v`. ([CDS: HTTP Headers][cds-http-headers]; [Judgement: one version for each endpoint](#cdrc-0054))
-- <a id="cdrc-0091"></a>**CDRC-0091** Each call to a resource API has an `x-fapi-interaction-id` that is a new random RFC 4122 UUID. ([CDS: HTTP Headers][cds-http-headers]; [Judgement: a new interaction ID for each call](#cdrc-0055))
 - <a id="cdrc-0092"></a>**CDRC-0092** Each call to a resource API has `x-fapi-auth-date` with the time that the service gives, in the format of RFC 7231 in UTC. For example, `Thu, 16 Jan 2020 16:50:15 GMT`. ([CDS: HTTP Headers][cds-http-headers])
 - <a id="cdrc-0093"></a>**CDRC-0093** A call that the service marks as customer present has `x-fapi-customer-ip-address` and `x-cds-client-headers` with the values that the service gives. Each other call has neither header. The `x-cds-client-headers` has only the `User-Agent`, `Accept` and `Accept-Language` headers that the service gives, encoded in Base64. It never has a `Cookie`, an `Authorization` or a header against cross-site request forgery. ([CDS: HTTP Headers][cds-http-headers]; [CDS: NFRs, Definitions][cds-definitions])
 - <a id="cdrc-0094"></a>**CDRC-0094** The library gets each page of a paginated resource API, with the page size that the service gives, until the response has no `next` link. It follows the `next` link only when the link is on the base URI of the first request. ([CDS: Pagination][cds-pagination]; [Judgement: no redirect from a CDR endpoint](#cdrc-0050))
@@ -158,7 +161,7 @@ None.
 ## Telemetry
 
 - <a id="cdrc-0100"></a>**CDRC-0100** Telemetry: each call has an HTTP client span with the method, the host, the port, the route pattern of the path and the status. For example, a call to `/cds-au/v1/banking/accounts/1234/transactions` has the route pattern `/cds-au/v1/banking/accounts/{accountId}/transactions`. ([OpenTelemetry: HTTP client spans][otel-http-client]; [no CDR data in telemetry](../platform/telemetry/DESIGN.md#tele-0004))
-- <a id="cdrc-0101"></a>**CDRC-0101** Telemetry: the span of a resource call has the attributes `http.request.header.x-v` and `http.request.header.x-fapi-interaction-id`, with the values of the request. ([OpenTelemetry: HTTP request headers][otel-http-headers]; [Judgement: a new interaction ID for each call](#cdrc-0055))
+- <a id="cdrc-0101"></a>**CDRC-0101** Telemetry: the span of each call has the attribute `http.request.header.x-fapi-interaction-id`, and the span of a call with an `x-v` has the attribute `http.request.header.x-v`, with the values of the request. ([OpenTelemetry: HTTP request headers][otel-http-headers]; [Judgement: a new interaction ID for each call](#cdrc-0055))
 - <a id="cdrc-0102"></a>**CDRC-0102** Telemetry: a span, a metric or a log of the library has none of these values. ([no CDR data in telemetry](../platform/telemetry/DESIGN.md#tele-0004); [OWASP: Logging Cheat Sheet, data to exclude][owasp-logging-exclude])
   - a query string, a request body or a response body
   - a token, a code, a client assertion, a request object, an SSA, a code verifier, a `state` or a `nonce`
@@ -201,7 +204,7 @@ None.
 
 - Kind: choice
 - Basis: Step 3.3. The `x-fapi-interaction-id` is optional on a request, and the data holder plays it back ([CDS: HTTP Headers][cds-http-headers]).
-- Reason: An ID from the client is in the span of the client and in the telemetry of the data holder, so an engineer finds one call on both sides. A random UUID is not CDR data and not personal information.
+- Reason: An ID from the client is in the span of the client and in the telemetry of the data holder or the Register, so an engineer finds one call on both sides. The ID is on each call, also a call that is not to a resource API, so that each span of the client has one. A random UUID is not CDR data and not personal information.
 
 ## Withdrawn
 
