@@ -1,0 +1,80 @@
+package cdrclient
+
+import (
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/go-jose/go-jose/v4"
+	"github.com/go-jose/go-jose/v4/jwt"
+	"github.com/google/uuid"
+
+	"github.com/lukemundy/cdr-lab/pkg/authserver"
+)
+
+const (
+	minKeyBits    = 2048
+	jwtLifetime   = 60 * time.Second
+	assertionType = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+)
+
+func checkSigningKeys(keys []authserver.SigningKey) error {
+	if len(keys) == 0 {
+		return errors.New("cdrclient: at least one signing key is required")
+	}
+
+	ids := map[string]bool{}
+
+	for _, k := range keys {
+		switch {
+		case k.Key == nil || k.Key.N.BitLen() < minKeyBits:
+			return fmt.Errorf("cdrclient: signing key %s is not an RSA key of %d bits or longer", k.ID, minKeyBits)
+		case k.ID == "":
+			return errors.New("cdrclient: a signing key has no key ID")
+		case ids[k.ID]:
+			return fmt.Errorf("cdrclient: two signing keys have the key ID %s", k.ID)
+		}
+
+		ids[k.ID] = true
+	}
+
+	return nil
+}
+
+func (c *Client) JWKS() authserver.JWKS {
+	return authserver.PublicJWKS(c.cfg.SigningKeys)
+}
+
+func (c *Client) sign(claims map[string]any) (string, error) {
+	key := c.cfg.SigningKeys[0]
+
+	signer, err := jose.NewSigner(
+		jose.SigningKey{Algorithm: jose.PS256, Key: jose.JSONWebKey{Key: key.Key, KeyID: key.ID}},
+		(&jose.SignerOptions{}).WithType("JWT"),
+	)
+	if err != nil {
+		return "", err
+	}
+
+	return jwt.Signed(signer).Claims(claims).Serialize()
+}
+
+func (c *Client) jwtClaims(issuer, audience string) map[string]any {
+	now := c.now()
+
+	return map[string]any{
+		"iss": issuer,
+		"aud": audience,
+		"jti": uuid.NewString(),
+		"iat": now.Unix(),
+		"exp": now.Add(jwtLifetime).Unix(),
+	}
+}
+
+// Each call gives a new jti, so that the library uses each assertion one time only.
+func (c *Client) clientAssertion(clientID, issuer string) (string, error) {
+	claims := c.jwtClaims(clientID, issuer)
+	claims["sub"] = clientID
+
+	return c.sign(claims)
+}
