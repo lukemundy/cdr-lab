@@ -128,3 +128,21 @@ func TestValidNameRefusesAValueThatACookieNameCannotContain(t *testing.T) {
 		assert.False(t, websession.ValidName(value), "value %q", value)
 	}
 }
+
+func TestSessionOfGivesTheSubjectAndTheIDOfAValidSessionOnly(t *testing.T) {
+	s := newSessions(http.SameSiteLaxMode)
+	cookie := startCookie(t, s, 42)
+
+	subject, id, ok := s.SessionOf(requestWith(t, cookie))
+	require.True(t, ok)
+	assert.Equal(t, int64(42), subject)
+	assert.Equal(t, cookie.Value, id)
+
+	_, _, ok = s.SessionOf(requestWith(t, &http.Cookie{
+		Name: cookie.Name, Value: "not-a-session", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode,
+	}))
+	assert.False(t, ok)
+
+	_, _, ok = s.SessionOf(requestWith(t))
+	assert.False(t, ok)
+}

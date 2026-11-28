@@ -20,7 +20,7 @@ func TestMigrationsGiveTheApplicationRoleDataAccessOnly(t *testing.T) {
 		pool := databasetest.New(t)
 		require.NoError(t, database.Migrate(t.Context(), pool, migrations.FS))
 
-		assert.Empty(t, databasetest.ApplicationRoleProblems(t, pool, applicationRole))
+		assert.Empty(t, databasetest.ApplicationRoleProblems(t, pool, applicationRole, "public.events"))
 	}
 }
 

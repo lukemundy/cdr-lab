@@ -55,6 +55,8 @@ type Ports struct {
 	MemberDetails MemberDetails
 	// Banks is the bank selection; a test can leave it nil. The bank list needs SignIns and MemberDetails too.
 	Banks Banks
+	// Consents is the consent and the authorisation flow; a test can leave it nil. Its routes need Banks too.
+	Consents Consents
 }
 
 // Register returns an error when ui has no build of the UI or allowedHosts is empty.
@@ -88,6 +90,15 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 
 			if ports.MemberDetails != nil && ports.Banks != nil {
 				routes.Handle("GET /api/banks", listBanks(ports.Banks, ports.MemberDetails, s))
+			}
+
+			if ports.MemberDetails != nil && ports.Banks != nil && ports.Consents != nil {
+				routes.Handle("POST /api/consents", giveConsent(ports.Consents, ports.MemberDetails, s))
+				routes.Handle("POST /api/consents/{consentId}/authorisation",
+					startAuthorisation(ports.Consents, ports.MemberDetails, s))
+				routes.Handle("POST /api/authorisation-responses", completeAuthorisation(ports.Consents, s))
+				routes.Handle("GET /api/connections",
+					listConnections(ports.Consents, ports.Banks, ports.MemberDetails, s))
 			}
 		}
 

@@ -52,6 +52,12 @@ func newSessions(store *websession.Store[int64], brandID string) sessions {
 	return sessions{websession.New(store, "member-session-"+brandID, http.SameSiteLaxMode)}
 }
 
+func (s sessions) session(r *http.Request) (app.Session, bool) {
+	memberID, id, ok := s.SessionOf(r)
+
+	return app.Session{MemberID: memberID, ID: id}, ok
+}
+
 // refuse gives 403 to a request with no valid session. With a session cookie, the problem has a type of its own, so
 // that the web app can say that the data recipient signed the member out, and the response expires the cookie.
 func (s sessions) refuse(w http.ResponseWriter, r *http.Request) {

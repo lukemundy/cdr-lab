@@ -4,12 +4,16 @@ import (
 	"context"
 	"crypto/x509"
 	"fmt"
+	"time"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 	"github.com/lukemundy/cdr-lab/pkg/cds"
+	"github.com/lukemundy/cdr-lab/pkg/eventsourcing/eventstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/banklogo"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/consentstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registerclient"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registrationstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/signingkeystore"
@@ -24,6 +28,7 @@ type participant struct {
 	registrations *app.Registrations
 	participation *app.Participation
 	logos         *app.BankLogos
+	consents      app.Consents
 }
 
 func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (participant, error) {
@@ -69,15 +74,23 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 	// SSL_CERT_FILE gives the public CA of the deployment as the system roots, as for the public calls of cdrclient.
 	logos := app.NewBankLogos(banklogo.Source{Client: banklogo.NewClient(nil)})
 
+	participation := app.NewParticipation(
+		registerclient.Client{CDR: cdr}, cfg.brandID, cfg.participant.registerCacheInterval,
+		app.AfterRefresh{Name: "register at each bank", Run: registrations.EnsureEach},
+		app.AfterRefresh{Name: "copy the logo of each bank", Run: logos.Copy},
+	)
+	consents := consentstore.New(pool)
+
 	return participant{
 		cdr:           cdr,
 		registrations: registrations,
-		participation: app.NewParticipation(
-			registerclient.Client{CDR: cdr}, cfg.brandID, cfg.participant.registerCacheInterval,
-			app.AfterRefresh{Name: "register at each bank", Run: registrations.EnsureEach},
-			app.AfterRefresh{Name: "copy the logo of each bank", Run: logos.Copy},
-		),
-		logos: logos,
+		participation: participation,
+		logos:         logos,
+		consents: app.Consents{
+			Store: eventstore.New(pool, consentstore.Projections()...), Flows: consents, Tokens: consents,
+			Connections: consents, Banks: participation, Registrations: registrations, CDR: cdr,
+			RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString, Now: time.Now,
+		},
 	}, nil
 }
 
@@ -87,6 +100,7 @@ func (p participant) ports(cfg config) participantPorts {
 		RedirectURI: cfg.webAppBaseURI + callbackPath,
 		Ready:       p.participation.Ready,
 		Banks:       app.BankSelection{Participation: p.participation, Logos: p.logos},
+		Consents:    p.consents,
 	}
 }
 
@@ -96,4 +110,5 @@ type participantPorts struct {
 	RedirectURI string
 	Ready       func(context.Context) error
 	Banks       app.BankSelection
+	Consents    app.Consents
 }

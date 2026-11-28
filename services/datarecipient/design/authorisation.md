@@ -4,7 +4,7 @@ This area gives the authorisation flow of the data recipient at a bank, after [t
 
 ## Start of the flow
 
-- <a id="dr-0900"></a>**DR-0900** When the member continues from the redirection notice, the data recipient [pushes an authorisation request](../../../pkg/cdrclient/DESIGN.md#cdrc-0060) to the bank. It then redirects the browser to [the authorisation endpoint](../../../pkg/cdrclient/DESIGN.md#cdrc-0064) with 303. ([CDS: Authentication Flows][cds-authentication-flows]; [RFC 9126, section 4][rfc9126-authorise])
+- <a id="dr-0900"></a>**DR-0900** When the member continues from the redirection notice, the data recipient [pushes an authorisation request](../../../pkg/cdrclient/DESIGN.md#cdrc-0060) to the bank. The API then gives [the URL of the authorisation endpoint](../../../pkg/cdrclient/DESIGN.md#cdrc-0064), and the web app opens it in the browser. ([CDS: Authentication Flows][cds-authentication-flows]; [RFC 9126, section 4][rfc9126-authorise]; [Judgement: the API gives the URL of the authorisation endpoint](#dr-0955))
 - <a id="dr-0901"></a>**DR-0901** The data recipient gets the endpoints of the bank from the OpenID Provider configuration at the `infosecBaseUri` of the brand on the Register. ([CDS: Participant Endpoints][cds-participant-endpoints]; [the endpoints from the configuration](../../../pkg/cdrclient/DESIGN.md#cdrc-0022))
 - <a id="dr-0902"></a>**DR-0902** The `scope` of the request object is `openid` and the scopes of the data clusters that the member agreed to. It has no other scope. ([CDS: Scopes and Claims][cds-scopes-and-claims]; [Judgement: the account cluster is required and the transaction cluster is optional](consent.md#dr-0851))
 - <a id="dr-0903"></a>**DR-0903** The `redirect_uri` of the request object is [the redirect URI of the software product](participation.md#dr-0702). ([CDS: Request Object, Data Recipient Software Products][cds-request-object-dr])
@@ -66,6 +66,12 @@ This area gives the authorisation flow of the data recipient at a bank, after [t
 - Kind: choice
 - Basis: Step 3.3. The data holder does not support the amendment of an authorisation ([data holder non-goals](../../dataholder/design/README.md#non-goals)). A connection that needs attention has no arrangement that the data recipient can use.
 - Reason: The member connects again to see current data, so the old consent has no use. An end of the old consent and a deletion of its data stops two copies of the same accounts.
+
+### <a id="dr-0955"></a>DR-0955 The API gives the URL of the authorisation endpoint
+
+- Kind: choice
+- Basis: Step 3.2. RFC 9126 says that the client sends the user agent to the authorisation endpoint, and it gives no method ([RFC 9126, section 4][rfc9126-authorise]). The web app is a single-page application, and each error of its API has a problem details body ([the problem details of each error](web-app.md#dr-0209)).
+- Reason: A `fetch` call cannot follow a redirect to a different origin as a navigation of the page. A URL in a JSON body lets the web app open the page of the bank, and lets each failure have a problem details body.
 
 [cds-arrangement-revocation]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-arrangement-revocation-endpoint
 [cdr-rules]: https://www.legislation.gov.au/F2020L00094/latest/text

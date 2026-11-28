@@ -21,6 +21,8 @@ type fakeBanks struct {
 
 func (f fakeBanks) Banks() []app.SelectableBank { return f.banks }
 
+func (fakeBanks) AccreditationNumber() string { return "ADR-SRL-0001" }
+
 func (f fakeBanks) Logo(bankBrandID string) (app.Logo, bool) {
 	logo, ok := f.logos[bankBrandID]
 
@@ -50,7 +52,7 @@ func withDetails() *fakeMemberDetails {
 	}}}
 }
 
-// Verifies: DR-0801, DR-0722
+// Verifies: DR-0801, DR-0722, DR-0804
 func TestTheBankListGivesEachBankWithTheLogoOnTheOriginOfTheWebApp(t *testing.T) {
 	s, cookie := banksSite(t, withDetails())
 
@@ -60,7 +62,7 @@ func TestTheBankListGivesEachBankWithTheLogoOnTheOriginOfTheWebApp(t *testing.T)
 	assert.JSONEq(t, `{"banks": [
 		{"bankBrandId": "6a1c4f2e-harbour", "brandName": "Harbour Bank"},
 		{"bankBrandId": "d7385786-wattle", "brandName": "Wattle Bank", "logoPath": "/bank-logos/d7385786-wattle"}
-	]}`, r.rec.Body.String())
+	], "accreditationNumber": "ADR-SRL-0001"}`, r.rec.Body.String())
 }
 
 // Verifies: DR-0803

@@ -1,0 +1,29 @@
+{
+  "consent/AuthorisationGranted": {
+    "schemaVersion": 1,
+    "payload": {
+      "cdrArrangementId": "5e4b0f0e-8f2a-4c11-9d55-2a7c0e1f9b31",
+      "expiresAt": "2027-02-27T08:00:00Z"
+    }
+  },
+  "consent/AuthorisationNotGranted": {
+    "schemaVersion": 1,
+    "payload": {
+      "errorCode": "access_denied"
+    }
+  },
+  "consent/ConsentGiven": {
+    "schemaVersion": 1,
+    "payload": {
+      "consentId": "0f7d3c1e-5b2a-4c8d-9e6f-1a2b3c4d5e6f",
+      "memberId": 42,
+      "bankBrandId": "d7385786-d8b1-4d4b-bb80-b21616df1a4d",
+      "scopes": [
+        "bank:accounts.basic:read",
+        "bank:transactions:read"
+      ],
+      "sharingDays": 90,
+      "consentVersion": 1
+    }
+  }
+}

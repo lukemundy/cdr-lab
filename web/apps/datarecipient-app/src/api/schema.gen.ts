@@ -158,12 +158,129 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a consent for a bank
+         * @description The data recipient records the collection consent and the use consent of the member, and the record of the authorisation flow. The response gives the ID of the consent for the redirection notice.
+         */
+        post: operations["giveConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/consents/{consentId}/authorisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Push the authorisation request of a consent to its bank
+         * @description The response gives the URL of the authorisation endpoint of the bank, which the web app opens in the browser.
+         */
+        post: operations["startAuthorisation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/authorisation-responses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete an authorisation flow with the response that the bank sent to the redirect URI */
+        post: operations["completeAuthorisation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the connections of the member, the newest first */
+        get: operations["listConnections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ConsentRequest: {
+            bankBrandId: string;
+            /** @description True when the member selected the transaction details. The account cluster is always in the consent. */
+            transactions: boolean;
+            /** @description One of 30, 90, 180 and 365. The value 0 is no selection. */
+            sharingPeriodDays: number;
+            /** @description The version of the text of the consent page that the member read. */
+            consentVersion: number;
+        };
+        Consent: {
+            consentId: string;
+        };
+        Authorisation: {
+            /** @description The authorisation endpoint of the bank, with only client_id and request_uri in the query. */
+            authorisationUrl: string;
+        };
+        CallbackRequest: {
+            /** @description The response parameter of the redirect URI, a JWT that the bank signed. */
+            response: string;
+        };
+        CallbackResult: {
+            /**
+             * @description connected: the bank shares the data. cancelled: the member cancelled at the bank. notAuthorised: the bank did not authorise the sharing. failed: the connection failed after the authorisation.
+             * @enum {string}
+             */
+            outcome: "connected" | "cancelled" | "notAuthorised" | "failed";
+            bankBrandId: string;
+        };
+        ConnectionList: {
+            connections: components["schemas"]["Connection"][];
+        };
+        Connection: {
+            consentId: string;
+            bankBrandId: string;
+            /** @description The brand name on the Register, or "Your bank" when the Register no longer offers the bank. */
+            brandName: string;
+            /** @description The path of the copy of the logo on the origin of the web app. */
+            logoPath?: string;
+            /** Format: date-time */
+            connectedAt: string;
+        };
         BankList: {
             banks: components["schemas"]["Bank"][];
+            /** @description The accreditation number of the data recipient on the Register, for the consent page. */
+            accreditationNumber: string;
         };
         Bank: {
             /** @description The dataHolderBrandId of the bank on the Register. */
@@ -249,6 +366,15 @@ export interface components {
         };
     };
     responses: {
+        /** @description The request has no valid session, or the member has not given the member details. With a session cookie whose session ended, the problem is a SessionEndedProblem and the response expires the cookie. */
+        NoMemberDetails: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"] | components["schemas"]["SessionEndedProblem"];
+            };
+        };
         /** @description An error. */
         Error: {
             headers: {
@@ -580,15 +706,144 @@ export interface operations {
                     "application/json": components["schemas"]["BankList"];
                 };
             };
-            /** @description The request has no valid session, or the member has not given the member details. With a session cookie whose session ended, the problem is a SessionEndedProblem and the response expires the cookie. */
-            403: {
+            403: components["responses"]["NoMemberDetails"];
+            default: components["responses"]["Error"];
+        };
+    };
+    giveConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentRequest"];
+            };
+        };
+        responses: {
+            /** @description The data recipient recorded the consent. */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["Problem"] | components["schemas"]["SessionEndedProblem"];
+                    "application/json": components["schemas"]["Consent"];
                 };
             };
+            400: components["responses"]["RefusedValues"];
+            403: components["responses"]["NoMemberDetails"];
+            /** @description The web app does not offer the bank. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            413: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    startAuthorisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                consentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The bank accepted the pushed authorisation request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Authorisation"];
+                };
+            };
+            403: components["responses"]["NoMemberDetails"];
+            /** @description The member has no consent with this ID that waits for an authorisation. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The registration or the pushed authorisation request failed. The consent ends with no authorisation. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    completeAuthorisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallbackRequest"];
+            };
+        };
+        responses: {
+            /** @description The flow ended. The outcome tells the member if the bank shares the data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallbackResult"];
+                };
+            };
+            /** @description The response is not valid, it was used, its flow is older than 30 minutes, or a different session started its flow. The data recipient completes no flow. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: components["responses"]["NoSession"];
+            413: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    listConnections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The connections. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionList"];
+                };
+            };
+            403: components["responses"]["NoMemberDetails"];
             default: components["responses"]["Error"];
         };
     };
@@ -601,6 +856,7 @@ type ReadonlyArray<T> = [
 ] extends [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
+export const callbackResultOutcomeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CallbackResult"]["outcome"]> = ["connected", "cancelled", "notAuthorised", "failed"];
 export const brandPhotosValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Brand"]["photos"]> = ["hero.webp", "access.webp"];
 export const problemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Problem"]["type"]> = ["about:blank"];
 export const sessionEndedProblemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SessionEndedProblem"]["type"]> = ["https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010"];

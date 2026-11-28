@@ -155,6 +155,19 @@ func (p *Participation) Banks() []domain.Bank {
 	return slices.Clone(p.banks)
 }
 
+// Bank gives the offered bank with the brand ID.
+func (p *Participation) Bank(bankBrandID string) (domain.Bank, bool) {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+
+	i := slices.IndexFunc(p.banks, func(b domain.Bank) bool { return b.BrandID == bankBrandID })
+	if i < 0 {
+		return domain.Bank{}, false
+	}
+
+	return p.banks[i], true
+}
+
 func (p *Participation) AccreditationNumber() string {
 	p.mu.RLock()
 	defer p.mu.RUnlock()

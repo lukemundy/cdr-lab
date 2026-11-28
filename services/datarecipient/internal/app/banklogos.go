@@ -107,6 +107,10 @@ func (s BankSelection) Banks() []SelectableBank {
 	return selectable
 }
 
+func (s BankSelection) AccreditationNumber() string {
+	return s.Participation.AccreditationNumber()
+}
+
 func (s BankSelection) Logo(bankBrandID string) (Logo, bool) {
 	return s.Logos.Logo(bankBrandID)
 }
