@@ -269,3 +269,8 @@ func TestWithNoOTLPEndpointNoContainerGetsATelemetryVariable(t *testing.T) {
 		}
 	}
 }
+
+// Verifies: DR-0625
+func TestTheServiceReachesAPodThatIsNotReady(t *testing.T) {
+	assert.True(t, charttest.Only(t, charttest.MustRender(t), "Service").Spec.PublishNotReadyAddresses)
+}

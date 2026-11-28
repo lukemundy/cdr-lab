@@ -181,3 +181,9 @@ func TestAReleaseCanHaveNoDataRecipient(t *testing.T) {
 		assert.NotEqual(t, "test-cdr-lab-sorrel", str(d, "metadata", "name"))
 	}
 }
+
+// Verifies: DR-0625
+func TestTheServiceOfSorrelReachesAPodThatIsNotReady(t *testing.T) {
+	assert.Equal(t, "true", str(named(t, render(t), "Service", "sorrel"), "spec", "publishNotReadyAddresses"))
+	assert.Empty(t, str(named(t, render(t), "Service", "wattle-bank"), "spec", "publishNotReadyAddresses"))
+}

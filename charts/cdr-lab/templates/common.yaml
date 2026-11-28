@@ -485,6 +485,8 @@ service:
   {{ $name }}:
     controller: {{ $name }}
     forceRename: {{ $name }}
+    # The Register gets the JWKS before the pod is ready, because the pod is ready only after a Register token.
+    publishNotReadyAddresses: true
     ports:
       internal: {port: 8080}
       public: {port: 8081}

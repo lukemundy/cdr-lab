@@ -468,9 +468,9 @@ services:
     depends_on:
       postgres-grants:
         condition: service_completed_successfully
-      # The data recipient gets its copy of the Register at start-up.
+      # The data recipient gets its copy of the Register at start-up, and tries again until the Register answers.
       register:
-        condition: service_healthy
+        condition: service_started
       # A sign-up sends its email in the request.
       mail:
         condition: service_healthy

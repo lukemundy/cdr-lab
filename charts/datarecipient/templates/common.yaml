@@ -122,6 +122,8 @@ service:
     controller: main
     # A literal template, because the library can render the name only after it loads its defaults.
     forceRename: {{ `{{ include "bjw-s.common.lib.chart.names.fullname" . }}` | quote }}
+    # The Register gets the JWKS before the pod is ready, because the pod is ready only after a Register token.
+    publishNotReadyAddresses: true
     ports:
       internal: {port: 8080}
       public: {port: 8081}
