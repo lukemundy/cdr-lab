@@ -96,7 +96,9 @@ jobs:
               echo "web=$(changed "${shared[@]}" web services/register/internal/adapter/console/openapi.yaml \
                 services/dataholder/internal/adapter/console/openapi.yaml \
                 services/dataholder/internal/adapter/banksite/openapi.yaml services/dataholder/brands \
-                services/dataholder/internal/adapter/consumerpages/testdata services/datarecipient/brands)"
+                services/dataholder/internal/adapter/consumerpages/testdata services/datarecipient/brands \
+                services/datarecipient/internal/adapter/webapp/openapi.yaml \
+                services/datarecipient/internal/adapter/branddir/testdata)"
               # The cluster job runs when an input of an image, a chart or the conformance suite changes.
               cluster=$conformance
               # The image inputs file gives the pathspecs of each image, also the excludes. The release reads the same file.
@@ -871,7 +873,7 @@ jobs:
           fi
 
       - name: Run the browser tests
-        run: mise run test:lab-web --project datarecipient-app
+        run: mise run test:lab-web --project datarecipient-app --project datarecipient-app-desktop
 
       # The publish job pushes the image only when it is this tested image.
       - name: Record the tested data recipient image

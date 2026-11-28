@@ -1,4 +1,5 @@
 import { playwright } from "@vitest/browser-playwright";
+import { msw } from "msw/vite";
 import { defineConfig, mergeConfig } from "vitest/config";
 
 import app from "./vite.config";
@@ -7,6 +8,8 @@ import app from "./vite.config";
 export default mergeConfig(
   app,
   defineConfig({
+    // The MSW plugin serves its worker to the tests only.
+    plugins: [msw({ mode: "worker-only" })],
     // Each run finds the dependencies before the tests start, for the reason in the workspace config.
     optimizeDeps: { entries: ["src/**/*.test.tsx"], force: true },
     test: {

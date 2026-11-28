@@ -1,0 +1,63 @@
+# The data recipient does not read this document at runtime: its tests validate the responses against it, and the web
+# app generates its types from it. A test fails when an object schema does not set additionalProperties: false.
+openapi: 3.0.3
+info:
+  title: Web app API
+  version: "1"
+  description: >-
+    The same-origin API of the web app of the mock data recipient. It has no version in its path, because the web app
+    and the API ship together (services/datarecipient/design/web-app.md).
+paths:
+  /api/brand:
+    get:
+      operationId: getBrand
+      summary: The brand of the data recipient instance
+      responses:
+        "200":
+          description: The brand.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Brand"
+        default:
+          $ref: "#/components/responses/Error"
+components:
+  responses:
+    Error:
+      description: An error.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Brand:
+      type: object
+      additionalProperties: false
+      required: [brandName, photos]
+      properties:
+        brandName:
+          type: string
+          description: The brandName of the brand on the Register.
+        photos:
+          type: array
+          description: >-
+            The file name of each photo of the brand, which the web app gets at /brand/<file name>. The web app asks
+            for no other photo.
+          items:
+            type: string
+            enum: [hero.webp, access.webp]
+    Problem:
+      type: object
+      additionalProperties: false
+      description: RFC 9457 problem details with the type about:blank.
+      required: [type, title, status, detail]
+      properties:
+        type:
+          type: string
+          enum: [about:blank]
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

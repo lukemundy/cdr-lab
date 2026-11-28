@@ -59,7 +59,13 @@ This area gives the web app of the brand: its listener, its pages and their pres
 - <a id="dr-0224"></a>**DR-0224** The password statement says that third parties do not need the password of the consumer to get CDR data. For example: "Sorrel never needs your bank password. Never share your bank password with anyone". ([CDS: Common Authentication Standards][cds-cx-authentication]; [Judgement: the password statement on each page and in each email](#dr-0254))
 - <a id="dr-0225"></a>**DR-0225** The demonstration statement says that the brand is a demonstration and not a real service, and that the consumer must give only invented details. ([Judgement: a demonstration with invented details only](#dr-0255))
 - <a id="dr-0226"></a>**DR-0226** The privacy policy and the CDR policy are two different pages. The CDR policy is not part of the privacy policy. ([CDR Rules][cdr-rules], rule 7.2(2))
-- <a id="dr-0227"></a>**DR-0227** The privacy policy says which personal information the brand collects, why it collects it, how a member gets access to it, and how a member makes a complaint. ([Privacy Act 1988][privacy-act], APP 1.4)
+- <a id="dr-0227"></a>**DR-0227** The privacy policy gives these items. ([Privacy Act 1988][privacy-act], APP 1.4)
+  - the kinds of personal information that the brand collects and holds
+  - how the brand collects and holds the personal information
+  - why the brand collects, holds, uses and discloses the personal information
+  - how a member gets access to the personal information and asks for a correction
+  - how a member makes a complaint, and how the brand deals with the complaint
+  - if the brand discloses personal information to recipients in other countries, and in which countries
 - <a id="dr-0228"></a>**DR-0228** Each policy says at its start that the brand is a demonstration and that the policy is invented text. ([Judgement: a demonstration with invented details only](#dr-0255))
 
 ## Telemetry
