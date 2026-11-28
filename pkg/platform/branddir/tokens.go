@@ -239,9 +239,9 @@ func oklchToSRGB(lightness, chroma, hue float64) [3]float64 {
 	}
 }
 
-// hexColours gives each opaque colour of a valid tokens file in hex notation, for an email client that does not
-// support OKLCH. Each channel is clamped, because the gamut check permits a small tolerance.
-func hexColours(data []byte) map[string]string {
+// HexColours gives each opaque colour with a literal value of a tokens file in hex notation, for an email client that
+// does not support OKLCH. Each channel is clamped, because the gamut check permits a small tolerance.
+func HexColours(data []byte) map[string]string {
 	var tokens struct {
 		Color map[string]json.RawMessage `json:"color"`
 	}

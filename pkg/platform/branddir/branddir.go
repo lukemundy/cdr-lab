@@ -116,7 +116,7 @@ func Load(dir fs.FS, spec Spec) (Directory, error) {
 		d.declarations = declarations
 
 		if len(tokenErrs) == 0 {
-			d.Colours = hexColours(data)
+			d.Colours = HexColours(data)
 		}
 	}
 
