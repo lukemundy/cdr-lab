@@ -1,6 +1,6 @@
 # Conformance suite
 
-The conformance suite in `conformance/` checks that the deployed components of the lab obey the Consumer Data Right (CDR). It is a set of black-box tests of the deployed Register and data holder. When a test of the suite fails, a component does not conform. This specification gives the rules that each test of the suite obeys.
+The conformance suite in `conformance/` checks that the deployed components of the lab obey the Consumer Data Right (CDR). It is a set of black-box tests of the deployed Register, data holder and data recipient. When a test of the suite fails, a component does not conform. This specification gives the rules that each test of the suite obeys.
 
 ## Context
 
@@ -11,19 +11,21 @@ flowchart LR
   suite["Conformance suite<br>[System]"]
   register["Mock CDR Register<br>[External system]"]
   dataholder["Mock data holder<br>[External system]"]
+  recipient["Mock data recipient<br>[External system]"]
 
   engineer -- "Runs the suite<br>mise run conformance" --> suite
   ci -- "Runs the suite<br>mise run conformance, or a Job in a kind cluster" --> suite
   suite -- "Gets SSAs, base URIs and the CRL, and sets up participants<br>HTTPS, mTLS" --> register
   suite -- "Registers, gets authorisations and gets CDR data<br>HTTPS, mTLS" --> dataholder
   dataholder -- "Gets the JWKS and calls the software product endpoints<br>HTTPS" --> suite
+  suite -- "Gets the JWKS, and connects a bank as the browser of a member<br>HTTPS" --> recipient
 
   classDef person fill:#08427b,color:#fff,stroke:#052e56
   classDef system fill:#1168bd,color:#fff,stroke:#0b4884
   classDef external fill:#999,color:#fff,stroke:#6b6b6b
   class engineer person
   class suite system
-  class ci,register,dataholder external
+  class ci,register,dataholder,recipient external
 ```
 
 ## Library specifications
@@ -34,14 +36,16 @@ flowchart LR
 
 ## Goals
 
-- The black-box tests of the deployed Register and data holder, in one Go package for each component. The Register serves the CRL of the mock CDR PKI ([ADR 0022][adr-0022]), so the Register package has the CRL tests.
+- The black-box tests of the deployed Register, data holder and data recipient, in one Go package for each component. The Register serves the CRL of the mock CDR PKI ([ADR 0022][adr-0022]), so the Register package has the CRL tests.
 - The pinned CDS OpenAPI specifications, in the `spec/` directory of each package.
-- The test code that the two packages share.
+- The tests of the data recipient as a participant: its JWKS, and one connection to the default preset brand of the data holder.
+- The test code that the packages share.
 
 ## Non-goals
 
 - The OpenID conformance run (build tag `openid`, `mise run openid-conformance`). It runs the test plan of the OpenID Foundation, and it does not run in CI ([README][readme]).
 - The interfaces that the CDR does not define: the operator interfaces, the health probes and the operator consoles. The Go tests of each service test them, and the browser tests test the UIs ([ADR 0019][adr-0019]).
+- The request objects, the client assertions, the registration JWTs and the headers that a data recipient sends to a data holder. Only a data holder sees them, and the suite has no test data holder that a data recipient can connect.
 - The [fixed OTPs of the data holder](../services/dataholder/design/consumer-authentication.md#dh-1264). They are a lab-only test feature that [no chart gives](../services/dataholder/design/deployment.md#dh-1353), so a test of them cannot pass in [each environment](#conf-0059). The Go tests of the data holder test them.
 
 ## Subject of a test
@@ -70,6 +74,12 @@ flowchart LR
 - <a id="conf-0058"></a>**CONF-0058** In a cluster, the Job of the suite has a Service with the name `conformance` and the listen ports of the suite, so that the services reach the suite at the same URLs as in compose. ([Judgement: the suite runs on the network of the deployment](#conf-0037); [Judgement: a kind cluster in CI (ADR 0036)][adr-0036])
 - <a id="conf-0059"></a>**CONF-0059** No test depends on a name, a port or a file that only one environment has. Each setting comes from the environment of the suite. ([Judgement: a kind cluster in CI (ADR 0036)][adr-0036])
 - <a id="conf-0060"></a>**CONF-0060** The suite gets the [browser base URI](../services/dataholder/design/authorisation-server.md#dh-2669) of the default preset brand from an environment variable. A test that acts as the browser sends each request of the authorisation flow to the issuer, with the path of the `authorization_endpoint`. ([Judgement: the browser of the suite uses the issuer](#conf-0061))
+- <a id="conf-0062"></a>**CONF-0062** The suite gets these settings of the default preset brand of the data recipient from environment variables. The two base URIs are on the network of the deployment. ([Judgement: a missing setting fails the test](#conf-0038); [Judgement: the browser of the suite reaches the web app on the network](#conf-0066))
+  - the software product ID
+  - the base URI of the public listener, for example `https://sorrel:8081`
+  - the base URI of the web app listener on the network, for example `https://sorrel:8085`
+- <a id="conf-0063"></a>**CONF-0063** Before a test of the data recipient uses its settings, it checks the Register record of the software product. The record has the JWKS URI and the recipient base URI of [the public listener](../services/datarecipient/design/participation.md#dr-0703), and [its sector identifier URI](../services/datarecipient/design/participation.md#dr-0730). ([CDS: JSON Web Key Sets][cds-json-web-key-sets]; [Judgement: the operator interface of the Register gives the URIs of a software product](#conf-0069))
+- <a id="conf-0064"></a>**CONF-0064** A test that acts as the browser of a member sends each request for the web app to the base URI of the web app on the network. The `Host` header is the host and the port of the redirect URI of the Register record. ([Judgement: the browser of the suite reaches the web app on the network](#conf-0066))
 - <a id="conf-0011"></a>**CONF-0011** The suite serves the JWKS and the endpoints of the software products that it acts as. ([Judgement: the suite runs on the network of the deployment](#conf-0037))
 - <a id="conf-0012"></a>**CONF-0012** A test gets each setting from an environment variable, which `compose.yaml` or the Job of the cluster job gives. ([Judgement: a missing setting fails the test](#conf-0038))
 - <a id="conf-0013"></a>**CONF-0013** When an environment variable is not set, the test fails. It does not skip. ([Judgement: a missing setting fails the test](#conf-0038))
@@ -104,6 +114,8 @@ Each row is an exception to the subject of a test or to the check of each CDS re
 | ID | Test | Exception | Source |
 |---|---|---|---|
 | <a id="conf-0029"></a>**CONF-0029** | The data holder tests of the end of eligibility, the removal of a software product and the notices | The test reads the arrangements of a customer from the operator interface. It uses them to see the end reason of an arrangement and the outcome of a notice. | [Judgement: the operator interface shows the end of an arrangement](#conf-0047) |
+| <a id="conf-0065"></a>**CONF-0065** | The data recipient test of a connection | The test signs up a member and gives the consent through the web app API, as a set-up. To see the outcome, it reads the arrangements of the customer from the operator interface of the bank. It also reads the accounts of the member from the web app API. | [Judgement: the web app API shows the outcome of a connection](#conf-0067) |
+| <a id="conf-0068"></a>**CONF-0068** | The data recipient tests | The test reads the software product of the data recipient from the operator interface of the Register, to compare its URIs with the settings of the suite. | [Judgement: the operator interface of the Register gives the URIs of a software product](#conf-0069) |
 | <a id="conf-0030"></a>**CONF-0030** | The data holder test of the logo | The test checks the `Content-Security-Policy` and `X-Content-Type-Options` headers of the logo, which the CDR does not define. | [Judgement: the logo test checks the headers that stop a script](#conf-0048) |
 | <a id="conf-0031"></a>**CONF-0031** | The data holder test of the stylesheets and the font of the authentication page | The test checks that the stylesheets of the page, and one font that they refer to, load from the origin of the page. The CDR does not define the styles of the page. | [Judgement: the test checks that the authentication page styles load from its origin](#conf-0049) |
 | <a id="conf-0032"></a>**CONF-0032** | The Register tests of Get SSA | The test does not check a response with the status 200 against the specification. | [Judgement: no schema check of the SSA body](#conf-0050) |
@@ -244,6 +256,24 @@ Each row is an exception to the subject of a test or to the check of each CDS re
 - Basis: Step 3.3. The suite runs on the network of the deployment ([Judgement: the suite runs on the network of the deployment](#conf-0037)). In the lab, the browser base URI of a bank is on `localhost` of the host, which the suite cannot reach. The public listener serves the same pages for each `Host` ([the pages for each Host](../services/dataholder/design/authorisation-server.md#dh-2672)).
 - Reason: The suite still checks that the `authorization_endpoint` is on the browser base URI, and it reaches the same pages at the issuer. In a cluster deployment, the two base URIs are equal, so the test is the same.
 
+### <a id="conf-0066"></a>CONF-0066 The browser of the suite reaches the web app on the network
+
+- Kind: choice
+- Basis: Step 3.3. The suite runs on the network of the deployment ([Judgement: the suite runs on the network of the deployment](#conf-0037)). In the lab, the redirect URI of the data recipient is on `localhost` of the host, which the suite cannot reach. The web app refuses a request whose `Host` is not in its allowlist ([the `Host` allowlist](../pkg/platform/consolehttp/DESIGN.md#cnsl-0004)).
+- Reason: The `Host` of the redirect URI lets the suite use the web app as a browser on the host does, with no change to the allowlist of the lab. In a cluster deployment, the base URI on the network and the redirect URI have the same host, so the test is the same.
+
+### <a id="conf-0067"></a>CONF-0067 The web app API shows the outcome of a connection
+
+- Kind: choice
+- Basis: Step 3.1. The subject is a CDR behaviour of the data recipient: the registration, the authorisation flow, the token exchange and the collection. No CDR API of the data recipient shows the outcome to a test.
+- Reason: The arrangement at the bank shows that the authorisation completed. The accounts in the web app show that the data recipient got the tokens and collected the data.
+
+### <a id="conf-0069"></a>CONF-0069 The operator interface of the Register gives the URIs of a software product
+
+- Kind: choice
+- Basis: Step 3.1. A data holder gets the public keys of a software product only from the URI on the Register ([CDS: JSON Web Key Sets][cds-json-web-key-sets]). No public API of the Register gives the URIs of a software product. The SSA gives them, but only to the software product, with its client certificate.
+- Reason: The check proves that the data recipient serves the URIs that a data holder gets from the SSA. The operator interface gives the same record that the Register puts in the SSA.
+
 ## Withdrawn
 
 None.
@@ -254,6 +284,7 @@ None.
 [adr-0036]: ../docs/adr/0036-test-the-umbrella-chart-in-a-kind-cluster-in-ci-with-the-conformance-suite-as-a-job-in-the-cluster.md
 [agents]: ../AGENTS.md
 [cds-banking-apis]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#banking-apis
+[cds-json-web-key-sets]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#json-web-key-sets
 [cds-register-schemas]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-register-api-schemas
 [dataholder-design]: ../services/dataholder/design/README.md
 [readme]: ../README.md

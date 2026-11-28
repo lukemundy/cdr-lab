@@ -74,6 +74,7 @@ flowchart LR
 ## Brand files
 
 - <a id="brand-0023"></a>**BRAND-0023** The stylesheet of the brand sets the custom properties of the design system under the selector `:root:root`. Thus the sequence of the stylesheets on a page has no effect. A service can serve a stylesheet with only some of the properties. ([a brand is a set of values for the brand modifier](../../../web/packages/ui/design/tokens-and-brands.md#ui-0030))
+- <a id="brand-0034"></a>**BRAND-0034** The stylesheet of the brand sets `color-scheme: dark` when the brand is [a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0037). It sets `color-scheme: light` for each other brand. The brand directory has no field for the colour scheme. ([the colour scheme of the brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0039); [Judgement: the colour scheme from the lightness of the page](../../../web/packages/ui/design/tokens-and-brands.md#ui-0067))
 - <a id="brand-0024"></a>**BRAND-0024** A response with an SVG file of the brand does not permit scripts, also when a browser opens its URL directly. ([MDN: CSP sandbox][mdn-csp-sandbox]; [Judgement: no script in an SVG file of the brand](#brand-0032))
 
 ## Judgements

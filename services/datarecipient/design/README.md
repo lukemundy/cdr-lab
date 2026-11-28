@@ -31,17 +31,17 @@ flowchart LR
 
 | Area | File | Summary |
 |---|---|---|
-| Brand | [brand.md](brand.md) | The brand directory, the preset brands, and the name, logo and colours that the data recipient shows. |
+| Brand | [brand.md](brand.md) | The brand directory, the light and dark preset brands, and the name, logo and colours that the data recipient shows. |
 | Web app | [web-app.md](web-app.md) | The listener, the pages and their presentation, the statements and the policies of the web app. |
 | Sign-up | [sign-up.md](sign-up.md) | The sign-up of a member, the verification of the email address and the member details. |
 | Sign-in | [sign-in.md](sign-in.md) | The sign-in, the sign-out, the session and the password reset of a member. |
-| Participation | [participation.md](participation.md) | The software product, the public listener and the JWKS, the client certificate, the Register, the list of banks and the registration with each bank. |
+| Participation | [participation.md](participation.md) | The software product, the public listener, the JWKS and the sector identifier document, the client certificate, the Register, the list of banks and the registration with each bank. |
 | Consent | [consent.md](consent.md) | The selection of a bank, the consent page, the redirection notice, the record of a consent and its end. |
 | Authorisation | [authorisation.md](authorisation.md) | The authorisation flow at a bank, the callback, the tokens and the connection. |
 | Data collection | [data-collection.md](data-collection.md) | The collection runs: the schedule, the calls, the storage of the data, the record of each run and its failure. |
 | Accounts and transactions | [accounts-and-transactions.md](accounts-and-transactions.md) | The connections, the accounts, the balances and the transactions in the web app. |
 | Email | [email.md](email.md) | The emails to a member, their content and their presentation. |
-| Deployment | [deployment.md](deployment.md) | The preset brands in the lab, the ports, the Register record, and the deployment from the umbrella chart. |
+| Deployment | [deployment.md](deployment.md) | The preset brands in the lab, the ports, the Register records, the deployment from the umbrella chart, and CI. |
 | Non-functional requirements | [non-functional-requirements.md](non-functional-requirements.md) | Telemetry, secrets, restart, portability and health. |
 
 ## Library specifications
@@ -66,7 +66,8 @@ flowchart LR
 - A connection to a bank: a collection consent and a use consent with the information of the CDR Rules, and an authorisation at the bank with PAR, PKCE and JARM ([consent](consent.md), [authorisation](authorisation.md)).
 - A collection of the accounts, the balances and the transactions after the connection, each day and when the member asks, with a record of each consent and each collection run ([data collection](data-collection.md)).
 - The connections, the accounts, the balances and the transactions in the web app ([accounts and transactions](accounts-and-transactions.md)).
-- The preset brand in the lab, and a deployment of the brand from the umbrella chart ([deployment](deployment.md)).
+- Two preset brands, the light `sorrel` and the dark `basalt`, in the lab at the same time, and a deployment of the brands from the umbrella chart ([brand](brand.md), [deployment](deployment.md)).
+- Tests of the data recipient as a participant in the conformance suite: its JWKS, and one connection to the default bank ([conformance suite](../../../conformance/DESIGN.md)).
 
 ## Non-goals
 
@@ -81,7 +82,6 @@ flowchart LR
 - An election to delete redundant data, and de-identification. Each brand deletes all redundant data ([no election to delete](consent.md#dr-0853)).
 - Direct marketing consents, de-identification consents and disclosure consents.
 - The detailed account data and the customer data of a bank. The consent asks only for the data that the web app shows ([the data clusters](consent.md#dr-0851)).
-- The tests of the data recipient as a participant in the conformance suite.
 
 ## Withdrawn
 

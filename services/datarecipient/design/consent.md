@@ -6,6 +6,7 @@ This area gives the selection of a bank, the consent page, the redirection notic
 
 - <a id="dr-0800"></a>**DR-0800** The home page has an action to connect a bank. It opens the bank selection page. ([Judgement: a landing page that says what the app does](web-app.md#dr-0252))
 - <a id="dr-0801"></a>**DR-0801** The bank selection page lists [each bank that the web app offers](participation.md#dr-0719), in the alphabetical sequence of the brand names. Each item has the logo and the brand name of the bank. ([CDS: Get Data Holder Brands][cds-get-dh-brands])
+- <a id="dr-0839"></a>**DR-0839** On the bank selection page, each bank with a connection that [the home page shows](accounts-and-transactions.md#dr-1101) has the label "Connected". The member can select that bank, and connect it again. ([CDR Rules][cdr-rules], rule 1.8 and rule 4.12(2); [Judgement: a label for a connected bank, with no block](#dr-0858))
 - <a id="dr-0802"></a>**DR-0802** When the member selects a bank, the web app shows the consent page for that bank. ([CDR Rules][cdr-rules], rule 4.11(1))
 - <a id="dr-0803"></a>**DR-0803** Each page and each operation of the API that connects a bank needs a session and the member details. ([the member details before each other page](sign-up.md#dr-0321))
 
@@ -128,7 +129,12 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
 - Basis: Step 1. An accredited person gives the consumer a CDR receipt as soon as practicable after the consumer gives a collection consent or a use consent ([CDR Rules][cdr-rules], rule 4.18). The CDS gives the content of the receipt with the dashboard ([CDS: Notification Standards][cds-cx-notifications]).
 - Reason: The receipt, the dashboard and the withdrawal are [non-goals of the data recipient](README.md#non-goals), and a receipt refers to the dashboard. The lab has invented members only.
 
-[cds-cx-notifications]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_notification-standards
+### <a id="dr-0858"></a>DR-0858 A label for a connected bank, with no block
+
+- Kind: choice
+- Basis: Step 3.1. No CDR rule limits a consumer to one consent for each data holder. Rule 4.12(2) and rule 1.8 limit a consent to the data that the consumer needs ([CDR Rules][cdr-rules]). Each connection has its own consent and arrangement ([more than one connection](authorisation.md#dr-0918)).
+- Reason: A second connection to the same bank collects the same data again, so the label tells the member before they start. A block stops a lab user who tests a second arrangement at one bank.
+
 [adr-0003]: ../../../docs/adr/0003-event-sourcing.md
 [adr-0021]: ../../../docs/adr/0021-record-one-business-fact-in-each-event-type.md
 [cdr-act]: https://www.legislation.gov.au/C2004A00109/latest/text
@@ -138,6 +144,7 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
 [cds-banking-language]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#banking-and-non-bank-lending-language
 [cds-cx-authentication]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_common-authentication-standards
 [cds-cx-consent]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_consent-standards
+[cds-cx-notifications]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_notification-standards
 [cds-data-language]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#data-language-standards-common
 [cds-get-dh-brands]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-register-api_get-data-holder-brands
 [cds-request-object-submission]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#request-object-submission

@@ -13,6 +13,9 @@ This area gives the emails that the data recipient sends to a consumer, their co
 ## Presentation
 
 - <a id="dr-0504"></a>**DR-0504** Each email has a header with `logo.png` of the brand, on the header colour of the brand. ([the logo of a brand directory](brand.md#dr-0113))
+- <a id="dr-0515"></a>**DR-0515** The header of each email has the header colour of the brand, with the text colour of the header. The body of each email has the colours of the lab brand, for each brand. For example, an email of `basalt` has a dark header and a light body. ([an email of a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0054); [Judgement: a brand header and a lab body in each email](#dr-0552))
+- <a id="dr-0516"></a>**DR-0516** Each pair of text and background colours of an email has the contrast checks. The header has a pair of the brand, and the body has pairs of the lab brand. ([WCAG 2.2, SC 1.4.3][wcag-1-4-3]; [the text contrast of a brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0013))
+- <a id="dr-0517"></a>**DR-0517** The HTML part of an email has no `color-scheme` meta element and no styles for a dark mode. ([Litmus: dark mode for email][litmus-dark-mode]; [Judgement: a brand header and a lab body in each email](#dr-0552))
 - <a id="dr-0505"></a>**DR-0505** Each email has a plain text part and an HTML part with the same information, as the OTP email of the data holder has. ([the parts of the OTP email](../../dataholder/design/consumer-authentication.md#dh-1247); [the logo in a `multipart/related` body](../../dataholder/design/consumer-authentication.md#dh-1248); [the transfer encoding](../../dataholder/design/consumer-authentication.md#dh-1250))
 - <a id="dr-0506"></a>**DR-0506** Each email has the password statement and the demonstration statement at its end. ([the password statement](web-app.md#dr-0224); [the demonstration statement](web-app.md#dr-0225))
 - <a id="dr-0507"></a>**DR-0507** The text of each email is in plain language. ([plain language in a consumer UI](../../../web/packages/ui/design/content.md#ui-0142))
@@ -40,8 +43,16 @@ This area gives the emails that the data recipient sends to a consumer, their co
 - Basis: Step 3.3. A pending sign-up that the consumer does not get has no use.
 - Reason: A refusal with 503 tells the consumer to try again. A change with no email has no use and is not visible to the consumer.
 
+### <a id="dr-0552"></a>DR-0552 A brand header and a lab body in each email
+
+- Kind: choice
+- Basis: Step 3.2. Some email clients invert all colours in their dark mode. They make a dark email light, with colours that no contrast check of the brand checked. An email with no dark mode meta element does not change in Apple Mail ([Litmus: dark mode for email][litmus-dark-mode]).
+- Reason: A light body is the input that each email client expects. A client that changes a light body uses its own dark colours, but no client makes the body of a dark brand light with colours that no one checked. The header keeps the header colour and the logo, so the member sees which brand sent the email.
+
 [asvs-v6]: https://github.com/OWASP/ASVS/blob/v5.0.0_release/5.0/en/0x15-V6-Authentication.md
+[litmus-dark-mode]: https://www.litmus.com/blog/the-ultimate-guide-to-dark-mode-for-email-marketers
 [owasp-authentication]: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
 [owasp-forgot-password]: https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
 [rfc5321]: https://www.rfc-editor.org/rfc/rfc5321
 [rfc5322-3-4]: https://www.rfc-editor.org/rfc/rfc5322#section-3.4
+[wcag-1-4-3]: https://www.w3.org/TR/WCAG22/#contrast-minimum

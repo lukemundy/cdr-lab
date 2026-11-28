@@ -24,7 +24,7 @@ flowchart LR
 
 | Area | File | Summary |
 |---|---|---|
-| Tokens and brands | [tokens-and-brands.md](tokens-and-brands.md) | The token tiers, the colour roles and their contrast, the scales, the densities, the brands and the fonts. |
+| Tokens and brands | [tokens-and-brands.md](tokens-and-brands.md) | The token tiers, the colour roles and their contrast, the scales, the densities, the brands, the dark brands and the fonts. |
 | Layout | [layout.md](layout.md) | The layout of a console and its shell, the layout of a consumer UI, the control size and the supported browsers. |
 | Components | [components.md](components.md) | The components that more than one UI uses, their states, and the rules for all components. |
 | Forms and dialogs | [forms-and-dialogs.md](forms-and-dialogs.md) | The dialogs, the form fields, the forms, the alerts and the toasts. |
@@ -39,7 +39,7 @@ None.
 
 ## Goals
 
-- The design tokens: their tiers, the colour roles and their contrast, the densities, the brands and the fonts ([tokens and brands](tokens-and-brands.md)).
+- The design tokens: their tiers, the colour roles and their contrast, the densities, the light and dark brands and the fonts ([tokens and brands](tokens-and-brands.md)).
 - The components that more than one UI uses, and their states ([components](components.md), [forms and dialogs](forms-and-dialogs.md)).
 - The layout of a console and of a consumer UI, and the supported browsers ([layout](layout.md)).
 - The design guide of the consumer pages of the data holder ([consumer pages](consumer-pages.md)).
@@ -48,7 +48,7 @@ None.
 
 ## Non-goals
 
-- A dark theme. The semantic tier of the tokens permits a second theme ([ADR 0016][adr-0016]).
+- A light mode and a dark mode for one brand, and a UI that follows the colour scheme of the browser. A brand can be a [dark brand](tokens-and-brands.md#ui-0037) ([ADR 0016][adr-0016]).
 - The rules of each CDR flow, for example an authorisation, and the content of each page. The specification of the service that has the flow gives them. The design system gives the components that the flows use.
 - The rules of one UI, for example its brand or its pages. The specification of the service that has the UI gives them.
 - A component catalogue ([ADR 0016][adr-0016]).

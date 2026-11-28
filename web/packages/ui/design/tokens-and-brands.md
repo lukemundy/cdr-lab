@@ -1,6 +1,6 @@
 # Design system: Tokens and brands
 
-This area gives the design tokens, their tiers, the colour roles and their contrast, the scales and the densities, the brands, and the fonts.
+This area gives the design tokens, their tiers, the colour roles and their contrast, the scales and the densities, the brands, the dark brands, and the fonts.
 
 ## Token format and tiers
 
@@ -78,6 +78,18 @@ This area gives the design tokens, their tiers, the colour roles and their contr
   - primary action, with its hover and pressed states
   - text on a primary action
 - <a id="ui-0036"></a>**UI-0036** The console of a participant uses the body font, the heading font and the radius of the lab brand. ([Judgement: the participant brand in the shell, with the lab fonts and radius](#ui-0060))
+
+## Dark brands
+
+A dark brand has one set of values, as each brand has. It has no light mode.
+
+- <a id="ui-0037"></a>**UI-0037** A brand is a dark brand when the OKLCH lightness of its page background is less than 0.5. Each other brand is a light brand. For example, a page background of `oklch(0.21 0.01 260)` gives a dark brand. ([Judgement: a brand is light or dark, with no modes (ADR 0016)][adr-0016]; [Judgement: the colour scheme from the lightness of the page](#ui-0067))
+- <a id="ui-0038"></a>**UI-0038** A UI does not change the colours of its brand for the `prefers-color-scheme` of the browser. ([Judgement: a brand is light or dark, with no modes (ADR 0016)][adr-0016])
+- <a id="ui-0039"></a>**UI-0039** A UI has the colour scheme of its brand: `dark` for a dark brand, and `light` for a light brand. For example, the native checkbox of a choice card is dark in a dark brand. ([CSS Color Adjustment: color-scheme][css-color-scheme]; [Judgement: the colour scheme from the lightness of the page](#ui-0067))
+- <a id="ui-0051"></a>**UI-0051** In a dark brand, the OKLCH lightness of the surface is equal to or more than the lightness of the page background. The lightness of the raised surface is at least 0.05 more than the lightness of the page background. ([Judgement: a lighter raised surface in place of a shadow on a dark page](#ui-0068))
+- <a id="ui-0052"></a>**UI-0052** The elevation shadows are the same in each brand. No boundary or state of a component depends only on a shadow. ([WCAG 2.2, SC 1.4.11][wcag-1-4-11]; [Judgement: a lighter raised surface in place of a shadow on a dark page](#ui-0068))
+- <a id="ui-0053"></a>**UI-0053** In a dark brand, the background of each status role is dark, and the text of each status role is light. For example, a light green text on a dark green background for success. ([WCAG 2.2, SC 1.4.3][wcag-1-4-3]; [Judgement: a brand is light or dark, with no modes (ADR 0016)][adr-0016])
+- <a id="ui-0054"></a>**UI-0054** An email of a dark brand has the brand colour and the text on the brand in its header. Its body has the colours of the lab brand. ([Litmus: dark mode for email][litmus-dark-mode]; [Judgement: a light email body for a dark brand](#ui-0069))
 
 ## Typography
 
@@ -167,10 +179,30 @@ This area gives the design tokens, their tiers, the colour roles and their contr
 - Basis: Step 3.3. [ADR 0016][adr-0016] says that the consoles are for desktop and data-dense, and that the consumer UIs are for mobile.
 - Reason: A console shows more records on one screen, and a consumer UI has controls for touch. A density changes only sizes, so a component works the same in each density.
 
+### <a id="ui-0067"></a>UI-0067 The colour scheme from the lightness of the page
+
+- Kind: choice
+- Basis: Step 3.2. The `color-scheme` property tells the browser the colour scheme of the native parts of a page, for example the form controls and the scroll bars ([CSS Color Adjustment: color-scheme][css-color-scheme]). A brand gives literal values only ([the brand directory](../../../../pkg/platform/branddir/DESIGN.md#brand-0001)).
+- Reason: The lightness of the page background tells if a brand is dark, so a brand needs no field for it. The brand directory contract has no field for the colour scheme.
+
+### <a id="ui-0068"></a>UI-0068 A lighter raised surface in place of a shadow on a dark page
+
+- Kind: choice
+- Basis: Step 3.3. The elevation shadows are a near-black colour with a low alpha, so they do not show on a dark page. A brand cannot change the shadows ([what a brand can change](#ui-0031)).
+- Reason: A raised surface that is lighter than the page shows a card on a dark page with no brand token for the shadows. We chose a minimum step of 0.05 in OKLCH lightness, so that a preset test can check the step.
+
+### <a id="ui-0069"></a>UI-0069 A light email body for a dark brand
+
+- Kind: choice
+- Basis: Step 3.2. Some email clients invert all colours in their dark mode, and they make a dark email light, with colours that no contrast check of the brand checked ([Litmus: dark mode for email][litmus-dark-mode]).
+- Reason: A light body is the input that each email client expects. A client that changes a light body uses its own dark colours, but no client makes a dark body light with colours that no one checked. A header in the brand colour keeps the brand visible in the email.
+
 [adr-0016]: ../../../../docs/adr/0016-design-system-on-shadcn-base-ui-and-dtcg-tokens.md
 [dtcg-format]: https://www.designtokens.org/TR/2025.10/format/
 [dtcg-resolver]: https://www.designtokens.org/TR/2025.10/resolver/
 [css-oklch]: https://www.w3.org/TR/css-color-4/#ok-lab
+[css-color-scheme]: https://www.w3.org/TR/css-color-adjust-1/#color-scheme-prop
+[litmus-dark-mode]: https://www.litmus.com/blog/the-ultimate-guide-to-dark-mode-for-email-marketers
 [mdn-oklch]: https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch
 [asvs-v3]: https://github.com/OWASP/ASVS/blob/v5.0.0_release/5.0/en/0x12-V3-Web-Frontend-Security.md
 [wcag-1-4-1]: https://www.w3.org/TR/WCAG22/#use-of-color

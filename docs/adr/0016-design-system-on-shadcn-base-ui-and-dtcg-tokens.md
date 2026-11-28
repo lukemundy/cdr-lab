@@ -36,7 +36,7 @@ This decision applies to all web UIs, and to the authentication and consent page
 - Styles use Tailwind CSS v4. Components use only semantic tokens, not raw colours or sizes.
 - The Go pages of the data holder use the tokens, the fonts and a plain stylesheet of the design system, which uses only the semantic tokens. They do not use Tailwind CSS or the components. The reason: the pages have no React, and Tailwind CSS must scan the source that uses its classes, so the web build then depends on the templates of a service.
 - The design tokens are DTCG 2025.10 files in a shared workspace package. They have a primitive tier (raw values), a semantic tier (roles, for example surface, foreground, primary action, danger) and a component tier only where a component needs its own setting. A `brand` modifier gives each brand its values. Terrazzo builds the tokens into CSS custom properties. Each mock participant has its own brand, and the consoles have a neutral lab brand.
-- The UIs have a light theme only. The semantic tier lets a later change add a dark theme as a second modifier.
+- A brand can be light or dark. A dark brand gives a dark value for each semantic role, and the same contrast checks apply. A light mode and a dark mode for one brand are a non-goal, and no UI follows the `prefers-color-scheme` of the browser. The reason: one set of values for each brand keeps one contrast check for each brand, and no existing brand needs a second set of values. The semantic tier lets a later change add modes as a second modifier.
 - Forms use React Hook Form with Zod schemas. Tables use TanStack Table. Icons are Lucide. Fonts are self-hosted, so that no third-party host is in the CSP. Dates, times and amounts are formatted with `Intl` for `en-AU`, at display only ([ADR 0012](0012-utc-for-all-times.md)).
 - The accessibility bar has two levels. A consumer UI targets WCAG 2.2 Level AA. An operator console has no target beyond what the components give. The tests of all UIs include automated axe-core checks. There are no manual screen-reader audits. The reason for WCAG 2.2 AA: the CDS text cannot be tested as written, and the AHRC recommends this level.
 - The code is the source of truth for the design. No design-tool file is a source. The DSB CX Figma files are a reference for consumer flows and content only, not for visual design.
@@ -47,7 +47,9 @@ This decision applies to all web UIs, and to the authentication and consent page
 - We own the component source. An upstream fix to a shadcn component needs a merge with `shadcn --diff`. A local change to a component is easy.
 - The components look like many other shadcn sites until the tokens of each brand are set.
 - Each brand needs a contrast check of its colour roles.
-- A dark theme later needs a second set of semantic values and a contrast check for each brand.
+- A consumer who prefers a light scheme sees a dark brand dark, and a consumer who prefers a dark scheme sees a light brand light.
+- The elevation shadows are the same in each brand, and they are dark, so they do not show on a dark page. A dark brand needs a raised surface that is lighter than the page, and dark status colours.
+- Modes for one brand later need a second set of semantic values and a contrast check for each mode of each brand.
 - Without manual audits, a screen-reader defect that axe-core does not find can stay in a consumer UI.
 - Terrazzo adds a build step for the tokens. It is newer and has fewer users than Style Dictionary.
 - Tailwind utility classes make the markup long, but each style is next to the element that it changes.
