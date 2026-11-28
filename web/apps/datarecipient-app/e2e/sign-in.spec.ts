@@ -24,7 +24,7 @@ async function newMember(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Continue" }).click();
   const [email] = await waitForEmails(address);
   await page.goto(linkOf(email?.text ?? "", "/verify-email"));
-  await page.getByLabel("New password").fill(password);
+  await page.getByLabel("New password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Set password" }).click();
   await expect(page.getByText("Your email address is verified")).toBeVisible();
   return address;
@@ -47,7 +47,7 @@ async function requestReset(page: Page, address: string) {
 
 async function setNewPassword(page: Page, link: string, value: string) {
   await page.goto(link);
-  await page.getByLabel("New password").fill(value);
+  await page.getByLabel("New password", { exact: true }).fill(value);
   await page.getByRole("button", { name: "Change password" }).click();
 }
 
