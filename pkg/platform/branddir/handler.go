@@ -8,9 +8,9 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/asset"
 )
 
-// svgPolicy stops scripts and other resources when a browser opens the URL of an SVG file directly. A page shows the
+// SVGPolicy stops scripts and other resources when a browser opens the URL of an SVG file directly. A page shows the
 // file only in an img element, where a script cannot run.
-const svgPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+const SVGPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
 
 type Routes interface {
 	Handle(pattern string, handler http.Handler)
@@ -25,8 +25,8 @@ func (d Directory) Register(routes Routes) {
 
 // RegisterImages adds only the logo and the mark.
 func (d Directory) RegisterImages(routes Routes) {
-	routes.Handle("GET /brand/logo.svg", asset.Handler("image/svg+xml", d.logo, svgPolicy))
-	routes.Handle("GET /brand/mark.svg", asset.Handler("image/svg+xml", d.mark, svgPolicy))
+	routes.Handle("GET /brand/logo.svg", asset.Handler("image/svg+xml", d.logo, SVGPolicy))
+	routes.Handle("GET /brand/mark.svg", asset.Handler("image/svg+xml", d.mark, SVGPolicy))
 }
 
 // Styles gives the stylesheet that sets each custom property of the design system with the value of the brand.

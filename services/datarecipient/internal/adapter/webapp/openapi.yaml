@@ -214,6 +214,32 @@ paths:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
+  /api/banks:
+    get:
+      operationId: listBanks
+      summary: Get the banks that the member can connect
+      description: >-
+        The banks are in the alphabetical sequence of their brand names. The member must have given the member
+        details.
+      responses:
+        "200":
+          description: The banks.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankList"
+        "403":
+          description: >-
+            The request has no valid session, or the member has not given the member details. With a session cookie
+            whose session ended, the problem is a SessionEndedProblem and the response expires the cookie.
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Problem"
+                  - $ref: "#/components/schemas/SessionEndedProblem"
+        default:
+          $ref: "#/components/responses/Error"
 components:
   responses:
     Error:
@@ -243,6 +269,31 @@ components:
               - $ref: "#/components/schemas/Problem"
               - $ref: "#/components/schemas/SessionEndedProblem"
   schemas:
+    BankList:
+      type: object
+      additionalProperties: false
+      required: [banks]
+      properties:
+        banks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Bank"
+    Bank:
+      type: object
+      additionalProperties: false
+      required: [bankBrandId, brandName]
+      properties:
+        bankBrandId:
+          type: string
+          description: The dataHolderBrandId of the bank on the Register.
+        brandName:
+          type: string
+          description: The brandName of the bank on the Register.
+        logoPath:
+          type: string
+          description: >-
+            The path of the copy of the logo on the origin of the web app. With no logoPath, the web app shows the
+            initial of the brand name.
     Brand:
       type: object
       additionalProperties: false

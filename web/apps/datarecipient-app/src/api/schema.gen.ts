@@ -138,10 +138,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/banks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the banks that the member can connect
+         * @description The banks are in the alphabetical sequence of their brand names. The member must have given the member details.
+         */
+        get: operations["listBanks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        BankList: {
+            banks: components["schemas"]["Bank"][];
+        };
+        Bank: {
+            /** @description The dataHolderBrandId of the bank on the Register. */
+            bankBrandId: string;
+            /** @description The brandName of the bank on the Register. */
+            brandName: string;
+            /** @description The path of the copy of the logo on the origin of the web app. With no logoPath, the web app shows the initial of the brand name. */
+            logoPath?: string;
+        };
         Brand: {
             /** @description The brandName of the brand on the Register. */
             brandName: string;
@@ -528,6 +559,36 @@ export interface operations {
             400: components["responses"]["RefusedValues"];
             403: components["responses"]["NoSession"];
             413: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    listBanks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The banks. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankList"];
+                };
+            };
+            /** @description The request has no valid session, or the member has not given the member details. With a session cookie whose session ended, the problem is a SessionEndedProblem and the response expires the cookie. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] | components["schemas"]["SessionEndedProblem"];
+                };
+            };
             default: components["responses"]["Error"];
         };
     };
