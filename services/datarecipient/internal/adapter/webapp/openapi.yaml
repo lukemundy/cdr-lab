@@ -21,6 +21,61 @@ paths:
                 $ref: "#/components/schemas/Brand"
         default:
           $ref: "#/components/responses/Error"
+  /api/sign-ups:
+    post:
+      operationId: signUp
+      summary: Start a sign-up with an email address
+      description: >-
+        The response is the same for each email address that obeys the rules. The data recipient sends the
+        verification email, or the email for an address that has a member.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignUpRequest"
+      responses:
+        "202":
+          description: The data recipient sent an email to the address.
+        "400":
+          $ref: "#/components/responses/RefusedValues"
+        "413":
+          $ref: "#/components/responses/Error"
+        "503":
+          description: The data recipient could not send the email, and it kept nothing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/sign-ups/verification:
+    post:
+      operationId: verifySignUp
+      summary: Confirm the email address of a pending sign-up with the token of its link, and set the password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationRequest"
+      responses:
+        "204":
+          description: The data recipient made the member. It started no session.
+        "400":
+          $ref: "#/components/responses/RefusedValues"
+        "410":
+          description: >-
+            The link does not work: it is not valid, it has expired or it was used. The response is the same for each
+            of these cases.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "413":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
 components:
   responses:
     Error:
@@ -29,6 +84,16 @@ components:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/Problem"
+    RefusedValues:
+      description: >-
+        The request body is not valid, or the data recipient refuses a value. Each value that the data recipient
+        refuses has a field error with a text for the consumer.
+      content:
+        application/problem+json:
+          schema:
+            oneOf:
+              - $ref: "#/components/schemas/Problem"
+              - $ref: "#/components/schemas/FieldErrorsProblem"
   schemas:
     Brand:
       type: object
@@ -61,3 +126,54 @@ components:
           type: integer
         detail:
           type: string
+    FieldErrorsProblem:
+      type: object
+      additionalProperties: false
+      description: RFC 9457 problem details for values that the data recipient refuses.
+      required: [type, title, status, detail, errors]
+      properties:
+        type:
+          type: string
+          enum: ["https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0002"]
+        title:
+          type: string
+          enum: [Values in the request are not valid]
+        status:
+          type: integer
+        detail:
+          type: string
+        errors:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/FieldError"
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [pointer, detail]
+      properties:
+        pointer:
+          type: string
+          description: The JSON Pointer of the value in the request body, as a URI fragment, for example "#/email".
+        detail:
+          type: string
+          description: A text in plain language for the consumer, which says why the data recipient refuses the value.
+    SignUpRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email:
+          type: string
+          description: The email address of the consumer.
+    VerificationRequest:
+      type: object
+      additionalProperties: false
+      required: [token, password]
+      properties:
+        token:
+          type: string
+          description: The token of the fragment of the verification link.
+        password:
+          type: string
+          description: The new password of the member.

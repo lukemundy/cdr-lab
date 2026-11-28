@@ -55,6 +55,9 @@ func serveSettings(t *testing.T) map[string]string {
 		"WEB_APP_ALLOWED_HOSTS":    webAppHost,
 		"WEB_APP_TLS_CERT_FILE":    certFile,
 		"WEB_APP_TLS_KEY_FILE":     keyFile,
+		"WEB_APP_BASE_URI":         "https://" + webAppHost,
+		"SMTP_ADDRESS":             "mail.example:25",
+		"MAIL_FROM":                "no-reply@fernleaf.test",
 	}
 }
 
@@ -79,9 +82,12 @@ func TestTheConfigurationLoadsWhenEachSettingIsPresent(t *testing.T) {
 	assert.Equal(t, []string{webAppHost}, cfg.webAppHosts)
 	assert.NotEmpty(t, cfg.webAppCert.cert)
 	assert.NotEmpty(t, cfg.webAppCert.key)
+	assert.Equal(t, "https://localhost:8585", cfg.webAppBaseURI)
+	assert.Equal(t, "mail.example:25", cfg.mail.SMTPAddress)
+	assert.Equal(t, "no-reply@fernleaf.test", cfg.mail.From)
 }
 
-// Verifies: DR-0011, DR-0206
+// Verifies: DR-0011, DR-0206, DR-0207, DR-0500
 func TestServeDoesNotStartWithoutASettingAndTheErrorNamesIt(t *testing.T) {
 	// The error of a missing brand names the two brand settings.
 	tests := map[string]string{
@@ -89,6 +95,9 @@ func TestServeDoesNotStartWithoutASettingAndTheErrorNamesIt(t *testing.T) {
 		"WEB_APP_ALLOWED_HOSTS":    "WEB_APP_ALLOWED_HOSTS",
 		"WEB_APP_TLS_CERT_FILE":    "WEB_APP_TLS_CERT_FILE",
 		"WEB_APP_TLS_KEY_FILE":     "WEB_APP_TLS_KEY_FILE",
+		"WEB_APP_BASE_URI":         "WEB_APP_BASE_URI",
+		"SMTP_ADDRESS":             "SMTP_ADDRESS",
+		"MAIL_FROM":                "MAIL_FROM",
 	}
 	for name, want := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -147,4 +156,48 @@ func TestABrandDirectoryThatIsNotValidStopsTheStartAndTheErrorNamesTheFile(t *te
 
 	require.ErrorContains(t, err, "DATA_RECIPIENT_BRAND_DIR")
 	assert.ErrorContains(t, err, "mark.svg")
+}
+
+// Verifies: DR-0207
+func TestTheBaseURIOfTheWebAppIsAnAbsoluteURIWithNoPath(t *testing.T) {
+	for value, want := range map[string]string{
+		"https://localhost:8585":   "https://localhost:8585",
+		"https://localhost:8585/":  "https://localhost:8585",
+		"https://sorrel.lab.test":  "https://sorrel.lab.test",
+		"http://sorrel.cluster:80": "http://sorrel.cluster:80",
+	} {
+		t.Run(value, func(t *testing.T) {
+			setServe(t)
+			t.Setenv("WEB_APP_BASE_URI", value)
+
+			cfg, err := loadConfig()
+
+			require.NoError(t, err)
+			assert.Equal(t, want, cfg.webAppBaseURI)
+		})
+	}
+
+	for _, value := range []string{
+		"localhost:8585", "ftp://localhost", "https://", "https://localhost/app", "https://localhost?a=1",
+		"https://localhost#x", "https://user@localhost",
+	} {
+		t.Run(value, func(t *testing.T) {
+			setServe(t)
+			t.Setenv("WEB_APP_BASE_URI", value)
+
+			_, err := loadConfig()
+
+			require.ErrorContains(t, err, "WEB_APP_BASE_URI")
+		})
+	}
+}
+
+// Verifies: MAIL-0003
+func TestTheSenderAddressOfTheDataRecipientIsAnAddressOnly(t *testing.T) {
+	setServe(t)
+	t.Setenv("MAIL_FROM", "Sorrel <no-reply@sorrel.test>")
+
+	_, err := loadConfig()
+
+	require.ErrorContains(t, err, "MAIL_FROM: give only the sender address, with no display name")
 }

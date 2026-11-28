@@ -39,6 +39,8 @@ type Ports struct {
 	BrandFiles  func(*httproute.Routes)
 	BrandName   string
 	BrandPhotos []string
+	// SignUps is the sign-up and the verification of the email address; a test can leave it nil.
+	SignUps SignUps
 }
 
 // Register returns an error when ui has no build of the UI or allowedHosts is empty.
@@ -49,6 +51,11 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 		}
 
 		routes.Handle("GET /api/brand", brand(ports))
+
+		if ports.SignUps != nil {
+			routes.Handle("POST /api/sign-ups", signUp(ports.SignUps))
+			routes.Handle("POST /api/sign-ups/verification", verify(ports.SignUps))
+		}
 	})
 }
 

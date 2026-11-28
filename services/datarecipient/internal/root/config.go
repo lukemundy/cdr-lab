@@ -5,22 +5,27 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"strings"
 
 	"github.com/lukemundy/cdr-lab/pkg/cds"
+	"github.com/lukemundy/cdr-lab/pkg/platform/email"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/brands"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/branddir"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/webapp"
 )
 
 // config has only the settings that serve uses. Compose and the charts also give settings that only a later function
-// uses, for example SMTP_ADDRESS.
+// uses, for example REGISTER_CACHE_INTERVAL.
 type config struct {
 	brand branddir.Brand
 	// webAppHosts are the Host header values of the web app, in lower case.
 	webAppHosts []string
 	webAppCert  certificatePaths
+	// webAppBaseURI is the base URI of the links in the emails, with no trailing slash.
+	webAppBaseURI string
+	mail          email.Settings
 }
 
 // The listener, not the configuration, reads the files, because the reload lasts as long as the process.
@@ -52,7 +57,28 @@ func loadConfig() (config, error) {
 		)
 	}
 
+	if cfg.webAppBaseURI, err = loadBaseURI(os.Getenv("WEB_APP_BASE_URI")); err != nil {
+		return config{}, err
+	}
+
+	if cfg.mail, err = email.LoadSettings("members", "no-reply@sorrel.test"); err != nil {
+		return config{}, err
+	}
+
 	return cfg, nil
+}
+
+// loadBaseURI refuses a URI that is not an absolute HTTP or HTTPS URI with no path, no query and no fragment.
+func loadBaseURI(value string) (string, error) {
+	uri, err := url.Parse(value)
+	if err != nil || (uri.Scheme != "https" && uri.Scheme != "http") || uri.Host == "" || uri.User != nil ||
+		strings.Trim(uri.Path, "/") != "" || uri.RawQuery != "" || uri.Fragment != "" || strings.Contains(value, "#") {
+		return "", errors.New(
+			"set WEB_APP_BASE_URI to the base URI that browsers use for the web app, for example https://localhost:8585",
+		)
+	}
+
+	return strings.TrimSuffix(value, "/"), nil
 }
 
 // loadBrand reads the brand from a preset of the data recipient or from a brand directory, and validates it.

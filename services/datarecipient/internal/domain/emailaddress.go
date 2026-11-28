@@ -32,5 +32,9 @@ func ParseEmailAddress(address string) (EmailAddress, error) {
 
 // LocalPart is the part of the key before the last @.
 func (a EmailAddress) LocalPart() string {
-	return a.Key[:strings.LastIndex(a.Key, "@")]
+	if at := strings.LastIndex(a.Key, "@"); at >= 0 {
+		return a.Key[:at]
+	}
+
+	return a.Key
 }
