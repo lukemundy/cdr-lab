@@ -40,7 +40,7 @@
         }
       }
     },
-    "dataRecipients": {
+    "recipientBrands": {
       "type": "object",
       "additionalProperties": {
         "type": ["object", "null"],

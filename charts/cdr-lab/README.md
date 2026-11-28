@@ -48,7 +48,7 @@ brands:
   kestrel-bank:
     database: {name: kestrel_bank, ownerSecret: kestrel-bank-owner, serviceSecret: kestrel-bank-service}
     mail: {smtpAddress: "mail:1025", from: no-reply@kestrelbank.test}
-dataRecipients:
+recipientBrands:
   sorrel:
     database: {name: sorrel, ownerSecret: sorrel-owner, serviceSecret: sorrel-service}
     mail: {smtpAddress: "mail:1025", from: no-reply@sorrel.test}
@@ -288,7 +288,7 @@ brands:
   wattle-bank:
     public: {host: wattle.lab.example}
     secure: {host: mtls.wattle.lab.example}
-dataRecipients:
+recipientBrands:
   sorrel:
     webApp: {host: sorrel.lab.example}
 ```

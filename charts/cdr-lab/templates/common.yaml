@@ -104,12 +104,12 @@
 {{- /* The preset brands of services/datarecipient/brands. The chart gives them no Register record. */ -}}
 {{- $recipientPresets := list "sorrel" -}}
 {{- $recipients := dict -}}
-{{- range $name := keys ($v.dataRecipients | default dict) | sortAlpha -}}
+{{- range $name := keys ($v.recipientBrands | default dict) | sortAlpha -}}
   {{- if not (has $name $recipientPresets) -}}
-    {{- fail (printf "dataRecipients.%s: the key of a data recipient must be the name of a preset brand: %s" $name ($recipientPresets | join ", ")) -}}
+    {{- fail (printf "recipientBrands.%s: the key of a data recipient must be the name of a preset brand: %s" $name ($recipientPresets | join ", ")) -}}
   {{- end -}}
-  {{- $r := get $v.dataRecipients $name | default dict -}}
-  {{- $webApp := include "cdrlab.listener" (list $name 8085 $r.webApp (printf "dataRecipients.%s.webApp" $name)) | fromYaml -}}
+  {{- $r := get $v.recipientBrands $name | default dict -}}
+  {{- $webApp := include "cdrlab.listener" (list $name 8085 $r.webApp (printf "recipientBrands.%s.webApp" $name)) | fromYaml -}}
   {{- $tlsListeners = append $tlsListeners $webApp -}}
   {{- $db := $r.database | default dict -}}
   {{- $mail := $r.mail | default dict -}}
@@ -117,11 +117,11 @@
     "webApp" $webApp
     "webAppHosts" (list $webApp.hostHeader (printf "%s:8085" $name) | uniq)
     "webAppNames" (list $webApp.host $name | uniq)
-    "dbName" (include "cdrlab.required" (list (printf "dataRecipients.%s.database.name" $name) $db.name "the database of the brand"))
-    "dbOwner" (include "cdrlab.required" (list (printf "dataRecipients.%s.database.ownerSecret" $name) $db.ownerSecret "the Secret of the owner user"))
-    "dbService" (include "cdrlab.required" (list (printf "dataRecipients.%s.database.serviceSecret" $name) $db.serviceSecret "the Secret of the service user"))
-    "smtpAddress" (include "cdrlab.required" (list (printf "dataRecipients.%s.mail.smtpAddress" $name) $mail.smtpAddress "the host:port of the SMTP server"))
-    "mailFrom" (include "cdrlab.required" (list (printf "dataRecipients.%s.mail.from" $name) $mail.from "the sender address of the email"))
+    "dbName" (include "cdrlab.required" (list (printf "recipientBrands.%s.database.name" $name) $db.name "the database of the brand"))
+    "dbOwner" (include "cdrlab.required" (list (printf "recipientBrands.%s.database.ownerSecret" $name) $db.ownerSecret "the Secret of the owner user"))
+    "dbService" (include "cdrlab.required" (list (printf "recipientBrands.%s.database.serviceSecret" $name) $db.serviceSecret "the Secret of the service user"))
+    "smtpAddress" (include "cdrlab.required" (list (printf "recipientBrands.%s.mail.smtpAddress" $name) $mail.smtpAddress "the host:port of the SMTP server"))
+    "mailFrom" (include "cdrlab.required" (list (printf "recipientBrands.%s.mail.from" $name) $mail.from "the sender address of the email"))
   ) -}}
 {{- end -}}
 

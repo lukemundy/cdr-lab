@@ -92,7 +92,7 @@ brands:
     mail:
       smtpAddress: mail.test:25
       from: no-reply@kestrelbank.test
-dataRecipients:
+recipientBrands:
   sorrel:
     webApp:
       host: sorrel.lab.test

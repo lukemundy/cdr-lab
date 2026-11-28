@@ -28,7 +28,7 @@ brands:
     mail:
       smtpAddress: mail.test:25
       from: no-reply@wattlebank.test
-dataRecipients:
+recipientBrands:
   sorrel:
     database:
       name: sorrel

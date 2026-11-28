@@ -90,9 +90,9 @@ func TestEachRequiredValueFailsTheRenderWithItsName(t *testing.T) {
 		"brands.wattle-bank.database.name", "brands.wattle-bank.database.ownerSecret",
 		"brands.wattle-bank.database.serviceSecret", "brands.wattle-bank.mail.smtpAddress",
 		"brands.wattle-bank.mail.from", "images.datarecipient.tag",
-		"dataRecipients.sorrel.database.name", "dataRecipients.sorrel.database.ownerSecret",
-		"dataRecipients.sorrel.database.serviceSecret", "dataRecipients.sorrel.mail.smtpAddress",
-		"dataRecipients.sorrel.mail.from",
+		"recipientBrands.sorrel.database.name", "recipientBrands.sorrel.database.ownerSecret",
+		"recipientBrands.sorrel.database.serviceSecret", "recipientBrands.sorrel.mail.smtpAddress",
+		"recipientBrands.sorrel.mail.from",
 	} {
 		err := renderErr(t, set(value+"=")...)
 
@@ -485,7 +485,7 @@ func TestTheRoutesCoverEachTLSListenerAndTheCRLPath(t *testing.T) {
 func TestWithRoutesEachTLSListenerNeedsAHost(t *testing.T) {
 	for _, listener := range []string{
 		"register.public", "register.secure", "brands.wattle-bank.public", "brands.wattle-bank.secure",
-		"brands.wattle-bank.bankSite", "brands.kestrel-bank.secure", "dataRecipients.sorrel.webApp",
+		"brands.wattle-bank.bankSite", "brands.kestrel-bank.secure", "recipientBrands.sorrel.webApp",
 	} {
 		err := renderErr(t, append(slices.Clone(lintArgs), set(listener+".host=")...)...)
 

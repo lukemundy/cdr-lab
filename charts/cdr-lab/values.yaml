@@ -111,13 +111,14 @@ dataHolders:
 #             - {type: PAYMENT, status: POSTED, description: Coffee, amount: "-4.50", age: P1D}
 brands: {}
 
-# The data recipient brands of the release. Each key is the name of a preset brand of the data recipient: sorrel. A
-# data recipient brand has no Register record yet. Each brand has these values:
+# The data recipient brands of the release, which are not the data recipients of the Register seed (participants). Each
+# key is the name of a preset brand of the data recipient: sorrel. The chart gives no Register record for them. Each
+# brand has these values:
 #
 #   webApp: {host: "", port: null}   # the web app listener; its base URI is also the base URI of the links in emails
 #   database: {name: "", ownerSecret: "", serviceSecret: ""}   # required
 #   mail: {smtpAddress: "", from: ""}   # required
-dataRecipients: {}
+recipientBrands: {}
 
 # More participant records for the Register seed, in the format of the load file of the Register, for example the
 # data recipients of the conformance suite. A record must not have an identifier of a preset brand. After each install

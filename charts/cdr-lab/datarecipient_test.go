@@ -14,9 +14,9 @@ func recipientMain(t *testing.T, objects []object, brand string) map[string]stri
 
 // Verifies: LAB-0139, LAB-0140
 func TestADataRecipientKeyMustBeAPresetName(t *testing.T) {
-	err := renderErr(t, set("dataRecipients.fernleaf.database.name=x")...)
+	err := renderErr(t, set("recipientBrands.fernleaf.database.name=x")...)
 
-	assert.Contains(t, err.Error(), "dataRecipients.fernleaf")
+	assert.Contains(t, err.Error(), "recipientBrands.fernleaf")
 	assert.Contains(t, err.Error(), "sorrel")
 }
 
@@ -36,7 +36,7 @@ func TestTheWebAppBaseURIComesFromItsHostOrTheServiceName(t *testing.T) {
 	assert.Equal(t, "https://sorrel:8085", recipientMain(t, render(t), "sorrel")["WEB_APP_BASE_URI"])
 	assert.Equal(t, "https://sorrel.lab.test", recipientMain(t, renderLint(t), "sorrel")["WEB_APP_BASE_URI"])
 
-	objects := renderLint(t, set("dataRecipients.sorrel.webApp.port=8585")...)
+	objects := renderLint(t, set("recipientBrands.sorrel.webApp.port=8585")...)
 	assert.Equal(t, "https://sorrel.lab.test:8585", recipientMain(t, objects, "sorrel")["WEB_APP_BASE_URI"])
 }
 
@@ -65,7 +65,7 @@ func TestOneDataRecipientPodRunsAtATime(t *testing.T) {
 }
 
 func TestAReleaseCanHaveNoDataRecipient(t *testing.T) {
-	objects := render(t, set("dataRecipients=null")...)
+	objects := render(t, set("recipientBrands=null")...)
 
 	for _, d := range ofKind(objects, "Deployment") {
 		assert.NotEqual(t, "test-cdr-lab-sorrel", str(d, "metadata", "name"))
