@@ -61,6 +61,39 @@ function labColor(id: string) {
   return toColor(token.$value);
 }
 
+// A brand is a dark brand when the OKLCH lightness of its page background is less than 0.5 (UI-0037).
+const darkLightness = 0.5;
+const lightness = (tokens: unknown, id: string) => colorOf(tokens, id).oklch.l ?? 0;
+const isDark = (tokens: unknown) => lightness(tokens, "color.page") < darkLightness;
+const statusRoles = ["success", "warning", "danger", "info"];
+
+// Verifies: DR-0129
+test("the data recipient preset basalt is a dark brand", () => {
+  const basalt = presets.find(
+    ({ service, name }) => service === "datarecipient" && name === "basalt",
+  );
+  expect(basalt).toBeDefined();
+  expect(isDark(basalt?.tokens)).toBe(true);
+});
+
+describe.each(presets.filter(({ tokens }) => isDark(tokens)))(
+  "dark $service preset $name",
+  ({ tokens }) => {
+    // Verifies: UI-0051
+    test("the surface is not darker than the page, and the raised surface is 0.05 or more lighter", () => {
+      const page = lightness(tokens, "color.page");
+      expect(lightness(tokens, "color.surface")).toBeGreaterThanOrEqual(page);
+      expect(lightness(tokens, "color.raised")).toBeGreaterThanOrEqual(page + 0.05);
+    });
+
+    // Verifies: UI-0053
+    test.each(statusRoles)("the %s status has a dark background and a light text", (status) => {
+      expect(lightness(tokens, `color.${status}-bg`)).toBeLessThan(darkLightness);
+      expect(lightness(tokens, `color.${status}-fg`)).toBeGreaterThanOrEqual(darkLightness);
+    });
+  },
+);
+
 describe.each(presets)("$service preset $name", ({ tokens, hasConsole }) => {
   test.each(contrastPairs)("$fg on $bg has a contrast of $min:1 or more", ({ fg, bg, min }) => {
     expect(colorOf(tokens, fg).contrast(colorOf(tokens, bg), "WCAG21")).toBeGreaterThanOrEqual(min);

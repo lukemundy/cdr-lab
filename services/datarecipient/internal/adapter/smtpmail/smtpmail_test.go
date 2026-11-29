@@ -1,7 +1,6 @@
 package smtpmail_test
 
 import (
-	"encoding/json"
 	"flag"
 	"io/fs"
 	"os"
@@ -13,7 +12,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/lukemundy/cdr-lab/pkg/platform/branddir"
 	"github.com/lukemundy/cdr-lab/pkg/platform/email"
 	"github.com/lukemundy/cdr-lab/pkg/platform/email/emailtest"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/brands"
@@ -85,8 +83,8 @@ func TestTheHeaderHasTheLogoOnTheHeaderColourAndTheBodyHasTheLabColours(t *testi
 
 	assert.Contains(t, e.HTML, "background-color:#2d4a3e;color:#ffffff")
 	assert.Contains(t, e.HTML, `<img src="cid:logo@sorrel.test" alt="Sorrel" width="240" height="48"`)
-	assert.Contains(t, e.HTML, "background-color:"+smtpmail.Lab.Surface)
-	assert.Contains(t, e.HTML, "background-color:"+smtpmail.Lab.Page)
+	assert.Contains(t, e.HTML, "background-color:"+email.Lab.Surface)
+	assert.Contains(t, e.HTML, "background-color:"+email.Lab.Page)
 }
 
 // Verifies: DR-0517
@@ -111,64 +109,6 @@ func TestTheBrandNameAndTheContentAreEscapedInTheHTMLPart(t *testing.T) {
 	assert.Contains(t, html, `alt="Sorrel &lt;Test&gt; &amp; Co"`)
 	assert.Contains(t, html, "&lt;b&gt;bold&lt;/b&gt;")
 	assert.NotContains(t, html, "<b>")
-}
-
-// The constants are the colours of the lab brand, so that each pair of the body is a pair that the design system
-// checks.
-// Verifies: DR-0515, DR-0516
-func TestTheLabColoursAreTheColoursOfTheLabBrand(t *testing.T) {
-	roles := labRoles(t)
-
-	assert.Equal(t, smtpmail.LabColours{
-		Page: roles["page"], Surface: roles["surface"], Border: roles["border"], Text: roles["fg"],
-		Heading: roles["heading"], Muted: roles["fg-muted"], Link: roles["link"], Primary: roles["primary"],
-		OnPrimary: roles["fg-on-primary"],
-	}, smtpmail.Lab)
-}
-
-// labRoles resolves the references of the lab brand to the primitive tokens, and gives the hex colour of each role.
-func labRoles(t *testing.T) map[string]string {
-	t.Helper()
-
-	tokens := readJSON(t, "../../../../../web/packages/tokens/tokens/brand/lab.json")
-	primitives := readJSON(t, "../../../../../web/packages/tokens/tokens/primitive.json")
-
-	colours, ok := tokens["color"].(map[string]any)
-	require.True(t, ok)
-
-	for name, member := range colours {
-		value, isToken := member.(map[string]any)
-		if !isToken {
-			continue
-		}
-
-		if reference, isReference := value["$value"].(string); isReference {
-			var target any = primitives
-			for part := range strings.SplitSeq(strings.Trim(reference, "{}"), ".") {
-				target = target.(map[string]any)[part]
-			}
-
-			value["$value"] = target.(map[string]any)["$value"]
-			colours[name] = value
-		}
-	}
-
-	data, err := json.Marshal(map[string]any{"color": colours})
-	require.NoError(t, err)
-
-	return branddir.HexColours(data)
-}
-
-func readJSON(t *testing.T, path string) map[string]any {
-	t.Helper()
-
-	data, err := os.ReadFile(path) //nolint:gosec // G304: the path is a constant of the test
-	require.NoError(t, err)
-
-	var v map[string]any
-	require.NoError(t, json.Unmarshal(data, &v))
-
-	return v
 }
 
 func TestEachEmailOfEachPresetBrandIsTheGoldenFile(t *testing.T) {

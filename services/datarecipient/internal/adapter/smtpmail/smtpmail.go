@@ -36,18 +36,6 @@ func HeaderColours(roles map[string]string) (header, text string) {
 	return roles["brand"], roles["fg-on-brand"]
 }
 
-// LabColours are the hex colours of the lab brand (web/packages/tokens/tokens/brand/lab.json) for the body. A test
-// fails when they are different from the tokens. Each pair is a pair of text and background roles that the contrast
-// test of the design system checks.
-type LabColours struct {
-	Page, Surface, Border, Text, Heading, Muted, Link, Primary, OnPrimary string
-}
-
-var Lab = LabColours{
-	Page: "#f9fafb", Surface: "#ffffff", Border: "#e2e5e9", Text: "#15181e", Heading: "#15181e", Muted: "#535862",
-	Link: "#2a5fb7", Primary: "#2a5fb7", OnPrimary: "#ffffff",
-}
-
 type Mailer struct {
 	sender email.Sender
 	brand  Brand
@@ -93,7 +81,7 @@ type view struct {
 
 	Brand              string
 	Header, HeaderText string
-	Lab                LabColours
+	Lab                email.LabColours
 	Footer             []string
 	LogoID             string
 	LogoWidth          int
@@ -106,7 +94,7 @@ func (m Mailer) view(message domain.Email) view {
 		Email:  message,
 		Brand:  m.brand.Name,
 		Header: m.brand.Header, HeaderText: m.brand.HeaderText,
-		Lab:       Lab,
+		Lab:       email.Lab,
 		Footer:    m.footer(),
 		LogoID:    logo.ID,
 		LogoWidth: logo.Width,

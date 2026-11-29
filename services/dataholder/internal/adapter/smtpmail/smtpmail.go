@@ -27,15 +27,22 @@ type Brand struct {
 	Colours Colours
 }
 
-// Colours are hex colours of the brand. Each text colour is legible on its background: Text and Heading on Surface,
+// Colours are the hex colours of the email. Each text colour is legible on its background: Text and Heading on Surface,
 // and Muted on Page. The logo is legible on Brand.
 type Colours struct {
 	Brand, Page, Surface, Border, Text, Heading, Muted string
 }
 
-// RoleColours gives the colours from the hex colours of the design system roles. Each pair of the email is a pair that
-// the contrast test of the design system checks.
-func RoleColours(roles map[string]string) Colours {
+// RoleColours gives the colours from the hex colours of the design system roles, with the lab colours in the body of a
+// dark brand. Each pair of the email is a pair that the contrast test of the design system checks.
+func RoleColours(roles map[string]string, dark bool) Colours {
+	if dark {
+		return Colours{
+			Brand: roles["brand"], Page: email.Lab.Page, Surface: email.Lab.Surface, Border: email.Lab.Border,
+			Text: email.Lab.Text, Heading: email.Lab.Heading, Muted: email.Lab.Muted,
+		}
+	}
+
 	return Colours{
 		Brand: roles["brand"], Page: roles["page"], Surface: roles["surface"], Border: roles["border"],
 		Text: roles["fg"], Heading: roles["heading"], Muted: roles["fg-muted"],

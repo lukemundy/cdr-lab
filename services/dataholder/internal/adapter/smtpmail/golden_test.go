@@ -36,7 +36,7 @@ func TestTheOTPEmailOfEachPresetBrandIsTheGoldenFile(t *testing.T) {
 			preset, err := branddir.Load(dir, func([][]byte) error { return nil })
 			require.NoError(t, err)
 
-			colours := smtpmail.RoleColours(preset.Colours)
+			colours := smtpmail.RoleColours(preset.Colours, preset.Dark)
 			for _, colour := range []string{
 				colours.Brand, colours.Page, colours.Surface, colours.Border,
 				colours.Text, colours.Heading, colours.Muted,
