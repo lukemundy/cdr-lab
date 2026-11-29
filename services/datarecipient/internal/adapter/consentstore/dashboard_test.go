@@ -106,22 +106,28 @@ func TestTheConsentRecordOfAnExpiredFlowHasTheEndOfTheFlow(t *testing.T) {
 
 // Verifies: DR-1166
 func TestTheConsentRecordOfAWithdrawnConsentHasTheTimeOfTheWithdrawal(t *testing.T) {
-	_, events, store := newStores(t)
+	for _, withdrawal := range []domain.WithdrawConsent{
+		{Method: domain.WithdrawnOnDashboard},
+		{Method: domain.WithdrawnByReplacement, ReplacedBy: "consent-new"},
+	} {
+		t.Run(string(withdrawal.Method), func(t *testing.T) {
+			_, events, store := newStores(t)
 
-	give(t, events, first)
-	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.GrantAuthorisation{
-		CDRArrangementID: "arr-first", ExpiresAt: startedAt.Add(90 * 24 * time.Hour),
-	}))
+			give(t, events, first)
+			require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.GrantAuthorisation{
+				CDRArrangementID: "arr-first", ExpiresAt: startedAt.Add(90 * 24 * time.Hour),
+			}))
 
-	withdrawnAt := startedAt.Add(time.Hour)
-	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.WithdrawConsent{
-		Method: domain.WithdrawnOnDashboard, At: withdrawnAt,
-	}))
+			withdrawnAt := startedAt.Add(time.Hour)
+			withdrawal.At = withdrawnAt
+			require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, withdrawal))
 
-	records, err := store.ConsentRecords(t.Context(), 42)
+			records, err := store.ConsentRecords(t.Context(), 42)
 
-	require.NoError(t, err)
-	require.Len(t, records, 1)
-	require.NotNil(t, records[0].WithdrawnAt)
-	assert.True(t, withdrawnAt.Equal(*records[0].WithdrawnAt))
+			require.NoError(t, err)
+			require.Len(t, records, 1)
+			require.NotNil(t, records[0].WithdrawnAt)
+			assert.True(t, withdrawnAt.Equal(*records[0].WithdrawnAt))
+		})
+	}
 }

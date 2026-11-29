@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import type { Bank, ConsentRequest, Connection } from "./api/client";
+import { replacementConsequences } from "./consent/v3";
 import { browser } from "./navigation";
 import {
   http,
@@ -13,6 +14,7 @@ import {
   showPreset,
   worker,
 } from "./test/app";
+import { withdrawalConsequences } from "./withdrawal";
 
 const logoPath =
   "data:image/svg+xml," +
@@ -168,7 +170,7 @@ test("I agree records the consent with the choices of the member and shows the r
     .element(page.getByRole("heading", { level: 1, name: "We are sending you to Wattle Bank" }))
     .toBeVisible();
   expect(sent).toEqual([
-    { bankBrandId: "wattle", transactions: true, sharingPeriodDays: 90, consentVersion: 2 },
+    { bankBrandId: "wattle", transactions: true, sharingPeriodDays: 90, consentVersion: 3 },
   ]);
 });
 
@@ -190,10 +192,50 @@ test("the consent from the offer to connect again has the consent that it replac
       bankBrandId: "wattle",
       transactions: false,
       sharingPeriodDays: 30,
-      consentVersion: 2,
+      consentVersion: 3,
       replacesConsentId: "consent-0",
     },
   ]);
+});
+
+// Verifies: DR-1204
+test("the consent page from the offer to connect again says that it withdraws the consent that needs attention", async () => {
+  serveSession();
+  serveBanks();
+
+  renderApp("/connect/wattle?replaces=consent-0");
+
+  const replacement = main().getByRole("region", { name: "Your connection that needs attention" });
+  await expect.element(replacement).toBeVisible();
+  const text = replacement.element().textContent ?? "";
+  for (const required of [
+    "When the new connection to Wattle Bank completes, Fernleaf withdraws your consent of the connection to Wattle Bank that needs attention. You cannot reverse this.",
+    "We delete the accounts, the balances and the transactions that we collected from the bank, within 1 hour.",
+    "We tell the bank to stop the sharing.",
+  ]) {
+    expect(text).toContain(required);
+  }
+  expect(replacement.getByRole("listitem").elements()).toHaveLength(2);
+  expect(withdrawalConsequences).toEqual(expect.arrayContaining(replacementConsequences));
+  const agree = main().getByRole("button", { name: "I agree" }).element();
+  expect(
+    replacement.element().compareDocumentPosition(agree) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
+
+// Verifies: DR-1204
+test("the consent page of a first connection does not say that it withdraws a consent", async () => {
+  serveSession();
+  serveBanks();
+
+  renderApp("/connect/wattle");
+
+  await expect
+    .element(page.getByRole("heading", { level: 1, name: "Connect Wattle Bank" }))
+    .toBeVisible();
+  expect(
+    main().getByRole("region", { name: "Your connection that needs attention" }).elements(),
+  ).toEqual([]);
 });
 
 // Verifies: DR-0822
@@ -209,7 +251,7 @@ test("I agree with no sharing period shows the field error at the sharing period
     .element(page.getByRole("group", { name: "Sharing period" }))
     .toHaveAccessibleDescription("Select how long you want to share your data");
   expect(sent).toEqual([
-    { bankBrandId: "wattle", transactions: false, sharingPeriodDays: 0, consentVersion: 2 },
+    { bankBrandId: "wattle", transactions: false, sharingPeriodDays: 0, consentVersion: 3 },
   ]);
 });
 
