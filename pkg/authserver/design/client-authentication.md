@@ -26,6 +26,13 @@ This area gives the client authentication of each endpoint that authenticates a 
 
 - <a id="auth-0251"></a>**AUTH-0251** The authorisation server accepts a clock difference of 30 seconds or less in the time claims of a client assertion and of a request object. It accepts an `iat` or an `nbf` that is 30 seconds or less after the time of the request, and an `exp` that is 30 seconds or less before it. For example, it accepts an assertion with an `iat` 20 seconds in the future, and it refuses one with an `iat` 60 seconds in the future. ([RFC 7519, section 4.1.4][rfc7519-exp]; [Judgement: a clock leeway of 30 seconds](#auth-0252))
 
+## Store of the JWT IDs
+
+The library gives a store of the JWT IDs in a PostgreSQL table of the service. A service that is not an authorisation server can also use it, for example [the data recipient](../../../services/datarecipient/design/arrangement-revocation.md#dr-1224).
+
+- <a id="auth-0255"></a>**AUTH-0255** The store accepts each JWT ID one time. It refuses a JWT ID that it keeps, also after a restart of the service. ([CDS: Private Key JWT Client Authentication][cds-private-key-jwt]; [Judgement: one store of the JWT IDs for each service](#auth-0257))
+- <a id="auth-0256"></a>**AUTH-0256** The store keeps each JWT ID for a retention that the service gives, or until a time that the service gives for each JWT ID. After that time, it accepts the JWT ID again. ([the retention of a JWT ID](#auth-0250); [Judgement: one store of the JWT IDs for each service](#auth-0257))
+
 ## JWKS of a client
 
 - <a id="auth-0242"></a>**AUTH-0242** When the authorisation server gets the JWKS of a client, it does not follow a redirect. For example, a JWKS URI that responds with 302 gives no keys. ([Judgement: limits on the request for the JWKS of a client](#auth-0244))
@@ -56,6 +63,12 @@ This area gives the client authentication of each endpoint that authenticates a 
 - Basis: Step 2. ACCC guidance says: "When client authentication occurs against the token endpoint and the sub claim on the client assertion is missing or does not match the client, then the most appropriate response is to return 400: invalid_client in the body." ([CDR Support: Error scenarios and responses][support-error-scenarios]). RFC 6749 permits 401: "The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported" ([RFC 6749, section 5.2][rfc6749-errors]).
 - Reason: The ACCC text says "most appropriate", so it is not a requirement. The authorisation server library gives 401 for each `invalid_client`, and one status code for each failure of the client authentication is the least complex. A client that follows RFC 6749 accepts the two status codes.
 
+### <a id="auth-0257"></a>AUTH-0257 One store of the JWT IDs for each service
+
+- Kind: choice
+- Basis: Step 3.3. The Register, the data holder and the data recipient each refuse a JWT ID that they accepted before ([CDS: Private Key JWT Client Authentication][cds-private-key-jwt]; [CDS: Self-signed JWT Client Authentication][cds-self-signed-jwt]). Each service has its own database ([ADR 0002][adr-0002]).
+- Reason: One implementation of the rule replaces a copy in each service. The service gives the table, so that the store is in the database of the service. A time for each JWT ID lets a service keep a JWT ID until its JWT expires, with no fixed retention.
+
 ### <a id="auth-0244"></a>AUTH-0244 Limits on the request for the JWKS of a client
 
 - Kind: choice
@@ -65,6 +78,8 @@ This area gives the client authentication of each endpoint that authenticates a 
 [cds-private-key-jwt]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#private-key-jwt-client-authentication
 [cds-dr-calling-register]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#data-recipients-calling-the-cdr-register
 [cds-client-auth]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#client-authentication
+[cds-self-signed-jwt]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#self-signed-jwt-client-authentication
+[adr-0002]: ../../../docs/adr/0002-data-store.md
 [fapi-algorithms]: https://openid.net/specs/openid-financial-api-part-2-1_0.html#algorithm-considerations
 [rfc6749-errors]: https://www.rfc-editor.org/rfc/rfc6749#section-5.2
 [support-error-scenarios]: https://cdr-support.zendesk.com/hc/en-us/articles/5729181240591

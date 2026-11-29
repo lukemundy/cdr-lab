@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/lukemundy/cdr-lab/pkg/authserver"
+	"github.com/lukemundy/cdr-lab/pkg/authserver/jtistore"
 	"github.com/lukemundy/cdr-lab/services/register/internal/app"
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
@@ -43,33 +44,17 @@ func (c Clients) Client(ctx context.Context, id string) (authserver.Client, erro
 
 type Store struct {
 	pool *pgxpool.Pool
+	jtis *jtistore.Store
 }
 
 var _ authserver.JTIStore = (*Store)(nil)
 
 func NewStore(pool *pgxpool.Pool) *Store {
-	return &Store{pool: pool}
+	return &Store{pool: pool, jtis: jtistore.New(pool, "consumed_jtis", jtiRetention)}
 }
 
 func (s *Store) Consume(ctx context.Context, jti string) error {
-	if _, err := s.pool.Exec(
-		ctx,
-		"DELETE FROM consumed_jtis WHERE consumed_at < now() - $1::interval",
-		jtiRetention,
-	); err != nil {
-		return err
-	}
-
-	tag, err := s.pool.Exec(ctx, "INSERT INTO consumed_jtis (jti) VALUES ($1) ON CONFLICT DO NOTHING", jti)
-	if err != nil {
-		return err
-	}
-
-	if tag.RowsAffected() == 0 {
-		return authserver.ErrJTIUsed
-	}
-
-	return nil
+	return s.jtis.Consume(ctx, jti)
 }
 
 var (
