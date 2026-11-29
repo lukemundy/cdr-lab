@@ -111,7 +111,6 @@ A bank sends a notice to [the CDR Arrangement Revocation endpoint](arrangement-r
 - <a id="dr-1244"></a>**DR-1244** After a notice, the use consent stays current until the end of its sharing period or its withdrawal. The data recipient keeps the collected data, and the web app shows it. ([CDR Rules][cdr-rules], rule 4.14(3) and its note; [Judgement: the use consent stays current after a notice from the bank](#dr-1251))
 - <a id="dr-1245"></a>**DR-1245** After a notice, the data recipient does not call the CDR Arrangement Revocation endpoint of the bank for the consent. This includes a later withdrawal and the expiry of the use consent. ([CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation])
 - <a id="dr-1246"></a>**DR-1246** Within 1 hour after a notice, the data recipient deletes the tokens of the consent. It keeps the `cdr_arrangement_id` and the collected data. ([the bank revokes the tokens at the end](../../dataholder/design/end-of-an-arrangement.md#dh-0908); [CDR Rules][cdr-rules], rule 1.8; [the arrangement of a notice after the deletion of the tokens](arrangement-revocation.md#dr-1230))
-- <a id="dr-1248"></a>**DR-1248** After a notice, the data recipient sends the member no notice that the collection consent expired. ([CDR Rules][cdr-rules], rule 4.18A; [Judgement: no notice to the member after the end of the collection](#dr-1253))
 - <a id="dr-1259"></a>**DR-1259** A notice also applies to a connection that [needs attention](data-collection.md#dr-1020). The dashboard then shows [the state "Ended by the bank"](consumer-dashboard.md#dr-1254), not "Needs attention". ([CDR Rules][cdr-rules], rule 4.14(3); [Judgement: a connection that needs attention when the bank sends no notice](data-collection.md#dr-1053))
 
 ## Judgements
@@ -186,19 +185,13 @@ A bank sends a notice to [the CDR Arrangement Revocation endpoint](arrangement-r
 
 - Kind: choice
 - Basis: Step 1. When a data holder notifies the withdrawal of an authorisation, the collection consent expires. The note to the rule says that the use consent of the data that the accredited person already collected does not expire ([CDR Rules][cdr-rules], rule 4.14(3)). Data is redundant data only when the entity no longer needs it for a purpose that the rules permit ([Competition and Consumer Act 2010][cdr-act], section 56EO(2)).
-- Reason: The data then stays for the use that the member agreed to, and a lab user sees the effect of rule 4.14(3). A deletion at the notice leaves a current use consent with no data. The member can withdraw the use consent on the dashboard at any time.
+- Reason: The data then stays for the use that the member agreed to, and a lab user sees the effect of rule 4.14(3). A deletion at the notice leaves a current use consent with no data. The member can withdraw the use consent on the dashboard at any time, and milestone 3 of the project P-CDR-14 gives the notice of rule 4.18A.
 
 ### <a id="dr-1252"></a>DR-1252 The deletion follows the end of the use consent
 
 - Kind: choice
 - Basis: Step 1. The brand deletes redundant data, and it says so at the consent ([CDR Rules][cdr-rules], rule 4.17(1)(a)). Thus rule 7.12 does not apply, and rule 7.13 applies the CDR data deletion process to the redundant data ([CDR Rules][cdr-rules], rule 7.12, rule 7.13 and rule 1.18). The collected data has a use while the use consent is current ([Competition and Consumer Act 2010][cdr-act], section 56EO(2)).
 - Reason: The end of the collection consent alone does not make the data redundant. The end of the use consent does, because the brand has no other use for the data. The 1 hour is the time of the lab, because the Act and the Rules give no time limit.
-
-### <a id="dr-1253"></a>DR-1253 No notice to the member after the end of the collection
-
-- Kind: gap
-- Basis: Step 1. When the collection consent expires and the use consent is current, the accredited person tells the consumer that they can withdraw the use consent ([CDR Rules][cdr-rules], rule 4.18A). The notice is in writing, not only on the dashboard.
-- Reason: The notifications by email are a [non-goal of the data recipient](README.md#non-goals). The dashboard and the home page show the end of the collection, and the member can withdraw the use consent there.
 
 [adr-0003]: ../../../docs/adr/0003-event-sourcing.md
 [adr-0021]: ../../../docs/adr/0021-record-one-business-fact-in-each-event-type.md

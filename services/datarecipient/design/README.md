@@ -90,7 +90,7 @@ flowchart LR
 - The removal of a member.
 - An operator interface and an operator console. Engineers use the telemetry ([non-functional requirements](non-functional-requirements.md)).
 - A native mobile app.
-- The CDR receipts, the notice after the end of a collection consent, the notifications after 90 days and the download of a copy of the records ([no CDR receipt](consent.md#dr-0857), [no notice after the end of the collection](consent.md#dr-1248)).
+- The CDR receipts, the notice after the end of a collection consent, the notifications after 90 days and the download of a copy of the records ([no CDR receipt](consent.md#dr-0857)). Milestone 3 of the project P-CDR-14 gives the receipts and the notifications, also the notice of rule 4.18A after a notice from a bank.
 - The amendment of a consent. The data holder does not support the amendment of an authorisation ([data holder non-goals](../../dataholder/design/README.md#non-goals)).
 - An election to delete redundant data, and de-identification. Each brand deletes all redundant data ([no election to delete](consent.md#dr-0853)).
 - Direct marketing consents, de-identification consents and disclosure consents.
