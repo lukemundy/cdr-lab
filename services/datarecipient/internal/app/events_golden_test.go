@@ -52,6 +52,7 @@ func TestTheEncodedSampleOfEachEventTypeIsTheEventGoldenFile(t *testing.T) {
 			EndedAt:   time.Date(2026, 11, 30, 2, 17, 1, 0, time.UTC), Trigger: domain.TriggerScheduled,
 			Reason: domain.ArrangementEnded,
 		},
+		domain.NotificationSent{Kind: domain.ReceiptOfConsent, SentAt: time.Date(2026, 11, 29, 8, 0, 5, 0, time.UTC)},
 	}...)
 	golden.Check(t, *update)
 }

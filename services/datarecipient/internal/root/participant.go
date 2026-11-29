@@ -16,6 +16,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/authserver/jtistore"
 	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 	"github.com/lukemundy/cdr-lab/pkg/cds"
+	"github.com/lukemundy/cdr-lab/pkg/eventsourcing"
 	"github.com/lukemundy/cdr-lab/pkg/eventsourcing/eventstore"
 	"github.com/lukemundy/cdr-lab/pkg/platform/jobs"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/bankdata"
@@ -28,7 +29,9 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registerclient"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registrationstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/signingkeystore"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/smtpmail"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
 const (
@@ -46,12 +49,13 @@ type participant struct {
 	logos         *app.BankLogos
 	consents      app.Consents
 	consentEnds   app.ConsentEnds
+	notifications app.Notifications
 	collections   app.Collections
 	schedule      app.CollectionSchedule
 	noticeJWTs    *banknotice.Verifier
 }
 
-func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (participant, error) {
+func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer smtpmail.Mailer) (participant, error) {
 	keys := signingkeystore.New(pool)
 	if err := keys.EnsureSigningKey(ctx); err != nil {
 		return participant{}, fmt.Errorf("create the signing key: %w", err)
@@ -108,9 +112,10 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 	runs := collectionjobs.Inserter{Client: inserter}
 	consents := consentstore.New(pool)
 	events := eventstore.New(pool, consentstore.Projections(runs)...)
+	sender := newNotifications(pool, cfg, events, participation, mailer)
 	ends := app.ConsentEnds{
 		Store: events, Ends: consents, Flows: consents, Banks: participation, Registrations: registrations,
-		CDR: cdr, Notices: consents, Now: time.Now,
+		CDR: cdr, Notices: consents, Receipts: sender, Now: time.Now,
 	}
 	// SSL_CERT_FILE gives the public CA of the deployment as the system roots, as for the logos (DR-1226).
 	noticeJWTs := banknotice.New(
@@ -129,9 +134,11 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 		consents: app.Consents{
 			Store: events, Flows: consents, Tokens: consents,
 			Connections: consents, Banks: participation, Registrations: registrations, CDR: cdr, Runs: runs,
-			Withdrawals: ends, RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString, Now: time.Now,
+			Withdrawals: ends, Receipts: sender, RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString,
+			Now: time.Now,
 		},
-		consentEnds: ends,
+		consentEnds:   ends,
+		notifications: sender,
 		collections: app.Collections{
 			Store: events, Banks: participation, Registrations: registrations, Tokens: consents, Refresher: cdr,
 			SignIns: memberstore.New(pool), Bank: bankdata.Client{CDR: cdr}, Collected: consents, Now: time.Now,
@@ -140,6 +147,25 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 		schedule:   app.CollectionSchedule{Connections: consents, Runs: runs, Now: time.Now},
 		noticeJWTs: noticeJWTs,
 	}, nil
+}
+
+// newNotifications sends the CDR receipts with the mailer of the sign-up emails
+// (services/datarecipient/design/notifications.md).
+func newNotifications(
+	pool *pgxpool.Pool,
+	cfg config,
+	events eventsourcing.Store,
+	participation *app.Participation,
+	mailer smtpmail.Mailer,
+) app.Notifications {
+	return app.Notifications{
+		Store: events, Due: consentstore.New(pool), Members: memberstore.New(pool),
+		Mail: smtpmail.Notifier{Mailer: mailer}, Brands: participation, Accreditation: participation,
+		Emails: domain.EmailContext{
+			BrandName: cfg.brand.Name, BaseURI: cfg.webAppBaseURI, ContactAddress: cfg.contactEmail,
+		},
+		Now: time.Now,
+	}
 }
 
 func wait(ctx context.Context, d time.Duration) error {

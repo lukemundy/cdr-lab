@@ -36,6 +36,7 @@ func consentCodec() *eventsourcing.JSONCodec[domain.ConsentEvent] {
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentDataDeleted](c, "ConsentDataDeleted")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.CollectionSucceeded](c, "CollectionSucceeded")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.CollectionFailed](c, "CollectionFailed")
+	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.NotificationSent](c, "NotificationSent")
 
 	return c
 }
@@ -163,6 +164,13 @@ type CallbackResult struct {
 	BankBrandID string
 	// Withdrawal is the end of the connection that the new connection replaces, or zero.
 	Withdrawal WithdrawalResult
+	// ReceiptError is a CDR receipt that did not go, which the job sends later (DR-1286, DR-1287).
+	ReceiptError error
+}
+
+// Receipts sends the CDR receipts that a consent needs, in the request that records its fact (DR-1286).
+type Receipts interface {
+	SendDue(ctx context.Context, consentID string) error
 }
 
 type ReplacedConnections interface {
@@ -184,6 +192,7 @@ type Consents struct {
 	CDR           Authoriser
 	Runs          RunStarter
 	Withdrawals   ReplacedConnections
+	Receipts      Receipts
 	RedirectURI   string
 	NewID         func() string
 	Now           func() time.Time
@@ -420,7 +429,10 @@ func (c Consents) connect(
 		return CallbackResult{}, fmt.Errorf("record the authorisation: %w", err)
 	}
 
-	result := CallbackResult{Outcome: OutcomeConnected, BankBrandID: state.Choices.BankBrandID}
+	result := CallbackResult{
+		Outcome: OutcomeConnected, BankBrandID: state.Choices.BankBrandID,
+		ReceiptError: c.Receipts.SendDue(ctx, flow.ConsentID),
+	}
 
 	// The new connection withdraws the connection that it replaces in the request (DR-0920, DR-1198).
 	if state.Replaces != "" {

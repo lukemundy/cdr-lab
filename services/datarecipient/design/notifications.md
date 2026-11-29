@@ -58,6 +58,7 @@ Each row gives one item of a CDR receipt, for the receipt of a consent and for t
 - <a id="dr-1289"></a>**DR-1289** The data recipient does not send an email of this area again when the stream of its consent records it. For example, a restart after a send gives no second receipt. ([Judgement: a record of each notification in the stream of the consent](#dr-1298))
 - <a id="dr-1290"></a>**DR-1290** An email of this area contains no collected data, no member details and no identifier of a consent, an arrangement or an account. For example, it has no account name, no balance, no `cdr_arrangement_id` and no name of the member. ([CDR Rules][cdr-rules], Schedule 2, Part 2; [Judgement: only the items of the standards in each notification](#dr-1297))
 - <a id="dr-1301"></a>**DR-1301** The subject of each email of this area says its kind, with no data of the consent. For example, "Your CDR receipt from Sorrel" or "Your data sharing with Sorrel is still on". ([the subject of an email](email.md#dr-0509); [Judgement: only the items of the standards in each notification](#dr-1297))
+- <a id="dr-1341"></a>**DR-1341** Each date and time in an email of this area is in the time zone `Australia/Sydney`, with its offset from UTC at that instant in the format of the web app. For example, "30 November 2026, 7:00 pm UTC+11" or "28 February 2027". ([a time with its UTC offset](../../../web/packages/ui/design/content.md#ui-0147); [the format of the offset](../../../web/packages/ui/design/content.md#ui-0148); [Judgement: the times of an email in Sydney](#dr-1342))
 - <a id="dr-1300"></a>**DR-1300** Telemetry: the span of each send of an email of this area has the kind and the outcome, for example `receipt_consent` and `failed`. It has no email address, no member ID and no consent ID. ([no personal information in telemetry](non-functional-requirements.md#dr-0002); [no CDR data in telemetry](non-functional-requirements.md#dr-0018))
 
 ## Judgements
@@ -116,6 +117,13 @@ Each row gives one item of a CDR receipt, for the receipt of a consent and for t
 - Basis: Step 3.3. The data recipient gives a CDR receipt and a collection expiry notification as soon as practicable ([CDR Rules][cdr-rules], rule 4.18 and rule 4.18A(2)). The CDR Arrangement Revocation endpoint records a notice only, and responds before the timeout of the bank ([the time limit of the endpoint](arrangement-revocation.md#dr-1234)). The data recipient ends the consents in a job each 5 minutes ([a revocation that is tried again](consent.md#dr-0922)).
 - Reason: A receipt in the request is in the mail sink when the page of the member shows the result, so a browser test reads it with no wait. A collection expiry notification and a 90-day notification have no request of the member, so the job sends them. The same job sends each email that failed, so one mechanism gives each retry.
 
+### <a id="dr-1342"></a>DR-1342 The times of an email in Sydney
+
+- Kind: choice
+- Basis: Step 3.3. A page shows a time in the time zone of the browser ([a time with its UTC offset](../../../web/packages/ui/design/content.md#ui-0147)), but an email has no browser. [ADR 0012][adr-0012] permits a different time zone where a person sees the time. The data recipient uses `Australia/Sydney` for [the age of a member](sign-up.md#dr-0357).
+- Reason: One fixed Australian time zone gives the same email on each server. The UTC offset makes the time not ambiguous, also for a member in a different time zone, and it agrees with the times of the web app.
+
+[adr-0012]: ../../../docs/adr/0012-utc-for-all-times.md
 [cdr-rules]: https://www.legislation.gov.au/F2020L00094/latest/text
 [cds-90-day]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_notification-standards_notifications-90-day-notifications
 [cds-cdr-receipts]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_notification-standards_cdr-receipts

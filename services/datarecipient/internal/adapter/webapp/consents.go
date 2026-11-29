@@ -177,6 +177,7 @@ func completeAuthorisation(consents Consents, s sessions) http.HandlerFunc {
 		switch {
 		case err == nil:
 			setOutcome(r, outcomeSucceeded)
+			recordReceipt(r, result.ReceiptError)
 
 			if result.Withdrawal != (app.WithdrawalResult{}) {
 				recordWithdrawal(r, domain.WithdrawnByReplacement, result.Withdrawal)

@@ -50,6 +50,7 @@ type useCases struct {
 	resets        app.PasswordResets
 	sessions      *websession.Store[int64]
 	memberDetails app.MemberDetails
+	mailer        smtpmail.Mailer
 }
 
 // newUseCases connects the use cases to the database and to the mail server of the configuration.
@@ -89,6 +90,7 @@ func newUseCases(pool *pgxpool.Pool, cfg config) (useCases, error) {
 		},
 		sessions:      sessions,
 		memberDetails: app.MemberDetails{Store: members, Now: time.Now},
+		mailer:        mailer,
 	}, nil
 }
 

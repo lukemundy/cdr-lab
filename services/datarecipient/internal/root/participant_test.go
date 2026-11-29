@@ -20,8 +20,11 @@ func TestAParticipantKeepsItsSigningKeyAfterARestartAndHasTheRedirectURIOfTheWeb
 	pool := databasetest.New(t)
 	require.NoError(t, migrate(t.Context(), pool))
 
+	cases, err := newUseCases(pool, cfg)
+	require.NoError(t, err)
+
 	jwks := func() authserver.JWKS {
-		p, err := newParticipant(t.Context(), pool, cfg)
+		p, err := newParticipant(t.Context(), pool, cfg, cases.mailer)
 		require.NoError(t, err)
 
 		ports := p.ports(cfg)
