@@ -12,7 +12,7 @@ import (
 
 var update = flag.Bool("update", false, "write the event golden file in testdata")
 
-// The samples show that an event has only IDs, times, codes and the choices of the consent, and no personal
+// The samples show that an event has only IDs, times, codes, counts and the choices of the consent, and no personal
 // information other than the member ID.
 //
 // Verifies: RLS-0080, RLS-0081, RLS-0082, RLS-0083, RLS-0084, RLS-0085, RLS-0086, RLS-0087, RLS-0088, DR-0829
@@ -34,6 +34,16 @@ func TestTheEncodedSampleOfEachEventTypeIsTheEventGoldenFile(t *testing.T) {
 		},
 		domain.ConsentExpired{ExpiredAt: time.Date(2027, 2, 27, 8, 0, 0, 0, time.UTC)},
 		domain.ConsentDataDeleted{},
+		domain.CollectionSucceeded{
+			StartedAt: time.Date(2026, 11, 29, 8, 1, 0, 0, time.UTC),
+			EndedAt:   time.Date(2026, 11, 29, 8, 1, 3, 0, time.UTC), Trigger: domain.TriggerFirst, Accounts: 3,
+			Transactions: 120,
+		},
+		domain.CollectionFailed{
+			StartedAt: time.Date(2026, 11, 30, 2, 17, 0, 0, time.UTC),
+			EndedAt:   time.Date(2026, 11, 30, 2, 17, 1, 0, time.UTC), Trigger: domain.TriggerScheduled,
+			Reason: domain.ArrangementEnded,
+		},
 	}...)
 	golden.Check(t, *update)
 }

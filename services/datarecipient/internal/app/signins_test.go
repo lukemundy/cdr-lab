@@ -1,7 +1,9 @@
 package app_test
 
 import (
+	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -26,7 +28,10 @@ func (f *fixture) addMember(t *testing.T, address, password string) domain.Membe
 }
 
 func (f *fixture) signIns(verified *[]string) app.SignIns {
-	return app.SignIns{Members: f.store, Hasher: prefixHasher{verified: verified}, DummyHash: dummyHash}
+	return app.SignIns{
+		Members: f.store, Hasher: prefixHasher{verified: verified}, DummyHash: dummyHash,
+		Now: func() time.Time { return f.now },
+	}
 }
 
 // Verifies: DR-0404
@@ -38,6 +43,23 @@ func TestASignInWithTheAddressAndThePasswordOfAMemberGivesTheMember(t *testing.T
 
 	require.NoError(t, err)
 	assert.Equal(t, member.ID, got)
+}
+
+// Verifies: DR-1007
+func TestASignInRecordsItsTimeAndAFailedSignInRecordsNothing(t *testing.T) {
+	f := newFixture()
+	member := f.addMember(t, "name@example.test", password)
+
+	_, err := f.signIns(nil).SignIn(t.Context(), "name@example.test", "an incorrect password")
+	require.ErrorIs(t, err, app.ErrNotSignedIn)
+	assert.Empty(t, f.store.signIns)
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	_, err = f.signIns(nil).SignIn(ctx, "name@example.test", password)
+	require.NoError(t, err, "a browser that cancels the request does not stop the record")
+	assert.Equal(t, map[int64]time.Time{member.ID: f.now}, f.store.signIns)
 }
 
 // Verifies: DR-0403

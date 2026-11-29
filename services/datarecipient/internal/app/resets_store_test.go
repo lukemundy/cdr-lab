@@ -15,6 +15,12 @@ func (m *memoryStore) Member(_ context.Context, key string) (domain.Member, bool
 	return member, ok, nil
 }
 
+func (m *memoryStore) RecordSignIn(_ context.Context, memberID int64, at time.Time) error {
+	m.signIns[memberID] = at
+
+	return nil
+}
+
 func (m *memoryStore) memberOfID(id int64) (domain.Member, bool) {
 	for _, member := range m.members {
 		if member.ID == id {

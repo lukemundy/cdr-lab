@@ -466,6 +466,10 @@ components:
         connectedAt:
           type: string
           format: date-time
+        lastCollectedAt:
+          type: string
+          format: date-time
+          description: The end of the last successful collection run. It is absent before the first one.
     BankList:
       type: object
       additionalProperties: false

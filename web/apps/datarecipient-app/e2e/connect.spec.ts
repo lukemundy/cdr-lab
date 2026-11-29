@@ -86,7 +86,7 @@ async function authenticate(page: Page, customer: Customer) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-// Verifies: DR-0800, DR-0801, DR-0802, DR-0818, DR-0824, DR-0900, DR-0906, DR-0912, DR-0917, DR-1101
+// Verifies: DR-0800, DR-0801, DR-0802, DR-0818, DR-0824, DR-0900, DR-0906, DR-0912, DR-0916, DR-0917, DR-1003, DR-1101
 test("a member gives a consent, authorises at the bank with the one-time password, and returns with a connection", async ({
   page,
 }) => {
@@ -106,6 +106,12 @@ test("a member gives a consent, authorises at the bank with the one-time passwor
   const connections = page.getByRole("list", { name: "Your connected banks" });
   await expect(connections.getByRole("listitem")).toHaveText([bank]);
   await expectNoAxeViolations(page);
+
+  // The first collection run starts at once after the connection, in the background (DR-1003). The member has one
+  // connection, which has lastCollectedAt after its first successful run.
+  await expect
+    .poll(async () => (await page.request.get("/api/connections")).text(), { timeout: 30_000 })
+    .toContain('"lastCollectedAt"');
 });
 
 // Verifies: DR-0910, DR-0911

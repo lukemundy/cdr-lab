@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 	"github.com/lukemundy/cdr-lab/pkg/platform/jsonhttp"
 	"github.com/lukemundy/cdr-lab/pkg/platform/problem"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
@@ -22,7 +23,8 @@ const (
 )
 
 type Consents interface {
-	Give(ctx context.Context, memberID int64, clientIP string, form domain.ConsentForm) (string, error)
+	Give(ctx context.Context, memberID int64, customer cdrclient.CustomerPresent, form domain.ConsentForm) (
+		string, error)
 	Start(ctx context.Context, session app.Session, consentID string) (string, error)
 	Complete(ctx context.Context, session app.Session, response string) (app.CallbackResult, error)
 	ConnectionsOf(ctx context.Context, memberID int64) ([]app.Connection, error)
@@ -58,6 +60,8 @@ type connectionBody struct {
 	BrandName   string    `json:"brandName"`
 	LogoPath    string    `json:"logoPath,omitempty"`
 	ConnectedAt time.Time `json:"connectedAt"`
+	// LastCollectedAt is absent while the first run is in progress.
+	LastCollectedAt *time.Time `json:"lastCollectedAt,omitempty"`
 }
 
 type connectionsBody struct {
@@ -79,7 +83,7 @@ func giveConsent(consents Consents, details MemberDetails, s sessions) http.Hand
 			return
 		}
 
-		consentID, err := consents.Give(r.Context(), memberID, clientIP(r), domain.ConsentForm{
+		consentID, err := consents.Give(r.Context(), memberID, customerOf(r), domain.ConsentForm{
 			BankBrandID: body.BankBrandID, Transactions: body.Transactions, SharingPeriodDays: body.SharingPeriodDays,
 			ConsentVersion: body.ConsentVersion,
 		})
@@ -186,7 +190,7 @@ func listConnections(consents Consents, banks Banks, details MemberDetails, s se
 		for _, c := range connections {
 			item := connectionBody{
 				ConsentID: c.ConsentID, BankBrandID: c.BankBrandID, BrandName: unknownBankName,
-				ConnectedAt: c.AuthorisedAt,
+				ConnectedAt: c.AuthorisedAt, LastCollectedAt: c.LastCollectedAt,
 			}
 
 			if bank, ok := offered[c.BankBrandID]; ok {
@@ -200,6 +204,14 @@ func listConnections(consents Consents, banks Banks, details MemberDetails, s se
 		}
 
 		jsonhttp.Write(w, http.StatusOK, body)
+	}
+}
+
+// customerOf gives the values of the request of the member for a call to a bank that the member is present for.
+func customerOf(r *http.Request) cdrclient.CustomerPresent {
+	return cdrclient.CustomerPresent{
+		IPAddress: clientIP(r), UserAgent: r.UserAgent(), Accept: r.Header.Get("Accept"),
+		AcceptLanguage: r.Header.Get("Accept-Language"),
 	}
 }
 

@@ -23,6 +23,8 @@ var (
 	_ app.MemberStore        = Store{}
 	_ app.ResetStore         = Store{}
 	_ app.MemberDetailsStore = Store{}
+	_ app.MemberFinder       = Store{}
+	_ app.SignInTimes        = Store{}
 )
 
 func New(pool *pgxpool.Pool) Store {
@@ -119,6 +121,26 @@ func (s Store) DeleteEndedSignUps(ctx context.Context, now time.Time) (int64, er
 
 func (s Store) Member(ctx context.Context, emailKey string) (domain.Member, bool, error) {
 	return s.member(ctx, "SELECT id, email, email_key, password_hash FROM members WHERE email_key = $1", emailKey)
+}
+
+func (s Store) RecordSignIn(ctx context.Context, memberID int64, at time.Time) error {
+	_, err := s.pool.Exec(ctx, "UPDATE members SET last_signed_in_at = $2 WHERE id = $1", memberID, at)
+
+	return err
+}
+
+func (s Store) LastSignIn(ctx context.Context, memberID int64) (time.Time, error) {
+	var at *time.Time
+	if err := s.pool.QueryRow(ctx, "SELECT last_signed_in_at FROM members WHERE id = $1", memberID).
+		Scan(&at); err != nil {
+		return time.Time{}, err
+	}
+
+	if at == nil {
+		return time.Time{}, errors.New("the member has no sign-in")
+	}
+
+	return *at, nil
 }
 
 func (s Store) member(ctx context.Context, query string, args ...any) (domain.Member, bool, error) {

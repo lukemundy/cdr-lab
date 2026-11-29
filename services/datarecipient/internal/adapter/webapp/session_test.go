@@ -84,6 +84,9 @@ type result struct {
 }
 
 // do validates the response against the OpenAPI document, and gives the attributes of the span of the request.
+// browserAgent is the User-Agent of each request of a test.
+const browserAgent = "Mozilla/5.0 (X11; Linux x86_64) Firefox/146.0"
+
 func (s site) do(t *testing.T, method, path, body string, cookies ...*http.Cookie) result {
 	t.Helper()
 
@@ -95,6 +98,8 @@ func (s site) do(t *testing.T, method, path, body string, cookies ...*http.Cooki
 
 	req := httptest.NewRequestWithContext(t.Context(), method, "https://"+host+path, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", browserAgent)
+	req.Header.Set("Accept-Language", "en-AU")
 
 	for _, c := range cookies {
 		req.AddCookie(c)

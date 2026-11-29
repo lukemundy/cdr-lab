@@ -7,10 +7,11 @@ type Bank struct {
 	BrandID string
 	Name    string
 	// Issuer is the infosecBaseUri of the brand.
-	Issuer     string
-	LogoURI    string
-	Status     string
-	Industries []string
+	Issuer          string
+	ResourceBaseURI string
+	LogoURI         string
+	Status          string
+	Industries      []string
 }
 
 const (

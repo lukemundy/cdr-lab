@@ -276,6 +276,11 @@ export interface components {
             logoPath?: string;
             /** Format: date-time */
             connectedAt: string;
+            /**
+             * Format: date-time
+             * @description The end of the last successful collection run. It is absent before the first one.
+             */
+            lastCollectedAt?: string;
         };
         BankList: {
             banks: components["schemas"]["Bank"][];

@@ -82,7 +82,7 @@ func newUseCases(pool *pgxpool.Pool, cfg config) (useCases, error) {
 			Members: members, Mail: mailer, Hasher: hasher, BrandName: cfg.brand.Name, BaseURI: cfg.webAppBaseURI,
 			Now: time.Now, Random: random,
 		},
-		signIns: app.SignIns{Members: members, Hasher: hasher, DummyHash: dummyHash},
+		signIns: app.SignIns{Members: members, Hasher: hasher, DummyHash: dummyHash, Now: time.Now},
 		resets: app.PasswordResets{
 			Members: members, Mail: mailer, Hasher: hasher, Sessions: sessions,
 			BrandName: cfg.brand.Name, BaseURI: cfg.webAppBaseURI, Now: time.Now, Random: random,

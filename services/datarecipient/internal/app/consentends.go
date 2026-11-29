@@ -19,7 +19,8 @@ type ConsentEndStore interface {
 	OpenFlowsStartedBefore(ctx context.Context, before time.Time) ([]OpenFlow, error)
 	// ConsentsToEnd gives the authorised consents whose sharing period ended by the time, with data not deleted.
 	ConsentsToEnd(ctx context.Context, at time.Time) ([]string, error)
-	DeleteTokens(ctx context.Context, consentID string) error
+	// DeleteConnectionData deletes the collected data and the tokens of the consent.
+	DeleteConnectionData(ctx context.Context, consentID string) error
 }
 
 // ConsentEnds ends each flow with no authorisation after FlowLifetime, and each consent at the end of its sharing
@@ -92,8 +93,8 @@ func (e ConsentEnds) end(ctx context.Context, consentID string, now time.Time) e
 		}
 	}
 
-	if err := e.Ends.DeleteTokens(ctx, consentID); err != nil {
-		return fmt.Errorf("delete the tokens: %w", err)
+	if err := e.Ends.DeleteConnectionData(ctx, consentID); err != nil {
+		return fmt.Errorf("delete the collected data and the tokens: %w", err)
 	}
 
 	if err := ConsentType.Execute(ctx, e.Store, consentID, domain.RecordDataDeletion{}); err != nil {

@@ -20,6 +20,8 @@ type memoryStore struct {
 	members map[string]domain.Member
 	pending []domain.PendingSignUp
 	resets  []domain.PasswordReset
+	// signIns has the time of the last sign-in of each member.
+	signIns map[int64]time.Time
 }
 
 func (m *memoryStore) HasMember(_ context.Context, key string) (bool, error) {
@@ -156,7 +158,7 @@ type fixture struct {
 
 func newFixture() *fixture {
 	f := &fixture{
-		store: &memoryStore{members: map[string]domain.Member{}},
+		store: &memoryStore{members: map[string]domain.Member{}, signIns: map[int64]time.Time{}},
 		mail:  &memoryMail{},
 		now:   time.Date(2026, 11, 29, 10, 0, 0, 0, time.UTC),
 	}

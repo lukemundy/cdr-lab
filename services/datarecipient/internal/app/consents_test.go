@@ -226,7 +226,7 @@ func form() domain.ConsentForm {
 func (c *consentsTest) give(t *testing.T) {
 	t.Helper()
 
-	id, err := c.consents.Give(t.Context(), member, "192.0.2.10", form())
+	id, err := c.consents.Give(t.Context(), member, customer, form())
 	require.NoError(t, err)
 	require.Equal(t, consentID, id)
 }
@@ -262,6 +262,11 @@ func sha(value string) []byte {
 	return sum[:]
 }
 
+var customer = cdrclient.CustomerPresent{
+	IPAddress: "192.0.2.10", UserAgent: "Mozilla/5.0 Firefox/146.0", Accept: "application/json",
+	AcceptLanguage: "en-AU",
+}
+
 // Verifies: DR-0823, DR-0827, DR-0831, DR-0833
 func TestAConsentRecordsItsChoicesAndTheRecordOfItsFlow(t *testing.T) {
 	c := newConsentsTest()
@@ -273,7 +278,7 @@ func TestAConsentRecordsItsChoicesAndTheRecordOfItsFlow(t *testing.T) {
 		Scopes: []string{"bank:accounts.basic:read", "bank:transactions:read"}, SharingDays: 90, ConsentVersion: 1,
 	}}, c.events.events(t))
 	assert.Equal(t, app.FlowRecord{
-		ConsentID: consentID, MemberID: member, ClientIP: "192.0.2.10",
+		ConsentID: consentID, MemberID: member, Customer: customer,
 		Scopes: []string{"openid", "bank:accounts.basic:read", "bank:transactions:read"}, SharingDays: 90,
 		StartedAt: startTime,
 	}, c.flows.flows[consentID].FlowRecord)
@@ -285,12 +290,12 @@ func TestAConsentWithNoSharingPeriodOrABankThatIsNotOfferedRecordsNothing(t *tes
 
 	noPeriod := form()
 	noPeriod.SharingPeriodDays = 0
-	_, err := c.consents.Give(t.Context(), member, "192.0.2.10", noPeriod)
+	_, err := c.consents.Give(t.Context(), member, customer, noPeriod)
 	require.ErrorAs(t, err, new(domain.ValidationError))
 
 	otherBank := form()
 	otherBank.BankBrandID = "closed"
-	_, err = c.consents.Give(t.Context(), member, "192.0.2.10", otherBank)
+	_, err = c.consents.Give(t.Context(), member, customer, otherBank)
 	require.ErrorIs(t, err, app.ErrBankNotOffered)
 
 	assert.Empty(t, c.events.events(t))
