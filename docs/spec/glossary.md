@@ -157,7 +157,7 @@ The data holder asks for an authorisation. The data recipient asks for a consent
 
 ### Consumer dashboard
 
-- Source: [CDR Rules][cdr-rules], rule 1.7 and rule 1.15 (data holder); [CDS: Data Holder Dashboards][cds-dashboard-standards].
+- Source: [CDR Rules][cdr-rules], rule 1.7, rule 1.14 (accredited person) and rule 1.15 (data holder); [CDS: Data Holder Dashboards][cds-dashboard-standards].
 - Short form: dashboard.
 
 ### Data cluster
@@ -171,7 +171,7 @@ The data holder asks for an authorisation. The data recipient asks for a consent
 
 ### Withdraw
 
-- Source: [CDR Rules][cdr-rules], rule 4.25 (an authorisation); [CDS: Withdrawal Standards][cds-withdrawal-standards].
+- Source: [CDR Rules][cdr-rules], rule 4.13 (a consent) and rule 4.25 (an authorisation); [CDS: Withdrawal Standards][cds-withdrawal-standards].
 - Not the same as: [revoke](#revoke).
 - Do not use: revoke (for the action of the consumer).
 

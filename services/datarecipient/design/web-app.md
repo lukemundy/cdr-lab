@@ -1,6 +1,6 @@
 # Mock data recipient: Web app
 
-This area gives the web app of the brand: its listener, its pages and their presentation, its statements and its policies. The other areas of the web app are [sign-up](sign-up.md), [sign-in](sign-in.md), [consent](consent.md), [authorisation](authorisation.md) and [accounts and transactions](accounts-and-transactions.md).
+This area gives the web app of the brand: its listener, its pages and their presentation, its statements and its policies. The other areas of the web app are [sign-up](sign-up.md), [sign-in](sign-in.md), [consent](consent.md), [authorisation](authorisation.md), [accounts and transactions](accounts-and-transactions.md) and the [consumer dashboard](consumer-dashboard.md).
 
 ## Scope of the web app
 
@@ -39,6 +39,7 @@ This area gives the web app of the brand: its listener, its pages and their pres
   - the bank selection page, the consent page and the redirection notice
   - the page of the redirect URI, and the page of each outcome of an authorisation flow
   - the page of an account
+  - the consumer dashboard
 - <a id="dr-0214"></a>**DR-0214** The landing page says in one sentence that the app shows the bank accounts of the consumer in one place. It has the photo of the brand, and a primary action to sign up and a link to sign in. ([Judgement: a landing page that says what the app does](#dr-0252))
 - <a id="dr-0229"></a>**DR-0229** The sign-up page, the sign-in page and the password reset pages show the access photo of the brand, when the brand has one. On a page 1280 CSS pixels wide, the photo is next to the form. On a narrow page, a crop of the photo is above the form. ([the access photo of a brand](brand.md#dr-0127); [Judgement: a portrait photo of 4:5 next to a form](brand.md#dr-0154))
 - <a id="dr-0215"></a>**DR-0215** The home page shows [the connections of the member](accounts-and-transactions.md#dr-1101), or says that [the member has no connected bank](accounts-and-transactions.md#dr-1100). ([Judgement: a landing page that says what the app does](#dr-0252))
@@ -50,7 +51,7 @@ This area gives the web app of the brand: its listener, its pages and their pres
 - <a id="dr-0218"></a>**DR-0218** Each page meets the accessibility target of a consumer UI. ([a consumer UI meets WCAG 2.2 Level AA](../../../web/packages/ui/design/accessibility.md#ui-0110))
 - <a id="dr-0219"></a>**DR-0219** The web app uses the components and the tokens of the design system, with the colours and the fonts of the brand. ([Judgement: a design system on shadcn, Base UI and DTCG tokens (ADR 0016)][adr-0016])
 - <a id="dr-0220"></a>**DR-0220** Each page has a header with the logo of the brand. The logo has the brand name as its text alternative. ([WCAG 2.2, SC 1.1.1][wcag-1-1-1])
-- <a id="dr-0221"></a>**DR-0221** When the member is signed in, the header has a link to the home page, a link to the member details page and a control to sign out. ([Judgement: a landing page that says what the app does](#dr-0252))
+- <a id="dr-0221"></a>**DR-0221** When the member is signed in, the header has a link to the home page, a link to [the consumer dashboard](consumer-dashboard.md#dr-1155), a link to the member details page and a control to sign out. ([CDR Rules][cdr-rules], rule 1.14(1)(g); [Judgement: a landing page that says what the app does](#dr-0252); [Judgement: a page "Data sharing" with a link in the header of each page](consumer-dashboard.md#dr-1186))
 - <a id="dr-0222"></a>**DR-0222** The icon of the web app in the browser is the mark of the brand. ([Judgement: a brand directory as the data holder has](brand.md#dr-0150))
 
 ## Statements and policies
@@ -66,6 +67,9 @@ This area gives the web app of the brand: its listener, its pages and their pres
   - how a member gets access to the personal information and asks for a correction
   - how a member makes a complaint, and how the brand deals with the complaint
   - if the brand discloses personal information to recipients in other countries, and in which countries
+- <a id="dr-1206"></a>**DR-1206** The setting `CDR_CONTACT_EMAIL` gives the contact address of the brand. It is required, and it has no default. ([Judgement: settings with no lab default](deployment.md#dr-0650); [Judgement: one contact address for the alternative method of withdrawal and the requests for records](consumer-dashboard.md#dr-1190))
+- <a id="dr-1207"></a>**DR-1207** The CDR policy says how the member withdraws a consent: with "Stop sharing" on the consumer dashboard, or with an email to the contact address. It says that the brand gives effect to an email within 2 business days. ([CDR Rules][cdr-rules], rule 4.13(1) and (2); [Judgement: one contact address for the alternative method of withdrawal and the requests for records](consumer-dashboard.md#dr-1190))
+- <a id="dr-1208"></a>**DR-1208** The CDR policy gives the consequences of a withdrawal, in the words of [the withdrawal dialog](consumer-dashboard.md#dr-1180). ([CDR Rules][cdr-rules], rule 7.2(4)(a); [Judgement: the withdrawal message in the words of the brand](consumer-dashboard.md#dr-1191))
 - <a id="dr-0228"></a>**DR-0228** Each policy says at its start that the brand is a demonstration and that the policy is invented text. ([Judgement: a demonstration with invented details only](#dr-0255))
 
 ## Telemetry

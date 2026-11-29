@@ -47,12 +47,12 @@ This area gives the collection runs of a connection: when they occur, the calls 
 
 ## Failure of a run
 
-- <a id="dr-1020"></a>**DR-1020** The arrangement ended when the token endpoint gives `invalid_grant`, or when a resource call gives 403 with `urn:au-cds:error:cds-all:Authorisation/RevokedConsent`. The connection then needs attention. ([CDS: Error Codes][cds-error-codes]; [the grant ended](../../../pkg/cdrclient/DESIGN.md#cdrc-0086); [Judgement: a connection that needs attention until the dashboard](#dr-1053))
-- <a id="dr-1021"></a>**DR-1021** A connection that needs attention has no more scheduled runs, and the pages of its accounts have no action to get new data. ([Judgement: a connection that needs attention until the dashboard](#dr-1053))
-- <a id="dr-1022"></a>**DR-1022** The home page shows a connection that needs attention with a message that the bank stopped the sharing, and the offer to [connect the bank again](authorisation.md#dr-0919). ([Judgement: a connection that needs attention until the dashboard](#dr-1053))
+- <a id="dr-1020"></a>**DR-1020** The arrangement ended when the token endpoint gives `invalid_grant`, or when a resource call gives 403 with `urn:au-cds:error:cds-all:Authorisation/RevokedConsent`. The connection then needs attention. ([CDS: Error Codes][cds-error-codes]; [the grant ended](../../../pkg/cdrclient/DESIGN.md#cdrc-0086); [Judgement: a connection that needs attention when the bank sends no notice](#dr-1053))
+- <a id="dr-1021"></a>**DR-1021** A connection that needs attention has no more scheduled runs, and the pages of its accounts have no action to get new data. ([Judgement: a connection that needs attention when the bank sends no notice](#dr-1053))
+- <a id="dr-1022"></a>**DR-1022** The home page shows a connection that needs attention with a message that the bank stopped the sharing, and the offer to [connect the bank again](authorisation.md#dr-0919). ([Judgement: a connection that needs attention when the bank sends no notice](#dr-1053))
 - <a id="dr-1023"></a>**DR-1023** After a run fails for a different reason, the data recipient makes no new attempt before the next scheduled run. The member can start a run. ([CDS: Data Recipient Requirements][cds-dr-requirements]; [Judgement: a failed run keeps the data and waits for the next run](#dr-1054))
 - <a id="dr-1024"></a>**DR-1024** When a run that the member started fails, the page of the account says that the brand could not get new data from the bank, and shows the data of the last successful run. ([Judgement: a failed run keeps the data and waits for the next run](#dr-1054))
-- <a id="dr-1025"></a>**DR-1025** No collection run starts for a consent that expired or that was replaced. ([CDR Rules][cdr-rules], rule 4.14(1))
+- <a id="dr-1025"></a>**DR-1025** No collection run starts for a consent that ended. For example, no run starts after a withdrawal. ([CDR Rules][cdr-rules], rule 4.3(4) and rule 4.14(1))
 
 ## Judgements
 
@@ -74,11 +74,11 @@ This area gives the collection runs of a connection: when they occur, the calls 
 - Basis: Step 3.2. With no `oldest-time`, Get Transactions For Account gives the 90 days before `newest-time` ([CDS: Get Transactions For Account][cds-get-transactions]). A pending transaction can change or become posted after the last run. The collection relates to a period that is not more than the use needs ([CDR Rules][cdr-rules], rule 1.8(1)(b)).
 - Reason: The default window of the bank is enough for a view of recent spending, so the first run asks for no more. An overlap of 7 days gets each change of a recent transaction again, and a replacement of the window removes a pending transaction that is not in the new response.
 
-### <a id="dr-1053"></a>DR-1053 A connection that needs attention until the dashboard
+### <a id="dr-1053"></a>DR-1053 A connection that needs attention when the bank sends no notice
 
 - Kind: gap
 - Basis: Step 1. When a data holder notifies the withdrawal of an authorisation, the collection consent expires ([CDR Rules][cdr-rules], rule 4.14(3)). The data recipient has no endpoint for the notice ([no endpoint for the end of an arrangement](participation.md#dr-0751)).
-- Reason: An error at the token endpoint or a revoked consent shows that the arrangement ended, but it is not the notice of the rule. The data recipient stops the collection, keeps the consent, and offers the member a new connection. With the endpoint, the notice makes the consent expire.
+- Reason: An error at the token endpoint or a revoked consent shows that the arrangement ended, but it is not the notice of the rule. The data recipient stops the collection and keeps the consent. The member withdraws the consent on the dashboard, or connects the bank again.
 
 ### <a id="dr-1054"></a>DR-1054 A failed run keeps the data and waits for the next run
 
