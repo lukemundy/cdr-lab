@@ -42,8 +42,8 @@ This area gives the collection runs of a connection: when they occur, the calls 
 - <a id="dr-1016"></a>**DR-1016** The stream of the consent records each failed run with its start time, its end time, its trigger and one of these reasons. ([CDR Rules][cdr-rules], rule 9.3(2)(e); [Judgement: one business fact for each event type (ADR 0021)][adr-0021])
   - `arrangement_ended`: [the arrangement ended](#dr-1020)
   - `software_product_not_active`: the bank refused the software product with `unauthorized_client` or `urn:au-cds:error:cds-all:Authorisation/AdrStatusNotActive`
-  - `bank_unavailable`: the bank did not answer, or it gave a status of 500 or more
-  - `response_not_valid`: a response was not valid for the CDS
+  - `bank_unavailable`: the bank did not answer before the end of the time of the run, or it gave a status of 500 or more
+  - `response_not_valid`: a response was not valid for the CDS, or the bank gave a status of 400 to 499 that no other reason gives
 
 ## Failure of a run
 

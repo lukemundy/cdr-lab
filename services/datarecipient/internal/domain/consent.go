@@ -127,6 +127,7 @@ type ConsentState struct {
 	ErrorCode        string
 	Expired          bool
 	DataDeleted      bool
+	Collection       CollectionState
 }
 
 type ConsentCommand interface{ isConsentCommand() }
@@ -220,6 +221,8 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 		}
 
 		return []ConsentEvent{ConsentDataDeleted{}}, nil
+	case RecordCollection, RecordCollectionFailure:
+		return handleCollection(state, command)
 	}
 
 	if state.Outcome != ConsentPending {
@@ -257,6 +260,8 @@ func ApplyConsent(state ConsentState, event ConsentEvent) ConsentState {
 		state.Expired = true
 	case ConsentDataDeleted:
 		state.DataDeleted = true
+	case CollectionSucceeded, CollectionFailed:
+		state.Collection = applyCollection(state.Collection, e)
 	}
 
 	return state

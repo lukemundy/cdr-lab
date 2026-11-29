@@ -12,8 +12,12 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 	"github.com/lukemundy/cdr-lab/pkg/cds"
 	"github.com/lukemundy/cdr-lab/pkg/eventsourcing/eventstore"
+	"github.com/lukemundy/cdr-lab/pkg/platform/jobs"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/bankdata"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/banklogo"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/collectionjobs"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/consentstore"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/memberstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registerclient"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registrationstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/signingkeystore"
@@ -30,6 +34,7 @@ type participant struct {
 	logos         *app.BankLogos
 	consents      app.Consents
 	consentEnds   app.ConsentEnds
+	collections   app.Collections
 }
 
 func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (participant, error) {
@@ -80,8 +85,14 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 		app.AfterRefresh{Name: "register at each bank", Run: registrations.EnsureEach},
 		app.AfterRefresh{Name: "copy the logo of each bank", Run: logos.Copy},
 	)
+	// The projections insert the first collection run of each connection before the workers exist.
+	inserter, err := jobs.NewInsertOnlyClient(pool)
+	if err != nil {
+		return participant{}, fmt.Errorf("create the job client of the projections: %w", err)
+	}
+
 	consents := consentstore.New(pool)
-	events := eventstore.New(pool, consentstore.Projections()...)
+	events := eventstore.New(pool, consentstore.Projections(collectionjobs.Inserter{Client: inserter})...)
 
 	return participant{
 		cdr:           cdr,
@@ -94,7 +105,24 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 			RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString, Now: time.Now,
 		},
 		consentEnds: app.ConsentEnds{Store: events, Ends: consents, Flows: consents, Now: time.Now},
+		collections: app.Collections{
+			Store: events, Banks: participation, Registrations: registrations, Tokens: consents, Refresher: cdr,
+			SignIns: memberstore.New(pool), Bank: bankdata.Client{CDR: cdr}, Collected: consents, Now: time.Now,
+			Wait: wait,
+		},
 	}, nil
+}
+
+func wait(ctx context.Context, d time.Duration) error {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
 }
 
 func (p participant) ports(cfg config) participantPorts {

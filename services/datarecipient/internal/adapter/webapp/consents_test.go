@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
@@ -23,7 +24,7 @@ type fakeConsents struct {
 	err         error
 	form        domain.ConsentForm
 	memberID    int64
-	clientIP    string
+	customer    cdrclient.CustomerPresent
 	session     app.Session
 	response    string
 	result      app.CallbackResult
@@ -33,10 +34,10 @@ type fakeConsents struct {
 func (f *fakeConsents) Give(
 	_ context.Context,
 	memberID int64,
-	clientIP string,
+	customer cdrclient.CustomerPresent,
 	form domain.ConsentForm,
 ) (string, error) {
-	f.memberID, f.clientIP, f.form = memberID, clientIP, form
+	f.memberID, f.customer, f.form = memberID, customer, form
 
 	return consentID, f.err
 }
@@ -75,8 +76,8 @@ func consentsSite(t *testing.T, consents *fakeConsents) (site, *http.Cookie) {
 const consentRequest = `{"bankBrandId": "d7385786-wattle", "transactions": true, "sharingPeriodDays": 90,
 	"consentVersion": 1}`
 
-// Verifies: DR-0823, DR-0833
-func TestAConsentHasTheChoicesOfTheMemberAndTheClientIP(t *testing.T) {
+// Verifies: DR-0823, DR-0833, DR-1006
+func TestAConsentHasTheChoicesOfTheMemberAndTheClientIPAndHeaders(t *testing.T) {
 	consents := &fakeConsents{}
 	s, cookie := consentsSite(t, consents)
 
@@ -88,7 +89,9 @@ func TestAConsentHasTheChoicesOfTheMemberAndTheClientIP(t *testing.T) {
 		BankBrandID: "d7385786-wattle", Transactions: true, SharingPeriodDays: 90, ConsentVersion: 1,
 	}, consents.form)
 	assert.Equal(t, memberID, consents.memberID)
-	assert.NotEmpty(t, consents.clientIP)
+	assert.NotEmpty(t, consents.customer.IPAddress)
+	assert.Equal(t, browserAgent, consents.customer.UserAgent)
+	assert.Equal(t, "en-AU", consents.customer.AcceptLanguage)
 }
 
 // Verifies: DR-0822
@@ -179,12 +182,13 @@ func TestAFailureOfTheCallbackIsAnUnexpectedError(t *testing.T) {
 	assert.NotContains(t, r.rec.Body.String(), "database")
 }
 
-// Verifies: DR-1101, DR-0722
-func TestTheConnectionsHaveTheNameAndTheLogoOfEachBank(t *testing.T) {
+// Verifies: DR-1101, DR-0722, DR-1102
+func TestTheConnectionsHaveTheNameAndTheLogoOfEachBankAndTheLastCollection(t *testing.T) {
 	connected := time.Date(2026, 11, 29, 8, 0, 0, 0, time.UTC)
+	collected := connected.Add(3 * time.Second)
 	consents := &fakeConsents{connections: []app.Connection{
 		{ConsentID: "c-2", BankBrandID: "removed-bank", AuthorisedAt: connected.Add(time.Hour)},
-		{ConsentID: "c-1", BankBrandID: "d7385786-wattle", AuthorisedAt: connected},
+		{ConsentID: "c-1", BankBrandID: "d7385786-wattle", AuthorisedAt: connected, LastCollectedAt: &collected},
 	}}
 	s, cookie := consentsSite(t, consents)
 
@@ -195,7 +199,8 @@ func TestTheConnectionsHaveTheNameAndTheLogoOfEachBank(t *testing.T) {
 		{"consentId": "c-2", "bankBrandId": "removed-bank", "brandName": "Your bank",
 			"connectedAt": "2026-11-29T09:00:00Z"},
 		{"consentId": "c-1", "bankBrandId": "d7385786-wattle", "brandName": "Wattle Bank",
-			"logoPath": "/bank-logos/d7385786-wattle", "connectedAt": "2026-11-29T08:00:00Z"}
+			"logoPath": "/bank-logos/d7385786-wattle", "connectedAt": "2026-11-29T08:00:00Z",
+			"lastCollectedAt": "2026-11-29T08:00:03Z"}
 	]}`, r.rec.Body.String())
 	assert.Equal(t, memberID, consents.memberID)
 }

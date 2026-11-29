@@ -1,14 +1,17 @@
 package consentstore_test
 
 import (
+	"context"
 	"crypto/sha256"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 	"github.com/lukemundy/cdr-lab/pkg/eventsourcing/eventstore"
 	"github.com/lukemundy/cdr-lab/pkg/platform/database"
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
@@ -25,13 +28,38 @@ const (
 
 var startedAt = time.Date(2026, 11, 29, 8, 0, 0, 0, time.UTC)
 
+// firstRuns records the first runs that the projection inserts, in the transaction of the append.
+type firstRuns struct {
+	consentIDs []string
+	customers  []*cdrclient.CustomerPresent
+}
+
+func (f *firstRuns) InsertFirstRunTx(
+	_ context.Context, _ pgx.Tx, consentID string, customer *cdrclient.CustomerPresent,
+) error {
+	f.consentIDs = append(f.consentIDs, consentID)
+	f.customers = append(f.customers, customer)
+
+	return nil
+}
+
 func newStores(t *testing.T) (*pgxpool.Pool, *eventstore.Store, consentstore.Store) {
+	t.Helper()
+
+	pool, events, store, _ := newStoresWithRuns(t)
+
+	return pool, events, store
+}
+
+func newStoresWithRuns(t *testing.T) (*pgxpool.Pool, *eventstore.Store, consentstore.Store, *firstRuns) {
 	t.Helper()
 
 	pool := databasetest.New(t)
 	require.NoError(t, database.Migrate(t.Context(), pool, migrations.FS))
 
-	return pool, eventstore.New(pool, consentstore.Projections()...), consentstore.New(pool)
+	runs := &firstRuns{}
+
+	return pool, eventstore.New(pool, consentstore.Projections(runs)...), consentstore.New(pool), runs
 }
 
 func sha(value string) []byte {
@@ -82,8 +110,12 @@ func TestAFlowIsOpenUntilItEndsAndThenHasNoSecrets(t *testing.T) {
 	pool, _, store := newStores(t)
 
 	require.NoError(t, store.RecordFlow(t.Context(), app.FlowRecord{
-		ConsentID: first, MemberID: 42, ClientIP: "192.0.2.10", Scopes: []string{"openid"}, SharingDays: 90,
-		StartedAt: startedAt,
+		ConsentID:   first,
+		MemberID:    42,
+		Customer:    cdrclient.CustomerPresent{IPAddress: "192.0.2.10"},
+		Scopes:      []string{"openid"},
+		SharingDays: 90,
+		StartedAt:   startedAt,
 	}))
 
 	secrets := app.FlowSecrets{
@@ -96,7 +128,7 @@ func TestAFlowIsOpenUntilItEndsAndThenHasNoSecrets(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, found)
 	assert.Equal(t, secrets, flow.FlowSecrets)
-	assert.Equal(t, "192.0.2.10", flow.ClientIP)
+	assert.Equal(t, "192.0.2.10", flow.Customer.IPAddress)
 	assert.True(t, startedAt.Equal(flow.StartedAt))
 
 	ended, err := store.EndFlow(t.Context(), first, startedAt.Add(time.Minute))
@@ -168,7 +200,7 @@ func TestAnExpiredConsentIsNoConnectionAndItsEndIsRecorded(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, connections, "an expired consent is no connection")
 
-	require.NoError(t, store.DeleteTokens(t.Context(), first))
+	require.NoError(t, store.DeleteConnectionData(t.Context(), first))
 	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.RecordDataDeletion{}))
 
 	toEnd, err = store.ConsentsToEnd(t.Context(), expires.Add(time.Hour))
@@ -190,8 +222,12 @@ func TestTheOpenFlowsStartedBeforeATimeAreTheFlowsThatHaveNotEnded(t *testing.T)
 
 	for i, id := range []string{first, second} {
 		require.NoError(t, store.RecordFlow(t.Context(), app.FlowRecord{
-			ConsentID: id, MemberID: 42, ClientIP: "192.0.2.10", Scopes: []string{"openid"}, SharingDays: 90,
-			StartedAt: startedAt.Add(time.Duration(i) * time.Hour),
+			ConsentID:   id,
+			MemberID:    42,
+			Customer:    cdrclient.CustomerPresent{IPAddress: "192.0.2.10"},
+			Scopes:      []string{"openid"},
+			SharingDays: 90,
+			StartedAt:   startedAt.Add(time.Duration(i) * time.Hour),
 		}))
 	}
 

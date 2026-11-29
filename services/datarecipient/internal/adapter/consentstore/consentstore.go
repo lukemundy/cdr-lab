@@ -10,30 +10,46 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 	"github.com/lukemundy/cdr-lab/pkg/eventsourcing"
 	"github.com/lukemundy/cdr-lab/pkg/eventsourcing/eventstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
 var (
-	_ app.FlowStore        = Store{}
-	_ app.TokenStore       = Store{}
-	_ app.ConnectionReader = Store{}
-	_ app.ConsentEndStore  = Store{}
+	_ app.FlowStore            = Store{}
+	_ app.TokenStore           = Store{}
+	_ app.ConnectionReader     = Store{}
+	_ app.ConsentEndStore      = Store{}
+	_ app.ConnectionTokenStore = Store{}
+	_ app.CollectedDataStore   = Store{}
 )
 
-func Projections() []eventstore.Projection {
-	return []eventstore.Projection{{StreamType: app.ConsentType.StreamType, Project: project}}
+// FirstRuns inserts the job of the first collection run of a connection. customer is nil for a connection with no
+// record of its flow.
+type FirstRuns interface {
+	InsertFirstRunTx(ctx context.Context, tx pgx.Tx, consentID string, customer *cdrclient.CustomerPresent) error
+}
+
+func Projections(firstRuns FirstRuns) []eventstore.Projection {
+	return []eventstore.Projection{{StreamType: app.ConsentType.StreamType, Project: projection{firstRuns}.project}}
+}
+
+type projection struct {
+	firstRuns FirstRuns
 }
 
 // project takes the time of each fact from the time when the store recorded its event.
-func project(ctx context.Context, tx pgx.Tx, consentID string, recorded []eventsourcing.RecordedEvent) error {
+func (p projection) project(
+	ctx context.Context, tx pgx.Tx, consentID string, recorded []eventsourcing.RecordedEvent,
+) error {
 	state, _, err := app.ConsentType.Fold(consentID, recorded)
 	if err != nil || !state.Given {
 		return err
 	}
 
-	var authorisedAt, expiresAt, expiredAt, deletedAt *time.Time
+	var authorisedAt, expiresAt, expiredAt, deletedAt, attentionAt *time.Time
 
 	for _, r := range recorded {
 		switch r.EventType {
@@ -43,21 +59,65 @@ func project(ctx context.Context, tx pgx.Tx, consentID string, recorded []events
 			expiredAt = &state.ExpiresAt
 		case "ConsentDataDeleted":
 			deletedAt = &r.RecordedAt
+		case "CollectionFailed":
+			if attentionAt == nil && endsArrangement(r) {
+				attentionAt = &r.RecordedAt
+			}
 		}
 	}
 
-	_, err = tx.Exec(ctx, `
+	var collectedAt *time.Time
+	if !state.Collection.LastSuccessEnded.IsZero() {
+		collectedAt = &state.Collection.LastSuccessEnded
+	}
+
+	if _, err := tx.Exec(ctx, `
 		INSERT INTO consents (consent_id, member_id, bank_brand_id, given_at, authorised_at, expires_at, failure,
-			expired_at, data_deleted_at)
-		VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), $8, $9)
+			expired_at, data_deleted_at, last_collected_at, needs_attention_at)
+		VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), $8, $9, $10, $11)
 		ON CONFLICT (consent_id) DO UPDATE SET
 			authorised_at = excluded.authorised_at, expires_at = excluded.expires_at, failure = excluded.failure,
-			expired_at = excluded.expired_at, data_deleted_at = excluded.data_deleted_at`,
+			expired_at = excluded.expired_at, data_deleted_at = excluded.data_deleted_at,
+			last_collected_at = excluded.last_collected_at, needs_attention_at = excluded.needs_attention_at`,
 		consentID, state.MemberID, state.Choices.BankBrandID, recorded[0].RecordedAt, authorisedAt, expiresAt,
-		state.ErrorCode, expiredAt, deletedAt,
-	)
+		state.ErrorCode, expiredAt, deletedAt, collectedAt, attentionAt,
+	); err != nil {
+		return err
+	}
 
-	return err
+	// A connection with no recorded run needs its first run (DR-0916). The job is unique, so a later append before
+	// the end of the run inserts no second run.
+	if !state.Collectable() || state.Collection.Runs > 0 {
+		return nil
+	}
+
+	return p.insertFirstRun(ctx, tx, consentID)
+}
+
+// insertFirstRun gives the run the headers of the member from the record of the flow.
+func (p projection) insertFirstRun(ctx context.Context, tx pgx.Tx, consentID string) error {
+	var customer cdrclient.CustomerPresent
+
+	err := tx.QueryRow(ctx, `
+		SELECT client_ip, user_agent, accept, accept_language FROM authorisation_flows WHERE consent_id = $1`,
+		consentID,
+	).Scan(&customer.IPAddress, &customer.UserAgent, &customer.Accept, &customer.AcceptLanguage)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return p.firstRuns.InsertFirstRunTx(ctx, tx, consentID, nil)
+	}
+
+	if err != nil {
+		return err
+	}
+
+	return p.firstRuns.InsertFirstRunTx(ctx, tx, consentID, &customer)
+}
+
+func endsArrangement(r eventsourcing.RecordedEvent) bool {
+	event, err := app.ConsentType.Codec.Decode(r.EventData)
+	failed, ok := event.(domain.CollectionFailed)
+
+	return err == nil && ok && failed.Reason == domain.ArrangementEnded
 }
 
 type Store struct {
@@ -70,9 +130,11 @@ func New(pool *pgxpool.Pool) Store {
 
 func (s Store) RecordFlow(ctx context.Context, r app.FlowRecord) error {
 	_, err := s.pool.Exec(ctx, `
-		INSERT INTO authorisation_flows (consent_id, member_id, client_ip, scopes, sharing_days, started_at)
-		VALUES ($1, $2, $3, $4, $5, $6)`,
-		r.ConsentID, r.MemberID, r.ClientIP, r.Scopes, r.SharingDays, r.StartedAt,
+		INSERT INTO authorisation_flows (consent_id, member_id, client_ip, user_agent, accept, accept_language, scopes,
+			sharing_days, started_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+		r.ConsentID, r.MemberID, r.Customer.IPAddress, r.Customer.UserAgent, r.Customer.Accept,
+		r.Customer.AcceptLanguage, r.Scopes, r.SharingDays, r.StartedAt,
 	)
 
 	return err
@@ -96,11 +158,12 @@ func (s Store) OpenFlow(ctx context.Context, stateHash []byte) (app.Flow, bool, 
 	var f app.Flow
 
 	err := s.pool.QueryRow(ctx, `
-		SELECT consent_id, member_id, client_ip, scopes, sharing_days, started_at, session_hash, state_hash, nonce,
-			code_verifier, issuer, client_id
+		SELECT consent_id, member_id, client_ip, user_agent, accept, accept_language, scopes, sharing_days, started_at,
+			session_hash, state_hash, nonce, code_verifier, issuer, client_id
 		FROM authorisation_flows WHERE state_hash = $1 AND ended_at IS NULL`, stateHash,
 	).Scan(
-		&f.ConsentID, &f.MemberID, &f.ClientIP, &f.Scopes, &f.SharingDays, &f.StartedAt, &f.SessionHash, &f.StateHash,
+		&f.ConsentID, &f.MemberID, &f.Customer.IPAddress, &f.Customer.UserAgent, &f.Customer.Accept,
+		&f.Customer.AcceptLanguage, &f.Scopes, &f.SharingDays, &f.StartedAt, &f.SessionHash, &f.StateHash,
 		&f.Nonce, &f.CodeVerifier, &f.Issuer, &f.ClientID,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -140,7 +203,7 @@ func (s Store) SaveTokens(ctx context.Context, consentID string, t app.Connectio
 
 func (s Store) Connections(ctx context.Context, memberID int64) ([]app.Connection, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT consent_id::text, bank_brand_id, authorised_at FROM consents
+		SELECT consent_id::text, bank_brand_id, authorised_at, last_collected_at FROM consents
 		WHERE member_id = $1 AND authorised_at IS NOT NULL AND expired_at IS NULL ORDER BY authorised_at DESC`,
 		memberID,
 	)
@@ -175,8 +238,44 @@ func (s Store) ConsentsToEnd(ctx context.Context, at time.Time) ([]string, error
 	return pgx.CollectRows(rows, pgx.RowTo[string])
 }
 
-func (s Store) DeleteTokens(ctx context.Context, consentID string) error {
-	_, err := s.pool.Exec(ctx, "DELETE FROM connection_tokens WHERE consent_id = $1", consentID)
+// DeleteConnectionData deletes the transactions with their accounts.
+func (s Store) DeleteConnectionData(ctx context.Context, consentID string) error {
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, "DELETE FROM collected_accounts WHERE consent_id = $1", consentID); err != nil {
+			return err
+		}
+
+		_, err := tx.Exec(ctx, "DELETE FROM connection_tokens WHERE consent_id = $1", consentID)
+
+		return err
+	})
+}
+
+func (s Store) Tokens(ctx context.Context, consentID string) (app.ConnectionTokens, error) {
+	var t app.ConnectionTokens
+
+	err := s.pool.QueryRow(ctx, `
+		SELECT cdr_arrangement_id, access_token, access_token_expires_at, refresh_token, refresh_token_expires_at
+		FROM connection_tokens WHERE consent_id = $1`, consentID,
+	).Scan(&t.CDRArrangementID, &t.AccessToken, &t.AccessTokenExpiresAt, &t.RefreshToken, &t.RefreshTokenExpiresAt)
+
+	return t, err
+}
+
+func (s Store) UpdateAccessToken(ctx context.Context, consentID string, t app.ConnectionTokens) error {
+	tag, err := s.pool.Exec(ctx, `
+		UPDATE connection_tokens SET access_token = $2, access_token_expires_at = $3, refresh_token = $4
+		WHERE consent_id = $1`, consentID, t.AccessToken, t.AccessTokenExpiresAt, t.RefreshToken,
+	)
+	if err == nil && tag.RowsAffected() != 1 {
+		return errors.New("the consent has no tokens")
+	}
 
 	return err
+}
+
+func (s Store) WithReplacement(ctx context.Context, consentID string, data domain.CollectedData) context.Context {
+	return eventstore.WithWrite(ctx, func(ctx context.Context, tx pgx.Tx) error {
+		return replace(ctx, tx, consentID, data)
+	})
 }

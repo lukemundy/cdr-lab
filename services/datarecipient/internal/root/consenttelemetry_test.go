@@ -20,6 +20,7 @@ import (
 	"github.com/go-jose/go-jose/v4"
 	"github.com/go-jose/go-jose/v4/jwt"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
@@ -30,21 +31,30 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
 	"github.com/lukemundy/cdr-lab/pkg/platform/email/emailtest"
 	"github.com/lukemundy/cdr-lab/pkg/platform/httpserver"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/bankdata"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/consentstore"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/memberstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
 // The values of the fake bank are invented, with values that a span has no other reason to contain.
 const (
-	flowBankBrandID   = "d7385786-d8b1-4d4b-bb80-b21616df1a4d"
-	flowClientID      = "client-of-fernleaf-at-wattle"
-	flowCode          = "code-quokkaword"
-	flowAccessToken   = "access-numbatword"
-	flowRefreshToken  = "refresh-bilbyword"
-	flowArrangementID = "8c4e1f2a-6b3d-4e5f-9a0b-7c6d5e4f3a2b"
+	flowBankBrandID  = "d7385786-d8b1-4d4b-bb80-b21616df1a4d"
+	flowClientID     = "client-of-fernleaf-at-wattle"
+	flowCode         = "code-quokkaword"
+	flowAccessToken  = "access-numbatword"
+	flowRefreshToken = "refresh-bilbyword"
+	// flowRefreshedToken is the access token of a refresh.
+	flowRefreshedToken = "access-dunnartword"
+	flowArrangementID  = "8c4e1f2a-6b3d-4e5f-9a0b-7c6d5e4f3a2b"
 	// flowClientIP is the address of the browser of the member in the requests of the flow.
 	flowClientIP = "198.51.100.77"
+	// The collected data of the fake bank.
+	flowAccountID   = "acc-wombatword"
+	flowDescription = "Echidna Espresso Bar"
+	flowAmount      = "-4321.87"
+	flowBalance     = "98765.43"
 )
 
 // fakeBank is a data holder with the endpoints of a flow on one TLS server. It keeps the state and the nonce of the
@@ -79,6 +89,25 @@ func newFakeBank(t *testing.T) *fakeBank {
 	})
 	mux.HandleFunc("POST /par", b.par)
 	mux.HandleFunc("POST /token", b.token)
+
+	resource := func(path string, data map[string]any) {
+		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("x-v", r.Header.Get("x-v"))
+			writeBankJSON(w, http.StatusOK, map[string]any{"data": data, "links": map[string]any{}})
+		})
+	}
+	resource("/cds-au/v1/banking/accounts", map[string]any{"accounts": []map[string]any{{
+		"accountId": flowAccountID, "displayName": "Everyday", "productCategory": "TRANS_AND_SAVINGS_ACCOUNTS",
+	}}})
+	resource("/cds-au/v1/banking/accounts/balances", map[string]any{"balances": []map[string]any{{
+		"accountId": flowAccountID, "currentBalance": flowBalance, "availableBalance": flowBalance,
+	}}})
+	resource("/cds-au/v1/banking/accounts/"+flowAccountID+"/transactions", map[string]any{
+		"transactions": []map[string]any{{
+			"transactionId": "t-1", "status": "POSTED", "description": flowDescription, "amount": flowAmount,
+			"postingDateTime": time.Now().Add(-time.Hour).UTC().Format(time.RFC3339),
+		}},
+	})
 
 	b.server = httptest.NewUnstartedServer(mux)
 	b.server.TLS = &tls.Config{ClientAuth: tls.RequestClientCert, MinVersion: tls.VersionTLS12}
@@ -120,6 +149,14 @@ func (b *fakeBank) par(w http.ResponseWriter, r *http.Request) {
 }
 
 func (b *fakeBank) token(w http.ResponseWriter, r *http.Request) {
+	if r.FormValue("grant_type") == "refresh_token" {
+		writeBankJSON(w, http.StatusOK, map[string]any{
+			"access_token": flowRefreshedToken, "expires_in": 300, "token_type": "Bearer",
+		})
+
+		return
+	}
+
 	b.mu.Lock()
 	b.verifier = r.FormValue("code_verifier")
 	nonce := b.nonce
@@ -209,7 +246,7 @@ type flowRegister struct{ issuer string }
 
 func (f flowRegister) Banks(context.Context) ([]domain.Bank, error) {
 	return []domain.Bank{{
-		BrandID: flowBankBrandID, Name: "Wattle Bank", Issuer: f.issuer, Status: "ACTIVE",
+		BrandID: flowBankBrandID, Name: "Wattle Bank", Issuer: f.issuer, ResourceBaseURI: f.issuer, Status: "ACTIVE",
 		Industries: []string{"banking"},
 	}}, nil
 }
@@ -225,8 +262,30 @@ func (fixedRegistration) Ensure(context.Context, domain.Bank) (string, error) {
 	return flowClientID, nil
 }
 
-// webAppWithBank gives the web app listener with the consents of a database, and the fake bank as the only bank.
-func webAppWithBank(t *testing.T, server *emailtest.Server, bank *fakeBank) httpserver.Listener {
+// firstRuns keeps the first runs that the projection inserts.
+type firstRuns struct {
+	mu       sync.Mutex
+	requests []app.CollectionRequest
+}
+
+func (f *firstRuns) InsertFirstRunTx(
+	_ context.Context, _ pgx.Tx, consentID string, customer *cdrclient.CustomerPresent,
+) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	f.requests = append(f.requests, app.CollectionRequest{
+		ConsentID: consentID, Trigger: domain.TriggerFirst, Customer: customer,
+	})
+
+	return nil
+}
+
+// webAppWithBank gives the web app listener with the consents of a database, and the fake bank as the only bank. It
+// also gives the collection runs and the first runs that the projection inserts.
+func webAppWithBank(
+	t *testing.T, server *emailtest.Server, bank *fakeBank,
+) (httpserver.Listener, app.Collections, *firstRuns) {
 	t.Helper()
 
 	setServe(t)
@@ -245,18 +304,26 @@ func webAppWithBank(t *testing.T, server *emailtest.Server, bank *fakeBank) http
 	require.NoError(t, participation.Refresh(t.Context()))
 
 	store := consentstore.New(pool)
+	runs := &firstRuns{}
+	events := eventstore.New(pool, consentstore.Projections(runs)...)
+	cdr := bank.cdrClient()
 	ports := readyParticipant
 	ports.Banks = app.BankSelection{Participation: participation, Logos: app.NewBankLogos(nil)}
 	ports.Consents = app.Consents{
-		Store: eventstore.New(pool, consentstore.Projections()...), Flows: store, Tokens: store, Connections: store,
-		Banks: participation, Registrations: fixedRegistration{}, CDR: bank.cdrClient(),
+		Store: events, Flows: store, Tokens: store, Connections: store,
+		Banks: participation, Registrations: fixedRegistration{}, CDR: cdr,
 		RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString, Now: time.Now,
+	}
+	collections := app.Collections{
+		Store: events, Banks: participation, Registrations: fixedRegistration{}, Tokens: store, Refresher: cdr,
+		SignIns: memberstore.New(pool), Bank: bankdata.Client{CDR: cdr}, Collected: store, Now: time.Now,
+		Wait: wait,
 	}
 
 	got, err := listeners(pool, cfg, testCertificates(t, cfg), ui, cases, ports)
 	require.NoError(t, err)
 
-	return got[1]
+	return got[1], collections, runs
 }
 
 // callFrom is call with the address of the browser of the member as the peer.
@@ -305,12 +372,12 @@ func assertClientIPOnlyAsThePeer(t *testing.T, spans *tracetest.SpanRecorder, ip
 	}
 }
 
-// Verifies: DR-0002, DR-0003, CDRC-0102
-func TestAFlowPutsNoTokenCodeOrSecretOfTheFlowInTheSpansMetricsOrLogs(t *testing.T) {
+// Verifies: DR-0002, DR-0003, DR-0018, DR-0019, CDRC-0102
+func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetricsOrLogs(t *testing.T) {
 	spans, metrics, logs := recordTelemetry(t)
 	server := emailtest.NewServer(t)
 	bank := newFakeBank(t)
-	web := webAppWithBank(t, server, bank)
+	web, collections, firstRuns := webAppWithBank(t, server, bank)
 
 	const (
 		address = "Wallaroo.Antechinus@Mail.test"
@@ -347,9 +414,20 @@ func TestAFlowPutsNoTokenCodeOrSecretOfTheFlowInTheSpansMetricsOrLogs(t *testing
 
 	require.NotEmpty(t, verifier, "the bank got the token request")
 
+	require.Len(t, firstRuns.requests, 1)
+	first, err := collections.Run(t.Context(), firstRuns.requests[0])
+	require.NoError(t, err)
+	assert.Equal(t, app.CollectionSucceeded, first.Outcome)
+
+	scheduled, err := collections.Run(t.Context(), app.CollectionRequest{
+		ConsentID: consentID, Trigger: domain.TriggerScheduled,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, app.CollectionSucceeded, scheduled.Outcome)
+
 	assertNoSecretInTelemetry(t, spans, metrics, logs, []string{
 		flowCode, flowAccessToken, flowRefreshToken, flowArrangementID, state, nonce, verifier, requestURI,
-		response, flowClientID,
+		response, flowClientID, flowRefreshedToken, flowAccountID, flowDescription, flowAmount, flowBalance,
 	})
 
 	var names []string
@@ -357,7 +435,10 @@ func TestAFlowPutsNoTokenCodeOrSecretOfTheFlowInTheSpansMetricsOrLogs(t *testing
 		names = append(names, span.Name())
 	}
 
-	assert.Subset(t, names, []string{"POST /par", "GET /jwks", "POST /token"}, "the client spans of the flow")
+	assert.Subset(t, names, []string{
+		"POST /par", "GET /jwks", "POST /token", "GET /cds-au/v1/banking/accounts",
+		"GET /cds-au/v1/banking/accounts/balances", "GET /cds-au/v1/banking/accounts/{accountId}/transactions",
+	}, "the client spans of the flow and of the runs")
 	assert.NotContains(t, logs.String(), flowClientIP)
 	assertClientIPOnlyAsThePeer(t, spans, flowClientIP)
 }

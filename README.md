@@ -14,7 +14,7 @@ Early development. Three services run in the lab, and a black-box conformance su
 |---|---|---|
 | Mock CDR Register | The CDR Register | [design/README.md](services/register/design/README.md) |
 | Mock data holder | A bank, with one of four preset brands for each instance | [design/README.md](services/dataholder/design/README.md) |
-| Mock data recipient | A data recipient brand with a consumer web app, with no CDR function yet | [design/README.md](services/datarecipient/design/README.md) |
+| Mock data recipient | A data recipient brand with a consumer web app that connects banks and collects their data | [design/README.md](services/datarecipient/design/README.md) |
 
 The lab CLI, `cdrlab`, sets up and runs the lab ([specification](cli/cdrlab/design/README.md)).
 

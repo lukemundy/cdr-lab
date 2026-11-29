@@ -32,6 +32,8 @@ func consentCodec() *eventsourcing.JSONCodec[domain.ConsentEvent] {
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.AuthorisationNotGranted](c, "AuthorisationNotGranted")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentExpired](c, "ConsentExpired")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentDataDeleted](c, "ConsentDataDeleted")
+	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.CollectionSucceeded](c, "CollectionSucceeded")
+	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.CollectionFailed](c, "CollectionFailed")
 
 	return c
 }
@@ -46,9 +48,10 @@ var (
 
 // FlowRecord is the record of an authorisation flow (services/datarecipient/design/consent.md, DR-0833).
 type FlowRecord struct {
-	ConsentID   string
-	MemberID    int64
-	ClientIP    string
+	ConsentID string
+	MemberID  int64
+	// Customer has the client IP of the record, and the headers of the member for the first collection run.
+	Customer    cdrclient.CustomerPresent
 	Scopes      []string
 	SharingDays int
 	StartedAt   time.Time
@@ -95,6 +98,8 @@ type Connection struct {
 	ConsentID    string
 	BankBrandID  string
 	AuthorisedAt time.Time
+	// LastCollectedAt is nil before the first successful collection run.
+	LastCollectedAt *time.Time
 }
 
 type ConnectionReader interface {
@@ -155,7 +160,9 @@ type Consents struct {
 
 // Give records the consent and the record of its flow, and gives the consent ID. It gives a domain.ValidationError
 // for choices that do not obey the rules, and ErrBankNotOffered.
-func (c Consents) Give(ctx context.Context, memberID int64, clientIP string, form domain.ConsentForm) (string, error) {
+func (c Consents) Give(
+	ctx context.Context, memberID int64, customer cdrclient.CustomerPresent, form domain.ConsentForm,
+) (string, error) {
 	if _, ok := c.Banks.Bank(form.BankBrandID); !ok {
 		return "", ErrBankNotOffered
 	}
@@ -168,7 +175,7 @@ func (c Consents) Give(ctx context.Context, memberID int64, clientIP string, for
 	consentID := c.NewID()
 
 	if err := c.Flows.RecordFlow(ctx, FlowRecord{
-		ConsentID: consentID, MemberID: memberID, ClientIP: clientIP, Scopes: choices.RequestScopes(),
+		ConsentID: consentID, MemberID: memberID, Customer: customer, Scopes: choices.RequestScopes(),
 		SharingDays: choices.SharingDays, StartedAt: c.Now(),
 	}); err != nil {
 		return "", fmt.Errorf("record the flow: %w", err)
@@ -325,9 +332,11 @@ func (c Consents) flowOf(ctx context.Context, session Session, response string) 
 	return flow, state, nil
 }
 
+// connect does not stop when the browser cancels the request, because the bank accepts the code one time only.
 func (c Consents) connect(
 	ctx context.Context, flow Flow, state domain.ConsentState, code string,
 ) (CallbackResult, error) {
+	ctx = context.WithoutCancel(ctx)
 	failed := CallbackResult{Outcome: OutcomeFailed, BankBrandID: state.Choices.BankBrandID}
 
 	tokens, err := c.CDR.ExchangeCode(ctx, cdrclient.CodeExchange{

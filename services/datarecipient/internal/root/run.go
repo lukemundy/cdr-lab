@@ -14,6 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/httpserver"
 	"github.com/lukemundy/cdr-lab/pkg/platform/jobs"
 	"github.com/lukemundy/cdr-lab/pkg/platform/telemetry"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/collectionjobs"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/consentjobs"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/linkjobs"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/migrations"
@@ -95,6 +96,7 @@ func serve(ctx context.Context, pool *pgxpool.Pool) error {
 	workers := river.NewWorkers()
 	river.AddWorker(workers, linkjobs.Worker{SignUps: cases.signUps, Resets: cases.resets})
 	river.AddWorker(workers, consentjobs.Worker{Ends: participant.consentEnds})
+	river.AddWorker(workers, collectionjobs.Worker{Runs: participant.collections})
 
 	client, err := jobs.NewWorkerClient(pool, workers, linkjobs.PeriodicJob(linkjobs.Interval),
 		consentjobs.PeriodicJob(consentjobs.Interval))

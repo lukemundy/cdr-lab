@@ -25,7 +25,8 @@ func (c Client) Banks(ctx context.Context) ([]domain.Bank, error) {
 	for _, b := range brands {
 		banks = append(banks, domain.Bank{
 			BrandID: b.DataHolderBrandID, Name: b.BrandName, Issuer: b.EndpointDetail.InfosecBaseURI,
-			LogoURI: b.LogoURI, Status: b.Status, Industries: b.Industries,
+			ResourceBaseURI: b.EndpointDetail.ResourceBaseURI,
+			LogoURI:         b.LogoURI, Status: b.Status, Industries: b.Industries,
 		})
 	}
 

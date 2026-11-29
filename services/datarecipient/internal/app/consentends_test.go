@@ -34,7 +34,7 @@ func (m *memoryEnds) OpenFlowsStartedBefore(_ context.Context, before time.Time)
 
 func (m *memoryEnds) ConsentsToEnd(context.Context, time.Time) ([]string, error) { return m.toEnd, nil }
 
-func (m *memoryEnds) DeleteTokens(_ context.Context, consentID string) error {
+func (m *memoryEnds) DeleteConnectionData(_ context.Context, consentID string) error {
 	if !m.deleteOK {
 		return errors.New("the database is not available")
 	}

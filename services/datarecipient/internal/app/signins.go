@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
@@ -13,10 +14,13 @@ var ErrNotSignedIn = errors.New("the email address or the password is not correc
 
 type MemberFinder interface {
 	Member(ctx context.Context, emailKey string) (domain.Member, bool, error)
+	// RecordSignIn keeps the time of the sign-in for the x-fapi-auth-date of the collection runs (DR-1007).
+	RecordSignIn(ctx context.Context, memberID int64, at time.Time) error
 }
 
 type SignIns struct {
 	Members MemberFinder
+	Now     func() time.Time
 	Hasher  PasswordHasher
 	// DummyHash is a hash with the parameters of Hasher. A sign-in with no member verifies it, so that its time is
 	// the time of an incorrect password.
@@ -42,6 +46,11 @@ func (s SignIns) SignIn(ctx context.Context, address, password string) (int64, e
 
 	if !found || !ok {
 		return 0, ErrNotSignedIn
+	}
+
+	// The record does not stop when the browser cancels the request, because the session starts after it.
+	if err := s.Members.RecordSignIn(context.WithoutCancel(ctx), member.ID, s.Now()); err != nil {
+		return 0, fmt.Errorf("record the sign-in: %w", err)
 	}
 
 	return member.ID, nil
