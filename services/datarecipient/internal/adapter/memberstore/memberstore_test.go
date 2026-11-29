@@ -174,3 +174,21 @@ func TestDeleteEndedSignUpsDeletesOnlyThePendingSignUpsThatEnded(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, ok)
 }
+
+// Verifies: DR-0502
+func TestTheDeletionOfAPendingSignUpKeepsTheOtherPendingSignUpsOfTheAddress(t *testing.T) {
+	store, _ := newStore(t)
+	email := address(t, "name@example.test")
+	first := pendingSignUp(t, store, email, 1)
+	second := pendingSignUp(t, store, email, 2)
+
+	require.NoError(t, store.DeletePendingSignUp(t.Context(), first.Hash))
+
+	_, ok, err := store.PendingSignUp(t.Context(), first.Hash, now)
+	require.NoError(t, err)
+	assert.False(t, ok)
+
+	_, ok, err = store.PendingSignUp(t.Context(), second.Hash, now)
+	require.NoError(t, err)
+	assert.True(t, ok)
+}

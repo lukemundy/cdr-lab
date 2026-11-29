@@ -64,14 +64,27 @@ func WriteSessionEnded(w http.ResponseWriter, status int, detail string) {
 
 // WriteUnexpected does not log or show the message of err, because database errors can contain query arguments.
 func WriteUnexpected(w http.ResponseWriter, r *http.Request, err error, detail string) {
-	attrs := []any{"error.type", ErrorTypes(err)}
+	attrs := []any{"error.type", ErrorTypes(err), "http.request.method", r.Method}
+
+	// The pattern of a ServeMux route can start with a method, for example "POST /api/session".
+	if _, route, ok := strings.Cut(r.Pattern, " "); ok {
+		attrs = append(attrs, "http.route", route)
+	} else if r.Pattern != "" {
+		attrs = append(attrs, "http.route", r.Pattern)
+	}
 
 	var database interface{ SQLState() string }
 	if errors.As(err, &database) {
 		attrs = append(attrs, "db.response.status_code", database.SQLState())
 	}
 
-	slog.ErrorContext(r.Context(), "request failed", attrs...)
+	// A client that ends the request, for example with a new page, also ends each database call of the request.
+	if r.Context().Err() != nil {
+		slog.InfoContext(r.Context(), "the client ended the request before the response", attrs...)
+	} else {
+		slog.ErrorContext(r.Context(), "request failed", attrs...)
+	}
+
 	Write(w, http.StatusInternalServerError, detail)
 }
 

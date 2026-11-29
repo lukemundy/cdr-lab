@@ -24,6 +24,7 @@ var (
 type MemberStore interface {
 	HasMember(ctx context.Context, emailKey string) (bool, error)
 	AddPendingSignUp(ctx context.Context, pending domain.PendingSignUp) error
+	DeletePendingSignUp(ctx context.Context, tokenHash [sha256.Size]byte) error
 	// PendingSignUp returns false when no pending sign-up that ends after now has the token hash.
 	PendingSignUp(ctx context.Context, tokenHash [sha256.Size]byte, now time.Time) (domain.PendingSignUp, bool, error)
 	// AddMember adds the member and ends each pending sign-up of its address, in one transaction, when the pending
@@ -78,13 +79,19 @@ func (s SignUps) SignUp(ctx context.Context, address string) error {
 	s.Random(random[:])
 	token := domain.NewToken(random)
 
-	// The email goes first, so that a failed send keeps no pending sign-up.
-	if err := s.send(ctx, email, links.VerificationEmail(token)); err != nil {
-		return err
+	// The pending sign-up goes first, so that the link works as soon as the email arrives (DR-0346).
+	pending := domain.NewPendingSignUp(email, token, s.Now())
+	if err := s.Members.AddPendingSignUp(ctx, pending); err != nil {
+		return fmt.Errorf("keep the pending sign-up: %w", err)
 	}
 
-	if err := s.Members.AddPendingSignUp(ctx, domain.NewPendingSignUp(email, token, s.Now())); err != nil {
-		return fmt.Errorf("keep the pending sign-up: %w", err)
+	if err := s.send(ctx, email, links.VerificationEmail(token)); err != nil {
+		// The deletion runs also when the consumer leaves, so that a failed send keeps no pending sign-up (DR-0502).
+		if deleteErr := s.Members.DeletePendingSignUp(context.WithoutCancel(ctx), pending.TokenHash); deleteErr != nil {
+			return errors.Join(err, fmt.Errorf("delete the pending sign-up: %w", deleteErr))
+		}
+
+		return err
 	}
 
 	return nil
