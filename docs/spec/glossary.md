@@ -116,6 +116,11 @@ This glossary gives one term for each concept that two or more specifications us
 
 The data holder asks for an authorisation. The data recipient asks for a consent. ([CDR Rules][cdr-rules], rule 1.7 "authorisation" and "consent", rule 1.10A, Division 4.4)
 
+### 90-day notification
+
+- Source: [CDR Rules][cdr-rules], rule 4.20; [CDS: 90-day notifications][cds-90-day]. The notice in writing to a consumer that a consent is still current.
+- Not the same as: [CDR receipt](#cdr-receipt), [notice](#notice).
+
 ### Authorisation
 
 - Source: [CDR Rules][cdr-rules], rule 1.7 ("authorisation" to disclose CDR data) and Division 4.4.
@@ -135,10 +140,21 @@ The data holder asks for an authorisation. The data recipient asks for a consent
 - Not the same as: [authorisation](#authorisation). The arrangement is the record and the identifier (`cdr_arrangement_id`) that the CDS gives to an authorisation and the consent that it serves.
 - Do not use: sharing arrangement.
 
+### CDR receipt
+
+- Source: [CDR Rules][cdr-rules], rule 4.18; [CDS: CDR Receipts][cds-cdr-receipts]. The notice in writing to a consumer after the consumer gives, amends or withdraws a consent.
+- Short form: receipt.
+- Not the same as: [notice](#notice).
+
 ### Collection consent, use consent
 
 - Source: [CDR Rules][cdr-rules], rule 1.10A(1): the consent to collect CDR data from a CDR participant, and the consent to use the collected data. The mock data recipient asks for the two together ([data recipient: consent][dr-consent]).
 - Short form: consent, when the text names both.
+
+### Collection expiry notification
+
+- Source: [CDR Rules][cdr-rules], rule 4.18A. The notice in writing to a consumer that the collection consent expired while the use consent is current, and that the consumer may withdraw the use consent.
+- Not the same as: [notice](#notice). A data holder sends a notice to a software product. A data recipient sends a collection expiry notification to a consumer.
 
 ### Collection run
 
@@ -168,7 +184,7 @@ The data holder asks for an authorisation. The data recipient asks for a consent
 
 - Source: [CDR Rules][cdr-rules], rule 4.26A and rule 4.14(3); [CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]. The call of a data holder to the CDR Arrangement Revocation endpoint of a software product, which tells the data recipient that an arrangement ended at the data holder.
 - Do not use: revocation, callback (for the call of the data holder).
-- Not the same as: [revoke](#revoke). A software product revokes an arrangement at the data holder. A data holder sends a notice to the software product.
+- Not the same as: [revoke](#revoke). A software product revokes an arrangement at the data holder. A data holder sends a notice to the software product. A data recipient sends a [CDR receipt](#cdr-receipt), a [collection expiry notification](#collection-expiry-notification) or a [90-day notification](#90-day-notification) to a consumer.
 
 ### Revoke
 
@@ -280,7 +296,8 @@ The data holder asks for an authorisation. The data recipient asks for a consent
 
 ### CSR
 
-- Source: [CDS: Certificate Signing Request Profile][cds-csr-profile]: a certificate signing request.
+- Source: [CDS: Certificate Signing Request Profile][cds-cdr-receipts]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_notification-standards_cdr-receipts
+[cds-csr-profile]: a certificate signing request.
 - Abbreviation: CSR.
 
 ### Public CA
@@ -500,6 +517,7 @@ The data holder asks for an authorisation. The data recipient asks for a consent
 [cdr-act]: https://www.legislation.gov.au/C2004A00109/latest/text
 [cdr-rules]: https://www.legislation.gov.au/F2020L00094/latest/text
 [privacy-act]: https://www.legislation.gov.au/C2004A03712/latest/text
+[cds-90-day]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_notification-standards_notifications-90-day-notifications
 [cds-access-token]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#access-token
 [cds-arrangement-id]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-arrangement-id
 [cds-arrangement-revocation]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-arrangement-revocation-endpoint
