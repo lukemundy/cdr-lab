@@ -41,7 +41,13 @@ type fakeOperator struct {
 	dataHolderCommand domain.DataHolderCommand
 	participants      domain.Participants
 	load              domain.ParticipantLoad
+	dataRecipient     domain.DataRecipient
 	err               error
+}
+
+func (f *fakeOperator) DataRecipient(_ context.Context, legalEntityID string) (app.DataRecipientItem, error) {
+	f.legalEntityID = legalEntityID
+	return app.DataRecipientItem{DataRecipient: f.dataRecipient}, f.err
 }
 
 func (f *fakeOperator) LoadParticipants(_ context.Context, p domain.Participants) (domain.ParticipantLoad, error) {

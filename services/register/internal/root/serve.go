@@ -150,7 +150,8 @@ func apiListeners(
 
 	operatorUseCases := app.NewOperator(newEventStore(pool))
 	issuer := app.NewCertificateIssuer(newEventStore(pool), cfg.intermediate, time.Now)
-	operatorapi.Register(internal, operatorUseCases, issuer, authority, cfg.cdrCAs, idpStore, cfg.operator)
+	operatorapi.Register(internal, operatorPorts{operatorUseCases, queries}, issuer, authority, cfg.cdrCAs, idpStore,
+		cfg.operator)
 	crlhttp.Register(internal, authority)
 
 	err = registerConsole(
@@ -218,4 +219,10 @@ func issueSecureCertificate(ctx context.Context, cfg config) (*cds.ServerCertifi
 	go certs.KeepRenewed(ctx, secureCert, listenerCertificateCheckInterval)
 
 	return secureCert, nil
+}
+
+// operatorPorts gives the operator interface the actions of the write model and the reads of the read model.
+type operatorPorts struct {
+	app.Operator
+	app.DataRecipientDetailReader
 }
