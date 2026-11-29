@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"github.com/google/uuid"
@@ -23,14 +25,22 @@ type ResponseError struct {
 	Status int
 	// Code is the OAuth error code of the body, or empty.
 	Code string
+	// Codes are the CDS error codes of the body of a resource API, for example
+	// urn:au-cds:error:cds-all:Authorisation/RevokedConsent.
+	Codes []string
 }
 
 func (e *ResponseError) Error() string {
-	if e.Code == "" {
-		return fmt.Sprintf("cdrclient: %s: status %d", e.Route, e.Status)
+	text := fmt.Sprintf("cdrclient: %s: status %d", e.Route, e.Status)
+	if e.Code != "" {
+		text += ", error " + e.Code
 	}
 
-	return fmt.Sprintf("cdrclient: %s: status %d, error %s", e.Route, e.Status, e.Code)
+	if len(e.Codes) > 0 {
+		text += ", errors " + strings.Join(e.Codes, " ")
+	}
+
+	return text
 }
 
 var errBodyTooLarge = errors.New("cdrclient: the response body is larger than 10 MiB")
@@ -42,6 +52,7 @@ type call struct {
 	mutual        bool
 	version       string
 	bearer        string
+	header        http.Header
 	contentType   string
 	body          []byte
 	// accept is the status of a success. Each other status is a ResponseError.
@@ -65,6 +76,8 @@ func (c *Client) do(ctx context.Context, cl call) (response, error) {
 	if err != nil {
 		return response{}, err
 	}
+
+	maps.Copy(req.Header, cl.header)
 
 	req.Header.Set("x-fapi-interaction-id", uuid.NewString())
 
@@ -101,17 +114,34 @@ func (c *Client) do(ctx context.Context, cl call) (response, error) {
 	}
 
 	if resp.StatusCode != cl.accept {
-		var oauth struct {
-			Error string `json:"error"`
+		var body struct {
+			Error  string `json:"error"`
+			Errors []struct {
+				Code string `json:"code"`
+			} `json:"errors"`
 		}
 
-		_ = json.Unmarshal(data, &oauth)
+		_ = json.Unmarshal(data, &body)
 
-		return response{}, &ResponseError{Route: cl.route, Status: resp.StatusCode, Code: oauthCode(oauth.Error)}
+		var codes []string
+
+		for _, e := range body.Errors {
+			if cdsErrorCode.MatchString(e.Code) {
+				codes = append(codes, e.Code)
+			}
+		}
+
+		return response{}, &ResponseError{
+			Route: cl.route, Status: resp.StatusCode, Code: oauthCode(body.Error), Codes: codes,
+		}
 	}
 
 	return response{header: resp.Header, body: data}, nil
 }
+
+// cdsErrorCode is the format of a code of the CDS error list, so that the error text cannot carry other data of the
+// response.
+var cdsErrorCode = regexp.MustCompile(`^urn:au-cds:error:[a-z-]{1,32}:[A-Za-z]{1,32}/[A-Za-z]{1,64}$`)
 
 // oauthCode keeps only a value with the characters of an OAuth error code, so that the error text cannot carry other
 // data of the response.

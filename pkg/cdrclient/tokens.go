@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 )
@@ -37,16 +38,13 @@ type Tokens struct {
 	CDRArrangementID string
 }
 
+type Refresh struct {
+	Issuer       string
+	ClientID     string
+	RefreshToken string
+}
+
 func (c *Client) ExchangeCode(ctx context.Context, exchange CodeExchange) (Tokens, error) {
-	provider, err := c.provider(ctx, exchange.Issuer)
-	if err != nil {
-		return Tokens{}, err
-	}
-
-	if provider.TokenEndpoint == "" {
-		return Tokens{}, errors.New("cdrclient: the OpenID Provider configuration has no token_endpoint")
-	}
-
 	form, err := c.clientAuthentication(exchange.ClientID, exchange.Issuer)
 	if err != nil {
 		return Tokens{}, err
@@ -57,6 +55,72 @@ func (c *Client) ExchangeCode(ctx context.Context, exchange CodeExchange) (Token
 	form.Set("redirect_uri", exchange.RedirectURI)
 	form.Set("code_verifier", exchange.CodeVerifier)
 
+	body, requested, err := c.requestTokens(ctx, exchange.Issuer, form)
+	if err != nil {
+		return Tokens{}, err
+	}
+
+	if err := body.missing(requiredTokens{idToken: true, refreshToken: exchange.SharingDuration > 0}); err != nil {
+		return Tokens{}, err
+	}
+
+	claims, err := c.verifyIDToken(ctx, body.IDToken, expectedJWT{issuer: exchange.Issuer, clientID: exchange.ClientID})
+	if err != nil {
+		return Tokens{}, err
+	}
+
+	if claims.Nonce == "" || claims.Nonce != exchange.Nonce {
+		return Tokens{}, fmt.Errorf("%w: the nonce is not the nonce of the flow", ErrInvalidIDToken)
+	}
+
+	return body.tokens(requested), nil
+}
+
+// RefreshTokens gives the refresh token of the request when the response has no new refresh token.
+func (c *Client) RefreshTokens(ctx context.Context, refresh Refresh) (Tokens, error) {
+	form, err := c.clientAuthentication(refresh.ClientID, refresh.Issuer)
+	if err != nil {
+		return Tokens{}, err
+	}
+
+	form.Set("grant_type", "refresh_token")
+	form.Set("refresh_token", refresh.RefreshToken)
+
+	body, requested, err := c.requestTokens(ctx, refresh.Issuer, form)
+	if err != nil {
+		return Tokens{}, err
+	}
+
+	if err := body.missing(requiredTokens{}); err != nil {
+		return Tokens{}, err
+	}
+
+	if body.IDToken != "" {
+		expected := expectedJWT{issuer: refresh.Issuer, clientID: refresh.ClientID}
+		if _, err := c.verifyIDToken(ctx, body.IDToken, expected); err != nil {
+			return Tokens{}, err
+		}
+	}
+
+	if body.RefreshToken == "" {
+		body.RefreshToken = refresh.RefreshToken
+	}
+
+	return body.tokens(requested), nil
+}
+
+// requestTokens posts the form to the token endpoint, and gives the response and the time of the request.
+func (c *Client) requestTokens(ctx context.Context, issuer string, form url.Values) (tokenResponse, time.Time, error) {
+	provider, err := c.provider(ctx, issuer)
+	if err != nil {
+		return tokenResponse{}, time.Time{}, err
+	}
+
+	if provider.TokenEndpoint == "" {
+		return tokenResponse{}, time.Time{},
+			errors.New("cdrclient: the OpenID Provider configuration has no token_endpoint")
+	}
+
 	requested := c.now()
 
 	resp, err := c.do(ctx, call{
@@ -64,32 +128,19 @@ func (c *Client) ExchangeCode(ctx context.Context, exchange CodeExchange) (Token
 		mutual: true, contentType: formContentType, body: []byte(form.Encode()), accept: http.StatusOK,
 	})
 	if responseErr, ok := errors.AsType[*ResponseError](err); ok && responseErr.Code == "invalid_grant" {
-		return Tokens{}, fmt.Errorf("%w: %w", ErrGrantEnded, err)
+		return tokenResponse{}, time.Time{}, fmt.Errorf("%w: %w", ErrGrantEnded, err)
 	}
 
 	if err != nil {
-		return Tokens{}, err
+		return tokenResponse{}, time.Time{}, err
 	}
 
 	var body tokenResponse
 	if err := json.Unmarshal(resp.body, &body); err != nil {
-		return Tokens{}, fmt.Errorf("cdrclient: the token response: %w", err)
+		return tokenResponse{}, time.Time{}, fmt.Errorf("cdrclient: the token response: %w", err)
 	}
 
-	if err := body.missing(exchange.SharingDuration > 0); err != nil {
-		return Tokens{}, err
-	}
-
-	if err := c.verifyIDToken(ctx, body.IDToken, exchange); err != nil {
-		return Tokens{}, err
-	}
-
-	return Tokens{
-		AccessToken:          body.AccessToken,
-		AccessTokenExpiresAt: requested.Add(time.Duration(body.ExpiresIn) * time.Second),
-		RefreshToken:         body.RefreshToken,
-		CDRArrangementID:     body.CDRArrangementID,
-	}, nil
+	return body, requested, nil
 }
 
 type tokenResponse struct {
@@ -100,14 +151,28 @@ type tokenResponse struct {
 	CDRArrangementID string `json:"cdr_arrangement_id"`
 }
 
-func (r tokenResponse) missing(refreshTokenRequired bool) error {
+func (r tokenResponse) tokens(requested time.Time) Tokens {
+	return Tokens{
+		AccessToken:          r.AccessToken,
+		AccessTokenExpiresAt: requested.Add(time.Duration(r.ExpiresIn) * time.Second),
+		RefreshToken:         r.RefreshToken,
+		CDRArrangementID:     r.CDRArrangementID,
+	}
+}
+
+// requiredTokens are the tokens that a response must have in addition to the access token.
+type requiredTokens struct {
+	idToken, refreshToken bool
+}
+
+func (r tokenResponse) missing(required requiredTokens) error {
 	var missing []string
 
 	if r.AccessToken == "" {
 		missing = append(missing, "access_token")
 	}
 
-	if r.IDToken == "" {
+	if required.idToken && r.IDToken == "" {
 		missing = append(missing, "id_token")
 	}
 
@@ -115,7 +180,7 @@ func (r tokenResponse) missing(refreshTokenRequired bool) error {
 		missing = append(missing, "expires_in")
 	}
 
-	if refreshTokenRequired && r.RefreshToken == "" {
+	if required.refreshToken && r.RefreshToken == "" {
 		missing = append(missing, "refresh_token")
 	}
 
@@ -126,23 +191,22 @@ func (r tokenResponse) missing(refreshTokenRequired bool) error {
 	return nil
 }
 
-func (c *Client) verifyIDToken(ctx context.Context, idToken string, exchange CodeExchange) error {
-	var claims struct {
-		Nonce string `json:"nonce"`
-		ACR   string `json:"acr"`
+type idTokenClaims struct {
+	Nonce string `json:"nonce"`
+	ACR   string `json:"acr"`
+}
+
+// verifyIDToken does not check the nonce, because the ID token of a refresh has no nonce.
+func (c *Client) verifyIDToken(ctx context.Context, idToken string, expected expectedJWT) (idTokenClaims, error) {
+	var claims idTokenClaims
+
+	if err := c.verifyJWT(ctx, idToken, expected, ErrInvalidIDToken, &claims); err != nil {
+		return idTokenClaims{}, err
 	}
 
-	if err := c.verifyJWT(ctx, idToken, expectedJWT{issuer: exchange.Issuer, clientID: exchange.ClientID},
-		ErrInvalidIDToken, &claims); err != nil {
-		return err
+	if !slices.Contains(acceptedACRs, claims.ACR) {
+		return idTokenClaims{}, fmt.Errorf("%w: the acr is not %v", ErrInvalidIDToken, acceptedACRs)
 	}
 
-	switch {
-	case claims.Nonce == "" || claims.Nonce != exchange.Nonce:
-		return fmt.Errorf("%w: the nonce is not the nonce of the flow", ErrInvalidIDToken)
-	case !slices.Contains(acceptedACRs, claims.ACR):
-		return fmt.Errorf("%w: the acr is not %v", ErrInvalidIDToken, acceptedACRs)
-	}
-
-	return nil
+	return claims, nil
 }
