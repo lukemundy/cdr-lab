@@ -11,10 +11,10 @@ import (
 )
 
 // currentOfMember is the access check of each read of the collected data: a current connection of the member $1. A
-// connection that an authorised consent replaces is not current, also before the end of consents records the
-// replacement (services/datarecipient/design/accounts-and-transactions.md, DR-1105).
+// connection that an authorised consent replaces is not current, also before the record of its withdrawal
+// (services/datarecipient/design/accounts-and-transactions.md, DR-1105).
 const currentOfMember = `c.member_id = $1 AND c.authorised_at IS NOT NULL AND c.expired_at IS NULL
-	AND c.data_deleted_at IS NULL AND c.replaced_at IS NULL AND NOT EXISTS (
+	AND c.data_deleted_at IS NULL AND c.withdrawn_at IS NULL AND NOT EXISTS (
 		SELECT 1 FROM consents n WHERE n.replaces_consent_id = c.consent_id AND n.authorised_at IS NOT NULL)`
 
 func (s Store) Connections(ctx context.Context, memberID int64) ([]app.Connection, error) {

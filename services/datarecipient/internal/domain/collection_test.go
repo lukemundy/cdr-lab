@@ -75,9 +75,12 @@ func TestAConsentThatIsNotACurrentConnectionHasNoRun(t *testing.T) {
 		domain.ConsentExpired{ExpiredAt: consentExpiry},
 	})
 	refused := apply(given(t), []domain.ConsentEvent{domain.AuthorisationNotGranted{ErrorCode: "access_denied"}})
+	withdrawn := apply(authorised(t, consentExpiry), []domain.ConsentEvent{
+		domain.ConsentWithdrawn{Method: domain.WithdrawnOnDashboard, WithdrawnAt: runStart},
+	})
 
 	for name, state := range map[string]domain.ConsentState{
-		"pending": given(t), "not authorised": refused, "expired": expired,
+		"pending": given(t), "not authorised": refused, "expired": expired, "withdrawn": withdrawn,
 	} {
 		assert.False(t, state.Collectable(), name)
 

@@ -304,6 +304,40 @@ paths:
                 $ref: "#/components/schemas/Problem"
         default:
           $ref: "#/components/responses/Error"
+  /api/consents/{consentId}/withdrawal:
+    post:
+      operationId: withdrawConsent
+      summary: Withdraw a consent of the member, with its collection consent and its use consent
+      description: >-
+        The data recipient records the withdrawal and tells the bank to end the arrangement. The withdrawal completes
+        also when the bank does not accept the revocation now; the data recipient then tries again for 1 hour.
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: The consent is withdrawn.
+        "403":
+          $ref: "#/components/responses/NoMemberDetails"
+        "404":
+          description: The member has no consent with this ID.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: >-
+            The consent ended before the request, or its connection completes now. The member reads the consents
+            again.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Error"
   /api/authorisation-responses:
     post:
       operationId: completeAuthorisation

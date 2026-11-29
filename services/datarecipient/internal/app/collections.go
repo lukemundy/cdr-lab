@@ -121,7 +121,7 @@ func (c Collections) Run(ctx context.Context, req CollectionRequest) (Collection
 		return c.recordFailure(record, req, started, collectErr)
 	}
 
-	err = ConsentType.Execute(c.Collected.WithReplacement(record, req.ConsentID, data), c.Store, req.ConsentID,
+	err = c.record(c.Collected.WithReplacement(record, req.ConsentID, data), req.ConsentID,
 		domain.RecordCollection{
 			StartedAt: started, EndedAt: c.Now(), Trigger: req.Trigger, Accounts: len(data.Accounts),
 			Transactions: len(data.Transactions),
@@ -145,7 +145,7 @@ func (c Collections) recordFailure(
 		return CollectionResult{}, collectErr
 	}
 
-	err := ConsentType.Execute(ctx, c.Store, req.ConsentID, domain.RecordCollectionFailure{
+	err := c.record(ctx, req.ConsentID, domain.RecordCollectionFailure{
 		StartedAt: started, EndedAt: c.Now(), Trigger: req.Trigger, Reason: failure,
 	})
 	if errors.Is(err, domain.ErrNotCollectable) {
@@ -157,6 +157,18 @@ func (c Collections) recordFailure(
 	}
 
 	return CollectionResult{Outcome: CollectionFailed, Failure: failure}, nil
+}
+
+// record tries again one time after an append of a different request, for example a withdrawal, so that the run
+// sees the new state. The data of the run is in the transaction of the append, so a refused append stores no data
+// (services/datarecipient/design/consent.md, DR-1197).
+func (c Collections) record(ctx context.Context, consentID string, command domain.ConsentCommand) error {
+	err := ConsentType.Execute(ctx, c.Store, consentID, command)
+	if errors.Is(err, eventsourcing.ErrVersionConflict) {
+		return ConsentType.Execute(ctx, c.Store, consentID, command)
+	}
+
+	return err
 }
 
 func (c Collections) collect(

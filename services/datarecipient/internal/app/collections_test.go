@@ -45,11 +45,19 @@ type collectingEvents struct {
 	*memoryEvents
 
 	collected map[string]domain.CollectedData
+	// beforeAppend runs one time before the next append, as an append of a different request does.
+	beforeAppend func()
 }
 
 func (s *collectingEvents) Append(ctx context.Context, appends ...eventsourcing.Append) error {
 	if err := ctx.Err(); err != nil {
 		return err
+	}
+
+	if before := s.beforeAppend; before != nil {
+		s.beforeAppend = nil
+
+		before()
 	}
 
 	if err := s.memoryEvents.Append(ctx, appends...); err != nil {
@@ -116,10 +124,16 @@ type bankData struct {
 	calls        []app.BankCall
 	oldest       []time.Time
 	tokens       []string
+	// onCall runs at each call, as a request of the member does while the run is in progress.
+	onCall func()
 }
 
 func (b *bankData) get(ctx context.Context, call app.BankCall) error {
 	b.calls = append(b.calls, call)
+
+	if b.onCall != nil {
+		b.onCall()
+	}
 
 	for range max(b.pages, 1) {
 		token, err := call.AccessToken(ctx)
@@ -417,4 +431,53 @@ func TestARunThatUsedAllTheTimeOfItsJobStillRecordsItsOutcome(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, domain.BankUnavailable, result.Failure)
 	assert.IsType(t, domain.CollectionFailed{}, c.lastEvent(t))
+}
+
+func (c *collectionsTest) withdraw(t *testing.T) {
+	t.Helper()
+
+	require.NoError(t, app.ConsentType.Execute(t.Context(), c.events, consentID, domain.WithdrawConsent{
+		Method: domain.WithdrawnOnDashboard, At: c.clock.now,
+	}))
+}
+
+// Verifies: DR-1197, DR-1025
+func TestARunInProgressAtAWithdrawalStoresNoData(t *testing.T) {
+	c := newCollectionsTest(t)
+	c.bank.onCall = func() {
+		c.bank.onCall = nil
+		c.withdraw(t)
+	}
+
+	result := c.run(t, domain.TriggerScheduled, nil)
+
+	assert.Equal(t, app.CollectionResult{Outcome: app.CollectionSkipped}, result)
+	assert.Empty(t, c.events.collected)
+	assert.IsType(t, domain.ConsentWithdrawn{}, c.lastEvent(t), "no run after the withdrawal")
+
+	calls := len(c.bank.calls)
+	assert.Equal(t, app.CollectionSkipped, c.run(t, domain.TriggerMember, &customer).Outcome)
+	assert.Len(t, c.bank.calls, calls, "no run starts after the withdrawal")
+}
+
+// Verifies: DR-1197
+func TestARunWhoseRecordMeetsAWithdrawalStoresNoData(t *testing.T) {
+	for name, set := range map[string]func(c *collectionsTest){
+		"succeeded": func(*collectionsTest) {},
+		"failed": func(c *collectionsTest) {
+			c.bank.err = &cdrclient.ResponseError{Status: http.StatusServiceUnavailable}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := newCollectionsTest(t)
+			set(c)
+			c.events.beforeAppend = func() { c.withdraw(t) }
+
+			result := c.run(t, domain.TriggerScheduled, nil)
+
+			assert.Equal(t, app.CollectionResult{Outcome: app.CollectionSkipped}, result)
+			assert.Empty(t, c.events.collected)
+			assert.IsType(t, domain.ConsentWithdrawn{}, c.lastEvent(t))
+		})
+	}
 }

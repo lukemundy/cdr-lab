@@ -1,5 +1,5 @@
-// Package consentjobs ends the authorisation flows and the consents that expired, and the connections that a new
-// connection replaced, as a periodic River job.
+// Package consentjobs ends the authorisation flows and the consents that expired, and the arrangements of the
+// withdrawn consents, as a periodic River job.
 package consentjobs
 
 import (
@@ -16,13 +16,13 @@ import (
 )
 
 // Interval ends a flow within 35 minutes of its consent, and a consent within 1 hour of its end
-// (services/datarecipient/design/consent.md, DR-0835 and DR-0837, and authorisation.md, DR-0922).
+// (services/datarecipient/design/consent.md, DR-0835, DR-0837 and DR-0922).
 const Interval = 5 * time.Minute
 
 type Ends interface {
 	ExpireFlows(ctx context.Context) (int, error)
 	ExpireConsents(ctx context.Context) (int, error)
-	EndReplacements(ctx context.Context) (int, error)
+	EndWithdrawals(ctx context.Context) (int, error)
 }
 
 type Args struct{}
@@ -51,12 +51,12 @@ type Worker struct {
 	Ends Ends
 }
 
-// Work ends the consents also when the end of the flows fails. It ends the replaced connections before the expired
-// consents, so that the end of the sharing period does not end a replaced connection.
+// Work ends the consents also when the end of the flows fails. It ends the withdrawals before the expired consents,
+// so that the end of the sharing period does not end a replaced connection.
 func (w Worker) Work(ctx context.Context, _ *river.Job[Args]) error {
 	return errors.Join(
 		end(ctx, "flow", "expired flow", w.Ends.ExpireFlows),
-		end(ctx, "replaced", "replaced", w.Ends.EndReplacements),
+		end(ctx, "withdrawn", "withdrawn", w.Ends.EndWithdrawals),
 		end(ctx, "consent", "expired consent", w.Ends.ExpireConsents),
 	)
 }

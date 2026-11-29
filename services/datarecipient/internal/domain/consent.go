@@ -40,6 +40,16 @@ var (
 	ErrFlowEnded = errors.New("the authorisation flow of the consent ended")
 	// ErrConsentNotEnded is an end or a deletion that the state of the consent does not permit yet, or a second one.
 	ErrConsentNotEnded = errors.New("the consent has not ended, or it ended before")
+	// ErrConsentEnded is a withdrawal of a consent that expired, that was withdrawn or that has no authorisation.
+	ErrConsentEnded = errors.New("the consent ended")
+)
+
+// WithdrawalMethod is how the member withdrew a consent (services/datarecipient/design/consent.md, DR-1196).
+type WithdrawalMethod string
+
+const (
+	WithdrawnOnDashboard   WithdrawalMethod = "dashboard"
+	WithdrawnByReplacement WithdrawalMethod = "replacement"
 )
 
 type ConsentForm struct {
@@ -132,11 +142,12 @@ type ConsentState struct {
 	ExpiresAt        time.Time
 	ErrorCode        string
 	Expired          bool
+	Withdrawn        bool
+	WithdrawnAt      time.Time
 	DataDeleted      bool
 	Collection       CollectionState
 	// Replaces is the consent that needs attention that this consent replaces (DR-0921).
 	Replaces string
-	Replaced bool
 }
 
 type ConsentCommand interface{ isConsentCommand() }
@@ -167,10 +178,12 @@ type ExpireConsent struct {
 	At time.Time
 }
 
-// ReplaceConsent ends a connection that a new connection replaces. At is the time of the new connection.
-type ReplaceConsent struct {
+// WithdrawConsent ends the collection consent and the use consent together.
+type WithdrawConsent struct {
+	Method     WithdrawalMethod
 	ReplacedBy string
-	At         time.Time
+	// At is the time of the request, or of the new connection for a replacement.
+	At time.Time
 }
 
 // RecordDataDeletion records the deletion of the collected data and of the tokens of a consent that ended.
@@ -180,7 +193,7 @@ func (GiveConsent) isConsentCommand()         {}
 func (GrantAuthorisation) isConsentCommand()  {}
 func (RefuseAuthorisation) isConsentCommand() {}
 func (ExpireConsent) isConsentCommand()       {}
-func (ReplaceConsent) isConsentCommand()      {}
+func (WithdrawConsent) isConsentCommand()     {}
 func (RecordDataDeletion) isConsentCommand()  {}
 
 type ConsentEvent interface{ isConsentEvent() }
@@ -207,10 +220,11 @@ type ConsentExpired struct {
 	ExpiredAt time.Time `json:"expiredAt"`
 }
 
-// ConsentReplaced has the time of the new connection, which can be before the time of its record.
-type ConsentReplaced struct {
-	ReplacedBy string    `json:"replacedBy"`
-	ReplacedAt time.Time `json:"replacedAt"`
+// ConsentWithdrawn of a replacement has the time of the new connection, which can be before the time of its record.
+type ConsentWithdrawn struct {
+	Method      WithdrawalMethod `json:"method"`
+	ReplacedBy  string           `json:"replacedBy,omitempty"`
+	WithdrawnAt time.Time        `json:"withdrawnAt"`
 }
 
 type ConsentDataDeleted struct{}
@@ -219,7 +233,7 @@ func (ConsentGiven) isConsentEvent()            {}
 func (AuthorisationGranted) isConsentEvent()    {}
 func (AuthorisationNotGranted) isConsentEvent() {}
 func (ConsentExpired) isConsentEvent()          {}
-func (ConsentReplaced) isConsentEvent()         {}
+func (ConsentWithdrawn) isConsentEvent()        {}
 func (ConsentDataDeleted) isConsentEvent()      {}
 
 func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, error) {
@@ -240,14 +254,14 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 	switch c := command.(type) {
 	case ExpireConsent:
 		return handleExpiry(state, c)
-	case ReplaceConsent:
-		if state.Outcome != ConsentAuthorised || state.Expired || state.Replaced {
-			return nil, ErrConsentNotEnded
+	case WithdrawConsent:
+		if state.Outcome == ConsentNotAuthorised || state.Expired || state.Withdrawn {
+			return nil, ErrConsentEnded
 		}
 
-		return []ConsentEvent{ConsentReplaced{ReplacedBy: c.ReplacedBy, ReplacedAt: c.At}}, nil
+		return []ConsentEvent{ConsentWithdrawn{Method: c.Method, ReplacedBy: c.ReplacedBy, WithdrawnAt: c.At}}, nil
 	case RecordDataDeletion:
-		if !state.Expired && !state.Replaced || state.DataDeleted {
+		if !state.Expired && !state.Withdrawn || state.DataDeleted {
 			return nil, ErrConsentNotEnded
 		}
 
@@ -256,7 +270,8 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 		return handleCollection(state, command)
 	}
 
-	if state.Outcome != ConsentPending {
+	// A withdrawal before the authorisation ends the flow (DR-1201).
+	if state.Outcome != ConsentPending || state.Withdrawn {
 		return nil, ErrFlowEnded
 	}
 
@@ -272,13 +287,13 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 
 // ReplaceableBy is true for a connection of the member at the bank that needs attention (DR-0921).
 func (s ConsentState) ReplaceableBy(memberID int64, bankBrandID string) bool {
-	return s.Outcome == ConsentAuthorised && !s.Expired && !s.Replaced && s.Collection.NeedsAttention &&
+	return s.Outcome == ConsentAuthorised && !s.Expired && !s.Withdrawn && s.Collection.NeedsAttention &&
 		s.MemberID == memberID && s.Choices.BankBrandID == bankBrandID
 }
 
 // handleExpiry gives the end of the sharing period as the time of the fact.
 func handleExpiry(state ConsentState, c ExpireConsent) ([]ConsentEvent, error) {
-	if state.Outcome != ConsentAuthorised || state.Expired || state.Replaced || c.At.Before(state.ExpiresAt) {
+	if state.Outcome != ConsentAuthorised || state.Expired || state.Withdrawn || c.At.Before(state.ExpiresAt) {
 		return nil, ErrConsentNotEnded
 	}
 
@@ -298,8 +313,8 @@ func ApplyConsent(state ConsentState, event ConsentEvent) ConsentState {
 		state.Outcome, state.ErrorCode = ConsentNotAuthorised, e.ErrorCode
 	case ConsentExpired:
 		state.Expired = true
-	case ConsentReplaced:
-		state.Replaced = true
+	case ConsentWithdrawn:
+		state.Withdrawn, state.WithdrawnAt = true, e.WithdrawnAt
 	case ConsentDataDeleted:
 		state.DataDeleted = true
 	case CollectionSucceeded, CollectionFailed:

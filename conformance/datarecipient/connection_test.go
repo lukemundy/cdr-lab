@@ -179,15 +179,13 @@ func collectedConnection(t *testing.T, app webApp, consentID string) connection 
 	return found
 }
 
-// This test is the full sequence of a connection: the consent of the member, the registration with the bank when
-// the data recipient has none, the pushed authorisation request, the authorisation at the bank, the token exchange
-// and the first collection run.
-// Verifies: DR-0725, DR-0726, DR-0900, DR-1003
-func TestAMemberConnectsTheDefaultBankAndTheDataRecipientCollectsTheSharedData(t *testing.T) {
-	product := registeredSoftwareProduct(t)
-	browser := labtest.NewBrowser(t)
-	app := newWebApp(t, browser, product)
-	customer := newBankCustomer(t)
+// connectTheDefaultBank gives the consent of a new member, authorises it at the default bank as the customer, and
+// gives the consent ID.
+func connectTheDefaultBank(
+	t *testing.T, browser *labtest.Browser, app webApp, product softwareProduct, customer bankCustomer,
+) string {
+	t.Helper()
+
 	bankBrandID := labtest.Env(t, "DATAHOLDER_BRAND_ID")
 
 	signUp(t, app)
@@ -217,8 +215,24 @@ func TestAMemberConnectsTheDefaultBankAndTheDataRecipientCollectsTheSharedData(t
 	}
 	app.callFor(http.MethodPost, "/api/authorisation-responses",
 		map[string]any{"response": location.Query().Get("response")}, http.StatusOK, &outcome)
-	assert.Equal(t, "connected", outcome.Outcome)
+	require.Equal(t, "connected", outcome.Outcome)
 	assert.Equal(t, bankBrandID, outcome.BankBrandID)
+
+	return consent.ConsentID
+}
+
+// This test is the full sequence of a connection: the consent of the member, the registration with the bank when
+// the data recipient has none, the pushed authorisation request, the authorisation at the bank, the token exchange
+// and the first collection run.
+// Verifies: DR-0725, DR-0726, DR-0900, DR-1003
+func TestAMemberConnectsTheDefaultBankAndTheDataRecipientCollectsTheSharedData(t *testing.T) {
+	product := registeredSoftwareProduct(t)
+	browser := labtest.NewBrowser(t)
+	app := newWebApp(t, browser, product)
+	customer := newBankCustomer(t)
+	bankBrandID := labtest.Env(t, "DATAHOLDER_BRAND_ID")
+
+	consentID := connectTheDefaultBank(t, browser, app, product, customer)
 
 	arrangements := labtest.BankArrangements(t, customer.customer.CustomerNumber)
 	require.Len(t, arrangements, 1, "the bank has the arrangement of the authorisation")
@@ -227,7 +241,7 @@ func TestAMemberConnectsTheDefaultBankAndTheDataRecipientCollectsTheSharedData(t
 	assert.Contains(t, arrangements[0].Scopes, "bank:transactions:read")
 	assert.Nil(t, arrangements[0].EndedAt)
 
-	collected := collectedConnection(t, app, consent.ConsentID)
+	collected := collectedConnection(t, app, consentID)
 	assert.Equal(t, bankBrandID, collected.BankBrandID)
 	assert.False(t, collected.LastRunFailed, "the first collection run succeeded")
 	assert.False(t, collected.NeedsAttention)

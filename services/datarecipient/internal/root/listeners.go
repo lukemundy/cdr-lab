@@ -122,6 +122,7 @@ func listeners(
 		MemberDetails: cases.memberDetails,
 		Banks:         p.Banks,
 		Consents:      p.Consents,
+		Withdrawals:   p.Withdrawals,
 	}); err != nil {
 		return nil, fmt.Errorf("serve the web app: %w", err)
 	}

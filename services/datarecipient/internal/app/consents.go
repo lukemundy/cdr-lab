@@ -31,7 +31,7 @@ func consentCodec() *eventsourcing.JSONCodec[domain.ConsentEvent] {
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.AuthorisationGranted](c, "AuthorisationGranted")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.AuthorisationNotGranted](c, "AuthorisationNotGranted")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentExpired](c, "ConsentExpired")
-	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentReplaced](c, "ConsentReplaced")
+	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentWithdrawn](c, "ConsentWithdrawn")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentDataDeleted](c, "ConsentDataDeleted")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.CollectionSucceeded](c, "CollectionSucceeded")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.CollectionFailed](c, "CollectionFailed")
@@ -153,6 +153,12 @@ const (
 type CallbackResult struct {
 	Outcome     CallbackOutcome
 	BankBrandID string
+	// Withdrawal is the end of the connection that the new connection replaces, or zero.
+	Withdrawal WithdrawalResult
+}
+
+type ReplacedConnections interface {
+	WithdrawReplaced(ctx context.Context, consentID, replacedBy string, at time.Time) WithdrawalResult
 }
 
 type Session struct {
@@ -169,6 +175,7 @@ type Consents struct {
 	Registrations BankRegistration
 	CDR           Authoriser
 	Runs          RunStarter
+	Withdrawals   ReplacedConnections
 	RedirectURI   string
 	NewID         func() string
 	Now           func() time.Time
@@ -405,7 +412,14 @@ func (c Consents) connect(
 		return CallbackResult{}, fmt.Errorf("record the authorisation: %w", err)
 	}
 
-	return CallbackResult{Outcome: OutcomeConnected, BankBrandID: state.Choices.BankBrandID}, nil
+	result := CallbackResult{Outcome: OutcomeConnected, BankBrandID: state.Choices.BankBrandID}
+
+	// The new connection withdraws the connection that it replaces in the request (DR-0920, DR-1198).
+	if state.Replaces != "" {
+		result.Withdrawal = c.Withdrawals.WithdrawReplaced(ctx, state.Replaces, flow.ConsentID, c.Now())
+	}
+
+	return result, nil
 }
 
 func (c Consents) ConnectionsOf(ctx context.Context, memberID int64) ([]Connection, error) {
