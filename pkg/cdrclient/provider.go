@@ -23,6 +23,7 @@ type providerConfiguration struct {
 	PAREndpoint           string `json:"pushed_authorization_request_endpoint"`
 	TokenEndpoint         string `json:"token_endpoint"`
 	RegistrationEndpoint  string `json:"registration_endpoint"`
+	RevocationEndpoint    string `json:"cdr_arrangement_revocation_endpoint"`
 }
 
 type providerCache struct {

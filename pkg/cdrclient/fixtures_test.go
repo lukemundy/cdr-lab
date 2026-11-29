@@ -235,6 +235,7 @@ func (p *participants) defaultHandlers() map[string]http.HandlerFunc {
 			"issuer": p.bankIssuer(), "registration_endpoint": p.secure.URL + "/register",
 			"jwks_uri": p.public.URL + "/bank/jwks", "authorization_endpoint": p.public.URL + "/bank/authorize",
 			"pushed_authorization_request_endpoint": p.secure.URL + "/par", "token_endpoint": p.secure.URL + "/token",
+			"cdr_arrangement_revocation_endpoint": p.secure.URL + revocationPath,
 		}),
 		"POST /register": jsonHandler(http.StatusCreated, map[string]any{"client_id": clientID}),
 		"GET /bank/jwks": func(w http.ResponseWriter, r *http.Request) {
@@ -243,6 +244,9 @@ func (p *participants) defaultHandlers() map[string]http.HandlerFunc {
 		"POST /par": jsonHandler(http.StatusCreated, map[string]any{"request_uri": requestURI, "expires_in": 90}),
 		"POST /token": func(w http.ResponseWriter, r *http.Request) {
 			jsonHandler(http.StatusOK, p.tokenResponse(nil))(w, r)
+		},
+		"POST " + revocationPath: func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusNoContent)
 		},
 	}
 }
