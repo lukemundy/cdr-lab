@@ -1,5 +1,6 @@
 :root:root {
   color-scheme: light;
+  --ds-color-logo-plate: transparent;
   --ds-color-page: oklch(0.97443 0.00417 236.496);
   --ds-color-surface: oklch(1 0 0);
   --ds-color-raised: oklch(1 0 0);

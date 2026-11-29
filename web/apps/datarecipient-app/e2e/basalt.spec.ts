@@ -66,3 +66,20 @@ test("the member pages of basalt pass the automated accessibility checks", async
   await expectHeading(page, "Your banks");
   await expectNoAxeViolations(page);
 });
+
+// Verifies: DR-1153
+test("basalt shows each bank logo on a white plate", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page, await newMemberWithDetails(page), password);
+  await page.getByRole("main").getByRole("link", { name: "Connect a bank" }).click();
+  await expectHeading(page, "Connect a bank");
+
+  // A bank that started after basalt gets its logo at the next refresh of the Register, which is 1 minute in the lab.
+  const logo = page.getByRole("main").locator("img.bank-logo").first();
+  await expect(async () => {
+    await page.reload();
+    await expect(logo).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 90_000 });
+  await expect(logo).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expectNoAxeViolations(page);
+});

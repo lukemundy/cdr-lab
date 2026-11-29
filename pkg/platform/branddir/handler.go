@@ -33,11 +33,15 @@ func (d Directory) RegisterImages(routes Routes) {
 // with the value of the brand.
 func (d Directory) Styles() []byte {
 	scheme := declaration{"color-scheme", "light"}
+	// The logo of a bank is legible on white (UI-0363), but not always on the surface of a dark brand.
+	plate := declaration{"--ds-color-logo-plate", "transparent"}
+
 	if d.Dark {
 		scheme.value = "dark"
+		plate.value = "#ffffff"
 	}
 
-	return stylesheet(append([]declaration{scheme}, d.declarations...))
+	return stylesheet(append([]declaration{scheme, plate}, d.declarations...))
 }
 
 // StylesOf gives the stylesheet with only the given custom properties, for example "--ds-color-brand".
