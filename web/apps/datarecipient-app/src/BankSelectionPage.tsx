@@ -1,15 +1,22 @@
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
-import type { Bank } from "./api/client";
+import { type Bank, listConnections } from "./api/client";
 import { useBanks } from "./banks";
 import { usePageTitle } from "./brand";
 
 // The bank selection page lists each bank that the web app offers, in the sequence that the API gives, and each bank
-// opens its consent page (services/datarecipient/design/consent.md, DR-0801 and DR-0802).
+// opens its consent page (services/datarecipient/design/consent.md, DR-0801 and DR-0802). The "Connected" label uses
+// the query of the home page, so that it shows the same connections (DR-0839).
 export function BankSelectionPage() {
   usePageTitle("Connect a bank");
   const banks = useBanks();
+  const connections = useQuery({
+    queryKey: ["connections"],
+    queryFn: ({ signal }) => listConnections(signal),
+  });
+  const connected = new Set(connections.data?.map((c) => c.bankBrandId));
 
   return (
     <div className="app-page">
@@ -34,6 +41,9 @@ export function BankSelectionPage() {
                 >
                   <BankLogo bank={bank} />
                   <span className="bank-name">{bank.brandName}</span>
+                  {connected.has(bank.bankBrandId) && (
+                    <span className="bank-connected">Connected</span>
+                  )}
                 </Link>
               </li>
             ))}

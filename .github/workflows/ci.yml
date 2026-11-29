@@ -234,11 +234,12 @@ jobs:
           BUILD_ID: ${{ github.run_id }}
         run: mise run build:index services/register services/dataholder services/datarecipient
 
-      # Each compose service that builds from services/<name>/Dockerfile gets the linux/amd64 image of the layout.
+      # Each compose service that builds from services/<name>/Dockerfile gets the linux/amd64 image of the layout. The
+      # profile all-banks adds the tags of the other preset banks, for example redgum-bank of the data recipient job.
       - name: Load the linux/amd64 images
         run: |
           set -euo pipefail
-          config=$(docker-compose config --format json)
+          config=$(docker-compose --profile all-banks config --format json)
           for name in register dataholder datarecipient; do
             mapfile -t tags < <(jq -r --arg file "services/$name/Dockerfile" \
               '.name as $project | .services | to_entries[] | select(.value.build.dockerfile == $file) |
@@ -253,7 +254,8 @@ jobs:
       - name: Save the images
         run: |
           set -euo pipefail
-          docker save $(docker-compose config --images | grep -v /) --output "$RUNNER_TEMP/images.tar"
+          docker save $(docker-compose --profile all-banks config --images | grep -v /) \
+            --output "$RUNNER_TEMP/images.tar"
 
       - name: Upload the images
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -863,8 +865,9 @@ jobs:
 
       - *download-images
 
+      # A browser test connects wattle-bank and redgum-bank (services/datarecipient/design/deployment.md, DR-0623).
       - name: Start the data recipient
-        run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry sorrel
+        run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry sorrel redgum-bank
 
       - name: Check that the data recipient image has no Node
         run: |
