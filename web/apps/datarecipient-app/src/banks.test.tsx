@@ -2,7 +2,7 @@ import { expectNoAxeViolations } from "@cdr-lab/ui/test/checks";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 
-import type { Bank } from "./api/client";
+import type { Bank, Connection } from "./api/client";
 import {
   http,
   narrowWidth,
@@ -62,6 +62,52 @@ test("the bank selection page lists each bank with its logo, or its initial with
   expect(items.nth(0).element().querySelector("img")).toBeNull();
 });
 
+// Invented data, as the data recipient gives it.
+const wattleConnection: Connection = {
+  consentId: "c-1",
+  bankBrandId: "wattle",
+  brandName: "Wattle Bank",
+  connectedAt: "2026-11-29T00:00:00Z",
+  expiresAt: "2027-02-27T00:00:00Z",
+  collecting: false,
+  needsAttention: false,
+  lastRunFailed: false,
+  transactionsShared: true,
+  accounts: [],
+};
+
+function serveConnections(connections: Connection[]) {
+  worker.use(http.get("/api/connections", ({ response }) => response(200).json({ connections })));
+}
+
+// Verifies: DR-0839
+test("the bank selection page labels each connected bank, and the member can select it again", async () => {
+  serveSession();
+  serveBanks(banks);
+  serveConnections([wattleConnection]);
+
+  renderApp("/connect");
+
+  const main = page.getByRole("main");
+  const wattle = main.getByRole("link", { name: "Wattle Bank Connected" });
+  await expect.element(wattle).toHaveAttribute("href", "/connect/wattle");
+  await expect.element(main.getByRole("link", { name: "Harbour Bank", exact: true })).toBeVisible();
+  expect(main.getByText("Connected", { exact: true }).elements()).toHaveLength(1);
+});
+
+test("the bank selection page shows the banks with no label when it cannot get the connections", async () => {
+  serveSession();
+  serveBanks(banks);
+  worker.use(http.untyped.get("/api/connections", () => new Response(null, { status: 500 })));
+
+  renderApp("/connect");
+
+  await expect
+    .element(page.getByRole("main").getByRole("link", { name: "Wattle Bank" }))
+    .toBeVisible();
+  expect(page.getByText("Connected", { exact: true }).elements()).toHaveLength(0);
+});
+
 test("the bank selection page says when no bank is available", async () => {
   serveSession();
   serveBanks([]);
@@ -83,9 +129,11 @@ describe.each(presets)("with the preset $name", (preset) => {
   test("the bank selection page passes the accessibility checks and has no horizontal scroll at 320 CSS px", async () => {
     serveSession();
     serveBanks(banks);
+    // With the label of a connected bank, so that the checks include it.
+    serveConnections([wattleConnection]);
     await showPreset(preset, "/connect");
 
-    await expect.element(page.getByText("Wattle Bank")).toBeVisible();
+    await expect.element(page.getByText("Connected", { exact: true })).toBeVisible();
     await expect.poll(() => document.title).toBe(`Connect a bank - ${preset.brandName}`);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(narrowWidth);
     await expectNoAxeViolations(document.documentElement);

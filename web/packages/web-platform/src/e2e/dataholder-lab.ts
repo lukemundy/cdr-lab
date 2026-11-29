@@ -87,10 +87,13 @@ export async function createTransaction(
   customerNumber: string,
   accountId: string,
   transaction: Transaction,
+  operatorURL?: string,
 ): Promise<void> {
   await operatorPost(
     `/v1/customers/${customerNumber}/accounts/${accountId}/transactions`,
     transaction,
+    201,
+    operatorURL,
   );
 }
 
@@ -107,4 +110,13 @@ export function uniqueAccountNumber(): string {
 export function uniqueName(): string {
   const letters = "abcdefghijklmnopqrstuvwxyz";
   return Array.from({ length: 10 }, () => letters[randomInt(letters.length)]).join("");
+}
+
+// runs tells if a lab service answers at the URL. A test of a service that the lab does not run is skipped.
+export async function runs(url: string): Promise<boolean> {
+  try {
+    return (await fetch(url)).ok;
+  } catch {
+    return false;
+  }
 }

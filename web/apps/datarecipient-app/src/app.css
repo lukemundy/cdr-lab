@@ -222,6 +222,18 @@
     border-color: var(--ds-color-border-strong);
   }
 
+  /* The label of a connected bank is text, and the colour only supports it (DR-0839). */
+  .bank-connected {
+    margin-inline-start: auto;
+    padding: 0 var(--ds-space-2);
+    border: 1px solid var(--ds-color-success-border);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-success-bg);
+    color: var(--ds-color-success-fg);
+    font-size: var(--ds-font-size-sm);
+    white-space: nowrap;
+  }
+
   /* The consent page (services/datarecipient/design/consent.md, DR-0804 to DR-0822). */
   .consent-bank {
     display: flex;
