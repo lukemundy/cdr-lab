@@ -192,7 +192,7 @@ test("a member connects a bank and sees the account with its balance and its tra
   await expectNoAxeViolations(page);
 });
 
-// Verifies: DR-0910, DR-0911, DR-1167
+// Verifies: DR-0910, DR-0911, DR-1167, DR-1174
 test("a member who cancels at the bank returns to the app with no connection", async ({ page }) => {
   const customer = await newCustomer();
   const address = await newMemberWithDetails(page);
@@ -215,7 +215,15 @@ test("a member who cancels at the bank returns to the app with no connection", a
     .getByRole("region", { name: "Ended consents" })
     .getByRole("article", { name: bank });
   await expect(consent.getByText("Not connected", { exact: true })).toBeVisible();
-  await expect(consent.getByText("No data collected")).toBeVisible();
+  // The consent has the two data clusters, and each one says that no run got it (DR-1174).
+  const clusters = ["Account name, type and balance", "Transaction details"];
+  await Promise.all(
+    clusters.map((cluster) =>
+      expect(
+        consent.getByRole("region", { name: cluster }).getByText("No data collected"),
+      ).toBeVisible(),
+    ),
+  );
   await expectNoAxeViolations(page);
 });
 
