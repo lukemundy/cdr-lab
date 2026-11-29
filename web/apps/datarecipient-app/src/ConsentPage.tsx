@@ -10,7 +10,7 @@ import { type Bank, giveConsent } from "./api/client";
 import { BankLogo } from "./BankSelectionPage";
 import { useBanks } from "./banks";
 import { useBrand, usePageTitle } from "./brand";
-import * as text from "./consent/v2";
+import * as text from "./consent/v3";
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -25,7 +25,8 @@ type ConsentPageProps = { bankBrandId: string; replaces?: string | undefined };
 
 // The consent page of a bank (services/datarecipient/design/consent.md, DR-0804 to DR-0823). No sharing period and no
 // optional data cluster is selected when the page opens. From the offer to connect a bank again, the consent replaces
-// the connection that needs attention (services/datarecipient/design/authorisation.md, DR-0919 and DR-0921).
+// the connection that needs attention, and the page says so before "I agree"
+// (services/datarecipient/design/authorisation.md, DR-0919, DR-0921 and DR-1204).
 export function ConsentPage({ bankBrandId, replaces }: ConsentPageProps) {
   usePageTitle("Your consent");
   const banks = useBanks();
@@ -103,6 +104,12 @@ function ConsentForm({ bank, accreditationNumber, replaces }: ConsentFormProps) 
         cancel={<Link to="/home" />}
         onSubmit={submit}
       >
+        {replaces && (
+          <section aria-labelledby="consent-replacement">
+            <h2 id="consent-replacement">Your connection that needs attention</h2>
+            <text.Replacement brand={name} bank={bank.brandName} />
+          </section>
+        )}
         <section aria-labelledby="consent-data">
           <h2 id="consent-data">The data that we collect</h2>
           <h3>{text.accountCluster.title}</h3>
