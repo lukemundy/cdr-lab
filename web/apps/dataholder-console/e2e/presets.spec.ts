@@ -4,6 +4,7 @@ import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 import {
   createAccount,
   createCustomer,
+  runs,
   uniqueAccountNumber,
   uniqueName,
 } from "@cdr-lab/web-platform/e2e/dataholder-lab";
@@ -19,27 +20,19 @@ const presets = [
 
 const navigationColours = new Map<string, string>();
 
-async function runs(url: string): Promise<boolean> {
-  try {
-    return (await fetch(url)).ok;
-  } catch {
-    return false;
-  }
-}
-
 for (const { name, block } of presets) {
-  const consoleURL = `http://localhost:${block}84`;
-  const operatorURL = `http://localhost:${block}82`;
+  // The internal listener has the console and the operator interface (README.md, Lab deployment).
+  const internalURL = `http://localhost:${block}80`;
 
   // Verifies: DH-1479
   test(`each page of the console of ${name} passes the automated accessibility checks`, async ({
     page,
   }) => {
-    test.skip(!(await runs(`${consoleURL}/api/brand`)), `${name} does not run in this lab`);
+    test.skip(!(await runs(`${internalURL}/api/brand`)), `${name} does not run in this lab`);
 
     const customer = await createCustomer(
       { lastName: uniqueName(), emailAddress: `${uniqueName()}@mail.test` },
-      operatorURL,
+      internalURL,
     );
     const accountId = await createAccount(
       customer.customerNumber,
@@ -50,7 +43,7 @@ for (const { name, block } of presets) {
         bsb: "372100",
         accountNumber: uniqueAccountNumber(),
       },
-      operatorURL,
+      internalURL,
     );
 
     // One tab shows the pages one after the other.
@@ -64,7 +57,7 @@ for (const { name, block } of presets) {
       "/register-statuses",
       `/create/customer`,
     ]) {
-      await page.goto(consoleURL + path);
+      await page.goto(internalURL + path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoAxeViolations(page);
     }
