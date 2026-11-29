@@ -67,7 +67,7 @@ test("the member pages of basalt pass the automated accessibility checks", async
   await expectNoAxeViolations(page);
 });
 
-// Verifies: DR-0733
+// Verifies: DR-1153
 test("basalt shows each bank logo on a white plate", async ({ page }) => {
   test.setTimeout(120_000);
   await signIn(page, await newMemberWithDetails(page), password);

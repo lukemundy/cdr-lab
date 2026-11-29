@@ -47,7 +47,7 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 - <a id="dr-0722"></a>**DR-0722** The web app serves each copy from its own origin. The browser gets no URL of a bank for a logo. ([Judgement: a copy of each bank logo on the origin of the web app](#dr-0755))
 - <a id="dr-0723"></a>**DR-0723** The data recipient keeps a logo only when it is an SVG or a PNG of 256 KiB or less. When the logo does not obey, the web app shows the initial of the brand name in its place. ([Judgement: a copy of each bank logo on the origin of the web app](#dr-0755))
 - <a id="dr-0724"></a>**DR-0724** The response of a logo copy has its media type, `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`. ([OWASP: File Upload Cheat Sheet][owasp-file-upload]; [Judgement: a copy of each bank logo on the origin of the web app](#dr-0755))
-- <a id="dr-0733"></a>**DR-0733** In [a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0037), the web app shows each bank logo on a white plate with the small radius of the brand. ([the logo of a bank on white](../../../web/packages/ui/design/consumer-pages.md#ui-0363); [Judgement: a white plate for a bank logo in a dark brand](#dr-0759))
+- <a id="dr-1153"></a>**DR-1153** In [a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0037), the web app shows each bank logo on a white plate with the small radius of the brand. ([the logo of a bank on white](../../../web/packages/ui/design/consumer-pages.md#ui-0363); [Judgement: a white plate for a bank logo in a dark brand](#dr-1154))
 
 ## Registration with a bank
 
@@ -113,7 +113,7 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 - Basis: Step 3.3. A software product registers with a data holder before its first authorisation flow at that data holder ([CDS: Registration Request using JWT][cds-registration-request]). The CDS gives no time for the registration.
 - Reason: A registration before a member picks a bank removes a wait from the first flow, and an engineer sees the registration of each bank of the lab after the start. A bank that refuses gets a new attempt at the next update, so a bank that starts later gets its registration with no restart.
 
-### <a id="dr-0759"></a>DR-0759 A white plate for a bank logo in a dark brand
+### <a id="dr-1154"></a>DR-1154 A white plate for a bank logo in a dark brand
 
 - Kind: choice
 - Basis: Step 3.3. The Register gives one logo file for each bank brand, and the logo of a bank is legible on its brand colour and on white ([the logo of a bank on white](../../../web/packages/ui/design/consumer-pages.md#ui-0363)). The surfaces of a dark brand are dark ([a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0037)), and a logo with dark parts is not legible on them.
