@@ -106,7 +106,10 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 			Connections: consents, Banks: participation, Registrations: registrations, CDR: cdr, Runs: runs,
 			RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString, Now: time.Now,
 		},
-		consentEnds: app.ConsentEnds{Store: events, Ends: consents, Flows: consents, Now: time.Now},
+		consentEnds: app.ConsentEnds{
+			Store: events, Ends: consents, Flows: consents, Banks: participation, Registrations: registrations,
+			CDR: cdr, Now: time.Now,
+		},
 		collections: app.Collections{
 			Store: events, Banks: participation, Registrations: registrations, Tokens: consents, Refresher: cdr,
 			SignIns: memberstore.New(pool), Bank: bankdata.Client{CDR: cdr}, Collected: consents, Now: time.Now,

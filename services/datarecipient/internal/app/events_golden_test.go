@@ -23,7 +23,7 @@ func TestTheEncodedSampleOfEachEventTypeIsTheEventGoldenFile(t *testing.T) {
 			ConsentID: "0f7d3c1e-5b2a-4c8d-9e6f-1a2b3c4d5e6f", MemberID: 42,
 			BankBrandID: "d7385786-d8b1-4d4b-bb80-b21616df1a4d",
 			Scopes:      []string{"bank:accounts.basic:read", "bank:transactions:read"},
-			SharingDays: 90, ConsentVersion: 1,
+			SharingDays: 90, ConsentVersion: 1, ReplacesConsentID: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
 		},
 		domain.AuthorisationGranted{
 			CDRArrangementID: "5e4b0f0e-8f2a-4c11-9d55-2a7c0e1f9b31",
@@ -33,6 +33,10 @@ func TestTheEncodedSampleOfEachEventTypeIsTheEventGoldenFile(t *testing.T) {
 			ErrorCode: "flow_expired", EndedAt: time.Date(2026, 11, 29, 8, 30, 0, 0, time.UTC),
 		},
 		domain.ConsentExpired{ExpiredAt: time.Date(2027, 2, 27, 8, 0, 0, 0, time.UTC)},
+		domain.ConsentReplaced{
+			ReplacedBy: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+			ReplacedAt: time.Date(2026, 12, 3, 9, 0, 0, 0, time.UTC),
+		},
 		domain.ConsentDataDeleted{},
 		domain.CollectionSucceeded{
 			StartedAt: time.Date(2026, 11, 29, 8, 1, 0, 0, time.UTC),

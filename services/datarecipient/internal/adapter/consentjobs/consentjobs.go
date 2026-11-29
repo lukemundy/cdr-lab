@@ -1,4 +1,5 @@
-// Package consentjobs ends the authorisation flows and the consents that expired, as a periodic River job.
+// Package consentjobs ends the authorisation flows and the consents that expired, and the connections that a new
+// connection replaced, as a periodic River job.
 package consentjobs
 
 import (
@@ -15,12 +16,13 @@ import (
 )
 
 // Interval ends a flow within 35 minutes of its consent, and a consent within 1 hour of its end
-// (services/datarecipient/design/consent.md, DR-0835 and DR-0837).
+// (services/datarecipient/design/consent.md, DR-0835 and DR-0837, and authorisation.md, DR-0922).
 const Interval = 5 * time.Minute
 
 type Ends interface {
 	ExpireFlows(ctx context.Context) (int, error)
 	ExpireConsents(ctx context.Context) (int, error)
+	EndReplacements(ctx context.Context) (int, error)
 }
 
 type Args struct{}
@@ -49,21 +51,26 @@ type Worker struct {
 	Ends Ends
 }
 
-// Work ends the consents also when the end of the flows fails.
+// Work ends the consents also when the end of the flows fails. It ends the replaced connections before the expired
+// consents, so that the end of the sharing period does not end a replaced connection.
 func (w Worker) Work(ctx context.Context, _ *river.Job[Args]) error {
-	return errors.Join(end(ctx, "flow", w.Ends.ExpireFlows), end(ctx, "consent", w.Ends.ExpireConsents))
+	return errors.Join(
+		end(ctx, "flow", "expired flow", w.Ends.ExpireFlows),
+		end(ctx, "replaced", "replaced", w.Ends.EndReplacements),
+		end(ctx, "consent", "expired consent", w.Ends.ExpireConsents),
+	)
 }
 
-func end(ctx context.Context, kind string, expire func(context.Context) (int, error)) error {
-	count, err := expire(ctx)
-	trace.SpanFromContext(ctx).SetAttributes(attribute.Int("app."+kind+".expired.count", count))
+// end gives the attribute app.<kind>.count with the number of items that it found.
+func end(ctx context.Context, kind, items string, endItems func(context.Context) (int, error)) error {
+	count, err := endItems(ctx)
+	trace.SpanFromContext(ctx).SetAttributes(attribute.Int("app."+kind+".count", count))
 
 	if err != nil {
 		// River keeps the text in the job and in telemetry, and a database error can contain query arguments.
-		slog.ErrorContext(ctx, "the expired items did not end", "app.end.kind", kind,
-			"error.type", fmt.Sprintf("%T", err))
+		slog.ErrorContext(ctx, "the items did not end", "app.end.kind", kind, "error.type", fmt.Sprintf("%T", err))
 
-		return fmt.Errorf("the expired %s items did not end", kind)
+		return fmt.Errorf("the %s items did not end", items)
 	}
 
 	return nil

@@ -31,6 +31,7 @@ func consentCodec() *eventsourcing.JSONCodec[domain.ConsentEvent] {
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.AuthorisationGranted](c, "AuthorisationGranted")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.AuthorisationNotGranted](c, "AuthorisationNotGranted")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentExpired](c, "ConsentExpired")
+	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentReplaced](c, "ConsentReplaced")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.ConsentDataDeleted](c, "ConsentDataDeleted")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.CollectionSucceeded](c, "CollectionSucceeded")
 	eventsourcing.RegisterJSON[domain.ConsentEvent, domain.CollectionFailed](c, "CollectionFailed")
@@ -40,6 +41,8 @@ func consentCodec() *eventsourcing.JSONCodec[domain.ConsentEvent] {
 
 var (
 	ErrBankNotOffered = errors.New("the web app does not offer the bank")
+	// ErrNotReplaceable is a consent to replace that is not a connection of the member that needs attention.
+	ErrNotReplaceable = errors.New("the member has no connection to replace with the ID")
 	// ErrBankNotAvailable is a registration or a pushed authorisation request that failed.
 	ErrBankNotAvailable = errors.New("the bank cannot be connected now")
 	// ErrInvalidCallback is a callback that completes no flow: not valid, not of the session, used or too late.
@@ -172,7 +175,7 @@ type Consents struct {
 }
 
 // Give records the consent and the record of its flow, and gives the consent ID. It gives a domain.ValidationError
-// for choices that do not obey the rules, and ErrBankNotOffered.
+// for choices that do not obey the rules, ErrBankNotOffered and ErrNotReplaceable.
 func (c Consents) Give(
 	ctx context.Context, memberID int64, customer cdrclient.CustomerPresent, form domain.ConsentForm,
 ) (string, error) {
@@ -185,6 +188,12 @@ func (c Consents) Give(
 		return "", err
 	}
 
+	if form.ReplacesConsentID != "" {
+		if err := c.checkReplaceable(ctx, memberID, form); err != nil {
+			return "", err
+		}
+	}
+
 	consentID := c.NewID()
 
 	if err := c.Flows.RecordFlow(ctx, FlowRecord{
@@ -195,13 +204,26 @@ func (c Consents) Give(
 	}
 
 	err = ConsentType.Execute(ctx, c.Store, consentID, domain.GiveConsent{
-		ConsentID: consentID, MemberID: memberID, Choices: choices,
+		ConsentID: consentID, MemberID: memberID, Choices: choices, Replaces: form.ReplacesConsentID,
 	})
 	if err != nil {
 		return "", fmt.Errorf("record the consent: %w", err)
 	}
 
 	return consentID, nil
+}
+
+func (c Consents) checkReplaceable(ctx context.Context, memberID int64, form domain.ConsentForm) error {
+	replaced, _, err := ConsentType.Load(ctx, c.Store, form.ReplacesConsentID)
+	if err != nil {
+		return fmt.Errorf("load the consent to replace: %w", err)
+	}
+
+	if !replaced.ReplaceableBy(memberID, form.BankBrandID) {
+		return ErrNotReplaceable
+	}
+
+	return nil
 }
 
 // Start pushes the authorisation request of the consent, and gives the URL of the authorisation endpoint. It gives

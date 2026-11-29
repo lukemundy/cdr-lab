@@ -35,6 +35,9 @@ This area gives the authorisation flow of the data recipient at a bank, after [t
 - <a id="dr-0919"></a>**DR-0919** When a connection [needs attention](data-collection.md#dr-1020), the web app offers to connect the bank again. The new connection starts with a new consent page. ([Judgement: a new connection replaces a connection that needs attention](#dr-0954))
 - <a id="dr-0920"></a>**DR-0920** When a new connection to a bank completes from that offer, the data recipient ends the consent of the connection that needed attention, with the reason "replaced". It [revokes the arrangement of that consent](../../../pkg/cdrclient/DESIGN.md#cdrc-0088) at the bank, and then deletes the collected data and the tokens of that consent. A 422 from the bank is a success. ([CDR Rules][cdr-rules], rule 1.18 and rule 4.18AA; [CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]; [Judgement: a new connection replaces a connection that needs attention](#dr-0954))
 
+- <a id="dr-0921"></a>**DR-0921** The consent of a new connection from that offer has the ID of the consent that needs attention. The data recipient records no consent with that ID when the consent is not a connection of the member at the same bank that needs attention. ([Judgement: a new connection replaces a connection that needs attention](#dr-0954))
+- <a id="dr-0922"></a>**DR-0922** When the revocation gets no response, or a response that is not 204 or 422, the data recipient keeps the collected data and the tokens, and tries the revocation again at the next end of consents. 1 hour after the replacement, it deletes them with no revocation. ([CDR Rules][cdr-rules], rule 1.18 and rule 4.18AA; [Judgement: a revocation that is tried again for 1 hour](#dr-0956))
+
 ## Judgements
 
 ### <a id="dr-0950"></a>DR-0950 The callback page posts the response to the API
@@ -72,6 +75,12 @@ This area gives the authorisation flow of the data recipient at a bank, after [t
 - Kind: choice
 - Basis: Step 3.2. RFC 9126 says that the client sends the user agent to the authorisation endpoint, and it gives no method ([RFC 9126, section 4][rfc9126-authorise]). The web app is a single-page application, and each error of its API has a problem details body ([the problem details of each error](web-app.md#dr-0209)).
 - Reason: A `fetch` call cannot follow a redirect to a different origin as a navigation of the page. A URL in a JSON body lets the web app open the page of the bank, and lets each failure have a problem details body.
+
+### <a id="dr-0956"></a>DR-0956 A revocation that is tried again for 1 hour
+
+- Kind: choice
+- Basis: Step 1. When a collection consent expires, the accredited person notifies the data holder in accordance with the data standards ([CDR Rules][cdr-rules], rule 4.18AA(2)(a)), and the CDS gives the CDR Arrangement Revocation endpoint for the notice ([CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]). The data recipient deletes the redundant data within 1 hour of the end of a consent ([the deletion at the end of a consent](consent.md#dr-0835)).
+- Reason: The revocation needs the `cdr_arrangement_id` and the client ID, so the data recipient keeps the tokens until the bank accepts the notice. A bank that is not available does not stop the deletion for more than the 1 hour of an expired consent.
 
 [cds-arrangement-revocation]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-arrangement-revocation-endpoint
 [cdr-rules]: https://www.legislation.gov.au/F2020L00094/latest/text

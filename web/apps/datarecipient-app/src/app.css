@@ -266,6 +266,23 @@
     margin: 0;
   }
 
+  .connection-attention {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-3) var(--ds-space-4);
+    background: var(--ds-color-warning-bg);
+    color: var(--ds-color-warning-fg);
+    border: 1px solid var(--ds-color-warning-border);
+    border-radius: var(--ds-radius-md);
+  }
+
+  .connection-attention .cp-button {
+    inline-size: fit-content;
+    margin: 0;
+    padding-inline: var(--ds-space-6);
+  }
+
   .connection-bank {
     display: flex;
     flex-wrap: wrap;

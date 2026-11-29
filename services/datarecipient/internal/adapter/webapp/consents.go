@@ -40,6 +40,7 @@ type consentRequest struct {
 	Transactions      bool   `json:"transactions"`
 	SharingPeriodDays int    `json:"sharingPeriodDays"`
 	ConsentVersion    int    `json:"consentVersion"`
+	ReplacesConsentID string `json:"replacesConsentId"`
 }
 
 type consentBody struct {
@@ -102,7 +103,7 @@ func giveConsent(consents Consents, details MemberDetails, s sessions) http.Hand
 
 		consentID, err := consents.Give(r.Context(), memberID, customerOf(r), domain.ConsentForm{
 			BankBrandID: body.BankBrandID, Transactions: body.Transactions, SharingPeriodDays: body.SharingPeriodDays,
-			ConsentVersion: body.ConsentVersion,
+			ConsentVersion: body.ConsentVersion, ReplacesConsentID: body.ReplacesConsentID,
 		})
 
 		switch {
@@ -113,6 +114,9 @@ func giveConsent(consents Consents, details MemberDetails, s sessions) http.Hand
 		case errors.Is(err, app.ErrBankNotOffered):
 			setOutcome(r, outcomeRefused)
 			problem.Write(w, http.StatusNotFound, "We cannot connect this bank.")
+		case errors.Is(err, app.ErrNotReplaceable):
+			setOutcome(r, outcomeRefused)
+			problem.Write(w, http.StatusNotFound, "We cannot find the connection to replace. Go back to your banks.")
 		default:
 			failed(r, err)
 			problem.WriteUnexpected(w, r, err, "We could not record your consent. Try again in a few minutes.")
