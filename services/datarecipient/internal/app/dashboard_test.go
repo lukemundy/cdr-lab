@@ -41,6 +41,18 @@ func TestTheStatusOfAConsentIsItsStateAtTheTimeOfTheRequest(t *testing.T) {
 
 	withdrawnPending := app.ConsentRecord{GivenAt: givenAt, WithdrawnAt: new(earlier)}
 
+	endedByBank := authorisedRecord(later)
+	endedByBank.CollectionEndedAt = new(earlier)
+
+	endedNeedsAttention := endedByBank
+	endedNeedsAttention.NeedsAttention = true
+
+	endedWithdrawn := endedByBank
+	endedWithdrawn.WithdrawnAt = new(dashboardNow.Add(-time.Minute))
+
+	endedExpired := authorisedRecord(earlier)
+	endedExpired.CollectionEndedAt = new(earlier.Add(-time.Hour))
+
 	tests := []struct {
 		name    string
 		record  app.ConsentRecord
@@ -54,6 +66,13 @@ func TestTheStatusOfAConsentIsItsStateAtTheTimeOfTheRequest(t *testing.T) {
 		{"after the expiry, before the record of the end", authorisedRecord(earlier), app.StatusExpired, new(earlier)},
 		{"withdrawn", withdrawn, app.StatusWithdrawn, new(earlier)},
 		{"withdrawn in the flow", withdrawnPending, app.StatusWithdrawn, new(earlier)},
+		// Verifies: DR-1254
+		{"ended by the bank", endedByBank, app.StatusEndedByBank, nil},
+		// Verifies: DR-1259
+		{"ended by the bank after it needed attention", endedNeedsAttention, app.StatusEndedByBank, nil},
+		// Verifies: DR-1247
+		{"withdrawn after the bank ended it", endedWithdrawn, app.StatusWithdrawn, endedWithdrawn.WithdrawnAt},
+		{"expired after the bank ended it", endedExpired, app.StatusExpired, new(earlier)},
 		{
 			"not authorised",
 			app.ConsentRecord{GivenAt: givenAt, NotAuthorisedAt: new(notGranted)},

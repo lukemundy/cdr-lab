@@ -12,7 +12,7 @@ import {
   showPreset,
   worker,
 } from "./test/app";
-import { withdrawalConsequences } from "./withdrawal";
+import { deletionConsequences, withdrawalConsequences } from "./withdrawal";
 
 // Invented consents, as the data recipient gives them.
 function consent(consentId: string, changes: Partial<ConsentSummary> = {}): ConsentSummary {
@@ -67,7 +67,7 @@ const stopSharing = () => page.getByRole("main").getByRole("button", { name: "St
 const ended = () => page.getByRole("region", { name: "Ended consents" });
 
 // Verifies: DR-1178
-test("each current consent has the action to stop the sharing, and an ended consent has none", async () => {
+test("each current consent has the action to stop the sharing or to delete the data, and an ended consent has none", async () => {
   serveWithdrawals([
     { ...consent("c-1"), status: "waiting" },
     consent("c-2", { bankBrandId: "redgum", brandName: "Redgum Bank" }),
@@ -82,6 +82,7 @@ test("each current consent has the action to stop the sharing, and an ended cons
       status: "withdrawn",
       endedAt: "2026-11-30T00:00:00Z",
     }),
+    consent("c-5", { bankBrandId: "basalt", brandName: "Basalt Bank", status: "ended_by_bank" }),
   ]);
 
   renderApp("/data-sharing");
@@ -89,6 +90,13 @@ test("each current consent has the action to stop the sharing, and an ended cons
   const current = page.getByRole("region", { name: "Current consents" });
   await expect.element(current).toBeVisible();
   expect(current.getByRole("button", { name: "Stop sharing" }).elements()).toHaveLength(3);
+  const basalt = current.getByRole("article", { name: "Basalt Bank" });
+  expect(
+    basalt
+      .getByRole("button")
+      .elements()
+      .map((b) => b.textContent),
+  ).toEqual(["Delete data"]);
   await expect.element(ended().getByRole("article", { name: "Kestrel Bank" })).toBeVisible();
   expect(ended().getByRole("button").query()).toBeNull();
 });
@@ -142,6 +150,40 @@ test("a withdrawal names the bank in a status message, and shows the consent in 
   // The status badge is beside the name of the bank, and the end time has the term "Withdrawn" too.
   expect(withdrawn.element().querySelector(".connection-bank")?.textContent).toContain("Withdrawn");
   expect(page.getByRole("region", { name: "Current consents" }).query()).toBeNull();
+  expect(requests).toEqual(["c-1"]);
+});
+
+// Verifies: DR-1256, DR-1180
+test("the confirmation of a consent that the bank ended gives only the consequences of the deletion", async () => {
+  serveWithdrawals([consent("c-1", { status: "ended_by_bank" })]);
+
+  renderApp("/data-sharing");
+  await userEvent.click(page.getByRole("main").getByRole("button", { name: "Delete data" }));
+
+  await expect
+    .element(dialog().getByRole("heading", { name: "Delete your data from Wattle Bank?" }))
+    .toBeVisible();
+  const items = dialog().getByRole("listitem");
+  expect(items.elements().map((item) => item.textContent)).toEqual([...deletionConsequences]);
+  await expect.element(dialog().getByText("You cannot reverse this action.")).toBeVisible();
+  await expect.element(dialog().getByRole("button", { name: "Delete data" })).toBeVisible();
+  await expectNoAxeViolations(document.documentElement);
+});
+
+// Verifies: DR-1182, DR-1183, DR-1247
+test("a deletion names the bank in a status message, and shows the consent in the ended group", async () => {
+  const consents = [consent("c-1", { status: "ended_by_bank" })];
+  const requests = serveWithdrawals(consents);
+
+  renderApp("/data-sharing");
+  await userEvent.click(page.getByRole("main").getByRole("button", { name: "Delete data" }));
+  await userEvent.click(dialog().getByRole("button", { name: "Delete data" }));
+
+  await expect.element(dialog()).not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("status").filter({ hasText: "You deleted" }))
+    .toHaveTextContent("You deleted your data from Wattle Bank.");
+  await expect.element(ended().getByRole("article", { name: "Wattle Bank" })).toBeVisible();
   expect(requests).toEqual(["c-1"]);
 });
 

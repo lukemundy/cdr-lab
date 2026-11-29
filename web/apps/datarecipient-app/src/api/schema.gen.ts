@@ -355,10 +355,10 @@ export interface components {
             /** @description The path of the copy of the logo on the origin of the web app. */
             logoPath?: string;
             /**
-             * @description The state of the consent at the time of the request. waiting, active and needs_attention are current, and the other values are ended.
+             * @description The state of the consent at the time of the request. waiting, active, needs_attention and ended_by_bank are current, and the other values are ended. ended_by_bank is a consent whose collection the bank ended, with a use consent that is current.
              * @enum {string}
              */
-            status: "waiting" | "active" | "needs_attention" | "expired" | "withdrawn" | "not_connected";
+            status: "waiting" | "active" | "needs_attention" | "ended_by_bank" | "expired" | "withdrawn" | "not_connected";
             /**
              * Format: date-time
              * @description The time at which the member agreed.
@@ -378,6 +378,11 @@ export interface components {
              * @description The time of the end of an ended consent.
              */
             endedAt?: string;
+            /**
+             * Format: date-time
+             * @description The time at which the data recipient got the notice of the bank that ended the collection. It is also present after the end of the consent.
+             */
+            collectionEndedAt?: string;
             /**
              * Format: date-time
              * @description The time at which the data recipient deleted the collected data and the tokens.
@@ -428,10 +433,12 @@ export interface components {
              * @description The end of the last collection run, successful or failed. It is absent before the first run.
              */
             lastRunAt?: string;
-            /** @description True until the first collection run of the connection ends. */
+            /** @description True until the first collection run of the connection ends, or until the bank ends the collection. */
             collecting: boolean;
-            /** @description True when the bank ended the sharing. The connection gets no more runs. */
+            /** @description True when the bank stopped the sharing with no notice. The connection gets no more runs. */
             needsAttention: boolean;
+            /** @description True when the bank ended the collection with a notice. The connection gets no more runs, and the data recipient keeps the collected data until the end of the use consent. */
+            endedByBank: boolean;
             /** @description True when the last collection run failed. The data is that of the last successful run. */
             lastRunFailed: boolean;
             /** @description True when the consent has the transaction details. */
@@ -1241,7 +1248,7 @@ type ReadonlyArray<T> = [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const callbackResultOutcomeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CallbackResult"]["outcome"]> = ["connected", "cancelled", "notAuthorised", "failed"];
-export const consentSummaryStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConsentSummary"]["status"]> = ["waiting", "active", "needs_attention", "expired", "withdrawn", "not_connected"];
+export const consentSummaryStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConsentSummary"]["status"]> = ["waiting", "active", "needs_attention", "ended_by_bank", "expired", "withdrawn", "not_connected"];
 export const dataClusterScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DataCluster"]["scope"]> = ["bank:accounts.basic:read", "bank:transactions:read"];
 export const brandPhotosValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Brand"]["photos"]> = ["hero.webp", "access.webp"];
 export const problemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Problem"]["type"]> = ["about:blank"];

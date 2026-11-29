@@ -15,18 +15,19 @@ type dashboardBody struct {
 }
 
 type dashboardConsentBody struct {
-	ConsentID      string            `json:"consentId"`
-	BankBrandID    string            `json:"bankBrandId"`
-	BrandName      string            `json:"brandName"`
-	LogoPath       string            `json:"logoPath,omitempty"`
-	Status         app.ConsentStatus `json:"status"`
-	GivenAt        time.Time         `json:"givenAt"`
-	SharingDays    int               `json:"sharingDays"`
-	ConsentVersion int               `json:"consentVersion"`
-	ExpiresAt      *time.Time        `json:"expiresAt,omitempty"`
-	EndedAt        *time.Time        `json:"endedAt,omitempty"`
-	DataDeletedAt  *time.Time        `json:"dataDeletedAt,omitempty"`
-	DataClusters   []dataClusterBody `json:"dataClusters"`
+	ConsentID         string            `json:"consentId"`
+	BankBrandID       string            `json:"bankBrandId"`
+	BrandName         string            `json:"brandName"`
+	LogoPath          string            `json:"logoPath,omitempty"`
+	Status            app.ConsentStatus `json:"status"`
+	GivenAt           time.Time         `json:"givenAt"`
+	SharingDays       int               `json:"sharingDays"`
+	ConsentVersion    int               `json:"consentVersion"`
+	ExpiresAt         *time.Time        `json:"expiresAt,omitempty"`
+	EndedAt           *time.Time        `json:"endedAt,omitempty"`
+	CollectionEndedAt *time.Time        `json:"collectionEndedAt,omitempty"`
+	DataDeletedAt     *time.Time        `json:"dataDeletedAt,omitempty"`
+	DataClusters      []dataClusterBody `json:"dataClusters"`
 }
 
 type dataClusterBody struct {
@@ -68,7 +69,7 @@ func dashboardConsentOf(c app.ConsentSummary, offered map[string]app.SelectableB
 	body := dashboardConsentBody{
 		ConsentID: c.ConsentID, BankBrandID: c.BankBrandID, BrandName: unknownBankName, Status: c.Status,
 		GivenAt: c.GivenAt, SharingDays: c.SharingDays, ConsentVersion: c.ConsentVersion, ExpiresAt: c.ExpiresAt,
-		EndedAt: c.EndedAt, DataDeletedAt: c.DataDeletedAt,
+		EndedAt: c.EndedAt, CollectionEndedAt: c.CollectionEndedAt, DataDeletedAt: c.DataDeletedAt,
 	}
 
 	if bank, ok := offered[c.BankBrandID]; ok {

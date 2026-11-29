@@ -73,6 +73,7 @@ type connectionBody struct {
 	LastRunAt          *time.Time    `json:"lastRunAt,omitempty"`
 	Collecting         bool          `json:"collecting"`
 	NeedsAttention     bool          `json:"needsAttention"`
+	EndedByBank        bool          `json:"endedByBank"`
 	LastRunFailed      bool          `json:"lastRunFailed"`
 	TransactionsShared bool          `json:"transactionsShared"`
 	Accounts           []accountBody `json:"accounts"`

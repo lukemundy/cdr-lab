@@ -273,7 +273,7 @@ func TestTheConnectionsHaveTheNameAndTheLogoOfEachBankTheRunsAndTheAccounts(t *t
 		{
 			ConsentID: "c-1", BankBrandID: "d7385786-wattle", AuthorisedAt: connected,
 			ExpiresAt: connected.Add(90 * 24 * time.Hour), LastCollectedAt: &collected, LastRunAt: &collected,
-			NeedsAttention: true, LastRunFailed: true, TransactionsShared: true,
+			NeedsAttention: true, EndedByBank: true, LastRunFailed: true, TransactionsShared: true,
 			Accounts: []app.CollectedAccount{
 				{
 					AccountID: "a-1", ConsentID: "c-1", DisplayName: "Everyday",
@@ -292,11 +292,12 @@ func TestTheConnectionsHaveTheNameAndTheLogoOfEachBankTheRunsAndTheAccounts(t *t
 	assert.JSONEq(t, `{"connections": [
 		{"consentId": "c-2", "bankBrandId": "removed-bank", "brandName": "Your bank",
 			"connectedAt": "2026-11-29T09:00:00Z", "expiresAt": "2027-02-28T08:00:00Z", "collecting": true,
-			"needsAttention": false, "lastRunFailed": false, "transactionsShared": false, "accounts": []},
+			"needsAttention": false, "endedByBank": false, "lastRunFailed": false, "transactionsShared": false,
+			"accounts": []},
 		{"consentId": "c-1", "bankBrandId": "d7385786-wattle", "brandName": "Wattle Bank",
 			"logoPath": "/bank-logos/d7385786-wattle", "connectedAt": "2026-11-29T08:00:00Z",
 			"expiresAt": "2027-02-27T08:00:00Z", "lastCollectedAt": "2026-11-29T08:00:03Z",
-			"lastRunAt": "2026-11-29T08:00:03Z", "collecting": false, "needsAttention": true,
+			"lastRunAt": "2026-11-29T08:00:03Z", "collecting": false, "needsAttention": true, "endedByBank": true,
 			"lastRunFailed": true, "transactionsShared": true, "accounts": [
 				{"accountId": "a-1", "displayName": "Everyday", "productCategory": "TRANS_AND_SAVINGS_ACCOUNTS",
 					"currentBalance": "1520.35", "availableBalance": "1500.00", "currency": "AUD"},

@@ -7,13 +7,14 @@ import (
 )
 
 // ConsentStatus is the state of a consent on the consumer dashboard
-// (services/datarecipient/design/consumer-dashboard.md, DR-1162 to DR-1167).
+// (services/datarecipient/design/consumer-dashboard.md, DR-1162 to DR-1167 and DR-1254).
 type ConsentStatus string
 
 const (
 	StatusWaiting        ConsentStatus = "waiting"
 	StatusActive         ConsentStatus = "active"
 	StatusNeedsAttention ConsentStatus = "needs_attention"
+	StatusEndedByBank    ConsentStatus = "ended_by_bank"
 	StatusExpired        ConsentStatus = "expired"
 	StatusWithdrawn      ConsentStatus = "withdrawn"
 	StatusNotConnected   ConsentStatus = "not_connected"
@@ -34,6 +35,8 @@ type ConsentRecord struct {
 	WithdrawnAt        *time.Time
 	DataDeletedAt      *time.Time
 	NeedsAttention     bool
+	// CollectionEndedAt is the time of the receipt of the notice of the bank (DR-1255).
+	CollectionEndedAt *time.Time
 	// The successful collection runs. Each run gets each data cluster of the consent (DR-1173).
 	FirstCollectedAt *time.Time
 	LastCollectedAt  *time.Time
@@ -54,6 +57,9 @@ func (r ConsentRecord) StatusAt(now time.Time) (ConsentStatus, *time.Time) {
 		return StatusWaiting, nil
 	case !now.Before(*r.ExpiresAt):
 		return StatusExpired, r.ExpiresAt
+	// A notice also ends a connection that needs attention (DR-1259).
+	case r.CollectionEndedAt != nil:
+		return StatusEndedByBank, nil
 	case r.NeedsAttention:
 		return StatusNeedsAttention, nil
 	default:

@@ -643,10 +643,11 @@ components:
           description: The path of the copy of the logo on the origin of the web app.
         status:
           type: string
-          enum: [waiting, active, needs_attention, expired, withdrawn, not_connected]
+          enum: [waiting, active, needs_attention, ended_by_bank, expired, withdrawn, not_connected]
           description: >-
-            The state of the consent at the time of the request. waiting, active and needs_attention are current, and
-            the other values are ended.
+            The state of the consent at the time of the request. waiting, active, needs_attention and ended_by_bank are
+            current, and the other values are ended. ended_by_bank is a consent whose collection the bank ended, with
+            a use consent that is current.
         givenAt:
           type: string
           format: date-time
@@ -665,6 +666,12 @@ components:
           type: string
           format: date-time
           description: The time of the end of an ended consent.
+        collectionEndedAt:
+          type: string
+          format: date-time
+          description: >-
+            The time at which the data recipient got the notice of the bank that ended the collection. It is also
+            present after the end of the consent.
         dataDeletedAt:
           type: string
           format: date-time
@@ -712,6 +719,7 @@ components:
         - expiresAt
         - collecting
         - needsAttention
+        - endedByBank
         - lastRunFailed
         - transactionsShared
         - accounts
@@ -743,10 +751,16 @@ components:
           description: The end of the last collection run, successful or failed. It is absent before the first run.
         collecting:
           type: boolean
-          description: True until the first collection run of the connection ends.
+          description: >-
+            True until the first collection run of the connection ends, or until the bank ends the collection.
         needsAttention:
           type: boolean
-          description: True when the bank ended the sharing. The connection gets no more runs.
+          description: True when the bank stopped the sharing with no notice. The connection gets no more runs.
+        endedByBank:
+          type: boolean
+          description: >-
+            True when the bank ended the collection with a notice. The connection gets no more runs, and the data
+            recipient keeps the collected data until the end of the use consent.
         lastRunFailed:
           type: boolean
           description: True when the last collection run failed. The data is that of the last successful run.

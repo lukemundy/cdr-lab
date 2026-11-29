@@ -157,6 +157,48 @@ test("a consent that needs attention says that the bank stopped the sharing", as
   await expect.element(wattle.getByText("We do not collect your data.")).toBeVisible();
 });
 
+// Verifies: DR-1254, DR-1255, DR-1172
+test("a consent that the bank ended says that the brand keeps the data until the member deletes it", async () => {
+  serveSession();
+  serveConsents([
+    { ...active, status: "ended_by_bank", collectionEndedAt: "2026-12-02T01:15:00Z" },
+  ]);
+
+  renderApp("/data-sharing");
+
+  const current = main().getByRole("region", { name: "Current consents" });
+  const wattle = current.getByRole("article", { name: "Wattle Bank" });
+  await expect.element(wattle).toBeVisible();
+  // The status badge is beside the name of the bank, and the time of the notice has the same term.
+  expect(wattle.element().querySelector(".connection-bank")?.textContent).toContain(
+    "Ended by the bank",
+  );
+  await expect
+    .element(
+      wattle.getByText(
+        "Wattle Bank stopped the sharing. Fernleaf keeps your data until 27 February 2027, or until you delete it.",
+      ),
+    )
+    .toBeVisible();
+  await expectValue(wattle, "Ended by the bank", /^2 December 2026, 9:15:00 am/);
+  await expectValue(wattle, "Data kept until", "27 February 2027");
+  await expect.element(wattle.getByText("We do not collect your data.")).toBeVisible();
+  await expect.element(wattle.getByRole("button", { name: "Delete data" })).toBeVisible();
+  expect(wattle.getByRole("button", { name: "Stop sharing" }).elements()).toHaveLength(0);
+});
+
+// Verifies: DR-1255
+test("a consent that the bank ended shows the time of the notice also after its end", async () => {
+  serveSession();
+  serveConsents([{ ...withdrawn, collectionEndedAt: "2026-11-09T01:15:00Z" }]);
+
+  renderApp("/data-sharing");
+
+  const redgum = card("Redgum Bank");
+  await expectValue(redgum, "Ended by the bank", /^9 November 2026, 9:15:00 am/);
+  await expectValue(redgum, "Withdrawn", /^10 November 2026, 10:30:00 am/);
+});
+
 // Verifies: DR-1165, DR-1166, DR-1167, DR-1175
 describe("an ended consent shows the time of its end and of the deletion", () => {
   test.each([

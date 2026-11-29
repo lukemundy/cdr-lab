@@ -60,8 +60,8 @@ func connectionOf(c app.Connection, offered map[string]app.SelectableBank) conne
 	body := connectionBody{
 		ConsentID: c.ConsentID, BankBrandID: c.BankBrandID, BrandName: unknownBankName, ConnectedAt: c.AuthorisedAt,
 		ExpiresAt: c.ExpiresAt, LastCollectedAt: c.LastCollectedAt, LastRunAt: c.LastRunAt, Collecting: c.Collecting,
-		NeedsAttention: c.NeedsAttention, LastRunFailed: c.LastRunFailed, TransactionsShared: c.TransactionsShared,
-		Accounts: []accountBody{},
+		NeedsAttention: c.NeedsAttention, EndedByBank: c.EndedByBank, LastRunFailed: c.LastRunFailed,
+		TransactionsShared: c.TransactionsShared, Accounts: []accountBody{},
 	}
 
 	if bank, ok := offered[c.BankBrandID]; ok {

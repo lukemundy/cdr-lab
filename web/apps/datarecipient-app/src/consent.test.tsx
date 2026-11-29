@@ -318,6 +318,7 @@ const runStatus = {
   expiresAt: "2027-02-27T08:00:00Z",
   collecting: true,
   needsAttention: false,
+  endedByBank: false,
   lastRunFailed: false,
   transactionsShared: true,
   accounts: [],

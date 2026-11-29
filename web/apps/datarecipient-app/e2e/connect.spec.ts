@@ -1,8 +1,15 @@
 import { definitionOf, expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
-import { requiredEnv, runs } from "@cdr-lab/web-platform/e2e/dataholder-lab";
+import { runs } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 import { expect, test } from "@playwright/test";
 
-import { authenticate, bank, connect, giveConsent, newCustomer } from "./connection";
+import {
+  authenticate,
+  bank,
+  connect,
+  giveConsent,
+  newCustomer,
+  openBankDataSharing,
+} from "./connection";
 import { newMemberWithDetails, password, signIn } from "./member";
 
 // The second bank of the data recipient CI job (services/datarecipient/design/deployment.md, DR-0623). The lab runs it
@@ -186,18 +193,70 @@ test("a member stops the sharing on the dashboard, and the bank ends the arrange
   await expect(page.getByText("You have no connected bank.")).toBeVisible();
 
   // The data recipient revokes the arrangement at the bank in the request of the withdrawal (DR-1198), so the online
-  // bank site shows it in the ended consents of the customer. The bank site accepts any password.
-  const bankSite = await page.context().newPage();
-  await bankSite.goto(new URL("/sign-in", requiredEnv("BANK_SITE_URL")).href);
-  await bankSite.getByLabel("Email address or customer number").fill(customer.customerNumber);
-  await bankSite.getByLabel("Password").fill("any password at all");
-  await bankSite.getByRole("button", { name: "Sign in" }).click();
-  await bankSite
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Data sharing" })
-    .click();
+  // bank site shows it in the ended consents of the customer.
+  const bankSite = await openBankDataSharing(page, customer);
   await expect(
     bankSite.getByRole("region", { name: "Ended consents" }).getByRole("article"),
   ).toHaveCount(1);
   await expect(bankSite.getByRole("region", { name: "Current consents" })).toHaveCount(0);
+});
+
+// Verifies: DR-1260, DR-1254, DR-1256, DR-1258
+test("a member sees that the bank ended the sharing, and deletes the data", async ({ page }) => {
+  const customer = await newCustomer();
+  const address = await newMemberWithDetails(page);
+  await signIn(page, address, password);
+  await connect(page, bank, customer);
+  const accounts = page.getByRole("list", { name: `Your accounts at ${bank}` });
+  await expect(accounts.getByRole("link", { name: customer.account })).toBeVisible({
+    timeout: 30_000,
+  });
+
+  // The bank sends its notice to the data recipient in the request of the withdrawal (DH-0924).
+  const bankSite = await openBankDataSharing(page, customer);
+  await bankSite
+    .getByRole("region", { name: "Current consents" })
+    .getByRole("article")
+    .getByRole("button", { name: "Stop sharing" })
+    .click();
+  await bankSite.getByRole("alertdialog").getByRole("button", { name: "Stop sharing" }).click();
+  await expect(bankSite.getByRole("region", { name: "Ended consents" })).toBeVisible();
+  await bankSite.close();
+
+  await page.goto("/data-sharing");
+  const current = page
+    .getByRole("region", { name: "Current consents" })
+    .getByRole("article", { name: bank });
+  const badge = current.locator(".connection-bank").getByText("Ended by the bank", { exact: true });
+  // A short poll with a load of the page, because the dashboard shows the state at the time of the request.
+  await expect(async () => {
+    await page.reload();
+    await expect(badge).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(current).toContainText(`${bank} stopped the sharing.`);
+  await expectNoAxeViolations(page);
+
+  await page.goto("/home");
+  await expect(page.getByText(`${bank} stopped the sharing with`)).toBeVisible();
+  await expect(accounts.getByRole("link", { name: customer.account })).toBeVisible();
+  await page.getByRole("link", { name: "Go to data sharing" }).click();
+
+  await current.getByRole("button", { name: "Delete data" }).click();
+  const dialog = page.getByRole("alertdialog", { name: `Delete your data from ${bank}?` });
+  await expect(dialog).not.toContainText("We tell the bank to stop the sharing.");
+  await dialog.getByRole("button", { name: "Delete data" }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(`You deleted your data from ${bank}.`)).toBeVisible();
+  const withdrawn = page
+    .getByRole("region", { name: "Ended consents" })
+    .getByRole("article", { name: bank });
+  await expect(
+    withdrawn.locator(".connection-bank").getByText("Withdrawn", { exact: true }),
+  ).toBeVisible();
+  await expect(definitionOf(withdrawn, "Ended by the bank")).not.toBeEmpty();
+  await expect(definitionOf(withdrawn, "Data deleted")).not.toContainText("within 1 hour");
+
+  await page.goto("/home");
+  await expect(page.getByText("You have no connected bank.")).toBeVisible();
 });

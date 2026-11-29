@@ -107,9 +107,11 @@ type Connection struct {
 	LastCollectedAt *time.Time
 	// LastRunAt is the end of the last run with either outcome, and nil before the first run.
 	LastRunAt *time.Time
-	// Collecting is true until the first run of the connection ends (DR-1103).
-	Collecting         bool
-	NeedsAttention     bool
+	// Collecting is true until the first run of the connection ends (DR-1103), or until a notice of the bank.
+	Collecting     bool
+	NeedsAttention bool
+	// EndedByBank is true after a notice of the bank, which ends the collection consent only (DR-1258).
+	EndedByBank        bool
 	LastRunFailed      bool
 	TransactionsShared bool
 	Accounts           []CollectedAccount

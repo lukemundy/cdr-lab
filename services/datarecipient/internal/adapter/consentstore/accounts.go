@@ -22,7 +22,8 @@ const currentOfMember = `c.member_id = $1 AND c.authorised_at IS NOT NULL AND c.
 func (s Store) Connections(ctx context.Context, memberID int64, at time.Time) ([]app.Connection, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT c.consent_id::text, c.bank_brand_id, c.authorised_at, c.expires_at, c.last_collected_at,
-			c.last_run_at, c.needs_attention_at IS NOT NULL, c.last_run_failed, c.transactions_shared
+			c.last_run_at, c.needs_attention_at IS NOT NULL, c.collection_ended_at IS NOT NULL, c.last_run_failed,
+			c.transactions_shared
 		FROM consents c
 		WHERE `+currentOfMember+` ORDER BY c.authorised_at DESC`,
 		memberID, at,
@@ -35,8 +36,8 @@ func (s Store) Connections(ctx context.Context, memberID int64, at time.Time) ([
 		var c app.Connection
 
 		err := row.Scan(&c.ConsentID, &c.BankBrandID, &c.AuthorisedAt, &c.ExpiresAt, &c.LastCollectedAt,
-			&c.LastRunAt, &c.NeedsAttention, &c.LastRunFailed, &c.TransactionsShared)
-		c.Collecting = c.LastRunAt == nil
+			&c.LastRunAt, &c.NeedsAttention, &c.EndedByBank, &c.LastRunFailed, &c.TransactionsShared)
+		c.Collecting = c.LastRunAt == nil && !c.EndedByBank
 
 		return c, err
 	})

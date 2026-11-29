@@ -71,6 +71,7 @@ const wattleConnection: Connection = {
   expiresAt: "2027-02-27T00:00:00Z",
   collecting: false,
   needsAttention: false,
+  endedByBank: false,
   lastRunFailed: false,
   transactionsShared: true,
   accounts: [],

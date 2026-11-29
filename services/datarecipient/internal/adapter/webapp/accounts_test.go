@@ -41,7 +41,7 @@ func TestTheAccountHasItsBalancesAndTheConnectionWithTheNameOfItsBank(t *testing
 		"connection": {"consentId": "c-1", "bankBrandId": "d7385786-wattle", "brandName": "Wattle Bank",
 			"logoPath": "/bank-logos/d7385786-wattle", "connectedAt": "2026-11-29T08:00:00Z",
 			"expiresAt": "2026-12-29T08:00:00Z", "collecting": true, "needsAttention": false,
-			"lastRunFailed": false, "transactionsShared": false, "accounts": [
+			"endedByBank": false, "lastRunFailed": false, "transactionsShared": false, "accounts": [
 				{"accountId": "`+accountID+`", "displayName": "Card", "productCategory": "CRED_AND_CHRG_CARDS",
 					"currentBalance": "-12.00"}
 			]}

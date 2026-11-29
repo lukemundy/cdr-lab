@@ -98,3 +98,26 @@ func TestTheTokensOfAConnectionWithANoticeAreDeletedAndItsDataStays(t *testing.T
 	require.NoError(t, err)
 	assert.Zero(t, count)
 }
+
+// Verifies: DR-1255, DR-1258
+func TestTheRecordsOfAConnectionWithANoticeHaveTheTimeOfTheNoticeAlsoAfterItsEnd(t *testing.T) {
+	_, events, store := newStores(t)
+	connect(t, events, first)
+	receiveNotice(t, events, first)
+
+	connections, err := store.Connections(t.Context(), 42, startedAt)
+	require.NoError(t, err)
+	require.Len(t, connections, 1)
+	assert.True(t, connections[0].EndedByBank)
+	assert.False(t, connections[0].Collecting, "no first run comes after a notice")
+
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.WithdrawConsent{
+		Method: domain.WithdrawnOnDashboard, At: startedAt.Add(2 * time.Hour),
+	}))
+
+	records, err := store.ConsentRecords(t.Context(), 42)
+	require.NoError(t, err)
+	require.Len(t, records, 1)
+	require.NotNil(t, records[0].CollectionEndedAt)
+	assert.True(t, records[0].CollectionEndedAt.Equal(startedAt.Add(time.Hour)))
+}
