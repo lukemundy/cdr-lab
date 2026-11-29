@@ -108,7 +108,7 @@ Each row gives one item of a CDR receipt, for the receipt of a consent and for t
 
 - Kind: choice
 - Basis: Step 3.3. Rule 9.3(2) does not list the notifications to a consumer ([CDR Rules][cdr-rules], rule 9.3(2)). The 90-day clock needs the time of the last notification for each consent ([CDR Rules][cdr-rules], rule 4.20(1)(b)(iii)). Rules 4.18, 4.18A and 4.20 are civil penalty provisions.
-- Reason: The stream then gives the due time of each email and the emails that the data recipient did not send, with no other table. The record has no personal information ([the content of an event](consent.md#dr-0829)), so it stays after the deletion, and it shows that the brand sent each notification. Milestone 4 of the project P-CDR-14 can show it in the copy of the records.
+- Reason: The stream then gives the due time of each email and the emails that the data recipient did not send, with no other table. The record has no personal information ([the content of an event](consent.md#dr-0829)), so it stays after the deletion, and it shows that the brand sent each notification. The [copy of the records](copy-of-the-records.md#dr-1328) shows it.
 
 ### <a id="dr-1299"></a>DR-1299 The receipts in the request, and the other emails from the job
 

@@ -12,7 +12,7 @@ flowchart LR
   register["CDR Register<br>[External system]"]
   holder["Data holder<br>[External system]"]
 
-  consumer -- "Signs up, signs in, gives and withdraws a consent, and sees the data<br>HTTPS" --> recipient
+  consumer -- "Signs up, signs in, gives and withdraws a consent, sees the data and gets the records<br>HTTPS" --> recipient
   consumer -- "Authorises the sharing<br>HTTPS" --> holder
   recipient -- "Sends the emails of the membership, the CDR receipts and the notifications<br>SMTP" --> mail
   recipient -- "Gets SSAs, the banks and the accreditation number<br>HTTPS with mTLS" --> register
@@ -42,6 +42,7 @@ flowchart LR
 | Arrangement revocation | [arrangement-revocation.md](arrangement-revocation.md) | The CDR Arrangement Revocation endpoint: the notice of a bank, its authentication, and the checks of the arrangement. |
 | Accounts and transactions | [accounts-and-transactions.md](accounts-and-transactions.md) | The connections, the accounts, the balances and the transactions in the web app. |
 | Consumer dashboard | [consumer-dashboard.md](consumer-dashboard.md) | The page with each consent of a member, current and ended, and the withdrawal of a consent. |
+| Copy of the records | [copy-of-the-records.md](copy-of-the-records.md) | The copy of the consent records of a member, as a JSON file and a printable page, from the dashboard. |
 | Notifications | [notifications.md](notifications.md) | The CDR receipts, the collection expiry notification and the 90-day notifications, their content, their sending and their records. |
 | Email | [email.md](email.md) | The emails to a member, their content and their presentation. |
 | Deployment | [deployment.md](deployment.md) | The preset brands in the lab, the ports, the Register records, the deployment from the umbrella chart, and CI. |
@@ -80,6 +81,7 @@ flowchart LR
 - A collection of the accounts, the balances and the transactions after the connection, each day and when the member asks, with a record of each consent and each collection run ([data collection](data-collection.md)).
 - The connections, the accounts, the balances and the transactions in the web app ([accounts and transactions](accounts-and-transactions.md)).
 - A consumer dashboard with each consent of the member, and the withdrawal of a consent, which ends the arrangement at the bank ([consumer dashboard](consumer-dashboard.md), [consent](consent.md)).
+- A copy of the records of each consent of the member, from the dashboard at once, also after the deletion of the collected data ([copy of the records](copy-of-the-records.md)).
 - The CDR Arrangement Revocation endpoint for the notices of the banks, the end of the collection at a notice, the end of each consent at its expiry, and the deletion of the redundant data at the end of the use consent ([arrangement revocation](arrangement-revocation.md), [consent](consent.md)).
 - Two preset brands, the light `sorrel` and the dark `basalt`, in the lab at the same time, and a deployment of the brands from the umbrella chart ([brand](brand.md), [deployment](deployment.md)).
 - Tests of the data recipient as a participant in the conformance suite: its JWKS, one connection to the default bank and its withdrawal, and its CDR Arrangement Revocation endpoint ([conformance suite](../../../conformance/DESIGN.md)).
@@ -92,7 +94,7 @@ flowchart LR
 - The removal of a member.
 - An operator interface and an operator console. Engineers use the telemetry ([non-functional requirements](non-functional-requirements.md)).
 - A native mobile app.
-- The download of a copy of the records. Milestone 4 of the project P-CDR-14 gives it.
+- A record of complaints. The CDR policy gives the contact address for a complaint, and nobody acts on an email to it in the lab ([production gaps](../../../docs/production-gaps.md)).
 - A CDR receipt or a notification by SMS or push notification. Each goes by email ([notifications](notifications.md)).
 - The amendment of a consent. The data holder does not support the amendment of an authorisation ([data holder non-goals](../../dataholder/design/README.md#non-goals)).
 - An election to delete redundant data, and de-identification. Each brand deletes all redundant data ([no election to delete](consent.md#dr-0853)).

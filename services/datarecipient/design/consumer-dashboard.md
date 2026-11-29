@@ -1,6 +1,6 @@
 # Mock data recipient: Consumer dashboard
 
-This area gives the consumer dashboard of the web app: the page on which a member sees each consent that they gave to the brand, and withdraws a current consent. [The consent area](consent.md#dr-1196) gives the effects of a withdrawal.
+This area gives the consumer dashboard of the web app: the page on which a member sees each consent that they gave to the brand, and withdraws a current consent. [The consent area](consent.md#dr-1196) gives the effects of a withdrawal. [The copy of the records](copy-of-the-records.md#dr-1303) gives the records that the member gets from the dashboard.
 
 ## Dashboard page
 
@@ -40,7 +40,7 @@ These details apply to each consent, current and ended, unless the rule says dif
 - <a id="dr-1175"></a>**DR-1175** For an ended consent, the dashboard shows the date and the time at which the brand deleted the collected data. Before the deletion, it says that the brand deletes the data within 1 hour of the end. ([CDR Rules][cdr-rules], rule 1.18; [DSB CX Guidelines: Consent management (data recipient)][cx-consent-dr]; [the deletion at the end of a consent](consent.md#dr-0835))
 - <a id="dr-1255"></a>**DR-1255** For a consent whose collection the bank ended, the dashboard shows the date and the time of the notice, also after the use consent ends. ([CDR Rules][cdr-rules], rule 1.14(3)(g) and rule 4.14(3))
 - <a id="dr-1176"></a>**DR-1176** The dashboard shows no amendment of a consent and no election to delete redundant data. ([CDR Rules][cdr-rules], rule 1.14(1)(e) and rule 1.14(3)(i); [Judgement: no election to delete, because the brand deletes all redundant data](consent.md#dr-0853); [no amendment of a consent](README.md#non-goals))
-- <a id="dr-1177"></a>**DR-1177** The dashboard says that the member can ask the brand for copies of the records of their consents and collections, at no cost. It says that the member asks with an email to [the contact address of the brand](web-app.md#dr-1206). ([CDR Rules][cdr-rules], rule 1.14(3A), rule 9.5(2) and rule 9.5(6); [Judgement: one contact address for the alternative method of withdrawal and the requests for records](#dr-1190))
+- <a id="dr-1177"></a>**DR-1177** The dashboard says that the member can get copies of the records of their consents and collections at any time, at no cost. It says that the member gets them with [the actions of the copy of the records](copy-of-the-records.md#dr-1303), or with an email to [the contact address of the brand](web-app.md#dr-1206). ([CDR Rules][cdr-rules], rule 1.14(3A), rule 9.5(2) and rule 9.5(6); [Judgement: a JSON file and a printable page at once, with no approved form](copy-of-the-records.md#dr-1333); [Judgement: one contact address for the alternative method of withdrawal and the requests for records](#dr-1190))
 
 ## Withdrawal
 
