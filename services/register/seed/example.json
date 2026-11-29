@@ -308,6 +308,31 @@
           "jwksEndpoint": "https://mtls.quiet-mobile.example/cdr-register/v1/jwks"
         }
       ]
+    },
+    {
+      "legalEntityId": "312cfa03-04b2-4037-a113-b4fbe3da6580",
+      "legalEntityName": "Notice Test Energy Pty Ltd",
+      "logoUri": "https://notice-test-energy.example/logo.png",
+      "status": "ACTIVE",
+      "dataHolderBrands": [
+        {
+          "dataHolderBrandId": "190d9834-ca17-4118-bbc2-6c55053bccd4",
+          "brandName": "Notice Test Energy",
+          "industries": [
+            "energy"
+          ],
+          "logoUri": "https://notice-test-energy.example/logo.png",
+          "status": "ACTIVE",
+          "endpointDetail": {
+            "version": "v1",
+            "publicBaseUri": "https://api.notice-test-energy.example",
+            "resourceBaseUri": "https://mtls.notice-test-energy.example",
+            "infosecBaseUri": "https://id.notice-test-energy.example",
+            "websiteUri": "https://notice-test-energy.example"
+          },
+          "jwksEndpoint": "https://conformance:8445/jwks"
+        }
+      ]
     }
   ],
   "dataRecipients": [

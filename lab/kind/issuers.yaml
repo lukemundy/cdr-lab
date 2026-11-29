@@ -20,7 +20,8 @@ kind: Issuer
 metadata: {name: lab-ca}
 spec: {ca: {secretName: public-root-ca}}
 ---
-# The services get the JWKS of the software products of the suite at https://conformance:8443 and :8444.
+# The services get the JWKS of the software products and of the test data holder brand of the suite at
+# https://conformance:8443, :8444 and :8445.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata: {name: conformance-jwks}

@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
 // The operator interface acts for the consumer, who asks the bank to withdraw the consent.
@@ -20,7 +22,7 @@ func TestAWithdrawalByTheConsumerStopsEachTokenOfTheConsent(t *testing.T) {
 	require.IsType(t, "", tokens["refresh_token"], tokens)
 	refreshToken := tokens["refresh_token"].(string)
 
-	reply := withdrawConsent(t, customer.customer.CustomerNumber, arrangementIDOf(t, tokens))
+	reply := labtest.WithdrawBankArrangement(t, customer.customer.CustomerNumber, arrangementIDOf(t, tokens))
 	require.Equal(t, http.StatusOK, reply.Status, string(reply.Body))
 
 	requireRefusedToken(t, client.accountsStatus(t, accessToken), `Bearer error="invalid_token"`)

@@ -25,12 +25,15 @@ const (
 	brightEnergyInterim  = "7e1b355e-af51-4c7e-8525-645c2a9da175"
 	brightEnergyBusiness = "71badab5-29d3-435c-a336-66c4b969e423" // interim ID only
 	quietMobile          = "51afeac6-c330-4d7e-891f-198e81524257" // INACTIVE
+	// noticeTestEnergyBrand is the test data holder brand of the data recipient tests (CONF-0072).
+	noticeTestEnergyBrand = "190d9834-ca17-4118-bbc2-6c55053bccd4"
 
-	mockHoldings    = "a81975c6-1ac9-4fe4-88fc-68f50efd27cb"
-	formerBank      = "91bbf006-ca02-47b6-99c3-ddc63541e1c6"
-	brightEnergy    = "48cc4432-47f8-43b4-98ca-1a5ec4698d28"
-	formerUtilities = "51a7978a-53e3-4a1a-97d8-74d7ee2d0014"
-	quietTelecoms   = "476cd829-6efb-4c0b-b450-d8ef8eb467c3"
+	mockHoldings     = "a81975c6-1ac9-4fe4-88fc-68f50efd27cb"
+	formerBank       = "91bbf006-ca02-47b6-99c3-ddc63541e1c6"
+	brightEnergy     = "48cc4432-47f8-43b4-98ca-1a5ec4698d28"
+	formerUtilities  = "51a7978a-53e3-4a1a-97d8-74d7ee2d0014"
+	quietTelecoms    = "476cd829-6efb-4c0b-b450-d8ef8eb467c3"
+	noticeTestEnergy = "312cfa03-04b2-4037-a113-b4fbe3da6580"
 )
 
 // A preset brand is an ACTIVE banking brand of an ACTIVE data holder.
@@ -79,12 +82,13 @@ func TestDataHolderStatusesGiveTheDataHoldersOfTheIndustryInAllStatuses(t *testi
 		energy  = dataHolderStatus{brightEnergy, "ACTIVE"}
 		utility = dataHolderStatus{formerUtilities, "REMOVED"}
 		telco   = dataHolderStatus{quietTelecoms, "ACTIVE"}
+		notice  = dataHolderStatus{noticeTestEnergy, "ACTIVE"}
 	)
 
 	tests := map[string][]dataHolderStatus{
-		"all":              append(slices.Clone(presets), mock, bank, energy, utility, telco),
+		"all":              append(slices.Clone(presets), mock, bank, energy, utility, telco, notice),
 		"banking":          append(slices.Clone(presets), mock, bank),
-		"energy":           {mock, energy, utility},
+		"energy":           {mock, energy, utility, notice},
 		"non-bank-lending": {mock, bank},
 		"telco":            {mock, utility, telco},
 	}
@@ -144,12 +148,13 @@ func TestTheBrandsSummaryGivesTheBrandsOfTheIndustryThatAreNotRemoved(t *testing
 		bright    = brandSummary{DataHolderBrandID: brightEnergyBrand, InterimID: brightEnergyInterim}
 		brightBiz = brandSummary{InterimID: brightEnergyBusiness}
 		quiet     = brandSummary{DataHolderBrandID: quietMobile}
+		notice    = brandSummary{DataHolderBrandID: noticeTestEnergyBrand}
 	)
 
 	tests := map[string][]brandSummary{
-		"all":              append(slices.Clone(presets), energy, lending, mutual, bright, brightBiz, quiet),
+		"all":              append(slices.Clone(presets), energy, lending, mutual, bright, brightBiz, quiet, notice),
 		"banking":          append(slices.Clone(presets), mutual),
-		"energy":           {energy, bright, brightBiz},
+		"energy":           {energy, bright, brightBiz, notice},
 		"non-bank-lending": {lending},
 		"telco":            {energy, quiet},
 	}

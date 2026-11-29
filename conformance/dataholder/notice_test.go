@@ -35,7 +35,7 @@ func withdrawn(t *testing.T, client registeredClient, status int) (account, stri
 	arrangementID := arrangementIDOf(t, customer.consents(client, noAccountScope, ninetyDays).tokens(t))
 	labtest.RespondToNotices(arrangementID, status)
 
-	reply := withdrawConsent(t, customer.customer.CustomerNumber, arrangementID)
+	reply := labtest.WithdrawBankArrangement(t, customer.customer.CustomerNumber, arrangementID)
 	require.Equal(t, http.StatusOK, reply.Status, string(reply.Body))
 
 	return customer, arrangementID
