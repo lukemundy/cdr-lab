@@ -255,6 +255,8 @@ func (f flowRegister) Banks(context.Context) ([]domain.Bank, error) {
 	}}, nil
 }
 
+func (flowRegister) RecipientBaseURI(context.Context) (string, error) { return noticeBaseURI, nil }
+
 func (flowRegister) DataRecipients(context.Context) ([]app.DataRecipient, error) {
 	//nolint:gosec // G101 reads the field AccreditationNumber as a credential
 	return []app.DataRecipient{{AccreditationNumber: "ADR-FRN-0001", BrandIDs: []string{testBrandID}}}, nil

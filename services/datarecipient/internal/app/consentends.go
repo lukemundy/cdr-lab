@@ -51,6 +51,7 @@ type ConsentEnds struct {
 	Banks         OfferedBanks
 	Registrations BankRegistration
 	CDR           ArrangementRevoker
+	Notices       NoticeStore
 	Now           func() time.Time
 }
 

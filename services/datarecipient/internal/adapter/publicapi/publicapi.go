@@ -1,4 +1,5 @@
-// Package publicapi serves the public listener of the data recipient: the JWKS and the sector identifier document.
+// Package publicapi serves the public listener of the data recipient: the JWKS, the sector identifier document and
+// the CDR Arrangement Revocation endpoint.
 package publicapi
 
 import (
@@ -10,6 +11,8 @@ import (
 type Ports struct {
 	JWKS        func() any
 	RedirectURI string
+	NoticeJWTs  NoticeJWTs
+	Notices     Notices
 }
 
 func Register(mux *http.ServeMux, ports Ports) {
@@ -21,5 +24,6 @@ func Register(mux *http.ServeMux, ports Ports) {
 	mux.HandleFunc("GET /sector-identifier.json", func(w http.ResponseWriter, _ *http.Request) {
 		jsonhttp.Write(w, http.StatusOK, []string{ports.RedirectURI})
 	})
+	mux.HandleFunc(RevocationPath, revocation(ports.NoticeJWTs, ports.Notices))
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNotFound) })
 }

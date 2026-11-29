@@ -126,9 +126,10 @@ type CollectionState struct {
 	NeedsAttention       bool
 }
 
-// Collectable is true for a current connection that does not need attention (DR-1021, DR-1025).
+// Collectable is true for a current connection that does not need attention, with no notice (DR-1021, DR-1025).
 func (s ConsentState) Collectable() bool {
-	return s.Outcome == ConsentAuthorised && !s.Expired && !s.Withdrawn && !s.Collection.NeedsAttention
+	return s.Outcome == ConsentAuthorised && !s.Expired && !s.Withdrawn && !s.CollectionEnded &&
+		!s.Collection.NeedsAttention
 }
 
 // TransactionWindowStart is zero before the first successful run, so that the run gets the default window

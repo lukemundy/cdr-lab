@@ -9,6 +9,9 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/go-jose/go-jose/v4"
+	"github.com/go-jose/go-jose/v4/jwt"
 )
 
 const (
@@ -32,6 +35,14 @@ type DataHolderBrand struct {
 	LogoURI           string         `json:"logoUri"`
 	Status            string         `json:"status"`
 	EndpointDetail    EndpointDetail `json:"endpointDetail"`
+	AuthDetails       []AuthDetail   `json:"authDetails"`
+}
+
+// AuthDetail is a way in which the brand authenticates, for example with a self-signed JWT when it calls the CDR
+// Arrangement Revocation endpoint of a software product.
+type AuthDetail struct {
+	RegisterUType string `json:"registerUType"`
+	JWKSEndpoint  string `json:"jwksEndpoint"`
 }
 
 type EndpointDetail struct {
@@ -136,6 +147,29 @@ func (c *Client) softwareStatement(ctx context.Context) (string, error) {
 	}
 
 	return strings.TrimSpace(string(resp.body)), nil
+}
+
+// RecipientBaseURI gets a new SSA and gives its recipient_base_uri. It does not check the signature of the SSA,
+// because the SSA comes from the Register on the mTLS connection.
+func (c *Client) RecipientBaseURI(ctx context.Context) (string, error) {
+	ssa, err := c.softwareStatement(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	parsed, err := jwt.ParseSigned(ssa, []jose.SignatureAlgorithm{jose.PS256})
+	if err != nil {
+		return "", fmt.Errorf("cdrclient: the SSA is not a signed JWT: %w", err)
+	}
+
+	var claims struct {
+		RecipientBaseURI string `json:"recipient_base_uri"`
+	}
+	if err := parsed.UnsafeClaimsWithoutVerification(&claims); err != nil || claims.RecipientBaseURI == "" {
+		return "", errors.New("cdrclient: the SSA has no recipient_base_uri")
+	}
+
+	return claims.RecipientBaseURI, nil
 }
 
 func (c *Client) DataHolderBrands(ctx context.Context) ([]DataHolderBrand, error) {

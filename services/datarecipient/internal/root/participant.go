@@ -4,28 +4,40 @@ import (
 	"context"
 	"crypto/x509"
 	"fmt"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
+	"github.com/lukemundy/cdr-lab/pkg/authserver"
+	"github.com/lukemundy/cdr-lab/pkg/authserver/jtistore"
 	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 	"github.com/lukemundy/cdr-lab/pkg/cds"
 	"github.com/lukemundy/cdr-lab/pkg/eventsourcing/eventstore"
 	"github.com/lukemundy/cdr-lab/pkg/platform/jobs"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/bankdata"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/banklogo"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/banknotice"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/collectionjobs"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/consentstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/memberstore"
+	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/publicapi"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registerclient"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/registrationstore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/signingkeystore"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 )
 
-// The web app serves the callback of the authorisation flows.
-const callbackPath = "/connect/callback"
+const (
+	// The web app serves the callback of the authorisation flows.
+	callbackPath = "/connect/callback"
+	// noticeJTITable keeps the JWT IDs of the notices of the banks
+	// (services/datarecipient/design/arrangement-revocation.md, DR-1224).
+	noticeJTITable = "consumed_notice_jtis"
+)
 
 type participant struct {
 	cdr           *cdrclient.Client
@@ -36,6 +48,7 @@ type participant struct {
 	consentEnds   app.ConsentEnds
 	collections   app.Collections
 	schedule      app.CollectionSchedule
+	noticeJWTs    *banknotice.Verifier
 }
 
 func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (participant, error) {
@@ -97,8 +110,16 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 	events := eventstore.New(pool, consentstore.Projections(runs)...)
 	ends := app.ConsentEnds{
 		Store: events, Ends: consents, Flows: consents, Banks: participation, Registrations: registrations,
-		CDR: cdr, Now: time.Now,
+		CDR: cdr, Notices: consents, Now: time.Now,
 	}
+	// SSL_CERT_FILE gives the public CA of the deployment as the system roots, as for the logos (DR-1226).
+	noticeJWTs := banknotice.New(
+		participation, jtistore.New(pool, noticeJTITable, 0),
+		func() string {
+			return strings.TrimSuffix(participation.RecipientBaseURI(), "/") + publicapi.RevocationPath
+		},
+		authserver.NewJWKSClient(otelhttp.NewTransport(http.DefaultTransport)), time.Now,
+	)
 
 	return participant{
 		cdr:           cdr,
@@ -116,7 +137,8 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 			SignIns: memberstore.New(pool), Bank: bankdata.Client{CDR: cdr}, Collected: consents, Now: time.Now,
 			Wait: wait,
 		},
-		schedule: app.CollectionSchedule{Connections: consents, Runs: runs, Now: time.Now},
+		schedule:   app.CollectionSchedule{Connections: consents, Runs: runs, Now: time.Now},
+		noticeJWTs: noticeJWTs,
 	}, nil
 }
 
@@ -140,6 +162,8 @@ func (p participant) ports(cfg config) participantPorts {
 		Banks:       app.BankSelection{Participation: p.participation, Logos: p.logos},
 		Consents:    p.consents,
 		Withdrawals: p.consentEnds,
+		NoticeJWTs:  p.noticeJWTs,
+		Notices:     p.consentEnds,
 	}
 }
 
@@ -151,4 +175,6 @@ type participantPorts struct {
 	Banks       app.BankSelection
 	Consents    app.Consents
 	Withdrawals app.ConsentEnds
+	NoticeJWTs  publicapi.NoticeJWTs
+	Notices     publicapi.Notices
 }
