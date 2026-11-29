@@ -8,7 +8,7 @@ This project is not affiliated with the ACCC, the Data Standards Body (DSB) or a
 
 ## Status
 
-Early development. Three services run in the lab, and a black-box conformance suite tests the Register and the data holder:
+Early development. Three services run in the lab, and a black-box conformance suite tests them:
 
 | Service | What it is | Specification |
 |---|---|---|
