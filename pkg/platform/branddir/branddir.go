@@ -86,6 +86,8 @@ type Directory struct {
 	LogoPNG []byte
 	// Colours has each opaque colour role of the tokens, in hex notation, for example "#1d4ed8".
 	Colours map[string]string
+	// Dark is true when the OKLCH lightness of the page background is less than 0.5.
+	Dark bool
 	// Files has the content of each file of the service that the directory has, by file name.
 	Files map[string][]byte
 
@@ -117,6 +119,7 @@ func Load(dir fs.FS, spec Spec) (Directory, error) {
 
 		if len(tokenErrs) == 0 {
 			d.Colours = HexColours(data)
+			d.Dark = darkPage(data)
 		}
 	}
 

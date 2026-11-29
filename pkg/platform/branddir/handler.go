@@ -29,9 +29,15 @@ func (d Directory) RegisterImages(routes Routes) {
 	routes.Handle("GET /brand/mark.svg", asset.Handler("image/svg+xml", d.mark, SVGPolicy))
 }
 
-// Styles gives the stylesheet that sets each custom property of the design system with the value of the brand.
+// Styles gives the stylesheet that sets the colour scheme of the brand and each custom property of the design system
+// with the value of the brand.
 func (d Directory) Styles() []byte {
-	return stylesheet(d.declarations)
+	scheme := declaration{"color-scheme", "light"}
+	if d.Dark {
+		scheme.value = "dark"
+	}
+
+	return stylesheet(append([]declaration{scheme}, d.declarations...))
 }
 
 // StylesOf gives the stylesheet with only the given custom properties, for example "--ds-color-brand".

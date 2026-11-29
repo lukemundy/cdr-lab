@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/lukemundy/cdr-lab/pkg/platform/email"
 	"github.com/lukemundy/cdr-lab/pkg/platform/email/emailtest"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/smtpmail"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
@@ -125,4 +126,24 @@ func TestTheBrandNameAndTheContentAreEscapedInTheHTMLPart(t *testing.T) {
 	assert.Contains(t, e.HTML, `alt="Coastal &lt;Test&gt; &amp; Bank"`)
 	assert.Contains(t, e.HTML, "&lt;b&gt;bold&lt;/b&gt;")
 	assert.NotContains(t, e.HTML, "<b>")
+}
+
+var roles = map[string]string{
+	"brand": "#2c3036", "page": "#16181b", "surface": "#1e2125", "border": "#373b41",
+	"fg": "#e6e8ea", "heading": "#f6f7f8", "fg-muted": "#a7adb4",
+}
+
+func TestTheColoursOfALightBrandAreTheColoursOfTheBrand(t *testing.T) {
+	assert.Equal(t, smtpmail.Colours{
+		Brand: "#2c3036", Page: "#16181b", Surface: "#1e2125", Border: "#373b41",
+		Text: "#e6e8ea", Heading: "#f6f7f8", Muted: "#a7adb4",
+	}, smtpmail.RoleColours(roles, false))
+}
+
+// Verifies: DH-1261
+func TestTheBodyOfAnEmailOfADarkBrandHasTheColoursOfTheLabBrand(t *testing.T) {
+	assert.Equal(t, smtpmail.Colours{
+		Brand: "#2c3036", Page: email.Lab.Page, Surface: email.Lab.Surface, Border: email.Lab.Border,
+		Text: email.Lab.Text, Heading: email.Lab.Heading, Muted: email.Lab.Muted,
+	}, smtpmail.RoleColours(roles, true))
 }

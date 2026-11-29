@@ -55,7 +55,7 @@ func apiListeners(
 	disclosures := disclosurestore.New(pool)
 
 	mailer, err := smtpmail.New(cfg.mail.SMTPAddress, cfg.mail.From, smtpmail.Brand{
-		Name: cfg.brand.Name, Logo: cfg.brand.LogoPNG, Colours: smtpmail.RoleColours(cfg.brand.Colours),
+		Name: cfg.brand.Name, Logo: cfg.brand.LogoPNG, Colours: smtpmail.RoleColours(cfg.brand.Colours, cfg.brand.Dark),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create the mailer: %w", err)

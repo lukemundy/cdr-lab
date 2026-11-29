@@ -269,6 +269,24 @@ func HexColours(data []byte) map[string]string {
 	return colours
 }
 
+// darkLightness is the OKLCH lightness of the page background below which a brand is a dark brand (UI-0037).
+const darkLightness = 0.5
+
+func darkPage(data []byte) bool {
+	var tokens struct {
+		Color struct {
+			Page struct {
+				Value colorValue `json:"$value"`
+			} `json:"page"`
+		} `json:"color"`
+	}
+	if json.Unmarshal(data, &tokens) != nil || len(tokens.Color.Page.Value.Components) != 3 {
+		return false
+	}
+
+	return tokens.Color.Page.Value.Components[0] < darkLightness
+}
+
 func channel(v float64) int { return int(math.Round(255 * min(max(v, 0), 1))) }
 
 func cube(v float64) float64 { return v * v * v }

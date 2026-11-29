@@ -19,7 +19,7 @@ Each subdirectory here is a preset brand. The binary contains each preset, and t
    - Optional `ATTRIBUTION.md`, 16 KiB or less: the source, the author and the licence of each photo. The data recipient does not read or serve it.
 
    Each JSON file is 1 MiB or less, and the directory is 1 MiB or less in all.
-2. Check the contrast of the colours. The data recipient does not check it at start-up. For a preset, `mise run test:web` checks it.
+2. Check the contrast of the colours. A brand with a page background of OKLCH lightness less than 0.5 is a dark brand, and it also needs a lighter raised surface and dark status colours ([dark brands](../../../web/packages/ui/design/tokens-and-brands.md#ui-0051)). The data recipient does not check these at start-up. For a preset, `mise run test:web` checks them.
 3. For a preset, put the directory here.
 
 When a rule fails, the data recipient does not start, and its error names each file and rule that fails.

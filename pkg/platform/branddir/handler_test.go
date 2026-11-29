@@ -76,6 +76,44 @@ func TestTheStylesSetTheCustomPropertiesOfTheDesignSystemForEachTokenOfTheBrand(
 	assert.Contains(t, css, "  --ds-radius-full: 9999px;\n")
 }
 
+// Verifies: BRAND-0034
+func TestTheStylesSetTheColourSchemeFromTheLightnessOfThePage(t *testing.T) {
+	tests := map[string]struct {
+		lightness float64
+		dark      bool
+		want      string
+	}{
+		"light page":             {0.985, false, "color-scheme: light"},
+		"page at the dark limit": {0.5, false, "color-scheme: light"},
+		"page below the limit":   {0.49, true, "color-scheme: dark"},
+		"basalt black page":      {0.208, true, "color-scheme: dark"},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			dir := validDir(t)
+			changeTokens(t, dir, func(tokens map[string]map[string]any) {
+				setValue(tokens, "color", "page",
+					map[string]any{"colorSpace": "oklch", "components": []any{tt.lightness, 0, 0}})
+			})
+
+			brand, err := load(t, dir)
+			require.NoError(t, err)
+
+			assert.Equal(t, tt.dark, brand.Dark)
+			assert.Contains(t, string(brand.Styles()), ":root:root {\n  "+tt.want+";\n")
+		})
+	}
+}
+
+// The console of a data holder has the light shell of the lab brand, so its stylesheet sets no colour scheme.
+func TestStylesOfSetsNoColourScheme(t *testing.T) {
+	brand, err := load(t, validDir(t))
+	require.NoError(t, err)
+
+	assert.NotContains(t, string(brand.StylesOf([]string{"--ds-color-brand"})), "color-scheme")
+}
+
 func TestABrowserCanUseItsCopyOfAnAssetUntilTheAssetChanges(t *testing.T) {
 	mux := serveBrand(t, validDir(t))
 

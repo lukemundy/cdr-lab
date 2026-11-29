@@ -226,6 +226,19 @@ func TestThePresetSorrelHasTheBrandNameSorrel(t *testing.T) {
 	assert.Equal(t, []string{"access.webp", "hero.webp"}, brand.Photos())
 }
 
+// Verifies: DR-0128, DR-0129
+func TestThePresetBasaltIsADarkBrandWithTheBrandNameBasaltAndBothPhotos(t *testing.T) {
+	dir, err := brands.Preset("basalt")
+	require.NoError(t, err)
+
+	brand, err := branddir.Load(dir)
+
+	require.NoError(t, err)
+	assert.Equal(t, "Basalt", brand.Name)
+	assert.True(t, brand.Dark)
+	assert.Equal(t, []string{"access.webp", "hero.webp"}, brand.Photos())
+}
+
 func get(t *testing.T, mux *http.ServeMux, path string) *httptest.ResponseRecorder {
 	t.Helper()
 

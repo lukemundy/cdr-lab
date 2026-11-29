@@ -1,4 +1,5 @@
 :root:root {
+  color-scheme: light;
   --ds-color-page: oklch(0.97043 0.00132 286.375);
   --ds-color-surface: oklch(1 0 0);
   --ds-color-raised: oklch(1 0 0);
