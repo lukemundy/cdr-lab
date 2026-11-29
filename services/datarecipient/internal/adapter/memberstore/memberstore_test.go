@@ -192,3 +192,23 @@ func TestTheDeletionOfAPendingSignUpKeepsTheOtherPendingSignUpsOfTheAddress(t *t
 	require.NoError(t, err)
 	assert.True(t, ok)
 }
+
+// Verifies: DR-1285
+func TestMemberEmailGivesTheAddressOfTheMember(t *testing.T) {
+	store, _ := newStore(t)
+	token := pendingSignUp(t, store, address(t, "Name@Example.test"), 1)
+	require.NoError(t, store.AddMember(t.Context(), domain.Member{
+		Email: address(t, "Name@Example.test"), PasswordHash: "an invented hash",
+	}, token.Hash, now))
+
+	member, found, err := store.Member(t.Context(), "name@example.test")
+	require.NoError(t, err)
+	require.True(t, found)
+
+	email, err := store.MemberEmail(t.Context(), member.ID)
+	require.NoError(t, err)
+	assert.Equal(t, address(t, "Name@Example.test"), email)
+
+	_, err = store.MemberEmail(t.Context(), member.ID+1)
+	require.Error(t, err, "no member has the ID")
+}

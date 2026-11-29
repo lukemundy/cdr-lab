@@ -154,6 +154,8 @@ type ConsentState struct {
 	Collection        CollectionState
 	// Replaces is the consent that needs attention that this consent replaces (DR-0921).
 	Replaces string
+	// Notified has the time of the last send of each kind of notification (DR-1288).
+	Notified map[NotificationKind]time.Time
 }
 
 type ConsentCommand interface{ isConsentCommand() }
@@ -293,6 +295,8 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 		return []ConsentEvent{ConsentDataDeleted{}}, nil
 	case RecordCollection, RecordCollectionFailure:
 		return handleCollection(state, command)
+	case RecordNotification:
+		return handleNotification(state, c)
 	}
 
 	// A withdrawal before the authorisation ends the flow (DR-1201).
@@ -353,6 +357,8 @@ func ApplyConsent(state ConsentState, event ConsentEvent) ConsentState {
 		state.DataDeleted = true
 	case CollectionSucceeded, CollectionFailed:
 		state.Collection = applyCollection(state.Collection, e)
+	case NotificationSent:
+		return applyNotification(state, e)
 	}
 
 	return state

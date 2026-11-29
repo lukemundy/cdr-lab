@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -268,7 +269,8 @@ func (fixedRegistration) Ensure(context.Context, domain.Bank) (string, error) {
 	return flowClientID, nil
 }
 
-// firstRuns keeps the first runs that the projection inserts.
+// firstRuns keeps the first runs that the projection inserts. A second insert for a consent inserts nothing, as the
+// unique job of collectionjobs does, for example after the record of the CDR receipt.
 type firstRuns struct {
 	mu       sync.Mutex
 	requests []app.CollectionRequest
@@ -279,6 +281,10 @@ func (f *firstRuns) InsertFirstRunTx(
 ) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+
+	if slices.ContainsFunc(f.requests, func(r app.CollectionRequest) bool { return r.ConsentID == consentID }) {
+		return nil
+	}
 
 	f.requests = append(f.requests, app.CollectionRequest{
 		ConsentID: consentID, Trigger: domain.TriggerFirst, Customer: customer,
@@ -313,11 +319,12 @@ func webAppWithBank(
 	runs := &firstRuns{}
 	events := eventstore.New(pool, consentstore.Projections(runs)...)
 	cdr := bank.cdrClient()
+	receipts := newNotifications(pool, cfg, events, participation, cases.mailer)
 	ports := readyParticipant
 	ports.Banks = app.BankSelection{Participation: participation, Logos: app.NewBankLogos(nil)}
 	ports.Consents = app.Consents{
 		Store: events, Flows: store, Tokens: store, Connections: store,
-		Banks: participation, Registrations: fixedRegistration{}, CDR: cdr,
+		Banks: participation, Registrations: fixedRegistration{}, CDR: cdr, Receipts: receipts,
 		RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString, Now: time.Now,
 	}
 	collections := app.Collections{
@@ -327,7 +334,7 @@ func webAppWithBank(
 	}
 	ports.Withdrawals = app.ConsentEnds{
 		Store: events, Ends: store, Flows: store, Banks: participation, Registrations: fixedRegistration{},
-		CDR: cdr, Now: time.Now,
+		CDR: cdr, Receipts: receipts, Now: time.Now,
 	}
 
 	got, err := listeners(pool, cfg, testCertificates(t, cfg), ui, cases, ports)
@@ -382,7 +389,7 @@ func assertClientIPOnlyAsThePeer(t *testing.T, spans *tracetest.SpanRecorder, ip
 	}
 }
 
-// Verifies: DR-0002, DR-0003, DR-0018, DR-0019, DR-1115, DR-1195, CDRC-0102
+// Verifies: DR-0002, DR-0003, DR-0018, DR-0019, DR-1115, DR-1195, DR-1300, CDRC-0102
 func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetricsOrLogs(t *testing.T) {
 	spans, metrics, logs := recordTelemetry(t)
 	server := emailtest.NewServer(t)
@@ -458,6 +465,7 @@ func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetrics
 	assertNoSecretInTelemetry(t, spans, metrics, logs, []string{
 		flowCode, flowAccessToken, flowRefreshToken, flowArrangementID, state, nonce, verifier, requestURI,
 		response, flowClientID, flowRefreshedToken, flowAccountID, flowDescription, flowAmount, flowBalance,
+		address, strings.ToLower(address),
 	})
 
 	var names []string
@@ -466,7 +474,7 @@ func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetrics
 	}
 
 	assert.Subset(t, names, []string{
-		"POST /par", "GET /jwks", "POST /token", "GET /cds-au/v1/banking/accounts",
+		"POST /par", "GET /jwks", "POST /token", "GET /cds-au/v1/banking/accounts", "send notification",
 		"GET /cds-au/v1/banking/accounts/balances", "GET /cds-au/v1/banking/accounts/{accountId}/transactions",
 		"GET /api/accounts/{accountId}", "GET /api/accounts/{accountId}/transactions",
 		"POST /arrangements/revoke", "POST /api/consents/{consentId}/withdrawal",

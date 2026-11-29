@@ -71,5 +71,12 @@
       "replacedBy": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
       "withdrawnAt": "2026-12-03T09:00:00Z"
     }
+  },
+  "consent/NotificationSent": {
+    "schemaVersion": 1,
+    "payload": {
+      "kind": "receipt_consent",
+      "sentAt": "2026-11-29T08:00:05Z"
+    }
   }
 }

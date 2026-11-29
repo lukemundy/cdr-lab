@@ -126,10 +126,15 @@ func TestEachEmailOfEachPresetBrandIsTheGoldenFile(t *testing.T) {
 		assert.Regexp(t, `^#[0-9a-f]{6}$`, header)
 		assert.Regexp(t, `^#[0-9a-f]{6}$`, text)
 
-		links := domain.EmailContext{BrandName: brand.Name, BaseURI: sorrelLinks.BaseURI}
+		links := domain.EmailContext{
+			BrandName: brand.Name, BaseURI: sorrelLinks.BaseURI, AccreditationNumber: "ADR-000123",
+			ContactAddress: "cdr@" + preset + ".test",
+		}
 		for kind, message := range map[string]domain.Email{
-			"verification": links.VerificationEmail(token),
-			"member":       links.MemberEmail(),
+			"verification":       links.VerificationEmail(token),
+			"member":             links.MemberEmail(),
+			"receipt-consent":    links.ReceiptEmail(receipt(domain.ReceiptOfConsent)),
+			"receipt-withdrawal": links.ReceiptEmail(receipt(domain.ReceiptOfWithdrawal)),
 		} {
 			name := preset + "-" + kind + ".html"
 			names = append(names, name)

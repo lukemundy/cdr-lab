@@ -61,4 +61,18 @@ func recordWithdrawal(r *http.Request, method domain.WithdrawalMethod, result ap
 		slog.WarnContext(r.Context(), "the end of the arrangement failed; the end of consents tries again",
 			"error.type", problem.ErrorTypes(result.EndError))
 	}
+
+	recordReceipt(r, result.ReceiptError)
+}
+
+// recordReceipt records a CDR receipt that did not go, with no change to the response
+// (services/datarecipient/design/notifications.md, DR-1286). The text of an SMTP error can contain the address.
+func recordReceipt(r *http.Request, err error) {
+	if err == nil {
+		return
+	}
+
+	trace.SpanFromContext(r.Context()).SetAttributes(attribute.String("app.receipt.outcome", "failed"))
+	slog.WarnContext(r.Context(), "the CDR receipt did not go; the job sends it later",
+		"error.type", problem.ErrorTypes(err))
 }

@@ -24,6 +24,13 @@ type ends struct {
 	consents    int
 	withdrawals int
 	notices     int
+	sends       int
+}
+
+func (e *ends) SendAllDue(context.Context) (int, error) {
+	e.sends++
+
+	return 0, e.err
 }
 
 func (e *ends) ExpireFlows(context.Context) (int, error) {
@@ -50,16 +57,17 @@ func (e *ends) EndNoticedCollections(context.Context) (int, error) {
 	return 0, e.err
 }
 
-// Verifies: DR-0835, DR-0837, DR-0922, DR-1246
+// Verifies: DR-0835, DR-0837, DR-0922, DR-1246, DR-1287
 func TestTheEndRunsAtTheStartAndThenAtEachInterval(t *testing.T) {
 	assert.LessOrEqual(t, consentjobs.Interval+30*time.Minute, time.Hour)
+	assert.LessOrEqual(t, consentjobs.Interval, 5*time.Minute, "a notification that did not go goes within 5 minutes")
 
 	pool := databasetest.New(t)
 	require.NoError(t, database.Migrate(t.Context(), pool, migrations.FS))
 
 	e := &ends{done: make(chan struct{}, 10)}
 	workers := river.NewWorkers()
-	river.AddWorker(workers, consentjobs.Worker{Ends: e})
+	river.AddWorker(workers, consentjobs.Worker{Ends: e, Notifications: e})
 	client, err := jobs.NewWorkerClient(pool, workers, consentjobs.PeriodicJob(time.Second))
 	require.NoError(t, err)
 	require.NoError(t, client.Start(t.Context()))
@@ -86,15 +94,16 @@ func TestAFailedEndGivesRiverNoTextOfTheError(t *testing.T) {
 	e := &ends{done: make(chan struct{}, 1), err: errors.New(`update where consent_id = 'secret'`)}
 
 	err := consentjobs.Worker{
-		Ends: e,
+		Ends: e, Notifications: e,
 	}.Work(
 		t.Context(),
 		&river.Job[consentjobs.Args]{JobRow: &rivertype.JobRow{Attempt: 1}},
 	)
 
-	require.EqualError(t, err, "the expired flow items did not end\nthe withdrawn items did not end\n"+
-		"the expired consent items did not end\nthe noticed collection items did not end")
+	require.EqualError(t, err, "the expired flow items failed\nthe withdrawn items failed\n"+
+		"the expired consent items failed\nthe noticed collection items failed\nthe notification items failed")
 	assert.Equal(t, 1, e.consents, "a failed end of the flows does not stop the end of the consents")
 	assert.Equal(t, 1, e.withdrawals)
 	assert.Equal(t, 1, e.notices)
+	assert.Equal(t, 1, e.sends, "a failed end does not stop the notifications")
 }

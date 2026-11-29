@@ -50,7 +50,9 @@ func (m *memoryEnds) DeleteConnectionData(_ context.Context, consentID string) e
 }
 
 func newEnds(c *consentsTest, ends *memoryEnds) app.ConsentEnds {
-	return app.ConsentEnds{Store: c.events, Ends: ends, Flows: c.flows, Now: func() time.Time { return c.now }}
+	return app.ConsentEnds{
+		Store: c.events, Ends: ends, Flows: c.flows, Receipts: c.receipts, Now: func() time.Time { return c.now },
+	}
 }
 
 // Verifies: DR-0837, DR-0840, DR-0830

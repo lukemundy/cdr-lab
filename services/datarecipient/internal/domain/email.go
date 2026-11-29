@@ -25,11 +25,14 @@ type Email struct {
 	Links []Link
 }
 
-// EmailContext gives the brand name and the base URI of the links of an email.
+// EmailContext gives the brand name and the base URI of the links of an email. The notifications also need the
+// accreditation number and the contact address of the brand.
 type EmailContext struct {
 	BrandName string
 	// BaseURI is the base URI of the web app, with no trailing slash.
-	BaseURI string
+	BaseURI             string
+	AccreditationNumber string
+	ContactAddress      string
 }
 
 // VerificationEmail has the verification link, with the token in the fragment.

@@ -83,7 +83,7 @@ func serve(ctx context.Context, pool *pgxpool.Pool) error {
 		return err
 	}
 
-	participant, err := newParticipant(ctx, pool, cfg)
+	participant, err := newParticipant(ctx, pool, cfg, cases.mailer)
 	if err != nil {
 		return err
 	}
@@ -95,7 +95,10 @@ func serve(ctx context.Context, pool *pgxpool.Pool) error {
 
 	workers := river.NewWorkers()
 	river.AddWorker(workers, linkjobs.Worker{SignUps: cases.signUps, Resets: cases.resets})
-	river.AddWorker(workers, consentjobs.Worker{Ends: participant.consentEnds})
+	river.AddWorker(
+		workers,
+		consentjobs.Worker{Ends: participant.consentEnds, Notifications: participant.notifications},
+	)
 	river.AddWorker(workers, collectionjobs.Worker{Runs: participant.collections})
 	river.AddWorker(workers, collectionjobs.ScheduleWorker{Schedule: participant.schedule})
 

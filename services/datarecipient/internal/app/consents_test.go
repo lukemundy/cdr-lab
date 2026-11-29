@@ -197,20 +197,34 @@ type consentsTest struct {
 	flows    *memoryFlows
 	tokens   memoryTokens
 	bank     *fakeBank
+	receipts *sentReceipts
 	now      time.Time
+}
+
+// sentReceipts keeps the consent of each call to SendDue, and gives err.
+type sentReceipts struct {
+	consents []string
+	err      error
+}
+
+func (r *sentReceipts) SendDue(_ context.Context, consentID string) error {
+	r.consents = append(r.consents, consentID)
+
+	return r.err
 }
 
 func newConsentsTest() *consentsTest {
 	c := &consentsTest{
-		events: &memoryEvents{streams: map[string][]eventsourcing.RecordedEvent{}},
-		flows:  &memoryFlows{flows: map[string]app.Flow{}, ended: map[string]time.Time{}},
-		tokens: memoryTokens{},
-		bank:   &fakeBank{response: cdrclient.AuthorisationResponse{Code: "code-1"}},
-		now:    startTime,
+		events:   &memoryEvents{streams: map[string][]eventsourcing.RecordedEvent{}},
+		flows:    &memoryFlows{flows: map[string]app.Flow{}, ended: map[string]time.Time{}},
+		tokens:   memoryTokens{},
+		bank:     &fakeBank{response: cdrclient.AuthorisationResponse{Code: "code-1"}},
+		receipts: &sentReceipts{},
+		now:      startTime,
 	}
 	c.consents = app.Consents{
 		Store: c.events, Flows: c.flows, Tokens: c.tokens, Banks: banksOf{consentBank},
-		Registrations: fakeRegistration{}, CDR: c.bank, RedirectURI: consentURI,
+		Registrations: fakeRegistration{}, CDR: c.bank, Receipts: c.receipts, RedirectURI: consentURI,
 		NewID: func() string { return consentID }, Now: func() time.Time { return c.now },
 	}
 

@@ -3,6 +3,7 @@ package webapp_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"testing"
 
@@ -115,4 +116,32 @@ func TestTheCallbackOfAReplacementGivesTheRevocationOutcomeToItsSpan(t *testing.
 	require.Equal(t, http.StatusOK, r.rec.Code)
 	assert.Equal(t, "replacement", r.span["app.withdrawal.method"])
 	assert.Equal(t, "accepted", r.span["app.revocation.outcome"])
+}
+
+// Verifies: DR-1286
+func TestAReceiptThatDidNotGoChangesNoResponseAndTheSpanRecordsIt(t *testing.T) {
+	mailErr := fmt.Errorf("%w: 550 no mailbox name@example.test", app.ErrMailNotSent)
+	s, cookie := withdrawalSite(t, &fakeWithdrawals{result: app.WithdrawalResult{
+		Revocation: app.RevocationAccepted, ReceiptError: mailErr,
+	}})
+
+	r := s.do(t, http.MethodPost, withdrawalPath, "", cookie)
+
+	require.Equal(t, http.StatusNoContent, r.rec.Code)
+	assert.Equal(t, "failed", r.span["app.receipt.outcome"])
+
+	c, callbackCookie := consentsSite(t, &fakeConsents{result: app.CallbackResult{
+		Outcome: app.OutcomeConnected, BankBrandID: "d7385786-wattle", ReceiptError: mailErr,
+	}})
+
+	r = c.do(t, http.MethodPost, "/api/authorisation-responses", `{"response": "header.claims.signature"}`,
+		callbackCookie)
+
+	require.Equal(t, http.StatusOK, r.rec.Code)
+	assert.JSONEq(t, `{"outcome": "connected", "bankBrandId": "d7385786-wattle"}`, r.rec.Body.String())
+	assert.Equal(t, "failed", r.span["app.receipt.outcome"])
+
+	for _, value := range r.span {
+		assert.NotContains(t, value, "name@example.test", "no text of the error")
+	}
 }

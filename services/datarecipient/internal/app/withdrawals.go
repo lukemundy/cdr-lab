@@ -24,6 +24,8 @@ type WithdrawalResult struct {
 	Revocation RevocationOutcome
 	// EndError is a failure after the record of the withdrawal, which the end of consents tries again (DR-0922).
 	EndError error
+	// ReceiptError is a CDR receipt that did not go, which the job sends later (DR-1286, DR-1287).
+	ReceiptError error
 }
 
 // Withdraw gives domain.ErrConsentNotFound for a consent of a different member, domain.ErrConsentEnded for a
@@ -92,14 +94,20 @@ func (e ConsentEnds) withdraw(
 		return WithdrawalResult{}, nil
 	}
 
+	var result WithdrawalResult
+
 	// After a notice, the bank has no arrangement to end (DR-1245, DR-1247).
 	if state.CollectionEnded {
-		return WithdrawalResult{EndError: e.deleteData(ctx, consentID)}, nil
+		result.EndError = e.deleteData(ctx, consentID)
+	} else {
+		result.Revocation, result.EndError = e.endArrangement(ctx, consentID, state, withdrawal.At)
 	}
 
-	outcome, err := e.endArrangement(ctx, consentID, state, withdrawal.At)
+	// The receipt goes after the end of the arrangement, so that a slow mail server does not delay the end
+	// (DR-1263, DR-1286).
+	result.ReceiptError = e.Receipts.SendDue(ctx, consentID)
 
-	return WithdrawalResult{Revocation: outcome, EndError: err}, nil
+	return result, nil
 }
 
 // EndWithdrawals gives the number of withdrawals that it found. It can run again after a failure: it records only
