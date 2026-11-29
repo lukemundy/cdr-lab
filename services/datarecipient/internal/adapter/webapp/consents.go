@@ -30,6 +30,9 @@ type Consents interface {
 	ConnectionsOf(ctx context.Context, memberID int64) ([]app.Connection, error)
 	RequestRun(ctx context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent) (
 		app.MemberRun, error)
+	Account(ctx context.Context, memberID int64, accountID string) (app.AccountView, error)
+	Transactions(ctx context.Context, memberID int64, accountID string, page app.PageRequest) (
+		app.TransactionPage, error)
 }
 
 type consentRequest struct {
@@ -62,11 +65,15 @@ type connectionBody struct {
 	BrandName   string    `json:"brandName"`
 	LogoPath    string    `json:"logoPath,omitempty"`
 	ConnectedAt time.Time `json:"connectedAt"`
+	ExpiresAt   time.Time `json:"expiresAt"`
 	// LastCollectedAt is absent while the first run is in progress.
-	LastCollectedAt *time.Time `json:"lastCollectedAt,omitempty"`
-	Collecting      bool       `json:"collecting"`
-	NeedsAttention  bool       `json:"needsAttention"`
-	LastRunFailed   bool       `json:"lastRunFailed"`
+	LastCollectedAt    *time.Time    `json:"lastCollectedAt,omitempty"`
+	LastRunAt          *time.Time    `json:"lastRunAt,omitempty"`
+	Collecting         bool          `json:"collecting"`
+	NeedsAttention     bool          `json:"needsAttention"`
+	LastRunFailed      bool          `json:"lastRunFailed"`
+	TransactionsShared bool          `json:"transactionsShared"`
+	Accounts           []accountBody `json:"accounts"`
 }
 
 type collectionRunBody struct {
@@ -190,28 +197,11 @@ func listConnections(consents Consents, banks Banks, details MemberDetails, s se
 			return
 		}
 
-		offered := map[string]app.SelectableBank{}
-		for _, b := range banks.Banks() {
-			offered[b.BrandID] = b
-		}
-
+		offered := offeredBanks(banks)
 		body := connectionsBody{Connections: []connectionBody{}}
 
 		for _, c := range connections {
-			item := connectionBody{
-				ConsentID: c.ConsentID, BankBrandID: c.BankBrandID, BrandName: unknownBankName,
-				ConnectedAt: c.AuthorisedAt, LastCollectedAt: c.LastCollectedAt, Collecting: c.Collecting,
-				NeedsAttention: c.NeedsAttention, LastRunFailed: c.LastRunFailed,
-			}
-
-			if bank, ok := offered[c.BankBrandID]; ok {
-				item.BrandName = bank.Name
-				if bank.HasLogo {
-					item.LogoPath = logoPathPrefix + bank.BrandID
-				}
-			}
-
-			body.Connections = append(body.Connections, item)
+			body.Connections = append(body.Connections, connectionOf(c, offered))
 		}
 
 		jsonhttp.Write(w, http.StatusOK, body)

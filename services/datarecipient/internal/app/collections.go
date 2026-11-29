@@ -214,7 +214,7 @@ func (c Collections) get(ctx context.Context, state domain.ConsentState, call Ba
 		return domain.CollectedData{}, bankError{err: err}
 	}
 
-	if !slices.Contains(state.Choices.Scopes, domain.ScopeTransactions) {
+	if !state.Choices.SharesTransactions() {
 		return data, nil
 	}
 

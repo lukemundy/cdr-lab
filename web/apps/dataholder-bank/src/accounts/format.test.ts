@@ -1,15 +1,6 @@
 import { expect, test } from "vitest";
 
-import { effectiveTime, formatDay, formatSignedAmount } from "./format";
-
-// Verifies: DH-2206
-test("an amount of a transaction shows its sign", () => {
-  expect(formatSignedAmount("-4.50")).toBe("-$4.50");
-  expect(formatSignedAmount("1200.00")).toBe("+$1,200.00");
-  expect(formatSignedAmount("0.00")).toBe("$0.00");
-  expect(formatSignedAmount("12345678901234567.89")).toBe("+$12,345,678,901,234,567.89");
-  expect(formatSignedAmount("not an amount")).toBe("not an amount");
-});
+import { effectiveTime, formatDay } from "./format";
 
 test("a date shows as the same day in each time zone", () => {
   expect(formatDay("2026-10-01")).toBe("1 October 2026");

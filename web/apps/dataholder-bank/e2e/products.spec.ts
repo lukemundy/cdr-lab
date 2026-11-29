@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 
-import { categoryLabels } from "../src/products/categories";
+import { categoryLabels } from "@cdr-lab/web-platform/cds-format";
 import { formatRate } from "../src/products/format";
 
 type CDSProduct = {

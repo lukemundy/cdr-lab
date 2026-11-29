@@ -93,6 +93,10 @@ func (c ConsentChoices) SharingDuration() time.Duration {
 	return time.Duration(c.SharingDays) * day
 }
 
+func (c ConsentChoices) SharesTransactions() bool {
+	return slices.Contains(c.Scopes, ScopeTransactions)
+}
+
 // RequestScopes are the scopes of the request object: openid and the scopes of the data clusters.
 func (c ConsentChoices) RequestScopes() []string {
 	return append([]string{ScopeOpenID}, c.Scopes...)

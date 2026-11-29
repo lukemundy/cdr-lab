@@ -98,17 +98,25 @@ type Connection struct {
 	ConsentID    string
 	BankBrandID  string
 	AuthorisedAt time.Time
+	ExpiresAt    time.Time
 	// LastCollectedAt is nil before the first successful collection run.
 	LastCollectedAt *time.Time
+	// LastRunAt is the end of the last run with either outcome, and nil before the first run.
+	LastRunAt *time.Time
 	// Collecting is true until the first run of the connection ends (DR-1103).
-	Collecting     bool
-	NeedsAttention bool
-	LastRunFailed  bool
+	Collecting         bool
+	NeedsAttention     bool
+	LastRunFailed      bool
+	TransactionsShared bool
+	Accounts           []CollectedAccount
 }
 
 type ConnectionReader interface {
-	// Connections gives the connections of the member, the newest first.
+	// Connections gives the connections of the member, the newest first, each with its collected accounts.
 	Connections(ctx context.Context, memberID int64) ([]Connection, error)
+	// Account gives false for an account that is not of a current connection of the member.
+	Account(ctx context.Context, memberID int64, accountID string) (CollectedAccount, bool, error)
+	Transactions(ctx context.Context, memberID int64, accountID string, page PageRequest) (TransactionPage, error)
 }
 
 type Authoriser interface {

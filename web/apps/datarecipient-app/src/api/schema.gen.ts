@@ -252,6 +252,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a collected account of the member, with its connection */
+        get: operations["readAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/accounts/{accountId}/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a page of the collected transactions of an account, the newest first */
+        get: operations["listTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -298,15 +332,62 @@ export interface components {
             connectedAt: string;
             /**
              * Format: date-time
+             * @description The end of the sharing period of the consent.
+             */
+            expiresAt: string;
+            /**
+             * Format: date-time
              * @description The end of the last successful collection run. It is absent before the first one.
              */
             lastCollectedAt?: string;
+            /**
+             * Format: date-time
+             * @description The end of the last collection run, successful or failed. It is absent before the first run.
+             */
+            lastRunAt?: string;
             /** @description True until the first collection run of the connection ends. */
             collecting: boolean;
             /** @description True when the bank ended the sharing. The connection gets no more runs. */
             needsAttention: boolean;
             /** @description True when the last collection run failed. The data is that of the last successful run. */
             lastRunFailed: boolean;
+            /** @description True when the consent has the transaction details. */
+            transactionsShared: boolean;
+            /** @description The collected accounts of the connection, in the sequence of their names. */
+            accounts: components["schemas"]["Account"][];
+        };
+        Account: {
+            /** @description The ID of the data recipient for the account. It is not the account ID of the bank. */
+            accountId: string;
+            displayName: string;
+            /** @description The productCategory of the bank, for example TRANS_AND_SAVINGS_ACCOUNTS. */
+            productCategory: string;
+            /** @description A CDS AmountString. It is absent when the bank gave no balance. */
+            currentBalance?: string;
+            /** @description A CDS AmountString. It is absent when the bank gave no balance. */
+            availableBalance?: string;
+            currency?: string;
+        };
+        AccountDetail: {
+            account: components["schemas"]["Account"];
+            connection: components["schemas"]["Connection"];
+        };
+        TransactionList: {
+            transactions: components["schemas"]["Transaction"][];
+            totalRecords: number;
+            totalPages: number;
+        };
+        Transaction: {
+            /**
+             * Format: date-time
+             * @description The postingDateTime, or the executionDateTime when the transaction has no postingDateTime.
+             */
+            effectiveTime: string;
+            description: string;
+            /** @description A CDS AmountString with its sign. A negative amount is money out. */
+            amount: string;
+            currency: string;
+            pending: boolean;
         };
         CollectionRun: {
             started: boolean;
@@ -405,6 +486,15 @@ export interface components {
         };
     };
     responses: {
+        /** @description The member has no account with this ID in a current connection. */
+        AccountNotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description The request has no valid session, or the member has not given the member details. With a session cookie whose session ended, the problem is a SessionEndedProblem and the response expires the cookie. */
         NoMemberDetails: {
             headers: {
@@ -934,6 +1024,60 @@ export interface operations {
                 };
             };
             403: components["responses"]["NoMemberDetails"];
+            default: components["responses"]["Error"];
+        };
+    };
+    readAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDetail"];
+                };
+            };
+            403: components["responses"]["NoMemberDetails"];
+            404: components["responses"]["AccountNotFound"];
+            default: components["responses"]["Error"];
+        };
+    };
+    listTransactions: {
+        parameters: {
+            query?: {
+                page?: number;
+                "page-size"?: number;
+            };
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of the transactions. A page after the last page has no transactions, and has the totals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionList"];
+                };
+            };
+            400: components["responses"]["Error"];
+            403: components["responses"]["NoMemberDetails"];
+            404: components["responses"]["AccountNotFound"];
             default: components["responses"]["Error"];
         };
     };

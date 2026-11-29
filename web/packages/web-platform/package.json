@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./shell": "./src/shell.tsx",
+    "./cds-format": "./src/cds-format.ts",
     "./form-values": "./src/form-values.ts",
     "./list-search": "./src/list-search.ts",
     "./problem": "./src/problem.ts",

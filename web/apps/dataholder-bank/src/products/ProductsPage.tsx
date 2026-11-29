@@ -1,12 +1,13 @@
 import { ConsumerCard } from "@cdr-lab/ui/consumer-page";
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
+import { categoryLabels } from "@cdr-lab/web-platform/cds-format";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { problemOf } from "../api/client";
 import { usePageTitle } from "../brand";
 import { BrandPhoto } from "../photo";
-import { categoryAnchor, categoryLabels, categoryPhoto, groupByCategory } from "./categories";
+import { categoryAnchor, categoryPhoto, groupByCategory } from "./categories";
 import { useProducts } from "./useProducts";
 
 export function ProductsPage() {

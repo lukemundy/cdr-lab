@@ -372,7 +372,7 @@ func assertClientIPOnlyAsThePeer(t *testing.T, spans *tracetest.SpanRecorder, ip
 	}
 }
 
-// Verifies: DR-0002, DR-0003, DR-0018, DR-0019, CDRC-0102
+// Verifies: DR-0002, DR-0003, DR-0018, DR-0019, DR-1115, CDRC-0102
 func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetricsOrLogs(t *testing.T) {
 	spans, metrics, logs := recordTelemetry(t)
 	server := emailtest.NewServer(t)
@@ -425,6 +425,24 @@ func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetrics
 	require.NoError(t, err)
 	assert.Equal(t, app.CollectionSucceeded, scheduled.Outcome)
 
+	var list struct {
+		Connections []struct {
+			Accounts []struct {
+				AccountID string `json:"accountId"`
+			} `json:"accounts"`
+		} `json:"connections"`
+	}
+	require.NoError(t, json.Unmarshal(
+		callFrom(t, web, http.MethodGet, "/api/connections", "", http.StatusOK, session).Body.Bytes(), &list))
+	require.Len(t, list.Connections, 1)
+	require.Len(t, list.Connections[0].Accounts, 1)
+
+	accountPath := "/api/accounts/" + list.Connections[0].Accounts[0].AccountID
+	account := callFrom(t, web, http.MethodGet, accountPath, "", http.StatusOK, session)
+	assert.Contains(t, account.Body.String(), flowBalance, "the page of the account has the collected data")
+	transactions := callFrom(t, web, http.MethodGet, accountPath+"/transactions", "", http.StatusOK, session)
+	assert.Contains(t, transactions.Body.String(), flowDescription)
+
 	assertNoSecretInTelemetry(t, spans, metrics, logs, []string{
 		flowCode, flowAccessToken, flowRefreshToken, flowArrangementID, state, nonce, verifier, requestURI,
 		response, flowClientID, flowRefreshedToken, flowAccountID, flowDescription, flowAmount, flowBalance,
@@ -438,7 +456,8 @@ func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetrics
 	assert.Subset(t, names, []string{
 		"POST /par", "GET /jwks", "POST /token", "GET /cds-au/v1/banking/accounts",
 		"GET /cds-au/v1/banking/accounts/balances", "GET /cds-au/v1/banking/accounts/{accountId}/transactions",
-	}, "the client spans of the flow and of the runs")
+		"GET /api/accounts/{accountId}", "GET /api/accounts/{accountId}/transactions",
+	}, "the client spans of the flow and of the runs, and the server spans of the pages of an account")
 	assert.NotContains(t, logs.String(), flowClientIP)
 	assertClientIPOnlyAsThePeer(t, spans, flowClientIP)
 }

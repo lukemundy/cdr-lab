@@ -21,16 +21,20 @@ const (
 )
 
 type fakeConsents struct {
-	err         error
-	form        domain.ConsentForm
-	memberID    int64
-	customer    cdrclient.CustomerPresent
-	session     app.Session
-	response    string
-	result      app.CallbackResult
-	connections []app.Connection
-	run         app.MemberRun
-	runConsent  string
+	err          error
+	form         domain.ConsentForm
+	memberID     int64
+	customer     cdrclient.CustomerPresent
+	session      app.Session
+	response     string
+	result       app.CallbackResult
+	connections  []app.Connection
+	run          app.MemberRun
+	runConsent   string
+	account      app.AccountView
+	accountID    string
+	page         app.PageRequest
+	transactions app.TransactionPage
 }
 
 func (f *fakeConsents) Give(
@@ -72,6 +76,20 @@ func (f *fakeConsents) ConnectionsOf(_ context.Context, memberID int64) ([]app.C
 	f.memberID = memberID
 
 	return f.connections, f.err
+}
+
+func (f *fakeConsents) Account(_ context.Context, memberID int64, accountID string) (app.AccountView, error) {
+	f.memberID, f.accountID = memberID, accountID
+
+	return f.account, f.err
+}
+
+func (f *fakeConsents) Transactions(
+	_ context.Context, memberID int64, accountID string, page app.PageRequest,
+) (app.TransactionPage, error) {
+	f.memberID, f.accountID, f.page = memberID, accountID, page
+
+	return f.transactions, f.err
 }
 
 func consentsSite(t *testing.T, consents *fakeConsents) (site, *http.Cookie) {
@@ -116,7 +134,7 @@ func TestAConsentWithNoSharingPeriodGetsAFieldError(t *testing.T) {
 	assert.Contains(t, r.rec.Body.String(), `"pointer":"#/sharingPeriodDays"`)
 }
 
-// Verifies: DR-0803, DR-0411
+// Verifies: DR-0803, DR-0411, DR-1114
 func TestTheOperationsThatConnectABankNeedASessionAndTheMemberDetails(t *testing.T) {
 	s, cookie := consentsSite(t, &fakeConsents{})
 	s.ports.MemberDetails = &fakeMemberDetails{details: map[int64]domain.MemberDetails{}}
@@ -126,6 +144,8 @@ func TestTheOperationsThatConnectABankNeedASessionAndTheMemberDetails(t *testing
 		{http.MethodPost, "/api/consents/" + consentID + "/authorisation", ""},
 		{http.MethodGet, "/api/connections", ""},
 		{http.MethodPost, "/api/connections/" + consentID + "/collection-runs", ""},
+		{http.MethodGet, "/api/accounts/" + accountID, ""},
+		{http.MethodGet, "/api/accounts/" + accountID + "/transactions", ""},
 	} {
 		assert.Equal(t, http.StatusForbidden, s.do(t, op.method, op.path, op.body).rec.Code, "no session: "+op.path)
 		assert.Equal(t, http.StatusForbidden, s.do(t, op.method, op.path, op.body, cookie).rec.Code,
@@ -232,15 +252,28 @@ func TestAMemberStartsARunOfAConnectionOrGetsTheReasonForNoRun(t *testing.T) {
 	}
 }
 
-// Verifies: DR-1101, DR-0722, DR-1102
-func TestTheConnectionsHaveTheNameAndTheLogoOfEachBankAndTheLastCollection(t *testing.T) {
+// Verifies: DR-1101, DR-0722, DR-1102, DR-1104, DR-1115
+func TestTheConnectionsHaveTheNameAndTheLogoOfEachBankTheRunsAndTheAccounts(t *testing.T) {
 	connected := time.Date(2026, 11, 29, 8, 0, 0, 0, time.UTC)
 	collected := connected.Add(3 * time.Second)
+	current, available, currency := "1520.35", "1500.00", "AUD"
 	consents := &fakeConsents{connections: []app.Connection{
-		{ConsentID: "c-2", BankBrandID: "removed-bank", AuthorisedAt: connected.Add(time.Hour), Collecting: true},
 		{
-			ConsentID: "c-1", BankBrandID: "d7385786-wattle", AuthorisedAt: connected, LastCollectedAt: &collected,
-			NeedsAttention: true, LastRunFailed: true,
+			ConsentID: "c-2", BankBrandID: "removed-bank", AuthorisedAt: connected.Add(time.Hour),
+			ExpiresAt: connected.Add(91 * 24 * time.Hour), Collecting: true,
+		},
+		{
+			ConsentID: "c-1", BankBrandID: "d7385786-wattle", AuthorisedAt: connected,
+			ExpiresAt: connected.Add(90 * 24 * time.Hour), LastCollectedAt: &collected, LastRunAt: &collected,
+			NeedsAttention: true, LastRunFailed: true, TransactionsShared: true,
+			Accounts: []app.CollectedAccount{
+				{
+					AccountID: "a-1", ConsentID: "c-1", DisplayName: "Everyday",
+					ProductCategory: "TRANS_AND_SAVINGS_ACCOUNTS", CurrentBalance: &current,
+					AvailableBalance: &available, Currency: &currency,
+				},
+				{AccountID: "a-2", ConsentID: "c-1", DisplayName: "Card", ProductCategory: "CRED_AND_CHRG_CARDS"},
+			},
 		},
 	}}
 	s, cookie := consentsSite(t, consents)
@@ -250,12 +283,17 @@ func TestTheConnectionsHaveTheNameAndTheLogoOfEachBankAndTheLastCollection(t *te
 	require.Equal(t, http.StatusOK, r.rec.Code)
 	assert.JSONEq(t, `{"connections": [
 		{"consentId": "c-2", "bankBrandId": "removed-bank", "brandName": "Your bank",
-			"connectedAt": "2026-11-29T09:00:00Z", "collecting": true, "needsAttention": false,
-			"lastRunFailed": false},
+			"connectedAt": "2026-11-29T09:00:00Z", "expiresAt": "2027-02-28T08:00:00Z", "collecting": true,
+			"needsAttention": false, "lastRunFailed": false, "transactionsShared": false, "accounts": []},
 		{"consentId": "c-1", "bankBrandId": "d7385786-wattle", "brandName": "Wattle Bank",
 			"logoPath": "/bank-logos/d7385786-wattle", "connectedAt": "2026-11-29T08:00:00Z",
-			"lastCollectedAt": "2026-11-29T08:00:03Z", "collecting": false, "needsAttention": true,
-			"lastRunFailed": true}
+			"expiresAt": "2027-02-27T08:00:00Z", "lastCollectedAt": "2026-11-29T08:00:03Z",
+			"lastRunAt": "2026-11-29T08:00:03Z", "collecting": false, "needsAttention": true,
+			"lastRunFailed": true, "transactionsShared": true, "accounts": [
+				{"accountId": "a-1", "displayName": "Everyday", "productCategory": "TRANS_AND_SAVINGS_ACCOUNTS",
+					"currentBalance": "1520.35", "availableBalance": "1500.00", "currency": "AUD"},
+				{"accountId": "a-2", "displayName": "Card", "productCategory": "CRED_AND_CHRG_CARDS"}
+			]}
 	]}`, r.rec.Body.String())
 	assert.Equal(t, memberID, consents.memberID)
 }

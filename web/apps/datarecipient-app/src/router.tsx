@@ -6,6 +6,7 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 
+import { AccountPage } from "./AccountPage";
 import { BankSelectionPage } from "./BankSelectionPage";
 import { CallbackPage } from "./CallbackPage";
 import { ConsentPage } from "./ConsentPage";
@@ -106,6 +107,29 @@ const homeRoute = createRoute({
   },
 });
 
+// A page number that is not a whole number of 1 or more is the first page.
+function pageOf(value: unknown): number | undefined {
+  const page = typeof value === "string" || typeof value === "number" ? Number(value) : Number.NaN;
+  return Number.isInteger(page) && page >= 1 ? page : undefined;
+}
+
+const accountRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/accounts/$accountId",
+  validateSearch: (search: Record<string, unknown>): { page?: number | undefined } => ({
+    page: pageOf(search.page),
+  }),
+  component: function Account() {
+    const { accountId } = accountRoute.useParams();
+    const { page = 1 } = accountRoute.useSearch();
+    return (
+      <SignedIn>
+        <AccountPage key={accountId} accountId={accountId} page={page} />
+      </SignedIn>
+    );
+  },
+});
+
 const bankSelectionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/connect",
@@ -180,6 +204,7 @@ const routeTree = rootRoute.addChildren([
   resetPasswordRoute,
   newPasswordRoute,
   homeRoute,
+  accountRoute,
   bankSelectionRoute,
   consentRoute,
   noticeRoute,

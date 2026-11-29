@@ -392,8 +392,76 @@ paths:
           $ref: "#/components/responses/NoMemberDetails"
         default:
           $ref: "#/components/responses/Error"
+  /api/accounts/{accountId}:
+    get:
+      operationId: readAccount
+      summary: Get a collected account of the member, with its connection
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The account.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountDetail"
+        "403":
+          $ref: "#/components/responses/NoMemberDetails"
+        "404":
+          $ref: "#/components/responses/AccountNotFound"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/accounts/{accountId}/transactions:
+    get:
+      operationId: listTransactions
+      summary: Get a page of the collected transactions of an account, the newest first
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: page-size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+      responses:
+        "200":
+          description: >-
+            A page of the transactions. A page after the last page has no transactions, and has the totals.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/NoMemberDetails"
+        "404":
+          $ref: "#/components/responses/AccountNotFound"
+        default:
+          $ref: "#/components/responses/Error"
 components:
   responses:
+    AccountNotFound:
+      description: The member has no account with this ID in a current connection.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
     NoMemberDetails:
       description: >-
         The request has no valid session, or the member has not given the member details. With a session cookie
@@ -495,7 +563,17 @@ components:
     Connection:
       type: object
       additionalProperties: false
-      required: [consentId, bankBrandId, brandName, connectedAt, collecting, needsAttention, lastRunFailed]
+      required:
+        - consentId
+        - bankBrandId
+        - brandName
+        - connectedAt
+        - expiresAt
+        - collecting
+        - needsAttention
+        - lastRunFailed
+        - transactionsShared
+        - accounts
       properties:
         consentId:
           type: string
@@ -510,10 +588,18 @@ components:
         connectedAt:
           type: string
           format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          description: The end of the sharing period of the consent.
         lastCollectedAt:
           type: string
           format: date-time
           description: The end of the last successful collection run. It is absent before the first one.
+        lastRunAt:
+          type: string
+          format: date-time
+          description: The end of the last collection run, successful or failed. It is absent before the first run.
         collecting:
           type: boolean
           description: True until the first collection run of the connection ends.
@@ -523,6 +609,75 @@ components:
         lastRunFailed:
           type: boolean
           description: True when the last collection run failed. The data is that of the last successful run.
+        transactionsShared:
+          type: boolean
+          description: True when the consent has the transaction details.
+        accounts:
+          type: array
+          description: The collected accounts of the connection, in the sequence of their names.
+          items:
+            $ref: "#/components/schemas/Account"
+    Account:
+      type: object
+      additionalProperties: false
+      required: [accountId, displayName, productCategory]
+      properties:
+        accountId:
+          type: string
+          description: The ID of the data recipient for the account. It is not the account ID of the bank.
+        displayName:
+          type: string
+        productCategory:
+          type: string
+          description: The productCategory of the bank, for example TRANS_AND_SAVINGS_ACCOUNTS.
+        currentBalance:
+          type: string
+          description: A CDS AmountString. It is absent when the bank gave no balance.
+        availableBalance:
+          type: string
+          description: A CDS AmountString. It is absent when the bank gave no balance.
+        currency:
+          type: string
+    AccountDetail:
+      type: object
+      additionalProperties: false
+      required: [account, connection]
+      properties:
+        account:
+          $ref: "#/components/schemas/Account"
+        connection:
+          $ref: "#/components/schemas/Connection"
+    TransactionList:
+      type: object
+      additionalProperties: false
+      required: [transactions, totalRecords, totalPages]
+      properties:
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        totalRecords:
+          type: integer
+        totalPages:
+          type: integer
+    Transaction:
+      type: object
+      additionalProperties: false
+      required: [effectiveTime, description, amount, currency, pending]
+      properties:
+        effectiveTime:
+          type: string
+          format: date-time
+          description: The postingDateTime, or the executionDateTime when the transaction has no postingDateTime.
+        description:
+          type: string
+        amount:
+          type: string
+          description: A CDS AmountString with its sign. A negative amount is money out.
+        currency:
+          type: string
+        pending:
+          type: boolean
     CollectionRun:
       type: object
       additionalProperties: false

@@ -237,8 +237,127 @@
     padding-inline-start: var(--ds-space-6);
   }
 
+  /* The connections and the accounts (services/datarecipient/design/accounts-and-transactions.md). */
+  .connection-list,
+  .account-list,
+  .transaction-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .connection-list {
+    gap: var(--ds-space-4);
     margin-block: var(--ds-space-4);
+  }
+
+  .connection {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-4);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+  }
+
+  .connection p {
+    margin: 0;
+  }
+
+  .connection-bank {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-4);
+  }
+
+  .connection-bank h2 {
+    margin: 0;
+    font-size: var(--ds-font-size-xl);
+  }
+
+  .account-list {
+    gap: var(--ds-space-3);
+    margin-block-start: var(--ds-space-2);
+  }
+
+  .account-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-3);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-raised);
+  }
+
+  .account-name {
+    font-weight: var(--ds-font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .account-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-4);
+  }
+
+  .account-page :is(h1, h2, p) {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .account-page .cp-button {
+    inline-size: fit-content;
+    margin: 0;
+    padding-inline: var(--ds-space-6);
+  }
+
+  .account-refresh {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+  }
+
+  .account-page section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+  }
+
+  .transaction {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ds-space-1) var(--ds-space-3);
+    padding-block: var(--ds-space-3);
+    border-block-end: 1px solid var(--ds-color-border);
+  }
+
+  .transaction-date {
+    color: var(--ds-color-fg-muted);
+  }
+
+  .transaction-description {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    font-weight: var(--ds-font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .transaction-pending {
+    padding-inline: var(--ds-space-1);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-sm);
+    font-size: var(--ds-font-size-sm);
+  }
+
+  .transaction-amount {
+    margin-inline-start: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 
   .bank-logo {
@@ -375,7 +494,8 @@
       font-size: 3.25rem;
     }
 
-    .landing-points {
+    .landing-points,
+    .account-list {
       grid-template-columns: 1fr 1fr;
     }
 

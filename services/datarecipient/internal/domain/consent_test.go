@@ -21,12 +21,14 @@ func TestTheAccountClusterIsRequiredAndTheTransactionClusterIsOptional(t *testin
 	choices, err := domain.NewConsentChoices(consentForm())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"bank:accounts.basic:read"}, choices.Scopes)
+	assert.False(t, choices.SharesTransactions())
 
 	form := consentForm()
 	form.Transactions = true
 	choices, err = domain.NewConsentChoices(form)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"bank:accounts.basic:read", "bank:transactions:read"}, choices.Scopes)
+	assert.True(t, choices.SharesTransactions())
 }
 
 // Verifies: DR-0902
