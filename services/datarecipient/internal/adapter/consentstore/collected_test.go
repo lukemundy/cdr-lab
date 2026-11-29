@@ -291,3 +291,43 @@ func TestAConsentStreamOf1000EventsLoadsWithin200Milliseconds(t *testing.T) {
 	assert.Equal(t, 998, state.Collection.Runs)
 	assert.Less(t, elapsed, 200*time.Millisecond)
 }
+
+// Verifies: DR-1000, DR-1021, DR-1103, DR-1024
+func TestTheReadModelGivesTheRunsOfEachConnection(t *testing.T) {
+	_, events, store := newStores(t)
+	connect(t, events, first)
+	connect(t, events, second)
+
+	connections, err := store.Connections(t.Context(), 42)
+	require.NoError(t, err)
+	require.Len(t, connections, 2)
+	assert.True(t, connections[0].Collecting, "before the first run")
+
+	scheduled := startedAt.Add(18 * time.Hour)
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.RecordCollectionFailure{
+		StartedAt: scheduled, EndedAt: scheduled, Trigger: domain.TriggerScheduled, Reason: domain.BankUnavailable,
+	}))
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, second, domain.RecordCollectionFailure{
+		StartedAt: scheduled, EndedAt: scheduled, Trigger: domain.TriggerScheduled, Reason: domain.ArrangementEnded,
+	}))
+
+	current, err := store.CurrentConnections(t.Context())
+	require.NoError(t, err)
+	require.Len(t, current, 1, "a connection that needs attention has no scheduled run")
+	assert.Equal(t, first, current[0].ConsentID)
+	require.NotNil(t, current[0].LastScheduledAt)
+	assert.True(t, scheduled.Equal(*current[0].LastScheduledAt))
+
+	connections, err = store.Connections(t.Context(), 42)
+	require.NoError(t, err)
+
+	byID := map[string]app.Connection{}
+	for _, c := range connections {
+		byID[c.ConsentID] = c
+	}
+
+	assert.False(t, byID[first].Collecting)
+	assert.True(t, byID[first].LastRunFailed)
+	assert.False(t, byID[first].NeedsAttention)
+	assert.True(t, byID[second].NeedsAttention)
+}

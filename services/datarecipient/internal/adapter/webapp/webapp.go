@@ -99,6 +99,8 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 				routes.Handle("POST /api/authorisation-responses", completeAuthorisation(ports.Consents, s))
 				routes.Handle("GET /api/connections",
 					listConnections(ports.Consents, ports.Banks, ports.MemberDetails, s))
+				routes.Handle("POST /api/connections/{consentId}/collection-runs",
+					requestCollectionRun(ports.Consents, ports.MemberDetails, s))
 			}
 		}
 

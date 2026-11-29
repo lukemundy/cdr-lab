@@ -50,6 +50,18 @@ func (i Inserter) InsertFirstRunTx(
 	return err
 }
 
+var _ app.RunStarter = Inserter{}
+
+func (i Inserter) StartRun(ctx context.Context, req app.CollectionRequest) (bool, error) {
+	result, err := i.Client.Insert(ctx, Args{ConsentID: req.ConsentID, Trigger: req.Trigger, Customer: req.Customer},
+		nil)
+	if err != nil {
+		return false, err
+	}
+
+	return !result.UniqueSkippedAsDuplicate, nil
+}
+
 type Runs interface {
 	Run(ctx context.Context, req app.CollectionRequest) (app.CollectionResult, error)
 }

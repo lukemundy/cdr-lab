@@ -24,6 +24,7 @@ var (
 	_ app.ConsentEndStore      = Store{}
 	_ app.ConnectionTokenStore = Store{}
 	_ app.CollectedDataStore   = Store{}
+	_ app.ScheduleStore        = Store{}
 )
 
 // FirstRuns inserts the job of the first collection run of a connection. customer is nil for a connection with no
@@ -66,21 +67,22 @@ func (p projection) project(
 		}
 	}
 
-	var collectedAt *time.Time
-	if !state.Collection.LastSuccessEnded.IsZero() {
-		collectedAt = &state.Collection.LastSuccessEnded
-	}
+	runs := state.Collection
 
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO consents (consent_id, member_id, bank_brand_id, given_at, authorised_at, expires_at, failure,
-			expired_at, data_deleted_at, last_collected_at, needs_attention_at)
-		VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), $8, $9, $10, $11)
+			expired_at, data_deleted_at, last_collected_at, needs_attention_at, last_run_at, last_run_failed,
+			last_scheduled_at)
+		VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), $8, $9, $10, $11, $12, $13, $14)
 		ON CONFLICT (consent_id) DO UPDATE SET
 			authorised_at = excluded.authorised_at, expires_at = excluded.expires_at, failure = excluded.failure,
 			expired_at = excluded.expired_at, data_deleted_at = excluded.data_deleted_at,
-			last_collected_at = excluded.last_collected_at, needs_attention_at = excluded.needs_attention_at`,
+			last_collected_at = excluded.last_collected_at, needs_attention_at = excluded.needs_attention_at,
+			last_run_at = excluded.last_run_at, last_run_failed = excluded.last_run_failed,
+			last_scheduled_at = excluded.last_scheduled_at`,
 		consentID, state.MemberID, state.Choices.BankBrandID, recorded[0].RecordedAt, authorisedAt, expiresAt,
-		state.ErrorCode, expiredAt, deletedAt, collectedAt, attentionAt,
+		state.ErrorCode, expiredAt, deletedAt, nullTime(runs.LastSuccessEnded), attentionAt,
+		nullTime(runs.LastRunEnded), runs.LastRunFailed, nullTime(runs.LastScheduledStarted),
 	); err != nil {
 		return err
 	}
@@ -203,7 +205,9 @@ func (s Store) SaveTokens(ctx context.Context, consentID string, t app.Connectio
 
 func (s Store) Connections(ctx context.Context, memberID int64) ([]app.Connection, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT consent_id::text, bank_brand_id, authorised_at, last_collected_at FROM consents
+		SELECT consent_id::text, bank_brand_id, authorised_at, last_collected_at, last_run_at IS NULL,
+			needs_attention_at IS NOT NULL, last_run_failed
+		FROM consents
 		WHERE member_id = $1 AND authorised_at IS NOT NULL AND expired_at IS NULL ORDER BY authorised_at DESC`,
 		memberID,
 	)
@@ -212,6 +216,19 @@ func (s Store) Connections(ctx context.Context, memberID int64) ([]app.Connectio
 	}
 
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[app.Connection])
+}
+
+func (s Store) CurrentConnections(ctx context.Context) ([]app.ScheduledConnection, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT consent_id::text, last_scheduled_at FROM consents
+		WHERE authorised_at IS NOT NULL AND expired_at IS NULL AND needs_attention_at IS NULL
+		ORDER BY consent_id`,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[app.ScheduledConnection])
 }
 
 func (s Store) OpenFlowsStartedBefore(ctx context.Context, before time.Time) ([]app.OpenFlow, error) {

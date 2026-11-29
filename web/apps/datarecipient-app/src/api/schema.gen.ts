@@ -215,6 +215,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/connections/{consentId}/collection-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a collection run of a connection, to get new data from the bank
+         * @description The run is in the background. The member can start one run each 15 minutes. A connection has one run at a time.
+         */
+        post: operations["requestCollectionRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/connections": {
         parameters: {
             query?: never;
@@ -281,6 +301,20 @@ export interface components {
              * @description The end of the last successful collection run. It is absent before the first one.
              */
             lastCollectedAt?: string;
+            /** @description True until the first collection run of the connection ends. */
+            collecting: boolean;
+            /** @description True when the bank ended the sharing. The connection gets no more runs. */
+            needsAttention: boolean;
+            /** @description True when the last collection run failed. The data is that of the last successful run. */
+            lastRunFailed: boolean;
+        };
+        CollectionRun: {
+            started: boolean;
+            /**
+             * Format: date-time
+             * @description The time from which the member can start a run, when the member started a run recently.
+             */
+            availableAt?: string;
         };
         BankList: {
             banks: components["schemas"]["Bank"][];
@@ -827,6 +861,57 @@ export interface operations {
             };
             403: components["responses"]["NoSession"];
             413: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    requestCollectionRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                consentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No run started, because a run is in progress, or because a run that the member started began less than 15 minutes before. The second case has availableAt. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionRun"];
+                };
+            };
+            /** @description The run started. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionRun"];
+                };
+            };
+            403: components["responses"]["NoMemberDetails"];
+            /** @description The member has no current connection with this ID. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The connection needs attention, because the bank ended the sharing. It gets no more runs. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             default: components["responses"]["Error"];
         };
     };

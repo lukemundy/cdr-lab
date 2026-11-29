@@ -29,6 +29,8 @@ type fakeConsents struct {
 	response    string
 	result      app.CallbackResult
 	connections []app.Connection
+	run         app.MemberRun
+	runConsent  string
 }
 
 func (f *fakeConsents) Give(
@@ -56,6 +58,14 @@ func (f *fakeConsents) Complete(_ context.Context, session app.Session, response
 	f.session, f.response = session, response
 
 	return f.result, f.err
+}
+
+func (f *fakeConsents) RequestRun(
+	_ context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent,
+) (app.MemberRun, error) {
+	f.memberID, f.runConsent, f.customer = memberID, consentID, customer
+
+	return f.run, f.err
 }
 
 func (f *fakeConsents) ConnectionsOf(_ context.Context, memberID int64) ([]app.Connection, error) {
@@ -115,6 +125,7 @@ func TestTheOperationsThatConnectABankNeedASessionAndTheMemberDetails(t *testing
 		{http.MethodPost, "/api/consents", consentRequest},
 		{http.MethodPost, "/api/consents/" + consentID + "/authorisation", ""},
 		{http.MethodGet, "/api/connections", ""},
+		{http.MethodPost, "/api/connections/" + consentID + "/collection-runs", ""},
 	} {
 		assert.Equal(t, http.StatusForbidden, s.do(t, op.method, op.path, op.body).rec.Code, "no session: "+op.path)
 		assert.Equal(t, http.StatusForbidden, s.do(t, op.method, op.path, op.body, cookie).rec.Code,
@@ -182,13 +193,55 @@ func TestAFailureOfTheCallbackIsAnUnexpectedError(t *testing.T) {
 	assert.NotContains(t, r.rec.Body.String(), "database")
 }
 
+// Verifies: DR-1004, DR-1005, DR-1006, DR-1008, DR-1021
+func TestAMemberStartsARunOfAConnectionOrGetsTheReasonForNoRun(t *testing.T) {
+	available := time.Date(2026, 11, 29, 8, 15, 0, 0, time.UTC)
+
+	for name, tc := range map[string]struct {
+		run    app.MemberRun
+		err    error
+		status int
+		body   string
+	}{
+		"started":     {run: app.MemberRun{Started: true}, status: http.StatusAccepted, body: `{"started": true}`},
+		"in progress": {status: http.StatusOK, body: `{"started": false}`},
+		"too soon": {
+			run: app.MemberRun{AvailableAt: available}, status: http.StatusOK,
+			body: `{"started": false, "availableAt": "2026-11-29T08:15:00Z"}`,
+		},
+		"not a connection": {err: domain.ErrConsentNotFound, status: http.StatusNotFound},
+		"needs attention":  {err: app.ErrNeedsAttention, status: http.StatusConflict},
+	} {
+		t.Run(name, func(t *testing.T) {
+			consents := &fakeConsents{run: tc.run, err: tc.err}
+			s, cookie := consentsSite(t, consents)
+
+			r := s.do(t, http.MethodPost, "/api/connections/c-1/collection-runs", "", cookie)
+
+			require.Equal(t, tc.status, r.rec.Code, r.rec.Body.String())
+
+			if tc.body != "" {
+				assert.JSONEq(t, tc.body, r.rec.Body.String())
+			}
+
+			assert.Equal(t, memberID, consents.memberID)
+			assert.Equal(t, "c-1", consents.runConsent)
+			assert.Equal(t, browserAgent, consents.customer.UserAgent)
+			assert.NotEmpty(t, consents.customer.IPAddress)
+		})
+	}
+}
+
 // Verifies: DR-1101, DR-0722, DR-1102
 func TestTheConnectionsHaveTheNameAndTheLogoOfEachBankAndTheLastCollection(t *testing.T) {
 	connected := time.Date(2026, 11, 29, 8, 0, 0, 0, time.UTC)
 	collected := connected.Add(3 * time.Second)
 	consents := &fakeConsents{connections: []app.Connection{
-		{ConsentID: "c-2", BankBrandID: "removed-bank", AuthorisedAt: connected.Add(time.Hour)},
-		{ConsentID: "c-1", BankBrandID: "d7385786-wattle", AuthorisedAt: connected, LastCollectedAt: &collected},
+		{ConsentID: "c-2", BankBrandID: "removed-bank", AuthorisedAt: connected.Add(time.Hour), Collecting: true},
+		{
+			ConsentID: "c-1", BankBrandID: "d7385786-wattle", AuthorisedAt: connected, LastCollectedAt: &collected,
+			NeedsAttention: true, LastRunFailed: true,
+		},
 	}}
 	s, cookie := consentsSite(t, consents)
 
@@ -197,10 +250,12 @@ func TestTheConnectionsHaveTheNameAndTheLogoOfEachBankAndTheLastCollection(t *te
 	require.Equal(t, http.StatusOK, r.rec.Code)
 	assert.JSONEq(t, `{"connections": [
 		{"consentId": "c-2", "bankBrandId": "removed-bank", "brandName": "Your bank",
-			"connectedAt": "2026-11-29T09:00:00Z"},
+			"connectedAt": "2026-11-29T09:00:00Z", "collecting": true, "needsAttention": false,
+			"lastRunFailed": false},
 		{"consentId": "c-1", "bankBrandId": "d7385786-wattle", "brandName": "Wattle Bank",
 			"logoPath": "/bank-logos/d7385786-wattle", "connectedAt": "2026-11-29T08:00:00Z",
-			"lastCollectedAt": "2026-11-29T08:00:03Z"}
+			"lastCollectedAt": "2026-11-29T08:00:03Z", "collecting": false, "needsAttention": true,
+			"lastRunFailed": true}
 	]}`, r.rec.Body.String())
 	assert.Equal(t, memberID, consents.memberID)
 }
