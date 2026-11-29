@@ -12,7 +12,8 @@ func (s Store) ConsentRecords(ctx context.Context, memberID int64) ([]app.Consen
 	rows, err := s.pool.Query(ctx, `
 		SELECT consent_id::text, bank_brand_id, given_at, sharing_days, consent_version, transactions_shared,
 			authorised_at, expires_at, not_authorised_at, expired_at, withdrawn_at, data_deleted_at,
-			needs_attention_at IS NOT NULL, first_collected_at, last_collected_at, collection_count
+			needs_attention_at IS NOT NULL, collection_ended_at, first_collected_at, last_collected_at,
+			collection_count
 		FROM consents WHERE member_id = $1 ORDER BY given_at DESC, consent_id`,
 		memberID,
 	)

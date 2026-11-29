@@ -40,6 +40,7 @@ const wattle: Connection = {
   lastRunAt: "2026-11-29T00:00:05Z",
   collecting: false,
   needsAttention: false,
+  endedByBank: false,
   lastRunFailed: false,
   transactionsShared: true,
   accounts: [card, everyday],
@@ -135,6 +136,30 @@ test("a connection that needs attention says that the bank stopped the sharing a
   await expect
     .element(main().getByRole("link", { name: "Connect Wattle Bank again" }))
     .toHaveAttribute("href", "/connect/wattle?replaces=c-1");
+  await expect.element(main().getByRole("link", { name: "Everyday" })).toBeVisible();
+});
+
+// Verifies: DR-1258, DR-1259
+test("a connection that the bank ended shows the accounts, says that the bank stopped the sharing, and links to the dashboard", async () => {
+  serveSession();
+  serveConnections([{ ...wattle, needsAttention: true, endedByBank: true }]);
+
+  renderApp("/home");
+
+  await expect
+    .element(
+      main().getByText(
+        "Wattle Bank stopped the sharing with Fernleaf. Fernleaf keeps the data that it collected until 27 February 2027, or until you delete it.",
+      ),
+    )
+    .toBeVisible();
+  await expect
+    .element(main().getByRole("link", { name: "Go to data sharing" }))
+    .toHaveAttribute("href", "/data-sharing");
+  expect(main().getByRole("link", { name: "Connect Wattle Bank again" }).elements()).toHaveLength(
+    0,
+  );
+  expect(main().getByText("Sharing ends on", { exact: false }).elements()).toHaveLength(0);
   await expect.element(main().getByRole("link", { name: "Everyday" })).toBeVisible();
 });
 
@@ -302,6 +327,18 @@ test("the page of an account of a connection that needs attention has no action 
   expect(main().getByRole("button", { name: "Get new data" }).elements()).toHaveLength(0);
 });
 
+// Verifies: DR-1258
+test("the page of an account of a connection that the bank ended has no action to get new data", async () => {
+  serveSession();
+  serveAccount({ account: everyday, connection: { ...wattle, endedByBank: true } });
+  serveTransactions([]);
+
+  renderApp(`/accounts/${accountId}`);
+
+  await expect.element(page.getByRole("heading", { level: 1, name: "Everyday" })).toBeVisible();
+  expect(main().getByRole("button", { name: "Get new data" }).elements()).toHaveLength(0);
+});
+
 // Verifies: DR-0216, DR-0217, DR-0218
 describe.each(presets)("with the preset $name", (preset) => {
   test.each([
@@ -311,7 +348,11 @@ describe.each(presets)("with the preset $name", (preset) => {
     "the page %s passes the accessibility checks and has no horizontal scroll at 320 and 1280 CSS px",
     async (url, heading) => {
       serveSession();
-      serveConnections([wattle, { ...wattle, consentId: "c-2", needsAttention: true }]);
+      serveConnections([
+        wattle,
+        { ...wattle, consentId: "c-2", needsAttention: true },
+        { ...wattle, consentId: "c-3", endedByBank: true },
+      ]);
       serveAccount({ account: everyday, connection: wattle });
       serveTransactions([transaction(1), { ...transaction(2), pending: true }]);
       await showPreset(preset, url);

@@ -13,12 +13,12 @@ import { type ConsentSummary, type DataCluster, listConsents } from "./api/clien
 import { BankLogo } from "./BankSelectionPage";
 import { useBrand, usePageTitle } from "./brand";
 import { consentText } from "./consent/versions";
-import { StopSharing } from "./StopSharing";
+import { WithdrawConsent } from "./WithdrawConsent";
 
 type Status = ConsentSummary["status"];
 
 // The text and the tone of the status badge of each state (services/datarecipient/design/consumer-dashboard.md,
-// DR-1162 to DR-1167).
+// DR-1162 to DR-1167 and DR-1254).
 const statuses: Record<
   Status,
   { label: string; tone: StatusBadgeProps["tone"]; current: boolean }
@@ -26,6 +26,7 @@ const statuses: Record<
   waiting: { label: "Waiting for the bank", tone: "info", current: true },
   active: { label: "Active", tone: "success", current: true },
   needs_attention: { label: "Needs attention", tone: "warning", current: true },
+  ended_by_bank: { label: "Ended by the bank", tone: "warning", current: true },
   expired: { label: "Expired", tone: "neutral", current: false },
   withdrawn: { label: "Withdrawn", tone: "neutral", current: false },
   not_connected: { label: "Not connected", tone: "neutral", current: false },
@@ -114,6 +115,12 @@ function ConsentCard({ consent }: { consent: ConsentSummary }) {
         <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
       </div>
       {consent.status === "needs_attention" && <p>{consent.brandName} stopped the sharing.</p>}
+      {consent.status === "ended_by_bank" && consent.expiresAt && (
+        <p>
+          {consent.brandName} stopped the sharing. {name} keeps your data until{" "}
+          {formatDate(consent.expiresAt)}, or until you delete it.
+        </p>
+      )}
       <DescriptionList>
         <DescriptionItem term="Consent given">
           <LocalTime value={consent.givenAt} seconds />
@@ -138,12 +145,26 @@ function ConsentCard({ consent }: { consent: ConsentSummary }) {
           </li>
         ))}
       </ul>
-      {status.current && <StopSharing consent={consent} />}
+      {status.current && <WithdrawConsent consent={consent} />}
     </article>
   );
 }
 
+// The time of the notice of the bank shows also after the end of the consent (DR-1255).
 function EndItems({ consent }: { consent: ConsentSummary }) {
+  return (
+    <>
+      {consent.collectionEndedAt && (
+        <DescriptionItem term="Ended by the bank">
+          <LocalTime value={consent.collectionEndedAt} seconds />
+        </DescriptionItem>
+      )}
+      <EndOfConsent consent={consent} />
+    </>
+  );
+}
+
+function EndOfConsent({ consent }: { consent: ConsentSummary }) {
   const endTerm = endTerms[consent.status];
 
   if (endTerm && consent.endedAt) {
@@ -164,7 +185,7 @@ function EndItems({ consent }: { consent: ConsentSummary }) {
   }
 
   return (
-    <DescriptionItem term="Sharing ends">
+    <DescriptionItem term={consent.status === "ended_by_bank" ? "Data kept until" : "Sharing ends"}>
       {consent.expiresAt
         ? formatDate(consent.expiresAt)
         : `We show the date when ${consent.brandName} completes the connection.`}

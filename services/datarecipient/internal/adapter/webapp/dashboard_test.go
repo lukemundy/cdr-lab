@@ -12,12 +12,13 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 )
 
-// Verifies: DR-1157, DR-1161, DR-1168, DR-1170, DR-1171, DR-1173, DR-1175, DR-1192, DR-1194
+// Verifies: DR-1157, DR-1161, DR-1168, DR-1170, DR-1171, DR-1173, DR-1175, DR-1192, DR-1194, DR-1255
 func TestTheConsentsHaveTheirBankTheirStatusTheirDetailsAndEachDataClusterWithItsCollections(t *testing.T) {
 	given := time.Date(2026, 11, 29, 8, 0, 0, 0, time.UTC)
 	authorised, expires := given.Add(time.Minute), given.Add(90*24*time.Hour)
 	firstRun, lastRun := given.Add(2*time.Minute), given.Add(24*time.Hour)
 	ended, deleted := given.Add(48*time.Hour), given.Add(48*time.Hour+time.Minute)
+	notice := given.Add(36 * time.Hour)
 	consents := &fakeConsents{summaries: []app.ConsentSummary{
 		{
 			ConsentID: "c-2", BankBrandID: "removed-bank", GivenAt: given.Add(time.Hour), SharingDays: 30,
@@ -27,8 +28,8 @@ func TestTheConsentsHaveTheirBankTheirStatusTheirDetailsAndEachDataClusterWithIt
 		{
 			ConsentID: "c-1", BankBrandID: "d7385786-wattle", GivenAt: given, SharingDays: 90, ConsentVersion: 1,
 			TransactionsShared: true, AuthorisedAt: &authorised, ExpiresAt: &expires, WithdrawnAt: &ended,
-			DataDeletedAt: &deleted, FirstCollectedAt: &firstRun, LastCollectedAt: &lastRun, Collections: 2,
-			Status: app.StatusWithdrawn, EndedAt: &ended,
+			DataDeletedAt: &deleted, CollectionEndedAt: &notice, FirstCollectedAt: &firstRun, LastCollectedAt: &lastRun,
+			Collections: 2, Status: app.StatusWithdrawn, EndedAt: &ended,
 		},
 	}}
 	s, cookie := consentsSite(t, consents)
@@ -45,7 +46,8 @@ func TestTheConsentsHaveTheirBankTheirStatusTheirDetailsAndEachDataClusterWithIt
 		{"consentId": "c-1", "bankBrandId": "d7385786-wattle", "brandName": "Wattle Bank",
 			"logoPath": "/bank-logos/d7385786-wattle", "status": "withdrawn", "givenAt": "2026-11-29T08:00:00Z",
 			"sharingDays": 90, "consentVersion": 1, "expiresAt": "2027-02-27T08:00:00Z",
-			"endedAt": "2026-12-01T08:00:00Z", "dataDeletedAt": "2026-12-01T08:01:00Z", "dataClusters": [
+			"endedAt": "2026-12-01T08:00:00Z", "collectionEndedAt": "2026-11-30T20:00:00Z",
+			"dataDeletedAt": "2026-12-01T08:01:00Z", "dataClusters": [
 				{"scope": "bank:accounts.basic:read", "firstCollectedAt": "2026-11-29T08:02:00Z",
 					"lastCollectedAt": "2026-11-30T08:00:00Z", "collections": 2},
 				{"scope": "bank:transactions:read", "firstCollectedAt": "2026-11-29T08:02:00Z",

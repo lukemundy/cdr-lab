@@ -89,7 +89,7 @@ function Detail({ detail: { account, connection }, page, refresh, onRefresh }: D
       </div>
       <Balances account={account} />
       <CollectionStatus connection={connection} brand={name} />
-      {!connection.needsAttention && (
+      {!connection.needsAttention && !connection.endedByBank && (
         <GetNewData connection={connection} refresh={refresh} onRefresh={onRefresh} />
       )}
       <section aria-labelledby="transactions">

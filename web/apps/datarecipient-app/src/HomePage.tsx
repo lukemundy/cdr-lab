@@ -3,7 +3,7 @@ import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
-import { Balances, CollectionStatus } from "./accounts";
+import { Balances, CollectionStatus, formatDate } from "./accounts";
 import { type Connection, listConnections } from "./api/client";
 import { BankLogo } from "./BankSelectionPage";
 import { useBrand, usePageTitle } from "./brand";
@@ -64,7 +64,12 @@ function ConnectionItem({ connection, brand }: { connection: Connection; brand: 
           {connection.brandName}
         </h2>
       </div>
-      {connection.needsAttention && <NeedsAttention connection={connection} brand={brand} />}
+      {/* A notice also ends a connection that needs attention, and it gives no replacement (DR-1259). */}
+      {connection.endedByBank ? (
+        <EndedByBank connection={connection} brand={brand} />
+      ) : (
+        connection.needsAttention && <NeedsAttention connection={connection} brand={brand} />
+      )}
       <CollectionStatus connection={connection} brand={brand} />
       {connection.accounts.length > 0 && (
         <ul className="account-list" aria-label={`Your accounts at ${connection.brandName}`}>
@@ -86,7 +91,22 @@ function ConnectionItem({ connection, brand }: { connection: Connection; brand: 
   );
 }
 
-// The bank ended the sharing, and the member can connect the bank again (DR-1022, DR-0919).
+// After a notice, the brand keeps the data until the end of the use consent or its withdrawal (DR-1258).
+function EndedByBank({ connection, brand }: { connection: Connection; brand: string }) {
+  return (
+    <div className="connection-attention">
+      <p>
+        {connection.brandName} stopped the sharing with {brand}. {brand} keeps the data that it
+        collected until {formatDate(connection.expiresAt)}, or until you delete it.
+      </p>
+      <ConsumerButton variant="secondary" render={<Link to="/data-sharing" />}>
+        Go to data sharing
+      </ConsumerButton>
+    </div>
+  );
+}
+
+// The bank ended the sharing with no notice, and the member can connect the bank again (DR-1022, DR-0919).
 function NeedsAttention({ connection, brand }: { connection: Connection; brand: string }) {
   return (
     <div className="connection-attention">

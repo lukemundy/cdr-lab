@@ -6,6 +6,7 @@ import {
   createCustomer,
   createTransaction,
   type Customer,
+  requiredEnv,
   uniqueAccountNumber,
 } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 import { waitForEmails } from "@cdr-lab/web-platform/e2e/mail-sink";
@@ -126,4 +127,18 @@ export async function connect(page: Page, name: string, customer: Customer & { a
   await page.getByRole("checkbox", { name: new RegExp(customer.account) }).check();
   await page.getByRole("button", { name: "Share my data" }).click();
   await expect(page.getByText(`You connected ${name}.`)).toBeVisible();
+}
+
+// The online bank site accepts any password.
+export async function openBankDataSharing(page: Page, customer: Customer): Promise<Page> {
+  const bankSite = await page.context().newPage();
+  await bankSite.goto(new URL("/sign-in", requiredEnv("BANK_SITE_URL")).href);
+  await bankSite.getByLabel("Email address or customer number").fill(customer.customerNumber);
+  await bankSite.getByLabel("Password").fill("any password at all");
+  await bankSite.getByRole("button", { name: "Sign in" }).click();
+  await bankSite
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Data sharing" })
+    .click();
+  return bankSite;
 }
