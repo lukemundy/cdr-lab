@@ -64,6 +64,7 @@ function ConnectionItem({ connection, brand }: { connection: Connection; brand: 
           {connection.brandName}
         </h2>
       </div>
+      {connection.needsAttention && <NeedsAttention connection={connection} brand={brand} />}
       <CollectionStatus connection={connection} brand={brand} />
       {connection.accounts.length > 0 && (
         <ul className="account-list" aria-label={`Your accounts at ${connection.brandName}`}>
@@ -82,5 +83,29 @@ function ConnectionItem({ connection, brand }: { connection: Connection; brand: 
         </ul>
       )}
     </li>
+  );
+}
+
+// The bank ended the sharing, and the member can connect the bank again (DR-1022, DR-0919).
+function NeedsAttention({ connection, brand }: { connection: Connection; brand: string }) {
+  return (
+    <div className="connection-attention">
+      <p>
+        {connection.brandName} stopped the sharing with {brand}. {brand} gets no new data from{" "}
+        {connection.brandName}.
+      </p>
+      <ConsumerButton
+        variant="secondary"
+        render={
+          <Link
+            to="/connect/$bankBrandId"
+            params={{ bankBrandId: connection.bankBrandId }}
+            search={{ replaces: connection.consentId }}
+          />
+        }
+      >
+        Connect {connection.brandName} again
+      </ConsumerButton>
+    </div>
   );
 }

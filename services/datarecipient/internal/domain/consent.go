@@ -47,6 +47,8 @@ type ConsentForm struct {
 	Transactions      bool
 	SharingPeriodDays int
 	ConsentVersion    int
+	// ReplacesConsentID is the connection that needs attention that the member connects again, or empty.
+	ReplacesConsentID string
 }
 
 // ConsentChoices are the choices of a consent. Scopes has the scopes of the data clusters only.
@@ -132,6 +134,9 @@ type ConsentState struct {
 	Expired          bool
 	DataDeleted      bool
 	Collection       CollectionState
+	// Replaces is the consent that needs attention that this consent replaces (DR-0921).
+	Replaces string
+	Replaced bool
 }
 
 type ConsentCommand interface{ isConsentCommand() }
@@ -140,6 +145,7 @@ type GiveConsent struct {
 	ConsentID string
 	MemberID  int64
 	Choices   ConsentChoices
+	Replaces  string
 }
 
 // GrantAuthorisation records the authorisation of the bank. ExpiresAt is the time of the token response and the
@@ -161,6 +167,12 @@ type ExpireConsent struct {
 	At time.Time
 }
 
+// ReplaceConsent ends a connection that a new connection replaces. At is the time of the new connection.
+type ReplaceConsent struct {
+	ReplacedBy string
+	At         time.Time
+}
+
 // RecordDataDeletion records the deletion of the collected data and of the tokens of a consent that ended.
 type RecordDataDeletion struct{}
 
@@ -168,6 +180,7 @@ func (GiveConsent) isConsentCommand()         {}
 func (GrantAuthorisation) isConsentCommand()  {}
 func (RefuseAuthorisation) isConsentCommand() {}
 func (ExpireConsent) isConsentCommand()       {}
+func (ReplaceConsent) isConsentCommand()      {}
 func (RecordDataDeletion) isConsentCommand()  {}
 
 type ConsentEvent interface{ isConsentEvent() }
@@ -176,6 +189,7 @@ type ConsentGiven struct {
 	ConsentID string `json:"consentId"`
 	MemberID  int64  `json:"memberId"`
 	ConsentChoices
+	ReplacesConsentID string `json:"replacesConsentId,omitempty"`
 }
 
 type AuthorisationGranted struct {
@@ -193,12 +207,19 @@ type ConsentExpired struct {
 	ExpiredAt time.Time `json:"expiredAt"`
 }
 
+// ConsentReplaced has the time of the new connection, which can be before the time of its record.
+type ConsentReplaced struct {
+	ReplacedBy string    `json:"replacedBy"`
+	ReplacedAt time.Time `json:"replacedAt"`
+}
+
 type ConsentDataDeleted struct{}
 
 func (ConsentGiven) isConsentEvent()            {}
 func (AuthorisationGranted) isConsentEvent()    {}
 func (AuthorisationNotGranted) isConsentEvent() {}
 func (ConsentExpired) isConsentEvent()          {}
+func (ConsentReplaced) isConsentEvent()         {}
 func (ConsentDataDeleted) isConsentEvent()      {}
 
 func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, error) {
@@ -207,9 +228,9 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 			return nil, ErrConsentExists
 		}
 
-		return []ConsentEvent{
-			ConsentGiven{ConsentID: c.ConsentID, MemberID: c.MemberID, ConsentChoices: c.Choices},
-		}, nil
+		return []ConsentEvent{ConsentGiven{
+			ConsentID: c.ConsentID, MemberID: c.MemberID, ConsentChoices: c.Choices, ReplacesConsentID: c.Replaces,
+		}}, nil
 	}
 
 	if !state.Given {
@@ -219,8 +240,14 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 	switch c := command.(type) {
 	case ExpireConsent:
 		return handleExpiry(state, c)
+	case ReplaceConsent:
+		if state.Outcome != ConsentAuthorised || state.Expired || state.Replaced {
+			return nil, ErrConsentNotEnded
+		}
+
+		return []ConsentEvent{ConsentReplaced{ReplacedBy: c.ReplacedBy, ReplacedAt: c.At}}, nil
 	case RecordDataDeletion:
-		if !state.Expired || state.DataDeleted {
+		if !state.Expired && !state.Replaced || state.DataDeleted {
 			return nil, ErrConsentNotEnded
 		}
 
@@ -243,9 +270,15 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 	}
 }
 
+// ReplaceableBy is true for a connection of the member at the bank that needs attention (DR-0921).
+func (s ConsentState) ReplaceableBy(memberID int64, bankBrandID string) bool {
+	return s.Outcome == ConsentAuthorised && !s.Expired && !s.Replaced && s.Collection.NeedsAttention &&
+		s.MemberID == memberID && s.Choices.BankBrandID == bankBrandID
+}
+
 // handleExpiry gives the end of the sharing period as the time of the fact.
 func handleExpiry(state ConsentState, c ExpireConsent) ([]ConsentEvent, error) {
-	if state.Outcome != ConsentAuthorised || state.Expired || c.At.Before(state.ExpiresAt) {
+	if state.Outcome != ConsentAuthorised || state.Expired || state.Replaced || c.At.Before(state.ExpiresAt) {
 		return nil, ErrConsentNotEnded
 	}
 
@@ -255,13 +288,18 @@ func handleExpiry(state ConsentState, c ExpireConsent) ([]ConsentEvent, error) {
 func ApplyConsent(state ConsentState, event ConsentEvent) ConsentState {
 	switch e := event.(type) {
 	case ConsentGiven:
-		return ConsentState{Given: true, ConsentID: e.ConsentID, MemberID: e.MemberID, Choices: e.ConsentChoices}
+		return ConsentState{
+			Given: true, ConsentID: e.ConsentID, MemberID: e.MemberID, Choices: e.ConsentChoices,
+			Replaces: e.ReplacesConsentID,
+		}
 	case AuthorisationGranted:
 		state.Outcome, state.CDRArrangementID, state.ExpiresAt = ConsentAuthorised, e.CDRArrangementID, e.ExpiresAt
 	case AuthorisationNotGranted:
 		state.Outcome, state.ErrorCode = ConsentNotAuthorised, e.ErrorCode
 	case ConsentExpired:
 		state.Expired = true
+	case ConsentReplaced:
+		state.Replaced = true
 	case ConsentDataDeleted:
 		state.DataDeleted = true
 	case CollectionSucceeded, CollectionFailed:

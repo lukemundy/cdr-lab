@@ -172,6 +172,30 @@ test("I agree records the consent with the choices of the member and shows the r
   ]);
 });
 
+// Verifies: DR-0919, DR-0921
+test("the consent from the offer to connect again has the consent that it replaces", async () => {
+  serveSession();
+  serveBanks();
+  const sent = recordConsent();
+
+  renderApp("/connect/wattle?replaces=consent-0");
+  await main().getByText("1 month (30 days)").click();
+  await main().getByRole("button", { name: "I agree" }).click();
+
+  await expect
+    .element(page.getByRole("heading", { level: 1, name: "We are sending you to Wattle Bank" }))
+    .toBeVisible();
+  expect(sent).toEqual([
+    {
+      bankBrandId: "wattle",
+      transactions: false,
+      sharingPeriodDays: 30,
+      consentVersion: 1,
+      replacesConsentId: "consent-0",
+    },
+  ]);
+});
+
 // Verifies: DR-0822
 test("I agree with no sharing period shows the field error at the sharing period", async () => {
   serveSession();

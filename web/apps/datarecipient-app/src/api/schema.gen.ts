@@ -298,6 +298,8 @@ export interface components {
             sharingPeriodDays: number;
             /** @description The version of the text of the consent page that the member read. */
             consentVersion: number;
+            /** @description The consent ID of a connection that needs attention, when the member connects that bank again. The new connection replaces it. */
+            replacesConsentId?: string;
         };
         Consent: {
             consentId: string;
@@ -863,7 +865,7 @@ export interface operations {
             };
             400: components["responses"]["RefusedValues"];
             403: components["responses"]["NoMemberDetails"];
-            /** @description The web app does not offer the bank. */
+            /** @description The web app does not offer the bank, or replacesConsentId is not a connection of the member at the bank that needs attention. */
             404: {
                 headers: {
                     [name: string]: unknown;

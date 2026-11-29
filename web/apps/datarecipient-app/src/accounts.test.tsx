@@ -122,6 +122,22 @@ test("the home page says that the brand is getting the data until the first run 
   await expect.element(main().getByRole("link", { name: "Everyday" })).toBeVisible();
 });
 
+// Verifies: DR-1022, DR-0919
+test("a connection that needs attention says that the bank stopped the sharing and offers to connect again", async () => {
+  serveSession();
+  serveConnections([{ ...wattle, needsAttention: true }]);
+
+  renderApp("/home");
+
+  await expect
+    .element(main().getByText("Wattle Bank stopped the sharing with Fernleaf.", { exact: false }))
+    .toBeVisible();
+  await expect
+    .element(main().getByRole("link", { name: "Connect Wattle Bank again" }))
+    .toHaveAttribute("href", "/connect/wattle?replaces=c-1");
+  await expect.element(main().getByRole("link", { name: "Everyday" })).toBeVisible();
+});
+
 // Verifies: DR-1107, DR-1108, DR-1109, DR-1110, DR-1111, DR-1113
 test("the page of an account shows its balances and its transactions in pages of 25, the newest first", async () => {
   serveSession();
@@ -295,7 +311,7 @@ describe.each(presets)("with the preset $name", (preset) => {
     "the page %s passes the accessibility checks and has no horizontal scroll at 320 and 1280 CSS px",
     async (url, heading) => {
       serveSession();
-      serveConnections([wattle]);
+      serveConnections([wattle, { ...wattle, consentId: "c-2", needsAttention: true }]);
       serveAccount({ account: everyday, connection: wattle });
       serveTransactions([transaction(1), { ...transaction(2), pending: true }]);
       await showPreset(preset, url);

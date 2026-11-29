@@ -19,9 +19,10 @@ import (
 )
 
 type ends struct {
-	done     chan struct{}
-	err      error
-	consents int
+	done         chan struct{}
+	err          error
+	consents     int
+	replacements int
 }
 
 func (e *ends) ExpireFlows(context.Context) (int, error) {
@@ -36,7 +37,13 @@ func (e *ends) ExpireConsents(context.Context) (int, error) {
 	return 0, e.err
 }
 
-// Verifies: DR-0835, DR-0837
+func (e *ends) EndReplacements(context.Context) (int, error) {
+	e.replacements++
+
+	return 0, e.err
+}
+
+// Verifies: DR-0835, DR-0837, DR-0922
 func TestTheEndRunsAtTheStartAndThenAtEachInterval(t *testing.T) {
 	assert.LessOrEqual(t, consentjobs.Interval+30*time.Minute, time.Hour)
 
@@ -78,6 +85,8 @@ func TestAFailedEndGivesRiverNoTextOfTheError(t *testing.T) {
 		&river.Job[consentjobs.Args]{JobRow: &rivertype.JobRow{Attempt: 1}},
 	)
 
-	require.EqualError(t, err, "the expired flow items did not end\nthe expired consent items did not end")
+	require.EqualError(t, err, "the expired flow items did not end\nthe replaced items did not end\n"+
+		"the expired consent items did not end")
 	assert.Equal(t, 1, e.consents, "a failed end of the flows does not stop the end of the consents")
+	assert.Equal(t, 1, e.replacements)
 }

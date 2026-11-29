@@ -143,11 +143,15 @@ const bankSelectionRoute = createRoute({
 const consentRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/connect/$bankBrandId",
+  validateSearch: (search: Record<string, unknown>): { replaces?: string | undefined } => ({
+    replaces: stringOf(search.replaces),
+  }),
   component: function Consent() {
     const { bankBrandId } = consentRoute.useParams();
+    const { replaces } = consentRoute.useSearch();
     return (
       <SignedIn>
-        <ConsentPage bankBrandId={bankBrandId} />
+        <ConsentPage bankBrandId={bankBrandId} replaces={replaces} />
       </SignedIn>
     );
   },

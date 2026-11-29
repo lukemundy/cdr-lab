@@ -257,7 +257,9 @@ paths:
         "403":
           $ref: "#/components/responses/NoMemberDetails"
         "404":
-          description: The web app does not offer the bank.
+          description: >-
+            The web app does not offer the bank, or replacesConsentId is not a connection of the member at the bank
+            that needs attention.
           content:
             application/problem+json:
               schema:
@@ -515,6 +517,11 @@ components:
         consentVersion:
           type: integer
           description: The version of the text of the consent page that the member read.
+        replacesConsentId:
+          type: string
+          description: >-
+            The consent ID of a connection that needs attention, when the member connects that bank again. The new
+            connection replaces it.
     Consent:
       type: object
       additionalProperties: false

@@ -297,3 +297,21 @@ func TestTheConnectionsHaveTheNameAndTheLogoOfEachBankTheRunsAndTheAccounts(t *t
 	]}`, r.rec.Body.String())
 	assert.Equal(t, memberID, consents.memberID)
 }
+
+// Verifies: DR-0919, DR-0921
+func TestAConsentFromTheOfferToConnectAgainHasTheConsentThatItReplaces(t *testing.T) {
+	consents := &fakeConsents{}
+	s, cookie := consentsSite(t, consents)
+
+	r := s.do(t, http.MethodPost, "/api/consents", `{"bankBrandId": "d7385786-wattle", "transactions": false,
+		"sharingPeriodDays": 30, "consentVersion": 1, "replacesConsentId": "c-1"}`, cookie)
+
+	require.Equal(t, http.StatusCreated, r.rec.Code, r.rec.Body.String())
+	assert.Equal(t, "c-1", consents.form.ReplacesConsentID)
+
+	consents.err = app.ErrNotReplaceable
+	r = s.do(t, http.MethodPost, "/api/consents", `{"bankBrandId": "d7385786-wattle", "transactions": false,
+		"sharingPeriodDays": 30, "consentVersion": 1, "replacesConsentId": "c-1"}`, cookie)
+
+	assert.Equal(t, http.StatusNotFound, r.rec.Code)
+}

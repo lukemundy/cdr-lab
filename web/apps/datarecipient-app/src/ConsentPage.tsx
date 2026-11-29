@@ -21,9 +21,12 @@ const dateFormat = new Intl.DateTimeFormat("en-AU", {
   year: "numeric",
 });
 
+type ConsentPageProps = { bankBrandId: string; replaces?: string | undefined };
+
 // The consent page of a bank (services/datarecipient/design/consent.md, DR-0804 to DR-0823). No sharing period and no
-// optional data cluster is selected when the page opens.
-export function ConsentPage({ bankBrandId }: { bankBrandId: string }) {
+// optional data cluster is selected when the page opens. From the offer to connect a bank again, the consent replaces
+// the connection that needs attention (services/datarecipient/design/authorisation.md, DR-0919 and DR-0921).
+export function ConsentPage({ bankBrandId, replaces }: ConsentPageProps) {
   usePageTitle("Your consent");
   const banks = useBanks();
 
@@ -44,10 +47,22 @@ export function ConsentPage({ bankBrandId }: { bankBrandId: string }) {
       </div>
     );
   }
-  return <ConsentForm bank={bank} accreditationNumber={banks.data.accreditationNumber} />;
+  return (
+    <ConsentForm
+      bank={bank}
+      accreditationNumber={banks.data.accreditationNumber}
+      replaces={replaces}
+    />
+  );
 }
 
-function ConsentForm({ bank, accreditationNumber }: { bank: Bank; accreditationNumber: string }) {
+type ConsentFormProps = {
+  bank: Bank;
+  accreditationNumber: string;
+  replaces: string | undefined;
+};
+
+function ConsentForm({ bank, accreditationNumber, replaces }: ConsentFormProps) {
   const { name } = useBrand();
   const navigate = useNavigate();
   const [expires, setExpires] = useState<string>();
@@ -59,6 +74,7 @@ function ConsentForm({ bank, accreditationNumber }: { bank: Bank; accreditationN
         transactions: data.get("transactions") === "on",
         sharingPeriodDays: Number(data.get("sharingPeriodDays") ?? 0),
         consentVersion: text.version,
+        ...(replaces && { replacesConsentId: replaces }),
       });
       await navigate({
         to: "/connect/$bankBrandId/notice/$consentId",
