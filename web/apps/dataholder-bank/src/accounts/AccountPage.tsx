@@ -3,6 +3,7 @@ import { ProblemError } from "@cdr-lab/web-platform/problem";
 import { ConsumerCard } from "@cdr-lab/ui/consumer-page";
 import { Pagination } from "@cdr-lab/ui/pagination";
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
+import { PageHeading } from "@cdr-lab/web-platform/page-heading";
 import { categoryLabels, formatAmount, formatSignedAmount } from "@cdr-lab/web-platform/cds-format";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
@@ -19,7 +20,6 @@ import { usePageTitle } from "../brand";
 import { NotFoundPage } from "../NotFoundPage";
 import { formatDate } from "../products/format";
 import { SignedIn, useSessionEndedBy } from "../session/session";
-import { PageHeading } from "../status";
 
 import { CloseAccount } from "./CloseAccount";
 import { effectiveTime, formatDay } from "./format";

@@ -126,6 +126,13 @@ export async function listConsents(signal: AbortSignal): Promise<ConsentSummary[
   return data.consents;
 }
 
+export async function withdrawConsent(consentId: string) {
+  const { error, response } = await api.POST("/api/consents/{consentId}/withdrawal", {
+    params: { path: { consentId } },
+  });
+  if (error) throw new ProblemError(error, response.status);
+}
+
 export type Account = components["schemas"]["Account"];
 export type AccountDetail = components["schemas"]["AccountDetail"];
 export type Transaction = components["schemas"]["Transaction"];

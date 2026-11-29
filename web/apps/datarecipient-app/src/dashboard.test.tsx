@@ -216,7 +216,13 @@ test("the dashboard has no amendment and no election to delete", async () => {
   renderApp("/data-sharing");
 
   await expect.element(card("Wattle Bank")).toBeVisible();
-  expect(main().getByRole("button").elements()).toHaveLength(0);
+  // The only action of a current consent is the withdrawal (DR-1178).
+  expect(
+    main()
+      .getByRole("button")
+      .elements()
+      .map((button) => button.textContent),
+  ).toEqual(["Stop sharing"]);
 });
 
 // Verifies: DR-1159

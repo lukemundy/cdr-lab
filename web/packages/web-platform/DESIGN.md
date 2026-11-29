@@ -1,6 +1,6 @@
 # Web platform package
 
-The web platform package is the shared code of the lab web UIs that get their data from a lab API: the two operator consoles and the online bank site. It gives the state of a list in the URL, the form values that a UI sends, the retry and the errors of a read, and the actions of a record in a console. Thus each UI has the same behaviour, and each rule has one place. The [design system](../ui/design/README.md) gives the components and the patterns that the package uses.
+The web platform package is the shared code of the lab web UIs that get their data from a lab API: the two operator consoles, the online bank site and the web app of the data recipient. It gives the state of a list in the URL, the form values that a UI sends, the retry and the errors of a read, the actions of a record in a console, and the result of an action on a page of a consumer UI. Thus each UI has the same behaviour, and each rule has one place. The [design system](../ui/design/README.md) gives the components and the patterns that the package uses.
 
 ## Context
 
@@ -9,19 +9,21 @@ flowchart LR
   registerconsole["Register operator console<br>[External system]"]
   dataholderconsole["Data holder operator console<br>[External system]"]
   banksite["Online bank site<br>[External system]"]
+  recipientapp["Web app of the data recipient<br>[External system]"]
   package["Web platform package<br>[System]"]
   design["Design system<br>[External system]"]
 
   registerconsole -- "Uses the lists, the form values, the reads and the actions<br>Build-time import" --> package
   dataholderconsole -- "Uses the lists, the form values, the reads and the actions<br>Build-time import" --> package
-  banksite -- "Uses the form values and the reads<br>Build-time import" --> package
+  banksite -- "Uses the form values, the reads and the results of actions<br>Build-time import" --> package
+  recipientapp -- "Uses the reads and the results of actions<br>Build-time import" --> package
   package -- "Uses the components<br>Build-time import" --> design
 
   classDef person fill:#08427b,color:#fff,stroke:#052e56
   classDef system fill:#1168bd,color:#fff,stroke:#0b4884
   classDef external fill:#999,color:#fff,stroke:#6b6b6b
   class package system
-  class registerconsole,dataholderconsole,banksite,design external
+  class registerconsole,dataholderconsole,banksite,recipientapp,design external
 ```
 
 ## Library specifications
@@ -34,6 +36,7 @@ None.
 - One rule for the white space of the values of a form.
 - One retry rule for a read that fails, and one error text for the read failures of a console.
 - One behaviour for the refusal, the result and the refresh of an action of a record in a console.
+- One behaviour for the result of an action that goes to a page of a consumer UI.
 
 ## Non-goals
 
@@ -74,6 +77,12 @@ These rules apply to the operator consoles. The specification of each console gi
 - <a id="wcon-0016"></a>**WCON-0016** The console shows the result of a successful action in a toast. The view also shows the new state, so the toast is never the only place of the result. ([WCAG 2.2, SC 4.1.3][wcag-4-1-3]; [a toast is never the only place of its information](../ui/design/forms-and-dialogs.md#ui-0339))
 - <a id="wcon-0017"></a>**WCON-0017** When the refresh after a refused action removes the action, its dialog stays as it was when it opened, with the problem, until the lab operator closes it. ([the dialog stays open after a failure](../ui/design/forms-and-dialogs.md#ui-0299))
 - <a id="wcon-0018"></a>**WCON-0018** When the action does not exist after a confirmed action, the focus moves to the group of the actions of the record. ([the focus when the control that opened a dialog does not exist](../ui/design/forms-and-dialogs.md#ui-0292))
+
+## The result of an action on a page
+
+These rules apply to the consumer UIs: the online bank site and the web app of the data recipient. The specification of each UI gives its actions and the text of each result.
+
+- <a id="wcon-0029"></a>**WCON-0029** When an action goes to a page with its result, the heading of the page takes the focus, and a status message under the heading gives the result. A page that the member opens in a different way shows no status message. ([WCAG 2.2, SC 4.1.3][wcag-4-1-3]; [the focus when the control that opened a dialog does not exist](../ui/design/forms-and-dialogs.md#ui-0292))
 
 ## Judgements
 
