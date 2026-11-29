@@ -93,14 +93,14 @@ func TestTheConnectionsOfAMemberAreTheAuthorisedConsentsTheNewestFirst(t *testin
 	pending := "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
 	give(t, events, pending)
 
-	connections, err := store.Connections(t.Context(), 42)
+	connections, err := store.Connections(t.Context(), 42, startedAt)
 
 	require.NoError(t, err)
 	require.Len(t, connections, 2)
 	assert.Equal(t, []string{second, first}, []string{connections[0].ConsentID, connections[1].ConsentID})
 	assert.Equal(t, "wattle", connections[0].BankBrandID)
 
-	others, err := store.Connections(t.Context(), 7)
+	others, err := store.Connections(t.Context(), 7, startedAt)
 	require.NoError(t, err)
 	assert.Empty(t, others)
 }
@@ -196,7 +196,7 @@ func TestAnExpiredConsentIsNoConnectionAndItsEndIsRecorded(t *testing.T) {
 
 	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.ExpireConsent{At: expires}))
 
-	connections, err := store.Connections(t.Context(), 42)
+	connections, err := store.Connections(t.Context(), 42, startedAt)
 	require.NoError(t, err)
 	assert.Empty(t, connections, "an expired consent is no connection")
 
@@ -214,6 +214,40 @@ func TestAnExpiredConsentIsNoConnectionAndItsEndIsRecorded(t *testing.T) {
 	var expiredAt time.Time
 	require.NoError(t, pool.QueryRow(t.Context(), "SELECT expired_at FROM consents").Scan(&expiredAt))
 	assert.True(t, expires.Equal(expiredAt))
+}
+
+// Verifies: DR-1249, DR-1105
+func TestAConsentPastItsExpiryTimeIsNoConnectionAlsoBeforeTheRecordOfTheExpiry(t *testing.T) {
+	_, events, store := newStores(t)
+	connectWithTransactions(t, events)
+	require.NoError(t, collect(t, events, store, startedAt, domain.CollectedData{Accounts: []domain.Account{everyday}}))
+	accountID := accountIDOf(t, store)
+
+	for name, at := range map[string]time.Time{
+		"at the expiry time": expiry, "1 second after the expiry time": expiry.Add(time.Second),
+	} {
+		t.Run(name, func(t *testing.T) {
+			scheduled, err := store.CurrentConnections(t.Context(), at)
+			require.NoError(t, err)
+			assert.Empty(t, scheduled, "no scheduled run")
+
+			connections, err := store.Connections(t.Context(), 42, at)
+			require.NoError(t, err)
+			assert.Empty(t, connections)
+
+			_, found, err := store.Account(t.Context(), 42, at, accountID)
+			require.NoError(t, err)
+			assert.False(t, found)
+
+			page, err := store.Transactions(t.Context(), 42, at, accountID, app.PageRequest{Page: 1, Size: 25})
+			require.NoError(t, err)
+			assert.Zero(t, page.TotalRecords)
+		})
+	}
+
+	scheduled, err := store.CurrentConnections(t.Context(), expiry.Add(-time.Second))
+	require.NoError(t, err)
+	assert.Len(t, scheduled, 1, "1 second before the expiry time")
 }
 
 // Verifies: DR-0837

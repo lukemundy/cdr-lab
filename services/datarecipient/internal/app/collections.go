@@ -108,7 +108,7 @@ func (c Collections) Run(ctx context.Context, req CollectionRequest) (Collection
 		return CollectionResult{}, fmt.Errorf("load the consent: %w", err)
 	}
 
-	if !state.Collectable() {
+	if !state.Collectable(started) {
 		return CollectionResult{Outcome: CollectionSkipped}, nil
 	}
 

@@ -50,7 +50,7 @@ func (r *runStarter) StartRun(ctx context.Context, req app.CollectionRequest) (b
 
 type scheduleStore []app.ScheduledConnection
 
-func (s scheduleStore) CurrentConnections(context.Context) ([]app.ScheduledConnection, error) {
+func (s scheduleStore) CurrentConnections(context.Context, time.Time) ([]app.ScheduledConnection, error) {
 	return s, nil
 }
 
@@ -178,6 +178,17 @@ func TestAMemberStartsNoRunOfAConnectionThatNeedsAttentionOrIsNotTheirs(t *testi
 	_, err = app.Consents{Store: expired.events, Runs: runs, Now: expired.clock.Now}.
 		RequestRun(t.Context(), member, consentID, customer)
 	require.ErrorIs(t, err, domain.ErrConsentNotFound, "an expired consent")
+}
+
+// Verifies: DR-1249
+func TestAMemberStartsNoRunFromTheExpiryTimeAlsoBeforeTheRecordOfTheExpiry(t *testing.T) {
+	c, runs, consents := memberRunTest(t)
+	c.clock.now = consentExpiresAt.Add(time.Second)
+
+	_, err := consents.RequestRun(t.Context(), member, consentID, customer)
+
+	require.ErrorIs(t, err, domain.ErrConsentNotFound)
+	assert.Empty(t, runs.started)
 }
 
 // Verifies: DR-1004

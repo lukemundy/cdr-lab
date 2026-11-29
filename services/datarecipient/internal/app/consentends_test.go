@@ -145,3 +145,31 @@ func TestAnEndThatFailsRunsAgainWithOnlyTheFactsThatTheStreamDoesNotHave(t *test
 	assert.Equal(t, 1, expired)
 	assert.Equal(t, 1, deleted)
 }
+
+// Verifies: DR-0835, DR-1244, DR-1245, DR-1250, DR-0836
+func TestAfterANoticeTheExpiryOfTheUseConsentDeletesTheDataWithNoCallToTheBank(t *testing.T) {
+	c := connected(t)
+	expires := startTime.Add(90 * 24 * time.Hour)
+	c.now = startTime.Add(24 * time.Hour)
+	ends := &memoryEnds{deleteOK: true}
+	cdr := &revoker{}
+	e := newNoticeEnds(c, ends, cdr)
+	require.NoError(t, e.ReceiveNotice(t.Context(), consentBank.BrandID, "arrangement-1"))
+
+	c.now = expires.Add(-time.Second)
+	_, err := e.ExpireConsents(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, ends.deleted, "the use consent is current until its expiry time")
+
+	c.now = expires.Add(5 * time.Minute)
+	ends.toEnd = []string{consentID}
+	count, err := e.ExpireConsents(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, 1, count)
+	assert.Equal(t, []string{consentID}, ends.deleted)
+	assert.Equal(t, []domain.ConsentEvent{domain.ConsentExpired{ExpiredAt: expires}, domain.ConsentDataDeleted{}},
+		lastEvents(t, c, 2), "the expiry has the expiry time")
+	assert.Equal(t, 1, countOf[domain.CollectionEndedByBank](t, c), "the records stay after the deletion")
+	assert.Empty(t, cdr.revocations)
+}

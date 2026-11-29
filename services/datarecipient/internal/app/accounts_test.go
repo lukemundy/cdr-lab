@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -18,7 +19,13 @@ type collectedData struct {
 	accounts    map[string]app.CollectedAccount
 	err         error
 	pages       []app.PageRequest
+	// reads has the time of each read of the collected data, for the access check of the store.
+	reads []time.Time
 }
+
+var readTime = time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+
+func readAt() time.Time { return readTime }
 
 func (c *collectedData) ConsentRecords(_ context.Context, memberID int64) ([]app.ConsentRecord, error) {
 	if memberID != member {
@@ -28,7 +35,9 @@ func (c *collectedData) ConsentRecords(_ context.Context, memberID int64) ([]app
 	return c.records, c.err
 }
 
-func (c *collectedData) Connections(_ context.Context, memberID int64) ([]app.Connection, error) {
+func (c *collectedData) Connections(_ context.Context, memberID int64, at time.Time) ([]app.Connection, error) {
+	c.reads = append(c.reads, at)
+
 	if memberID != member {
 		return nil, c.err
 	}
@@ -39,16 +48,19 @@ func (c *collectedData) Connections(_ context.Context, memberID int64) ([]app.Co
 func (c *collectedData) Account(
 	_ context.Context,
 	memberID int64,
+	at time.Time,
 	accountID string,
 ) (app.CollectedAccount, bool, error) {
+	c.reads = append(c.reads, at)
 	account, found := c.accounts[accountID]
 
 	return account, found && memberID == member, c.err
 }
 
 func (c *collectedData) Transactions(
-	_ context.Context, _ int64, _ string, page app.PageRequest,
+	_ context.Context, _ int64, at time.Time, _ string, page app.PageRequest,
 ) (app.TransactionPage, error) {
+	c.reads = append(c.reads, at)
 	c.pages = append(c.pages, page)
 
 	return app.TransactionPage{TotalRecords: 1}, c.err
@@ -65,15 +77,16 @@ func newCollectedData() *collectedData {
 	}
 }
 
-// Verifies: DR-1107, DR-1114
+// Verifies: DR-1107, DR-1114, DR-1249
 func TestTheAccountOfTheMemberHasItsConnection(t *testing.T) {
 	data := newCollectedData()
-	consents := app.Consents{Connections: data}
+	consents := app.Consents{Connections: data, Now: readAt}
 
 	view, err := consents.Account(t.Context(), member, "a-1")
 	require.NoError(t, err)
 	assert.Equal(t, "Everyday", view.Account.DisplayName)
 	assert.Equal(t, "wattle", view.Connection.BankBrandID)
+	assert.Equal(t, []time.Time{readTime, readTime}, data.reads, "each read has the time of the request (DR-1249)")
 
 	_, err = consents.Account(t.Context(), 7, "a-1")
 	require.ErrorIs(t, err, app.ErrAccountNotFound, "the account of a different member")
@@ -86,7 +99,7 @@ func TestTheAccountOfTheMemberHasItsConnection(t *testing.T) {
 // Verifies: DR-1114, DR-1116
 func TestTheTransactionsOfAnAccountNeedAnAccountOfTheMember(t *testing.T) {
 	data := newCollectedData()
-	consents := app.Consents{Connections: data}
+	consents := app.Consents{Connections: data, Now: readAt}
 	page := app.PageRequest{Page: 2, Size: 25}
 
 	transactions, err := consents.Transactions(t.Context(), member, "a-1", page)
@@ -102,7 +115,7 @@ func TestTheTransactionsOfAnAccountNeedAnAccountOfTheMember(t *testing.T) {
 func TestAFailedReadOfTheCollectedDataIsNotANotFound(t *testing.T) {
 	data := newCollectedData()
 	data.err = errors.New("the database is down")
-	consents := app.Consents{Connections: data}
+	consents := app.Consents{Connections: data, Now: readAt}
 
 	_, err := consents.Account(t.Context(), member, "a-1")
 	require.Error(t, err)

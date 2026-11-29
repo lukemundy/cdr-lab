@@ -106,7 +106,7 @@ func (p projection) project(
 
 	// A connection with no recorded run needs its first run (DR-0916). The job is unique, so a later append before
 	// the end of the run inserts no second run.
-	if !state.Collectable() || state.Collection.Runs > 0 {
+	if !state.Collectable(recorded[len(recorded)-1].RecordedAt) || state.Collection.Runs > 0 {
 		return nil
 	}
 
@@ -241,12 +241,12 @@ func (s Store) SaveTokens(ctx context.Context, consentID string, t app.Connectio
 	return err
 }
 
-func (s Store) CurrentConnections(ctx context.Context) ([]app.ScheduledConnection, error) {
+func (s Store) CurrentConnections(ctx context.Context, at time.Time) ([]app.ScheduledConnection, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT consent_id::text, last_scheduled_at FROM consents
-		WHERE authorised_at IS NOT NULL AND expired_at IS NULL AND needs_attention_at IS NULL AND withdrawn_at IS NULL
-			AND collection_ended_at IS NULL
-		ORDER BY consent_id`,
+		WHERE authorised_at IS NOT NULL AND expires_at > $1 AND expired_at IS NULL AND needs_attention_at IS NULL
+			AND withdrawn_at IS NULL AND collection_ended_at IS NULL
+		ORDER BY consent_id`, at,
 	)
 	if err != nil {
 		return nil, err

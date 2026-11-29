@@ -53,7 +53,9 @@ type AccountView struct {
 
 // Account gives the account with its connection, or ErrAccountNotFound.
 func (c Consents) Account(ctx context.Context, memberID int64, accountID string) (AccountView, error) {
-	account, found, err := c.Connections.Account(ctx, memberID, accountID)
+	now := c.Now()
+
+	account, found, err := c.Connections.Account(ctx, memberID, now, accountID)
 	if err != nil {
 		return AccountView{}, fmt.Errorf("read the account: %w", err)
 	}
@@ -62,7 +64,7 @@ func (c Consents) Account(ctx context.Context, memberID int64, accountID string)
 		return AccountView{}, ErrAccountNotFound
 	}
 
-	connections, err := c.Connections.Connections(ctx, memberID)
+	connections, err := c.Connections.Connections(ctx, memberID, now)
 	if err != nil {
 		return AccountView{}, fmt.Errorf("read the connections: %w", err)
 	}
@@ -80,7 +82,9 @@ func (c Consents) Account(ctx context.Context, memberID int64, accountID string)
 func (c Consents) Transactions(
 	ctx context.Context, memberID int64, accountID string, page PageRequest,
 ) (TransactionPage, error) {
-	_, found, err := c.Connections.Account(ctx, memberID, accountID)
+	now := c.Now()
+
+	_, found, err := c.Connections.Account(ctx, memberID, now, accountID)
 	if err != nil {
 		return TransactionPage{}, fmt.Errorf("read the account: %w", err)
 	}
@@ -89,7 +93,7 @@ func (c Consents) Transactions(
 		return TransactionPage{}, ErrAccountNotFound
 	}
 
-	transactions, err := c.Connections.Transactions(ctx, memberID, accountID, page)
+	transactions, err := c.Connections.Transactions(ctx, memberID, now, accountID, page)
 	if err != nil {
 		return TransactionPage{}, fmt.Errorf("read the transactions: %w", err)
 	}

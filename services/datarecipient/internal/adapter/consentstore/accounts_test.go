@@ -36,7 +36,7 @@ func connectWithTransactions(t *testing.T, events *eventstore.Store) {
 func accountIDOf(t *testing.T, store consentstore.Store) string {
 	t.Helper()
 
-	connections, err := store.Connections(t.Context(), 42)
+	connections, err := store.Connections(t.Context(), 42, startedAt)
 	require.NoError(t, err)
 	require.Len(t, connections, 1)
 	require.Len(t, connections[0].Accounts, 1)
@@ -58,7 +58,7 @@ func TestTheConnectionsOfAMemberHaveTheCollectedAccountsAndBalances(t *testing.T
 		},
 	}))
 
-	connections, err := store.Connections(t.Context(), 42)
+	connections, err := store.Connections(t.Context(), 42, startedAt)
 	require.NoError(t, err)
 	require.Len(t, connections, 2)
 
@@ -94,7 +94,7 @@ func TestAMemberGetsOnlyTheAccountsOfTheirCurrentConnections(t *testing.T) {
 	}))
 	accountID := accountIDOf(t, store)
 
-	account, found, err := store.Account(t.Context(), 42, accountID)
+	account, found, err := store.Account(t.Context(), 42, startedAt, accountID)
 	require.NoError(t, err)
 	require.True(t, found)
 	assert.Equal(t, "Everyday", account.DisplayName)
@@ -110,7 +110,7 @@ func TestAMemberGetsOnlyTheAccountsOfTheirCurrentConnections(t *testing.T) {
 		"the ID from the bank": {memberID: 42, accountID: everyday.BankAccountID},
 	} {
 		t.Run(name, func(t *testing.T) {
-			_, found, err := store.Account(t.Context(), tc.memberID, tc.accountID)
+			_, found, err := store.Account(t.Context(), tc.memberID, startedAt, tc.accountID)
 			require.NoError(t, err)
 			assert.False(t, found)
 		})
@@ -118,7 +118,7 @@ func TestAMemberGetsOnlyTheAccountsOfTheirCurrentConnections(t *testing.T) {
 
 	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.ExpireConsent{At: expiry}))
 
-	_, found, err = store.Account(t.Context(), 42, accountID)
+	_, found, err = store.Account(t.Context(), 42, startedAt, accountID)
 	require.NoError(t, err)
 	assert.False(t, found, "an account of a consent that expired")
 }
@@ -146,7 +146,7 @@ func TestTheTransactionsOfAnAccountAreInPagesInTheSequenceOfTheirEffectiveTime(t
 	}))
 	accountID := accountIDOf(t, store)
 
-	page, err := store.Transactions(t.Context(), 42, accountID, app.PageRequest{Page: 1, Size: 25})
+	page, err := store.Transactions(t.Context(), 42, startedAt, accountID, app.PageRequest{Page: 1, Size: 25})
 	require.NoError(t, err)
 	assert.Equal(t, 30, page.TotalRecords)
 	require.Len(t, page.Transactions, 25)
@@ -157,17 +157,17 @@ func TestTheTransactionsOfAnAccountAreInPagesInTheSequenceOfTheirEffectiveTime(t
 	assert.Equal(t, "Corner Coffee t-a", page.Transactions[1].Description)
 	assert.False(t, page.Transactions[1].Pending)
 
-	last, err := store.Transactions(t.Context(), 42, accountID, app.PageRequest{Page: 2, Size: 25})
+	last, err := store.Transactions(t.Context(), 42, startedAt, accountID, app.PageRequest{Page: 2, Size: 25})
 	require.NoError(t, err)
 	require.Len(t, last.Transactions, 5)
 	assert.Equal(t, "Corner Coffee t-"+string(rune('a'+28)), last.Transactions[4].Description)
 
-	after, err := store.Transactions(t.Context(), 42, accountID, app.PageRequest{Page: 3, Size: 25})
+	after, err := store.Transactions(t.Context(), 42, startedAt, accountID, app.PageRequest{Page: 3, Size: 25})
 	require.NoError(t, err)
 	assert.Empty(t, after.Transactions)
 	assert.Equal(t, 30, after.TotalRecords)
 
-	other, err := store.Transactions(t.Context(), 7, accountID, app.PageRequest{Page: 1, Size: 25})
+	other, err := store.Transactions(t.Context(), 7, startedAt, accountID, app.PageRequest{Page: 1, Size: 25})
 	require.NoError(t, err)
 	assert.Empty(t, other.Transactions, "the transactions of a different member")
 	assert.Zero(t, other.TotalRecords)

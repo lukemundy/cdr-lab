@@ -126,10 +126,10 @@ type CollectionState struct {
 	NeedsAttention       bool
 }
 
-// Collectable is true for a current connection that does not need attention, with no notice (DR-1021, DR-1025).
-func (s ConsentState) Collectable() bool {
-	return s.Outcome == ConsentAuthorised && !s.Expired && !s.Withdrawn && !s.CollectionEnded &&
-		!s.Collection.NeedsAttention
+// Collectable is true for a connection whose collection consent is current at the time and that does not need
+// attention (DR-1021, DR-1025, DR-1249).
+func (s ConsentState) Collectable(at time.Time) bool {
+	return s.CollectionCurrent(at) && !s.Collection.NeedsAttention
 }
 
 // TransactionWindowStart is zero before the first successful run, so that the run gets the default window
@@ -142,19 +142,28 @@ func (s ConsentState) TransactionWindowStart() time.Time {
 	return s.Collection.LastSuccessStarted.Add(-TransactionOverlap)
 }
 
+// handleCollection checks the end of the run, so that a run that ends after the end of the collection consent
+// records no outcome and stores no data (DR-1197).
 func handleCollection(state ConsentState, command ConsentCommand) ([]ConsentEvent, error) {
-	if !state.Collectable() {
-		return nil, ErrNotCollectable
-	}
+	var (
+		event   ConsentEvent
+		endedAt time.Time
+	)
 
 	switch c := command.(type) {
 	case RecordCollection:
-		return []ConsentEvent{CollectionSucceeded(c)}, nil
+		event, endedAt = CollectionSucceeded(c), c.EndedAt
 	case RecordCollectionFailure:
-		return []ConsentEvent{CollectionFailed(c)}, nil
+		event, endedAt = CollectionFailed(c), c.EndedAt
 	default:
 		return nil, fmt.Errorf("unknown collection command %T", command)
 	}
+
+	if !state.Collectable(endedAt) {
+		return nil, ErrNotCollectable
+	}
+
+	return []ConsentEvent{event}, nil
 }
 
 func applyCollection(s CollectionState, event ConsentEvent) CollectionState {

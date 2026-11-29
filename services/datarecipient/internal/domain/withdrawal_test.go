@@ -41,7 +41,7 @@ func TestAWithdrawalEndsTheConsentOneTimeWithItsMethodAndTime(t *testing.T) {
 	withdrawn := apply(authorised(t, consentExpiry), events)
 	assert.True(t, withdrawn.Withdrawn)
 	assert.Equal(t, withdrawnAt, withdrawn.WithdrawnAt)
-	assert.False(t, withdrawn.Collectable(), "a withdrawn consent has no run")
+	assert.False(t, withdrawn.Collectable(withdrawnAt), "a withdrawn consent has no run")
 
 	_, err = domain.HandleConsent(withdrawn, onDashboard())
 	require.ErrorIs(t, err, domain.ErrConsentEnded, "a second withdrawal")

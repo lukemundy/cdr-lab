@@ -21,7 +21,8 @@ type ScheduledConnection struct {
 }
 
 type ScheduleStore interface {
-	CurrentConnections(ctx context.Context) ([]ScheduledConnection, error)
+	// CurrentConnections gives the connections whose collection consent is current at the time.
+	CurrentConnections(ctx context.Context, at time.Time) ([]ScheduledConnection, error)
 }
 
 // RunStarter starts a collection run. It gives false when the connection has a run that has not ended (DR-1008).
@@ -41,7 +42,7 @@ type CollectionSchedule struct {
 func (s CollectionSchedule) StartDue(ctx context.Context) (int, error) {
 	now := s.Now()
 
-	connections, err := s.Connections.CurrentConnections(ctx)
+	connections, err := s.Connections.CurrentConnections(ctx, now)
 	if err != nil {
 		return 0, fmt.Errorf("read the connections: %w", err)
 	}
@@ -92,7 +93,11 @@ func (c Consents) RequestRun(
 		return MemberRun{}, fmt.Errorf("load the consent: %w", err)
 	}
 
-	if state.MemberID != memberID || state.Outcome != domain.ConsentAuthorised || state.Expired {
+	now := c.Now()
+
+	// A consent is not current from its expiry time, also before the end of consents records the expiry (DR-1249).
+	if state.MemberID != memberID || state.Outcome != domain.ConsentAuthorised || state.Expired ||
+		!now.Before(state.ExpiresAt) {
 		return MemberRun{}, domain.ErrConsentNotFound
 	}
 
@@ -101,7 +106,7 @@ func (c Consents) RequestRun(
 		return MemberRun{}, ErrNeedsAttention
 	}
 
-	if available := state.MemberRunAvailableAt(); c.Now().Before(available) {
+	if available := state.MemberRunAvailableAt(); now.Before(available) {
 		return MemberRun{AvailableAt: available}, nil
 	}
 
