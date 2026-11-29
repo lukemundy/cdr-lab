@@ -106,6 +106,32 @@ func TestTheStylesSetTheColourSchemeFromTheLightnessOfThePage(t *testing.T) {
 	}
 }
 
+// Verifies: BRAND-0035
+func TestTheStylesPutALogoOnAWhitePlateOnlyInADarkBrand(t *testing.T) {
+	tests := map[string]struct {
+		lightness float64
+		want      string
+	}{
+		"light page": {lightness: 0.985, want: "--ds-color-logo-plate: transparent;"},
+		"dark page":  {lightness: 0.208, want: "--ds-color-logo-plate: #ffffff;"},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			dir := validDir(t)
+			changeTokens(t, dir, func(tokens map[string]map[string]any) {
+				setValue(tokens, "color", "page",
+					map[string]any{"colorSpace": "oklch", "components": []any{tt.lightness, 0, 0}})
+			})
+
+			brand, err := load(t, dir)
+			require.NoError(t, err)
+
+			assert.Contains(t, string(brand.Styles()), "  "+tt.want+"\n")
+		})
+	}
+}
+
 // The console of a data holder has the light shell of the lab brand, so its stylesheet sets no colour scheme.
 func TestStylesOfSetsNoColourScheme(t *testing.T) {
 	brand, err := load(t, validDir(t))

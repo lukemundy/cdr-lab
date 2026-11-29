@@ -396,6 +396,12 @@
     object-fit: contain;
   }
 
+  img.bank-logo {
+    padding: var(--ds-space-1);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-color-logo-plate);
+  }
+
   .bank-initial {
     display: grid;
     place-items: center;
