@@ -1,6 +1,10 @@
 package domain_test
 
 import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
 	"testing"
 	"time"
 
@@ -78,7 +82,7 @@ func TestAConsentWithNoSharingPeriodOrAnUnknownTextVersionHasAFieldError(t *test
 			BankBrandID: bankBrandID, SharingPeriodDays: 400, ConsentVersion: domain.ConsentTextVersion,
 		}, field: "sharingPeriodDays"},
 		{name: "an earlier text version", form: domain.ConsentForm{
-			BankBrandID: bankBrandID, SharingPeriodDays: 90, ConsentVersion: 1,
+			BankBrandID: bankBrandID, SharingPeriodDays: 90, ConsentVersion: domain.ConsentTextVersion - 1,
 		}, field: "consentVersion"},
 		{name: "an unknown text version", form: domain.ConsentForm{
 			BankBrandID: bankBrandID, SharingPeriodDays: 90, ConsentVersion: domain.ConsentTextVersion + 1,
@@ -94,6 +98,32 @@ func TestAConsentWithNoSharingPeriodOrAnUnknownTextVersionHasAFieldError(t *test
 			assert.Equal(t, tc.field, validation.Errors[0].Field)
 		})
 	}
+}
+
+// Verifies: DR-0832
+func TestTheConsentTextVersionIsTheNewestTextOfTheWebApp(t *testing.T) {
+	// The web app sends the version of the newest text, and the domain accepts only that version.
+	files, err := filepath.Glob("../../../../web/apps/datarecipient-app/src/consent/v*.tsx")
+	require.NoError(t, err)
+
+	versionFile := regexp.MustCompile(`/v([0-9]+)\.tsx$`)
+	newest := 0
+
+	for _, file := range files {
+		match := versionFile.FindStringSubmatch(file)
+		require.NotNil(t, match, file)
+
+		version, err := strconv.Atoi(match[1])
+		require.NoError(t, err)
+
+		newest = max(newest, version)
+	}
+
+	assert.Equal(t, domain.ConsentTextVersion, newest)
+
+	text, err := os.ReadFile(filepath.Join(filepath.Dir(files[0]), "v"+strconv.Itoa(newest)+".tsx"))
+	require.NoError(t, err)
+	assert.Contains(t, string(text), "export const version = "+strconv.Itoa(newest)+";")
 }
 
 func given(t *testing.T) domain.ConsentState {

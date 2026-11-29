@@ -15,7 +15,7 @@ const (
 
 	// ConsentTextVersion is the version of the text of the consent page that the web app shows now. The web app keeps
 	// the text of each version (services/datarecipient/design/consent.md, DR-0832).
-	ConsentTextVersion = 2
+	ConsentTextVersion = 3
 
 	day = 24 * time.Hour
 )

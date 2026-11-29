@@ -406,7 +406,7 @@ func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetrics
 		"postcode": "2000"}`, http.StatusNoContent, session)
 
 	consentID := jsonField(t, callFrom(t, web, http.MethodPost, "/api/consents", `{"bankBrandId": "`+
-		flowBankBrandID+`", "transactions": true, "sharingPeriodDays": 90, "consentVersion": 2}`,
+		flowBankBrandID+`", "transactions": true, "sharingPeriodDays": 90, "consentVersion": 3}`,
 		http.StatusCreated, session), "consentId")
 	authorise := jsonField(t, callFrom(t, web, http.MethodPost, "/api/consents/"+consentID+"/authorisation", "",
 		http.StatusOK, session), "authorisationUrl")
