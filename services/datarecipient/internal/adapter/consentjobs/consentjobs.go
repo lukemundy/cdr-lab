@@ -1,5 +1,5 @@
-// Package consentjobs ends the authorisation flows and the consents that expired, and the arrangements of the
-// withdrawn consents, as a periodic River job.
+// Package consentjobs ends the authorisation flows and the consents that expired, the arrangements of the withdrawn
+// consents, and the tokens of the collections that a bank ended, as a periodic River job.
 package consentjobs
 
 import (
@@ -15,14 +15,15 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// Interval ends a flow within 35 minutes of its consent, and a consent within 1 hour of its end
-// (services/datarecipient/design/consent.md, DR-0835, DR-0837 and DR-0922).
+// Interval ends a flow within 35 minutes of its consent, and a consent or the tokens after a notice within 1 hour of
+// its end (services/datarecipient/design/consent.md, DR-0835, DR-0837, DR-0922 and DR-1246).
 const Interval = 5 * time.Minute
 
 type Ends interface {
 	ExpireFlows(ctx context.Context) (int, error)
 	ExpireConsents(ctx context.Context) (int, error)
 	EndWithdrawals(ctx context.Context) (int, error)
+	EndNoticedCollections(ctx context.Context) (int, error)
 }
 
 type Args struct{}
@@ -58,6 +59,7 @@ func (w Worker) Work(ctx context.Context, _ *river.Job[Args]) error {
 		end(ctx, "flow", "expired flow", w.Ends.ExpireFlows),
 		end(ctx, "withdrawn", "withdrawn", w.Ends.EndWithdrawals),
 		end(ctx, "consent", "expired consent", w.Ends.ExpireConsents),
+		end(ctx, "notice", "noticed collection", w.Ends.EndNoticedCollections),
 	)
 }
 

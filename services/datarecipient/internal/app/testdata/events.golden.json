@@ -13,6 +13,13 @@
       "endedAt": "2026-11-29T08:30:00Z"
     }
   },
+  "consent/CollectionEndedByBank": {
+    "schemaVersion": 1,
+    "payload": {
+      "dataHolderBrandId": "d7385786-d8b1-4d4b-bb80-b21616df1a4d",
+      "receivedAt": "2026-12-04T10:00:00Z"
+    }
+  },
   "consent/CollectionFailed": {
     "schemaVersion": 1,
     "payload": {

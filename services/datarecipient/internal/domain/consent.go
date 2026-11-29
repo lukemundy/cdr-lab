@@ -42,6 +42,9 @@ var (
 	ErrConsentNotEnded = errors.New("the consent has not ended, or it ended before")
 	// ErrConsentEnded is a withdrawal of a consent that expired, that was withdrawn or that has no authorisation.
 	ErrConsentEnded = errors.New("the consent ended")
+	// ErrArrangementNotCurrent is a notice of a different bank, or of a consent whose collection consent is not
+	// current.
+	ErrArrangementNotCurrent = errors.New("the bank cannot end the arrangement of the consent")
 )
 
 // WithdrawalMethod is how the member withdrew a consent (services/datarecipient/design/consent.md, DR-1196).
@@ -144,8 +147,11 @@ type ConsentState struct {
 	Expired          bool
 	Withdrawn        bool
 	WithdrawnAt      time.Time
-	DataDeleted      bool
-	Collection       CollectionState
+	// CollectionEnded is true after a notice of the bank, which ends the collection consent only (DR-1243).
+	CollectionEnded   bool
+	CollectionEndedAt time.Time
+	DataDeleted       bool
+	Collection        CollectionState
 	// Replaces is the consent that needs attention that this consent replaces (DR-0921).
 	Replaces string
 }
@@ -186,6 +192,12 @@ type WithdrawConsent struct {
 	At time.Time
 }
 
+// RecordNotice records a notice of the bank at its CDR Arrangement Revocation endpoint. At is the time of the receipt.
+type RecordNotice struct {
+	BankBrandID string
+	At          time.Time
+}
+
 // RecordDataDeletion records the deletion of the collected data and of the tokens of a consent that ended.
 type RecordDataDeletion struct{}
 
@@ -194,6 +206,7 @@ func (GrantAuthorisation) isConsentCommand()  {}
 func (RefuseAuthorisation) isConsentCommand() {}
 func (ExpireConsent) isConsentCommand()       {}
 func (WithdrawConsent) isConsentCommand()     {}
+func (RecordNotice) isConsentCommand()        {}
 func (RecordDataDeletion) isConsentCommand()  {}
 
 type ConsentEvent interface{ isConsentEvent() }
@@ -227,6 +240,11 @@ type ConsentWithdrawn struct {
 	WithdrawnAt time.Time        `json:"withdrawnAt"`
 }
 
+type CollectionEndedByBank struct {
+	DataHolderBrandID string    `json:"dataHolderBrandId"`
+	ReceivedAt        time.Time `json:"receivedAt"`
+}
+
 type ConsentDataDeleted struct{}
 
 func (ConsentGiven) isConsentEvent()            {}
@@ -234,6 +252,7 @@ func (AuthorisationGranted) isConsentEvent()    {}
 func (AuthorisationNotGranted) isConsentEvent() {}
 func (ConsentExpired) isConsentEvent()          {}
 func (ConsentWithdrawn) isConsentEvent()        {}
+func (CollectionEndedByBank) isConsentEvent()   {}
 func (ConsentDataDeleted) isConsentEvent()      {}
 
 func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, error) {
@@ -260,6 +279,12 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 		}
 
 		return []ConsentEvent{ConsentWithdrawn{Method: c.Method, ReplacedBy: c.ReplacedBy, WithdrawnAt: c.At}}, nil
+	case RecordNotice:
+		if !state.CollectionCurrent(c.At) || state.Choices.BankBrandID != c.BankBrandID {
+			return nil, ErrArrangementNotCurrent
+		}
+
+		return []ConsentEvent{CollectionEndedByBank{DataHolderBrandID: c.BankBrandID, ReceivedAt: c.At}}, nil
 	case RecordDataDeletion:
 		if !state.Expired && !state.Withdrawn || state.DataDeleted {
 			return nil, ErrConsentNotEnded
@@ -287,8 +312,15 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 
 // ReplaceableBy is true for a connection of the member at the bank that needs attention (DR-0921).
 func (s ConsentState) ReplaceableBy(memberID int64, bankBrandID string) bool {
-	return s.Outcome == ConsentAuthorised && !s.Expired && !s.Withdrawn && s.Collection.NeedsAttention &&
-		s.MemberID == memberID && s.Choices.BankBrandID == bankBrandID
+	return s.Outcome == ConsentAuthorised && !s.Expired && !s.Withdrawn && !s.CollectionEnded &&
+		s.Collection.NeedsAttention && s.MemberID == memberID && s.Choices.BankBrandID == bankBrandID
+}
+
+// CollectionCurrent is true for an authorised consent before its expiry time, also when it needs attention, with no
+// withdrawal and no notice (DR-1231, DR-1249).
+func (s ConsentState) CollectionCurrent(at time.Time) bool {
+	return s.Outcome == ConsentAuthorised && at.Before(s.ExpiresAt) && !s.Expired && !s.Withdrawn &&
+		!s.CollectionEnded
 }
 
 // handleExpiry gives the end of the sharing period as the time of the fact.
@@ -315,6 +347,8 @@ func ApplyConsent(state ConsentState, event ConsentEvent) ConsentState {
 		state.Expired = true
 	case ConsentWithdrawn:
 		state.Withdrawn, state.WithdrawnAt = true, e.WithdrawnAt
+	case CollectionEndedByBank:
+		state.CollectionEnded, state.CollectionEndedAt = true, e.ReceivedAt
 	case ConsentDataDeleted:
 		state.DataDeleted = true
 	case CollectionSucceeded, CollectionFailed:

@@ -107,7 +107,9 @@ func listeners(
 	})
 
 	public := http.NewServeMux()
-	publicapi.Register(public, publicapi.Ports{JWKS: p.JWKS, RedirectURI: p.RedirectURI})
+	publicapi.Register(public, publicapi.Ports{
+		JWKS: p.JWKS, RedirectURI: p.RedirectURI, NoticeJWTs: p.NoticeJWTs, Notices: p.Notices,
+	})
 
 	web := http.NewServeMux()
 	if err := webapp.Register(web, ui, cfg.webAppHosts, webapp.Ports{

@@ -96,7 +96,8 @@ func (c Consents) RequestRun(
 		return MemberRun{}, domain.ErrConsentNotFound
 	}
 
-	if state.Collection.NeedsAttention {
+	// After a notice, the connection has no action to get new data, as for a connection that needs attention.
+	if state.Collection.NeedsAttention || state.CollectionEnded {
 		return MemberRun{}, ErrNeedsAttention
 	}
 

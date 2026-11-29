@@ -37,6 +37,10 @@ func TestTheEncodedSampleOfEachEventTypeIsTheEventGoldenFile(t *testing.T) {
 			Method: domain.WithdrawnByReplacement, ReplacedBy: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
 			WithdrawnAt: time.Date(2026, 12, 3, 9, 0, 0, 0, time.UTC),
 		},
+		domain.CollectionEndedByBank{
+			DataHolderBrandID: "d7385786-d8b1-4d4b-bb80-b21616df1a4d",
+			ReceivedAt:        time.Date(2026, 12, 4, 10, 0, 0, 0, time.UTC),
+		},
 		domain.ConsentDataDeleted{},
 		domain.CollectionSucceeded{
 			StartedAt: time.Date(2026, 11, 29, 8, 1, 0, 0, time.UTC),

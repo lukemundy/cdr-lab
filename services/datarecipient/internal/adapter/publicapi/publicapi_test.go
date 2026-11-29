@@ -51,7 +51,7 @@ func TestTheSectorIdentifierDocumentHasOnlyTheRedirectURI(t *testing.T) {
 
 // Verifies: DR-0707, DR-0708
 func TestEachOtherPathGets404WithNoBodyAndNoCookie(t *testing.T) {
-	for _, path := range []string{"/", "/index.html", "/jwks/", "/arrangements/revoke", "/api/session"} {
+	for _, path := range []string{"/", "/index.html", "/jwks/", "/arrangements/revoke/", "/api/session"} {
 		rec := get(t, path)
 
 		assert.Equal(t, http.StatusNotFound, rec.Code, path)

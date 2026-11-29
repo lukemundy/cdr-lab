@@ -12,6 +12,8 @@ type Bank struct {
 	LogoURI         string
 	Status          string
 	Industries      []string
+	// JWKSEndpoint is the jwksEndpoint of the SIGNED-JWT authDetails of the brand, which verifies its notices.
+	JWKSEndpoint string
 }
 
 const (

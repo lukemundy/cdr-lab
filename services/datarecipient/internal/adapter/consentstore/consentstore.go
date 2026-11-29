@@ -25,6 +25,7 @@ var (
 	_ app.ConnectionTokenStore = Store{}
 	_ app.CollectedDataStore   = Store{}
 	_ app.ScheduleStore        = Store{}
+	_ app.NoticeStore          = Store{}
 )
 
 // FirstRuns inserts the job of the first collection run of a connection. customer is nil for a connection with no
@@ -80,9 +81,10 @@ func (p projection) project(
 		INSERT INTO consents (consent_id, member_id, bank_brand_id, given_at, authorised_at, expires_at, failure,
 			expired_at, data_deleted_at, last_collected_at, needs_attention_at, last_run_at, last_run_failed,
 			last_scheduled_at, transactions_shared, replaces_consent_id, withdrawn_at, withdrawal_method, sharing_days,
-			consent_version, not_authorised_at, first_collected_at, collection_count)
+			consent_version, not_authorised_at, first_collected_at, collection_count, cdr_arrangement_id,
+			collection_ended_at)
 		VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), $8, $9, $10, $11, $12, $13, $14, $15, nullif($16, '')::uuid,
-			$17, nullif($18, ''), $19, $20, $21, $22, $23)
+			$17, nullif($18, ''), $19, $20, $21, $22, $23, nullif($24, ''), $25)
 		ON CONFLICT (consent_id) DO UPDATE SET
 			authorised_at = excluded.authorised_at, expires_at = excluded.expires_at, failure = excluded.failure,
 			expired_at = excluded.expired_at, data_deleted_at = excluded.data_deleted_at,
@@ -90,12 +92,14 @@ func (p projection) project(
 			last_run_at = excluded.last_run_at, last_run_failed = excluded.last_run_failed,
 			last_scheduled_at = excluded.last_scheduled_at, withdrawn_at = excluded.withdrawn_at,
 			withdrawal_method = excluded.withdrawal_method, not_authorised_at = excluded.not_authorised_at,
-			first_collected_at = excluded.first_collected_at, collection_count = excluded.collection_count`,
+			first_collected_at = excluded.first_collected_at, collection_count = excluded.collection_count,
+			cdr_arrangement_id = excluded.cdr_arrangement_id, collection_ended_at = excluded.collection_ended_at`,
 		consentID, state.MemberID, state.Choices.BankBrandID, recorded[0].RecordedAt, authorisedAt, expiresAt,
 		state.ErrorCode, expiredAt, deletedAt, nullTime(runs.LastSuccessEnded), attentionAt,
 		nullTime(runs.LastRunEnded), runs.LastRunFailed, nullTime(runs.LastScheduledStarted),
 		state.Choices.SharesTransactions(), state.Replaces, withdrawnAt, method, state.Choices.SharingDays,
 		state.Choices.ConsentVersion, notAuthorisedAt, nullTime(runs.FirstSuccessEnded), runs.Successes,
+		state.CDRArrangementID, nullTime(state.CollectionEndedAt),
 	); err != nil {
 		return err
 	}
@@ -241,6 +245,7 @@ func (s Store) CurrentConnections(ctx context.Context) ([]app.ScheduledConnectio
 	rows, err := s.pool.Query(ctx, `
 		SELECT consent_id::text, last_scheduled_at FROM consents
 		WHERE authorised_at IS NOT NULL AND expired_at IS NULL AND needs_attention_at IS NULL AND withdrawn_at IS NULL
+			AND collection_ended_at IS NULL
 		ORDER BY consent_id`,
 	)
 	if err != nil {
@@ -335,4 +340,35 @@ func (s Store) Withdrawals(ctx context.Context) ([]app.Withdrawal, error) {
 	}
 
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[app.Withdrawal])
+}
+
+// ConsentOfArrangement gives the newest consent when the bank gave the arrangement ID to more than one consent.
+func (s Store) ConsentOfArrangement(ctx context.Context, bankBrandID, arrangementID string) (string, bool, error) {
+	var consentID string
+
+	err := s.pool.QueryRow(ctx, `
+		SELECT consent_id::text FROM consents WHERE bank_brand_id = $1 AND cdr_arrangement_id = $2
+		ORDER BY authorised_at DESC LIMIT 1`, bankBrandID, arrangementID,
+	).Scan(&consentID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", false, nil
+	}
+
+	if err != nil {
+		return "", false, err
+	}
+
+	return consentID, true, nil
+}
+
+func (s Store) DeleteTokensOfEndedCollections(ctx context.Context) (int, error) {
+	tag, err := s.pool.Exec(ctx, `
+		DELETE FROM connection_tokens t USING consents c
+		WHERE c.consent_id = t.consent_id AND c.collection_ended_at IS NOT NULL`,
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return int(tag.RowsAffected()), nil
 }

@@ -26,11 +26,27 @@ func (c Client) Banks(ctx context.Context) ([]domain.Bank, error) {
 		banks = append(banks, domain.Bank{
 			BrandID: b.DataHolderBrandID, Name: b.BrandName, Issuer: b.EndpointDetail.InfosecBaseURI,
 			ResourceBaseURI: b.EndpointDetail.ResourceBaseURI,
-			LogoURI:         b.LogoURI, Status: b.Status, Industries: b.Industries,
+			LogoURI:         b.LogoURI, Status: b.Status, Industries: b.Industries, JWKSEndpoint: signedJWTKeys(b),
 		})
 	}
 
 	return banks, nil
+}
+
+func (c Client) RecipientBaseURI(ctx context.Context) (string, error) {
+	return c.CDR.RecipientBaseURI(ctx)
+}
+
+const signedJWT = "SIGNED-JWT"
+
+func signedJWTKeys(b cdrclient.DataHolderBrand) string {
+	for _, d := range b.AuthDetails {
+		if d.RegisterUType == signedJWT {
+			return d.JWKSEndpoint
+		}
+	}
+
+	return ""
 }
 
 func (c Client) DataRecipients(ctx context.Context) ([]app.DataRecipient, error) {

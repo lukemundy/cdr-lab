@@ -92,6 +92,11 @@ func (e ConsentEnds) withdraw(
 		return WithdrawalResult{}, nil
 	}
 
+	// After a notice, the bank has no arrangement to end (DR-1245, DR-1247).
+	if state.CollectionEnded {
+		return WithdrawalResult{EndError: e.deleteData(ctx, consentID)}, nil
+	}
+
 	outcome, err := e.endArrangement(ctx, consentID, state, withdrawal.At)
 
 	return WithdrawalResult{Revocation: outcome, EndError: err}, nil
@@ -131,6 +136,10 @@ func (e ConsentEnds) endWithdrawal(ctx context.Context, w Withdrawal) error {
 		}
 	}
 
+	if state.CollectionEnded {
+		return e.deleteData(ctx, w.ConsentID)
+	}
+
 	_, err = e.endArrangement(ctx, w.ConsentID, state, w.WithdrawnAt)
 
 	return err
@@ -151,12 +160,8 @@ func (e ConsentEnds) endArrangement(
 		outcome = RevocationFailed
 	}
 
-	if err := e.Ends.DeleteConnectionData(ctx, consentID); err != nil {
-		return outcome, fmt.Errorf("delete the collected data and the tokens: %w", err)
-	}
-
-	if err := ConsentType.Execute(ctx, e.Store, consentID, domain.RecordDataDeletion{}); err != nil {
-		return outcome, fmt.Errorf("record the deletion: %w", err)
+	if err := e.deleteData(ctx, consentID); err != nil {
+		return outcome, err
 	}
 
 	if revokeErr != nil {
@@ -164,6 +169,18 @@ func (e ConsentEnds) endArrangement(
 	}
 
 	return outcome, nil
+}
+
+func (e ConsentEnds) deleteData(ctx context.Context, consentID string) error {
+	if err := e.Ends.DeleteConnectionData(ctx, consentID); err != nil {
+		return fmt.Errorf("delete the collected data and the tokens: %w", err)
+	}
+
+	if err := ConsentType.Execute(ctx, e.Store, consentID, domain.RecordDataDeletion{}); err != nil {
+		return fmt.Errorf("record the deletion: %w", err)
+	}
+
+	return nil
 }
 
 // revoke gives nil for a 422, because the bank has no arrangement to end (DR-1198).

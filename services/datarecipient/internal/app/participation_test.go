@@ -27,6 +27,8 @@ type fakeRegister struct {
 	banksErr      error
 	recipients    []app.DataRecipient
 	recipientsErr error
+	recipientURI  string
+	ssaErr        error
 }
 
 func (f *fakeRegister) Banks(context.Context) ([]domain.Bank, error) {
@@ -34,6 +36,13 @@ func (f *fakeRegister) Banks(context.Context) ([]domain.Bank, error) {
 	defer f.mu.Unlock()
 
 	return f.banks, f.banksErr
+}
+
+func (f *fakeRegister) RecipientBaseURI(context.Context) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	return f.recipientURI, f.ssaErr
 }
 
 func (f *fakeRegister) DataRecipients(context.Context) ([]app.DataRecipient, error) {
@@ -45,7 +54,8 @@ func (f *fakeRegister) DataRecipients(context.Context) ([]app.DataRecipient, err
 
 func newRegister() *fakeRegister {
 	return &fakeRegister{
-		banks: []domain.Bank{wattle, closed},
+		banks:        []domain.Bank{wattle, closed},
+		recipientURI: "https://sorrel:8581",
 		//nolint:gosec // G101 reads the field AccreditationNumber as a credential
 		recipients: []app.DataRecipient{
 			{AccreditationNumber: "ADR-OTHER-0001", BrandIDs: []string{"other"}},
@@ -66,6 +76,32 @@ func TestARefreshGivesTheOfferedBanksAndTheAccreditationNumberOfTheBrand(t *test
 
 	assert.Equal(t, []domain.Bank{wattle}, p.Banks())
 	assert.Equal(t, "ADR-SRL-0001", p.AccreditationNumber())
+}
+
+// Verifies: DR-1217, DR-1220
+func TestARefreshGivesEachBrandInEachStatusAndTheRecipientBaseURI(t *testing.T) {
+	p := newParticipation(newRegister())
+
+	require.NoError(t, p.Refresh(t.Context()))
+
+	brand, ok := p.Brand("closed")
+	require.True(t, ok, "an inactive brand")
+	assert.Equal(t, closed, brand)
+
+	_, ok = p.Brand("unknown")
+	assert.False(t, ok)
+	assert.Equal(t, "https://sorrel:8581", p.RecipientBaseURI())
+}
+
+func TestAFailedSSAKeepsTheLastRecipientBaseURI(t *testing.T) {
+	register := newRegister()
+	p := newParticipation(register)
+	require.NoError(t, p.Refresh(t.Context()))
+
+	register.ssaErr = errors.New("the Register is not available")
+
+	require.Error(t, p.Refresh(t.Context()))
+	assert.Equal(t, "https://sorrel:8581", p.RecipientBaseURI())
 }
 
 // Verifies: DR-0720

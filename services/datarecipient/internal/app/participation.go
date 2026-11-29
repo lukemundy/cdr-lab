@@ -20,8 +20,11 @@ const (
 )
 
 type Register interface {
+	// Banks gives each data holder brand of the Register, in each status.
 	Banks(ctx context.Context) ([]domain.Bank, error)
 	DataRecipients(ctx context.Context) ([]DataRecipient, error)
+	// RecipientBaseURI gives the recipient_base_uri of a new SSA of the software product.
+	RecipientBaseURI(ctx context.Context) (string, error)
 }
 
 // AfterRefresh is a step that runs with the banks after each refresh, also after a refresh that fails. A step that
@@ -40,7 +43,8 @@ type DataRecipient struct {
 
 var errNotReady = errors.New("the data recipient has no list of banks or no accreditation number from the Register yet")
 
-// Participation keeps a copy of the banks and of the accreditation number of the brand, from the Register.
+// Participation keeps a copy of the banks, of the accreditation number of the brand and of the recipient base URI,
+// from the Register.
 type Participation struct {
 	register Register
 	steps    []AfterRefresh
@@ -49,8 +53,10 @@ type Participation struct {
 
 	mu            sync.RWMutex
 	banks         []domain.Bank
+	brands        []domain.Bank
 	hasBanks      bool
 	accreditation string
+	recipientURI  string
 }
 
 func NewParticipation(register Register, brandID string, interval time.Duration, steps ...AfterRefresh) *Participation {
@@ -64,7 +70,7 @@ func (p *Participation) Refresh(ctx context.Context) error {
 		offered := slices.DeleteFunc(slices.Clone(banks), func(b domain.Bank) bool { return !b.Offered() })
 
 		p.mu.Lock()
-		p.banks, p.hasBanks = offered, true
+		p.banks, p.brands, p.hasBanks = offered, banks, true
 		p.mu.Unlock()
 	}
 
@@ -75,7 +81,14 @@ func (p *Participation) Refresh(ctx context.Context) error {
 		p.mu.Unlock()
 	}
 
-	return errors.Join(banksErr, recipientsErr)
+	recipientURI, ssaErr := p.register.RecipientBaseURI(ctx)
+	if ssaErr == nil {
+		p.mu.Lock()
+		p.recipientURI = recipientURI
+		p.mu.Unlock()
+	}
+
+	return errors.Join(banksErr, recipientsErr, ssaErr)
 }
 
 func (p *Participation) accreditationNumber(ctx context.Context) (string, error) {
@@ -173,4 +186,25 @@ func (p *Participation) AccreditationNumber() string {
 	defer p.mu.RUnlock()
 
 	return p.accreditation
+}
+
+// Brand gives the data holder brand with the ID from the last copy of the Register, in each status (DR-1220).
+func (p *Participation) Brand(brandID string) (domain.Bank, bool) {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+
+	i := slices.IndexFunc(p.brands, func(b domain.Bank) bool { return b.BrandID == brandID })
+	if i < 0 {
+		return domain.Bank{}, false
+	}
+
+	return p.brands[i], true
+}
+
+// RecipientBaseURI is empty until the first SSA (DR-1217).
+func (p *Participation) RecipientBaseURI() string {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+
+	return p.recipientURI
 }
