@@ -17,7 +17,7 @@ flowchart LR
   recipient -- "Sends the emails of the membership<br>SMTP" --> mail
   recipient -- "Gets SSAs, the banks and the accreditation number<br>HTTPS with mTLS" --> register
   recipient -- "Registers, gets tokens, collects CDR data and revokes arrangements<br>HTTPS with mTLS" --> holder
-  holder -- "Gets the JWKS<br>HTTPS" --> recipient
+  holder -- "Gets the JWKS and notifies the end of an arrangement<br>HTTPS" --> recipient
 
   classDef person fill:#08427b,color:#fff,stroke:#052e56
   classDef system fill:#1168bd,color:#fff,stroke:#0b4884
@@ -36,9 +36,10 @@ flowchart LR
 | Sign-up | [sign-up.md](sign-up.md) | The sign-up of a member, the verification of the email address and the member details. |
 | Sign-in | [sign-in.md](sign-in.md) | The sign-in, the sign-out, the session and the password reset of a member. |
 | Participation | [participation.md](participation.md) | The software product, the public listener, the JWKS and the sector identifier document, the client certificate, the Register, the list of banks and the registration with each bank. |
-| Consent | [consent.md](consent.md) | The selection of a bank, the consent page, the redirection notice, the record of a consent, its end and its withdrawal. |
+| Consent | [consent.md](consent.md) | The selection of a bank, the consent page, the redirection notice, the record of a consent, its withdrawal, the end of the collection by the bank and the expiry. |
 | Authorisation | [authorisation.md](authorisation.md) | The authorisation flow at a bank, the callback, the tokens and the connection. |
 | Data collection | [data-collection.md](data-collection.md) | The collection runs: the schedule, the calls, the storage of the data, the record of each run and its failure. |
+| Arrangement revocation | [arrangement-revocation.md](arrangement-revocation.md) | The CDR Arrangement Revocation endpoint: the notice of a bank, its authentication, and the checks of the arrangement. |
 | Accounts and transactions | [accounts-and-transactions.md](accounts-and-transactions.md) | The connections, the accounts, the balances and the transactions in the web app. |
 | Consumer dashboard | [consumer-dashboard.md](consumer-dashboard.md) | The page with each consent of a member, current and ended, and the withdrawal of a consent. |
 | Email | [email.md](email.md) | The emails to a member, their content and their presentation. |
@@ -77,8 +78,9 @@ flowchart LR
 - A collection of the accounts, the balances and the transactions after the connection, each day and when the member asks, with a record of each consent and each collection run ([data collection](data-collection.md)).
 - The connections, the accounts, the balances and the transactions in the web app ([accounts and transactions](accounts-and-transactions.md)).
 - A consumer dashboard with each consent of the member, and the withdrawal of a consent, which ends the arrangement at the bank ([consumer dashboard](consumer-dashboard.md), [consent](consent.md)).
+- The CDR Arrangement Revocation endpoint for the notices of the banks, the end of the collection at a notice, the end of each consent at its expiry, and the deletion of the redundant data at the end of the use consent ([arrangement revocation](arrangement-revocation.md), [consent](consent.md)).
 - Two preset brands, the light `sorrel` and the dark `basalt`, in the lab at the same time, and a deployment of the brands from the umbrella chart ([brand](brand.md), [deployment](deployment.md)).
-- Tests of the data recipient as a participant in the conformance suite: its JWKS, and one connection to the default bank and its withdrawal ([conformance suite](../../../conformance/DESIGN.md)).
+- Tests of the data recipient as a participant in the conformance suite: its JWKS, one connection to the default bank and its withdrawal, and its CDR Arrangement Revocation endpoint ([conformance suite](../../../conformance/DESIGN.md)).
 
 ## Non-goals
 
@@ -88,7 +90,7 @@ flowchart LR
 - The removal of a member.
 - An operator interface and an operator console. Engineers use the telemetry ([non-functional requirements](non-functional-requirements.md)).
 - A native mobile app.
-- The CDR Arrangement Revocation endpoint, the CDR receipts, the notifications after 90 days and the download of a copy of the records ([no endpoint for a notice from a bank](participation.md#dr-0751), [no CDR receipt](consent.md#dr-0857)).
+- The CDR receipts, the notice after the end of a collection consent, the notifications after 90 days and the download of a copy of the records ([no CDR receipt](consent.md#dr-0857)). Milestone 3 of the project P-CDR-14 gives the receipts and the notifications, also the notice of rule 4.18A after a notice from a bank.
 - The amendment of a consent. The data holder does not support the amendment of an authorisation ([data holder non-goals](../../dataholder/design/README.md#non-goals)).
 - An election to delete redundant data, and de-identification. Each brand deletes all redundant data ([no election to delete](consent.md#dr-0853)).
 - Direct marketing consents, de-identification consents and disclosure consents.
@@ -103,4 +105,5 @@ flowchart LR
 - <a id="dr-0428"></a>**DR-0428** Moved to [the free place of the request](../../../pkg/platform/websession/DESIGN.md#sess-0006).
 - <a id="dr-0432"></a>**DR-0432** Moved to [no `Domain`, no `Max-Age` and no `Expires`](../../../pkg/platform/websession/DESIGN.md#sess-0010).
 - <a id="dr-0626"></a>**DR-0626** Moved to [the connection test of the conformance suite](../../../conformance/DESIGN.md#conf-0065).
+- <a id="dr-0751"></a>**DR-0751** Removed.
 - <a id="dr-0854"></a>**DR-0854** Removed.

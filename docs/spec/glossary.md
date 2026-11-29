@@ -164,6 +164,12 @@ The data holder asks for an authorisation. The data recipient asks for a consent
 
 - Source: [CDS: Data Language Standards][cds-data-language].
 
+### Notice
+
+- Source: [CDR Rules][cdr-rules], rule 4.26A and rule 4.14(3); [CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]. The call of a data holder to the CDR Arrangement Revocation endpoint of a software product, which tells the data recipient that an arrangement ended at the data holder.
+- Do not use: revocation, callback (for the call of the data holder).
+- Not the same as: [revoke](#revoke). A software product revokes an arrangement at the data holder. A data holder sends a notice to the software product.
+
 ### Revoke
 
 - Source: [CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation] (an arrangement), [RFC 7009][rfc7009] (a token), [RFC 5280, section 5.3.1][rfc5280-reason] (a certificate), [CDS: Participant Statuses][cds-participant-statuses] (the status `REVOKED`).

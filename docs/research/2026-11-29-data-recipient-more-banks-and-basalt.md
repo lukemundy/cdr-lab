@@ -258,7 +258,7 @@ The values below are sRGB hex values for the calculation. The brand file uses OK
   - A data recipient authenticates a data holder with the self-signed JWT method (Client Authentication). It verifies the JWT with the JWKS of the data holder brand on the Register.
 - The data holder records the outcome of each notice, and the suite reads it from the operator interface as an exception ([CONF-0029](../../conformance/DESIGN.md#conf-0029)).
 - The suite already serves `/jwks`, `/sector-identifier.json` and `/arrangements/revoke` as a data recipient (`conformance/internal/labtest/recipient.go:71`), and has client code for DCR, PAR and JARM in its test packages.
-- The revocation endpoint of the data recipient comes in P-CDR-14 ([DR-0751](../../services/datarecipient/design/participation.md#dr-0751)).
+- The revocation endpoint of the data recipient comes in P-CDR-14 ([DR-0751](../../services/datarecipient/design/README.md#dr-0751)).
 
 ### Analysis: what a black-box test can check
 
