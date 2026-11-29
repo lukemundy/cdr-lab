@@ -80,6 +80,7 @@ Add a term to this table only when the code uses it.
 - The metadata contains the W3C trace context of the append, so that an event links to the trace that caused it.
 - The global position is an identity column. It has gaps, because "PostgreSQL sequence objects cannot be used to obtain gapless sequences" ([PostgreSQL: Sequence Manipulation Functions](https://www.postgresql.org/docs/18/functions-sequence.html)). It is also not in commit order: a transaction that gets a lower position can commit after one that gets a higher position.
 - Projections run in the append transaction. A read model is then correct as soon as the append commits, which meets the propagation requirement ([a status change at once on each Register API](../../services/register/design/non-functional-requirements.md#reg-0001)). It also avoids the commit-order problem above, because no reader follows the global position.
+- A caller can give a write that runs in the append transaction, for rows that are not a read model. For example, the collected data of a consent changes only with the event that records the collection. Thus the rows never show a change that the stream does not record, and a command that the domain refuses changes no row. The other option, a write before or after the append, can leave a change with no event after a failure.
 
 ## Consequences
 
@@ -88,4 +89,5 @@ Add a term to this table only when the code uses it.
 - A consumer that follows the global position outside the append transaction, for example a River job, must allow for positions that commit out of order. Decide how when the first such consumer exists.
 - A change to the payload of an event needs a new schema version and code that reads the old versions.
 - Payloads contain participant data, and later CDR data. Never put payloads in logs, metrics or traces. Database spans already contain no query arguments ([ADR 0002](0002-data-store.md)).
+- A write in the append transaction makes the transaction longer, and it is not in the events. A new projection of all streams does not make its rows again.
 - New code uses the terms above. A review rejects synonyms.
