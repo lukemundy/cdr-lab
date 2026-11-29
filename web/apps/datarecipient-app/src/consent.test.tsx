@@ -248,7 +248,14 @@ function serveCallback(status: number, body: object) {
 
 // Verifies: DR-0906, DR-0917
 // runStatus is a connection whose first collection run is in progress.
-const runStatus = { collecting: true, needsAttention: false, lastRunFailed: false };
+const runStatus = {
+  expiresAt: "2027-02-27T08:00:00Z",
+  collecting: true,
+  needsAttention: false,
+  lastRunFailed: false,
+  transactionsShared: true,
+  accounts: [],
+};
 
 test("the callback posts the response, removes it from the address, and shows the new connection", async () => {
   serveSession();
@@ -347,9 +354,9 @@ test("the home page lists the connections with the logo and the name of each ban
 
   renderApp("/home");
 
-  const items = page.getByRole("list", { name: "Your connected banks" }).getByRole("listitem");
-  await expect.element(items.nth(1)).toBeVisible();
-  expect(items.elements().map((i) => i.textContent)).toEqual(["RRedgum Bank", "Wattle Bank"]);
+  const banks = page.getByRole("list", { name: "Your connected banks" }).getByRole("heading");
+  await expect.element(banks.nth(1)).toBeVisible();
+  expect(banks.elements().map((i) => i.textContent)).toEqual(["Redgum Bank", "Wattle Bank"]);
   expect(page.getByText("You have no connected bank.").elements()).toHaveLength(0);
 });
 

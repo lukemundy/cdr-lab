@@ -4,6 +4,7 @@ import { ConsumerCard } from "@cdr-lab/ui/consumer-page";
 import { Form, type FormRefusal } from "@cdr-lab/ui/form";
 import { TextField } from "@cdr-lab/ui/form-field";
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
+import { categoryLabels } from "@cdr-lab/web-platform/cds-format";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 
@@ -17,7 +18,6 @@ import {
 import { useBrand, usePageTitle } from "../brand";
 import { NotFoundPage } from "../NotFoundPage";
 import { recordSessionEnded, SignedIn, sessionKey } from "../session/session";
-import { categoryLabels } from "./categories";
 import { amountStringOf, openValueOf, type OpenValue } from "./opening";
 
 const route = getRouteApi("/products/$productId/open");

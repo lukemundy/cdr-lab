@@ -1,4 +1,5 @@
 import { expectNoAxeViolations } from "@cdr-lab/ui/test/checks";
+import { categoryLabels } from "@cdr-lab/web-platform/cds-format";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 
@@ -17,7 +18,7 @@ import {
   showPreset,
   worker,
 } from "./test/app";
-import { categoryLabels, groupByCategory } from "./products/categories";
+import { groupByCategory } from "./products/categories";
 
 // Each page shows the products of the preset before the checks, so that the checks do not see the loading state.
 const pages = [

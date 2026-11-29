@@ -116,3 +116,40 @@ export async function listConnections(signal: AbortSignal): Promise<Connection[]
   if (error) throw new ProblemError(error, response.status);
   return data.connections;
 }
+
+export type Account = components["schemas"]["Account"];
+export type AccountDetail = components["schemas"]["AccountDetail"];
+export type Transaction = components["schemas"]["Transaction"];
+export type TransactionList = components["schemas"]["TransactionList"];
+
+export async function readAccount(accountId: string, signal: AbortSignal): Promise<AccountDetail> {
+  const { data, error, response } = await api.GET("/api/accounts/{accountId}", {
+    params: { path: { accountId } },
+    signal,
+  });
+  if (error) throw new ProblemError(error, response.status);
+  return data;
+}
+
+export async function listTransactions(
+  accountId: string,
+  page: number,
+  signal: AbortSignal,
+): Promise<TransactionList> {
+  const { data, error, response } = await api.GET("/api/accounts/{accountId}/transactions", {
+    params: { path: { accountId }, query: { page } },
+    signal,
+  });
+  if (error) throw new ProblemError(error, response.status);
+  return data;
+}
+
+export type CollectionRun = components["schemas"]["CollectionRun"];
+
+export async function requestCollectionRun(consentId: string): Promise<CollectionRun> {
+  const { data, error, response } = await api.POST("/api/connections/{consentId}/collection-runs", {
+    params: { path: { consentId } },
+  });
+  if (error) throw new ProblemError(error, response.status);
+  return data;
+}

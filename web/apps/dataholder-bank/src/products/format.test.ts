@@ -1,13 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import {
-  additionalValue,
-  formatAmount,
-  formatDate,
-  formatDuration,
-  formatFrequency,
-  formatRate,
-} from "./format";
+import { additionalValue, formatDate, formatDuration, formatFrequency, formatRate } from "./format";
 
 describe("a RateString", () => {
   test.each([
@@ -18,17 +11,6 @@ describe("a RateString", () => {
     ["-0.005", "-0.50%"],
   ])("%s shows as %s", (rate, want) => {
     expect(formatRate(rate)).toBe(want);
-  });
-});
-
-describe("an AmountString", () => {
-  test.each([
-    ["1234.5", "$1,234.50"],
-    ["0.00", "$0.00"],
-    ["10", "$10.00"],
-    ["-4.50", "-$4.50"],
-  ])("%s shows as %s", (amount, want) => {
-    expect(formatAmount(amount)).toBe(want);
   });
 });
 

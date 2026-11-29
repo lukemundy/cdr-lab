@@ -1,5 +1,6 @@
 import { ConsumerButton } from "@cdr-lab/ui/consumer-page";
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
+import { categoryLabels } from "@cdr-lab/web-platform/cds-format";
 import { Link } from "@tanstack/react-router";
 
 import { problemOf } from "./api/client";
@@ -7,7 +8,6 @@ import { useBrand, usePageTitle } from "./brand";
 import { BrandPhoto } from "./photo";
 import {
   categoryAnchor,
-  categoryLabels,
   categoryPhoto,
   type CategoryGroup,
   groupByCategory,

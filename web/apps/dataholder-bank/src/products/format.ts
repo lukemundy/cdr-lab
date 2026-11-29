@@ -1,3 +1,5 @@
+import { formatAmount } from "@cdr-lab/web-platform/cds-format";
+
 import type { components } from "../api/schema.gen";
 
 type Schemas = components["schemas"];
@@ -12,7 +14,6 @@ const percent = new Intl.NumberFormat(locale, {
   minimumFractionDigits: 2,
   maximumFractionDigits: 4,
 });
-const currency = new Intl.NumberFormat(locale, { style: "currency", currency: "AUD" });
 const integer = new Intl.NumberFormat(locale);
 const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" });
 const list = new Intl.ListFormat(locale, { type: "conjunction" });
@@ -25,10 +26,6 @@ const units = ["year", "month", "week", "day"] as const;
 
 export function formatRate(rate: string): string {
   return decimal.test(rate) ? percent.format(Number(rate)) : rate;
-}
-
-export function formatAmount(amount: string): string {
-  return decimal.test(amount) ? currency.format(Number(amount)) : amount;
 }
 
 // The date of a date-time, in the time zone of the browser.

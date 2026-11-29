@@ -5,13 +5,13 @@ import { Link } from "@cdr-lab/ui/link";
 import { LocalTime } from "@cdr-lab/ui/local-time";
 import { PageHeader } from "@cdr-lab/ui/page-header";
 import { StatusBadge } from "@cdr-lab/ui/status-badge";
+import { formatAmount } from "@cdr-lab/web-platform/cds-format";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link as RouterLink, useLocation } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { listTransactions, problemOf, type Transaction } from "../api/client";
-import { formatAmount } from "../format";
 import { customerQuery } from "./CustomerPage";
 
 const route = getRouteApi("/customers/$customerNumber/accounts/$accountId/transactions");

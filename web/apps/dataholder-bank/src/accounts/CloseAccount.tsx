@@ -1,13 +1,13 @@
 import { ProblemError } from "@cdr-lab/web-platform/problem";
 import { ConfirmationDialog } from "@cdr-lab/ui/confirmation-dialog";
 import { ConsumerButton } from "@cdr-lab/ui/consumer-page";
+import { formatAmount } from "@cdr-lab/web-platform/cds-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { closeAccount, type Account, type AccountAction } from "../api/client";
 import { useBrand } from "../brand";
-import { formatAmount } from "../products/format";
 import { recordSessionEnded } from "../session/session";
 
 // The confirmation as it was when it opened, so that a refused close does not change the list under the consumer.

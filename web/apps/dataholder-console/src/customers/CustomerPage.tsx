@@ -7,6 +7,7 @@ import { PageHeader } from "@cdr-lab/ui/page-header";
 import { Section } from "@cdr-lab/ui/section";
 import { EmptyState, ErrorState, LoadingState } from "@cdr-lab/ui/states";
 import { StatusBadge, type StatusBadgeProps } from "@cdr-lab/ui/status-badge";
+import { formatAmount } from "@cdr-lab/web-platform/cds-format";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link as RouterLink, useLocation } from "@tanstack/react-router";
 import { AppWindow, Plus, ReceiptText } from "lucide-react";
@@ -18,7 +19,7 @@ import {
   type Arrangement,
   type CustomerDetail,
 } from "../api/client";
-import { formatAmount, formatBsb, formatDate } from "../format";
+import { formatBsb, formatDate } from "../format";
 import { AccountActions } from "./AccountActions";
 import { ArrangementActions } from "./ArrangementActions";
 

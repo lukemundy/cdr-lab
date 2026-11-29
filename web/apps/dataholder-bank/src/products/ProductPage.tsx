@@ -2,6 +2,7 @@ import { DescriptionItem, DescriptionList } from "@cdr-lab/ui/description-list";
 import { ProblemError } from "@cdr-lab/web-platform/problem";
 import { ConsumerButton, ConsumerCard } from "@cdr-lab/ui/consumer-page";
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
+import { categoryLabels, formatAmount } from "@cdr-lab/web-platform/cds-format";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -12,8 +13,8 @@ import { usePageTitle } from "../brand";
 import { NotFoundPage } from "../NotFoundPage";
 
 import { BrandPhoto } from "../photo";
-import { categoryLabels, categoryPhoto } from "./categories";
-import { additionalValue, formatAmount, formatDate, formatFrequency, formatRate } from "./format";
+import { categoryPhoto } from "./categories";
+import { additionalValue, formatDate, formatFrequency, formatRate } from "./format";
 import {
   applicationLabels,
   depositRateLabels,
