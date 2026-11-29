@@ -16,6 +16,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
 // All account data in this file is invented.
@@ -107,8 +109,8 @@ func registerNew(t *testing.T, productID string) registeredClient {
 func closeAccount(t *testing.T, customerNumber, accountID string) {
 	t.Helper()
 
-	reply := operate(t, http.MethodPost, closePath(customerNumber, accountID), nil)
-	require.Equal(t, http.StatusOK, reply.status, string(reply.body))
+	reply := labtest.OperateBank(t, http.MethodPost, closePath(customerNumber, accountID), nil)
+	require.Equal(t, http.StatusOK, reply.Status, string(reply.Body))
 }
 
 func TestASoftwareProductReadsTheAccountsInAConsent(t *testing.T) {
@@ -116,7 +118,7 @@ func TestASoftwareProductReadsTheAccountsInAConsent(t *testing.T) {
 	customer := newAccount(t)
 	created := time.Now().UTC().Format(time.DateOnly)
 	everyday := customer.addAccount("Everyday", "30000001")
-	card := createAccount(t, customer.customer.CustomerNumber, operatorAccount{
+	card := labtest.CreateBankAccount(t, customer.customer.CustomerNumber, labtest.BankAccount{
 		DisplayName:     "Card",
 		ProductCategory: "CRED_AND_CHRG_CARDS",
 		ProductName:     "Low Rate Card",
@@ -319,8 +321,8 @@ func TestTheConsentPageOffersOnlyOpenAccounts(t *testing.T) {
 	t.Run("a confirmation of a closed account is refused", func(t *testing.T) {
 		refused := customer.confirm(consent, closed.AccountID)
 
-		assert.Equal(t, http.StatusBadRequest, refused.status)
-		assert.True(t, isConsentPage(refused), refused.body)
+		assert.Equal(t, http.StatusBadRequest, refused.Status)
+		assert.True(t, isConsentPage(refused), refused.Body)
 	})
 
 	t.Run("a customer with only closed accounts can only cancel", func(t *testing.T) {
@@ -332,6 +334,6 @@ func TestTheConsentPageOffersOnlyOpenAccounts(t *testing.T) {
 
 		assert.Empty(t, choicesOf(page))
 		assert.False(t, canConfirm(page))
-		assert.Contains(t, page.body, `value="cancel"`)
+		assert.Contains(t, page.Body, `value="cancel"`)
 	})
 }

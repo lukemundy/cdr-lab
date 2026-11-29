@@ -60,16 +60,16 @@ func (a account) consents(
 ) authorisation {
 	a.t.Helper()
 
-	sent := len(emailsTo(a.t, a.customer.EmailAddress))
+	sent := len(labtest.EmailsTo(a.t, a.customer.EmailAddress))
 	verifier := rand.Text() + rand.Text()
 	challenge := sha256.Sum256([]byte(verifier))
 	claims := client.claimsFor(scope, sharingDuration)
 	claims["code_challenge"] = base64.RawURLEncoding.EncodeToString(challenge[:])
 
-	next := account{t: a.t, customer: a.customer, browser: newConsumer(a.t)}
+	next := account{t: a.t, customer: a.customer, browser: labtest.NewBrowser(a.t)}
 	otpPage := next.identify(client, claims)
-	consent := next.browser.submit(otpPage, "continue", url.Values{"otp": {next.otps(sent + 1)[sent]}})
-	require.True(a.t, isConsentPage(consent), consent.body)
+	consent := next.browser.Submit(otpPage, "continue", url.Values{"otp": {next.otps(sent + 1)[sent]}})
+	require.True(a.t, isConsentPage(consent), consent.Body)
 
 	before := time.Now()
 	response := client.responseClaims(a.t, next.confirm(consent, accountIDs...))

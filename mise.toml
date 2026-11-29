@@ -460,28 +460,6 @@ helm install cdr-lab charts/cdr-lab --kube-context "kind-$cluster" --namespace l
   --wait --timeout 10m
 """
 
-[tasks."cluster:registration"]
-description = "Check that the default data recipient brand registers with the default bank in the kind cluster of cluster:up"
-shell = "bash -c"
-run = """
-set -euo pipefail
-software_product=$(jq --raw-output '.dataRecipients[0].dataRecipientBrands[0].softwareProducts[0].softwareProductId' \\
-  charts/cdr-lab/files/preset-recipients.json)
-# The interval of the Register copy in lab/kind/values.yaml, plus a margin.
-for _ in $(seq 40); do
-  count=$(kubectl --context kind-cdr-lab --namespace lab exec deployment/postgres -- psql --username postgres \\
-    --dbname wattle_bank --tuples-only --no-align \\
-    --command "SELECT count(*) FROM registrations WHERE software_id = '$software_product'")
-  if [ "$count" = 1 ]; then
-    echo "wattle-bank has the registration of the software product of sorrel."
-    exit 0
-  fi
-  sleep 3
-done
-echo "wattle-bank has no registration of the software product of sorrel after 2 minutes." >&2
-exit 1
-"""
-
 [tasks."cluster:seed"]
 description = "Check the seed Jobs in the kind cluster of cluster:up: a fresh deployment with the same values gives the same participants and customers, and an upgrade adds only a new customer"
 shell = "bash -c"

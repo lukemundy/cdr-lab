@@ -15,6 +15,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
 // These values of services/register/seed/example.json are those of the Registration Test software products.
@@ -74,10 +76,10 @@ var (
 )
 
 // clustersOf gives the data clusters of a consent page, in the sequence of the page.
-func clustersOf(p webPage) []cluster {
+func clustersOf(p labtest.WebPage) []cluster {
 	clusters := []cluster{}
 
-	for _, block := range clusterBlock.FindAllStringSubmatch(p.body, -1) {
+	for _, block := range clusterBlock.FindAllStringSubmatch(p.Body, -1) {
 		found := cluster{name: html.UnescapeString(block[1]), permissions: []string{}}
 		for _, item := range permissionItem.FindAllStringSubmatch(block[2], -1) {
 			found.permissions = append(found.permissions, html.UnescapeString(item[1]))
@@ -90,27 +92,27 @@ func clustersOf(p webPage) []cluster {
 }
 
 // choicesOf gives the label of each account that a consent page lets the consumer select, by its form value.
-func choicesOf(p webPage) map[string]string {
+func choicesOf(p labtest.WebPage) map[string]string {
 	choices := map[string]string{}
-	for _, choice := range accountChoice.FindAllStringSubmatch(p.body, -1) {
+	for _, choice := range accountChoice.FindAllStringSubmatch(p.Body, -1) {
 		choices[choice[1]] = html.UnescapeString(choice[2])
 	}
 
 	return choices
 }
 
-func text(p webPage) string {
-	return html.UnescapeString(p.body)
+func text(p labtest.WebPage) string {
+	return html.UnescapeString(p.Body)
 }
 
 var consentHeading = regexp.MustCompile(`<h2>Data that [^<]+ will share</h2>`)
 
-func isConsentPage(p webPage) bool {
-	return consentHeading.MatchString(p.body)
+func isConsentPage(p labtest.WebPage) bool {
+	return consentHeading.MatchString(p.Body)
 }
 
-func canConfirm(p webPage) bool {
-	return strings.Contains(p.body, `value="confirm"`)
+func canConfirm(p labtest.WebPage) bool {
+	return strings.Contains(p.Body, `value="confirm"`)
 }
 
 // claimsFor gives the claims of a request object with the scopes, and with the sharing duration when it is not nil.
@@ -126,42 +128,36 @@ func (c registeredClient) claimsFor(scope string, sharingDuration any) map[strin
 }
 
 // addAccount creates an account of the customer with the operator interface.
-func (a account) addAccount(displayName, accountNumber string) operatorAccount {
+func (a account) addAccount(displayName, accountNumber string) labtest.BankAccount {
 	a.t.Helper()
 
-	reply := operate(a.t, http.MethodPost, accountsPath(a.customer.CustomerNumber), operatorAccount{
+	return labtest.CreateBankAccount(a.t, a.customer.CustomerNumber, labtest.BankAccount{
 		DisplayName:     displayName,
 		ProductCategory: "TRANS_AND_SAVINGS_ACCOUNTS",
 		ProductName:     "Everyday Account",
 		BSB:             "372100",
 		AccountNumber:   accountNumber,
 	})
-	require.Equal(a.t, http.StatusCreated, reply.status, string(reply.body))
-
-	var created operatorAccount
-	reply.decode(a.t, &created)
-
-	return created
 }
 
 // authenticate starts a flow, gives the customer number and the OTP, and gives the consent page.
-func (a account) authenticate(client registeredClient, claims map[string]any) webPage {
+func (a account) authenticate(client registeredClient, claims map[string]any) labtest.WebPage {
 	a.t.Helper()
 
 	otpPage := a.identify(client, claims)
 	otps := a.otps(1)
 
-	consent := a.browser.submit(otpPage, "continue", url.Values{"otp": {otps[0]}})
-	require.Equal(a.t, http.StatusOK, consent.status, consent.body)
-	require.True(a.t, isConsentPage(consent), consent.body)
+	consent := a.browser.Submit(otpPage, "continue", url.Values{"otp": {otps[0]}})
+	require.Equal(a.t, http.StatusOK, consent.Status, consent.Body)
+	require.True(a.t, isConsentPage(consent), consent.Body)
 
 	return consent
 }
 
-func (a account) confirm(consent webPage, accountIDs ...string) webPage {
+func (a account) confirm(consent labtest.WebPage, accountIDs ...string) labtest.WebPage {
 	a.t.Helper()
 
-	return a.browser.submit(consent, "confirm", url.Values{"account": accountIDs})
+	return a.browser.Submit(consent, "confirm", url.Values{"account": accountIDs})
 }
 
 // Verifies: DH-0801, DH-0802
@@ -207,7 +203,7 @@ func TestTheConsentPageHasTheDataLanguageOfTheCDSForTheScopesOfTheRequestOnly(t 
 			consent := newAccount(t).authenticate(client, client.claimsFor(tt.scope, nil))
 
 			assert.Equal(t, tt.want, clustersOf(consent))
-			assert.NotContains(t, consent.body, "openid")
+			assert.NotContains(t, consent.Body, "openid")
 		})
 	}
 }
@@ -221,7 +217,7 @@ func TestASharingDurationOf24HoursOrLessIsADisclosureOnOneOccasion(t *testing.T)
 			consent := newAccount(t).authenticate(client, client.claimsFor("openid profile", sharingDuration))
 
 			assert.Contains(t, text(consent), bankName(t)+oneOccasionText)
-			assert.NotContains(t, consent.body, "until")
+			assert.NotContains(t, consent.Body, "until")
 		})
 	}
 }
@@ -249,7 +245,7 @@ func TestALongerSharingDurationShowsTheDurationAndTheDateOnWhichTheSharingEnds(t
 			consent := newAccount(t).authenticate(client, client.claimsFor("openid profile", tt.sharingDuration))
 
 			assert.NotContains(t, text(consent), oneOccasionText)
-			assert.Contains(t, consent.body, "for "+tt.duration+", until ")
+			assert.Contains(t, consent.Body, "for "+tt.duration+", until ")
 
 			// The day can change between the start of the test and the page.
 			ends := []string{
@@ -258,8 +254,8 @@ func TestALongerSharingDurationShowsTheDurationAndTheDateOnWhichTheSharingEnds(t
 			}
 			assert.True(
 				t,
-				strings.Contains(consent.body, ends[0]) || strings.Contains(consent.body, ends[1]),
-				"the page has the date on which the sharing ends, one of %q: %s", ends, consent.body,
+				strings.Contains(consent.Body, ends[0]) || strings.Contains(consent.Body, ends[1]),
+				"the page has the date on which the sharing ends, one of %q: %s", ends, consent.Body,
 			)
 		})
 	}
@@ -271,11 +267,11 @@ func TestTheConsentPageSaysThatTheDataIncludesEarlierDataAndHowToWithdraw(t *tes
 
 	consent := newAccount(t).authenticate(client, client.requestObjectClaims())
 
-	assert.Contains(t, consent.body, "The data includes data from before today")
+	assert.Contains(t, consent.Body, "The data includes data from before today")
 	assert.Contains(t, text(consent), "You can stop the sharing at any time. Sign in to "+bankName(t)+
 		" online banking and go to Data sharing, or ask "+bankName(t)+".")
-	assert.NotContains(t, consent.body, "<a ", "the page refers to no other document")
-	assert.NotContains(t, consent.body, "<script")
+	assert.NotContains(t, consent.Body, "<a ", "the page refers to no other document")
+	assert.NotContains(t, consent.Body, "<script")
 }
 
 // Verifies: DH-0819, DH-0820, DH-2639
@@ -295,16 +291,16 @@ func TestTheConsentPageListsOnlyTheAccountsOfTheCustomerWithMaskedNumbersAndNone
 		everyday.AccountID: "Everyday (xxx-xxx xxxx0001)",
 		saver.AccountID:    "Holiday Saver (xxx-xxx xxxxxx0002)",
 	}, choicesOf(consent))
-	assert.NotContains(t, consent.body, otherAccount.AccountID)
-	assert.NotContains(t, consent.body, "20000001", "the page does not show a full account number")
-	assert.NotContains(t, consent.body, "checked", "no account is selected at the start")
+	assert.NotContains(t, consent.Body, otherAccount.AccountID)
+	assert.NotContains(t, consent.Body, "20000001", "the page does not show a full account number")
+	assert.NotContains(t, consent.Body, "checked", "no account is selected at the start")
 	assert.True(t, canConfirm(consent))
 
 	t.Run("the page lists a closed account with its reason, and the consumer cannot select it", func(t *testing.T) {
 		assert.Contains(t, text(consent), "Accounts that you cannot share")
 		assert.Contains(t, text(consent), "Old Saver (xxx-xxx xxxxxx0005)")
 		assert.Contains(t, text(consent), bankName(t)+" does not share data from a closed account.")
-		assert.NotContains(t, consent.body, closed.AccountID)
+		assert.NotContains(t, consent.Body, closed.AccountID)
 	})
 }
 
@@ -342,10 +338,10 @@ func TestAConfirmationThatBreaksAnAccountRuleIsRefusedAndTheFlowContinues(t *tes
 
 			refused := customer.confirm(consent, selected...)
 
-			assert.Equal(t, http.StatusBadRequest, refused.status, refused.body)
-			assert.Empty(t, refused.header.Get("Location"), "the data holder does not redirect the browser")
-			require.True(t, isConsentPage(refused), refused.body)
-			assert.Contains(t, refused.body, `role="alert"`)
+			assert.Equal(t, http.StatusBadRequest, refused.Status, refused.Body)
+			assert.Empty(t, refused.Header.Get("Location"), "the data holder does not redirect the browser")
+			require.True(t, isConsentPage(refused), refused.Body)
+			assert.Contains(t, refused.Body, `role="alert"`)
 
 			confirmed := customer.confirm(refused, own.AccountID)
 			assert.NotEmpty(t, client.responseClaims(t, confirmed)["code"])
@@ -364,8 +360,8 @@ func TestARequestWithNoBankScopeHasNoAccountSelection(t *testing.T) {
 	consent := customer.authenticate(client, claims)
 
 	assert.Empty(t, choicesOf(consent))
-	assert.NotContains(t, consent.body, `name="account"`)
-	assert.NotContains(t, consent.body, "Everyday")
+	assert.NotContains(t, consent.Body, `name="account"`)
+	assert.NotContains(t, consent.Body, "Everyday")
 
 	confirmed := customer.confirm(consent)
 	assert.NotEmpty(t, client.responseClaims(t, confirmed)["code"])
@@ -387,13 +383,13 @@ func TestACustomerWithNoOpenAccountCanOnlyCancel(t *testing.T) {
 				text(consent),
 				"You have no open account at "+bankName(t)+", so you cannot share your data",
 			)
-			assert.False(t, canConfirm(consent), consent.body)
+			assert.False(t, canConfirm(consent), consent.Body)
 
 			refused := customer.confirm(consent)
-			assert.Equal(t, http.StatusBadRequest, refused.status, refused.body)
-			assert.Empty(t, refused.header.Get("Location"))
+			assert.Equal(t, http.StatusBadRequest, refused.Status, refused.Body)
+			assert.Empty(t, refused.Header.Get("Location"))
 
-			client.requireAccessDenied(t, customer.browser.submit(consent, "cancel", nil), claims["state"])
+			client.requireAccessDenied(t, customer.browser.Submit(consent, "cancel", nil), claims["state"])
 		})
 	}
 }
@@ -407,7 +403,7 @@ func TestACancelOnTheConsentPageGivesTheSoftwareProductASignedAccessDeniedRespon
 	claims := client.requestObjectClaims()
 	consent := customer.authenticate(client, claims)
 
-	cancelled := customer.browser.submit(consent, "cancel", nil)
+	cancelled := customer.browser.Submit(consent, "cancel", nil)
 
 	client.requireAccessDenied(t, cancelled, claims["state"])
 }
@@ -450,10 +446,10 @@ func TestTwoConfirmationsOfOneCustomerGiveDifferentCodes(t *testing.T) {
 
 	first := customer.confirm(customer.authenticate(client, client.requestObjectClaims()), own.AccountID)
 
-	second := account{t: t, customer: customer.customer, browser: newConsumer(t)}
+	second := account{t: t, customer: customer.customer, browser: labtest.NewBrowser(t)}
 	otpPage := second.identify(client, client.requestObjectClaims())
-	consent := second.browser.submit(otpPage, "continue", url.Values{"otp": {customer.otps(2)[1]}})
-	require.True(t, isConsentPage(consent), consent.body)
+	consent := second.browser.Submit(otpPage, "continue", url.Values{"otp": {customer.otps(2)[1]}})
+	require.True(t, isConsentPage(consent), consent.Body)
 
 	firstCode := client.responseClaims(t, first)["code"]
 	secondCode := client.responseClaims(t, second.confirm(consent, own.AccountID))["code"]
@@ -468,22 +464,22 @@ func TestAConsentFormWithoutItsProtectionAgainstCrossSiteRequestForgeryIsRefused
 	customer := newAccount(t)
 	own := customer.addAccount("Everyday", "20000060")
 	consent := customer.authenticate(client, client.requestObjectClaims())
-	target, token := consent.form(t)
+	target, token := consent.Form(t)
 
 	t.Run("no form token", func(t *testing.T) {
-		refused := customer.browser.post(target, url.Values{"action": {"confirm"}, "account": {own.AccountID}})
+		refused := customer.browser.Post(target, url.Values{"action": {"confirm"}, "account": {own.AccountID}})
 
-		assert.Equal(t, http.StatusForbidden, refused.status, refused.body)
-		assert.Empty(t, refused.header.Get("Location"))
+		assert.Equal(t, http.StatusForbidden, refused.Status, refused.Body)
+		assert.Empty(t, refused.Header.Get("Location"))
 	})
 
 	t.Run("form from a different browser", func(t *testing.T) {
 		form := url.Values{"csrf_token": {token}, "action": {"confirm"}, "account": {own.AccountID}}
 
-		refused := newConsumer(t).post(target, form)
+		refused := labtest.NewBrowser(t).Post(target, form)
 
-		assert.Equal(t, http.StatusForbidden, refused.status, refused.body)
-		assert.Empty(t, refused.header.Get("Location"))
+		assert.Equal(t, http.StatusForbidden, refused.Status, refused.Body)
+		assert.Empty(t, refused.Header.Get("Location"))
 	})
 
 	t.Run("the flow continues for the browser that started it", func(t *testing.T) {

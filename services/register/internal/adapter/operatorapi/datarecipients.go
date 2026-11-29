@@ -5,6 +5,8 @@ import (
 	"net/url"
 
 	"github.com/lukemundy/cdr-lab/pkg/platform/httproute"
+	"github.com/lukemundy/cdr-lab/pkg/platform/jsonhttp"
+	"github.com/lukemundy/cdr-lab/services/register/internal/app"
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
@@ -15,6 +17,8 @@ func registerDataRecipientChanges(routes *httproute.Routes, operator Operator) {
 	)
 
 	dataRecipients := executor[domain.DataRecipientCommand](operator.Execute)
+
+	routes.Handle("GET "+dataRecipient, readDataRecipient(operator))
 
 	routes.Handle("POST /v1/data-recipients", create(dataRecipients, "data recipient", func(dr domain.DataRecipient) (
 		string, domain.DataRecipientCommand,
@@ -74,4 +78,13 @@ func registerDataRecipientChanges(routes *httproute.Routes, operator Operator) {
 			}, noContent
 		},
 	))
+}
+
+func readDataRecipient(reader app.DataRecipientDetailReader) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		item, err := reader.DataRecipient(r.Context(), r.PathValue("legalEntityId"))
+		writeResult(w, r, err, "data recipient", func(w http.ResponseWriter) {
+			jsonhttp.Write(w, http.StatusOK, item.DataRecipient)
+		})
+	})
 }

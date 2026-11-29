@@ -154,16 +154,11 @@ func requireRefusedToken(t *testing.T, resp response, wwwAuthenticate string) {
 func newAccountWithoutFirstName(t *testing.T) account {
 	t.Helper()
 
-	reply := operate(t, http.MethodPost, "/v1/customers", customerRequest{
+	created := labtest.CreateBankCustomer(t, labtest.BankCustomerRequest{
 		LastName:     "Sample",
 		EmailAddress: strings.ToLower(rand.Text()) + "@mail.test",
 	})
-	require.Equal(t, http.StatusCreated, reply.status, string(reply.body))
-
-	var created operatorCustomer
-	reply.decode(t, &created)
-
-	customer := account{t: t, customer: created, browser: newConsumer(t)}
+	customer := account{t: t, customer: created, browser: labtest.NewBrowser(t)}
 	customer.addAccount("Everyday", newAccountNumber())
 
 	return customer

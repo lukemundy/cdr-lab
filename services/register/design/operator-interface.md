@@ -1,6 +1,6 @@
 # Mock CDR Register: Operator interface
 
-This area gives the lab-only HTTP API that creates, loads and changes participants, registers client certificates and changes participant statuses. In production, the CDR Registrar keeps the participant data and statuses on the Register ([CDS: Participant Statuses][cds-participant-statuses]). The interface of the production Register is not public, so the lab has its own interface. Real components must not depend on it. The [certificate management](certificate-management.md) and [certificate revocation](certificate-revocation.md) areas give the certificate issue and revocation actions of the operator interface.
+This area gives the lab-only HTTP API that creates, loads, changes and reads participants, registers client certificates and changes participant statuses. In production, the CDR Registrar keeps the participant data and statuses on the Register ([CDS: Participant Statuses][cds-participant-statuses]). The interface of the production Register is not public, so the lab has its own interface. Real components must not depend on it. The [certificate management](certificate-management.md) and [certificate revocation](certificate-revocation.md) areas give the certificate issue and revocation actions of the operator interface.
 
 ## Status actions
 
@@ -31,6 +31,12 @@ This area gives the lab-only HTTP API that creates, loads and changes participan
 - <a id="reg-0821"></a>**REG-0821** The path of a data holder brand has its `dataHolderBrandId`. When the brand has no `dataHolderBrandId`, the path has its `interimId`. ([CDS: Register API schemas][cds-register-schemas])
 - <a id="reg-0822"></a>**REG-0822** After a create, an add or a change, the participant obeys the participant model and the status rules, the same as after a load. ([Judgement: a create or an add has the format of the load file](#reg-0888))
 - <a id="reg-0823"></a>**REG-0823** For a create, an add or a change, the Register checks the full legal entity, with its brands and software products. For example, an add of an ACTIVE software product to an INACTIVE brand gives 409. ([Judgement: a create or an add has the format of the load file](#reg-0888))
+
+## Read of a data recipient
+
+- <a id="reg-1543"></a>**REG-1543** The lab operator can read a data recipient. The response body is the legal entity in [the format of the load file](deployment.md#reg-0905), with its brands, their software products and the status of each record. ([Judgement: a read of a data recipient in the operator interface](#reg-1547))
+- <a id="reg-1544"></a>**REG-1544** The body of a read gives the thumbprints of the registered client certificates of each software product in `clientCertificates`, in [the format of a removal path](#reg-0840). ([Judgement: a read of a data recipient in the operator interface](#reg-1547))
+- <a id="reg-1545"></a>**REG-1545** When no data recipient has the legal entity ID, a read gives 404. ([RFC 9110, section 15.5.5][rfc9110-404])
 
 ## Participant load
 
@@ -112,6 +118,7 @@ The operator interface obeys the [operator interface library](../../../pkg/platf
 | <a id="reg-0865"></a>**REG-0865** | Register a client certificate for a software product | `POST /v1/data-recipients/{legalEntityId}/software-products/{softwareProductId}/certificates` | 204 | [Judgement: a lab-only operator interface](#reg-0880) |
 | <a id="reg-0866"></a>**REG-0866** | Remove a client certificate of a software product | `DELETE /v1/data-recipients/{legalEntityId}/software-products/{softwareProductId}/certificates/{thumbprint}` | 204 | [Judgement: a removal as a `DELETE` on the thumbprint](#reg-0884) |
 | <a id="reg-0867"></a>**REG-0867** | Create a data recipient | `POST /v1/data-recipients` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-0891) |
+| <a id="reg-1546"></a>**REG-1546** | Read a data recipient | `GET /v1/data-recipients/{legalEntityId}` | 200 | [Judgement: a read of a data recipient in the operator interface](#reg-1547) |
 | <a id="reg-0868"></a>**REG-0868** | Change the details of a data recipient | `PUT /v1/data-recipients/{legalEntityId}` | 204 | [Judgement: a change replaces each field of the record](#reg-0892) |
 | <a id="reg-0869"></a>**REG-0869** | Add a brand to a data recipient | `POST /v1/data-recipients/{legalEntityId}/brands` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-0891) |
 | <a id="reg-0870"></a>**REG-0870** | Change the details of a data recipient brand | `PUT /v1/data-recipients/{legalEntityId}/brands/{brandId}` | 204 | [Judgement: a change replaces each field of the record](#reg-0892) |
@@ -230,6 +237,12 @@ The operator interface obeys the [operator interface library](../../../pkg/platf
 - Kind: choice
 - Basis: Step 3.3. The CDS gives no API to load participants. [ADR 0040][adr-0040] says that a change to a record of the values changes nothing in the deployment.
 - Reason: A brand or a software product is part of its legal entity, so the load looks for it only there. A software product that the file puts in a different brand of the same data recipient is a change of the values, and a change must not make the load fail. A record with the identifier in a different legal entity is a different participant: a load that adds the legal entity without that record gives a result that the file does not show, so a 409 that names the identifier is clearer. A search across all legal entities is also more complex.
+
+### <a id="reg-1547"></a>REG-1547 A read of a data recipient in the operator interface
+
+- Kind: choice
+- Basis: Step 3.3. No public API of the Register gives the URIs of a software product. The SSA gives them, but only to the software product, with its client certificate ([Get SSA][cds-get-ssa]). The conformance suite compares the URIs of the record with the deployed data recipient ([the URIs of a software product for the suite](../../../conformance/DESIGN.md#conf-0068)).
+- Reason: The `Location` of a create gives the path of the record, so a read of that path gives the record that the create made. The load format is the format of a create, so a script can compare a record with its file. The operator console is off by default, so a script cannot use the console API.
 
 [adr-0025]: ../../../docs/adr/0025-group-the-listeners-of-a-service-by-tls-mode-and-audience.md
 [adr-0040]: ../../../docs/adr/0040-add-participants-and-customers-with-add-only-loads-of-the-operator-interfaces-from-cdrlab-and-from-the-umbrella-values.md

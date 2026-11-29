@@ -1,6 +1,7 @@
 package operatorapi_test
 
 import (
+	"fmt"
 	"net/http"
 	"testing"
 
@@ -154,4 +155,51 @@ func TestAChangeOfASoftwareProductRefusesItsStatusAndCertificates(t *testing.T) 
 			assert.Nil(t, operator.command)
 		})
 	}
+}
+
+// Verifies: REG-1543, REG-1544, REG-1546
+func TestAReadOfADataRecipientGivesTheLegalEntityInTheFormatOfTheLoadFile(t *testing.T) {
+	product := softwareProduct()
+	product.SectorIdentifierURI = "https://recipient.example/sector.json"
+	product.ClientCertificates = []string{"thumbprint-1"}
+	brand := recipientBrand()
+	brand.SoftwareProducts = []domain.SoftwareProduct{product}
+	operator := &fakeOperator{dataRecipient: domain.DataRecipient{
+		LegalEntityID: "dr-1", LegalEntityName: "Recipient", AccreditationNumber: "ADR1",
+		AccreditationLevel: domain.Sponsored, LogoURI: "https://recipient.example/logo.png",
+		Status: domain.DataRecipientActive, Brands: []domain.DataRecipientBrand{brand},
+	}}
+
+	rec := serve(t, operator, http.MethodGet, "/v1/data-recipients/dr-1", authorised())
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
+	assert.Equal(t, "dr-1", operator.legalEntityID)
+	assert.JSONEq(t, `{
+		"legalEntityId": "dr-1", "legalEntityName": "Recipient", "accreditationNumber": "ADR1",
+		"accreditationLevel": "SPONSORED", "logoUri": "https://recipient.example/logo.png", "status": "ACTIVE",
+		"dataRecipientBrands": [{
+			"dataRecipientBrandId": "drb-1", "brandName": "App", "logoUri": "https://recipient.example/b.png",
+			"status": "ACTIVE", "softwareProducts": [{
+				"softwareProductId": "sp-1", "softwareProductName": "Web", "softwareProductDescription": "A web app",
+				"logoUri": "https://recipient.example/sp.png", "status": "ACTIVE",
+				"clientUri": "https://recipient.example",
+				"sectorIdentifierUri": "https://recipient.example/sector.json",
+				"redirectUris": ["https://recipient.example/cb"], "jwksUri": "https://recipient.example/jwks",
+				"revocationUri": "https://recipient.example/revoke",
+				"recipientBaseUri": "https://cdr.recipient.example", "scopes": ["openid", "profile"],
+				"clientCertificates": ["thumbprint-1"]
+			}]
+		}]
+	}`, rec.Body.String())
+}
+
+// Verifies: REG-1545
+func TestAReadOfADataRecipientThatDoesNotExistIsNotFound(t *testing.T) {
+	operator := &fakeOperator{err: fmt.Errorf("data recipient %w", domain.ErrNotFound)}
+
+	rec := serve(t, operator, http.MethodGet, "/v1/data-recipients/dr-unknown", authorised())
+
+	p := requireProblem(t, rec, http.StatusNotFound)
+	assert.Contains(t, p.Detail, "data recipient")
 }

@@ -152,7 +152,7 @@ func TestACertificateRequestPutsNoPEMTextNoSubjectAndNoThumbprintInTheSpansOrLog
 	operatorMux := http.NewServeMux()
 	operatorapi.Register(
 		operatorMux,
-		operator,
+		operatorPorts{operator, readmodel.NewQueries(pool)},
 		app.NewCertificateIssuer(store, authority, time.Now),
 		app.NewCertificateAuthority(castore.New(pool), authority, time.Now),
 		[]*x509.Certificate{authority.Certificate},

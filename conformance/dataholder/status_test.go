@@ -82,7 +82,7 @@ func TestASoftwareProductThatIsNotActiveGetsNoConsentAndNoDataUntilItIsActiveAga
 	})
 
 	t.Run("a flow that started before the change ends with unauthorized_client", func(t *testing.T) {
-		claims := client.responseClaims(t, newConsumer(t).open(flow))
+		claims := client.responseClaims(t, labtest.NewBrowser(t).Open(flow))
 
 		assert.Equal(t, "unauthorized_client", claims["error"])
 		assert.NotContains(t, claims, "code")

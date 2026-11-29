@@ -36,7 +36,7 @@ func withdrawn(t *testing.T, client registeredClient, status int) (account, stri
 	labtest.RespondToNotices(arrangementID, status)
 
 	reply := withdrawConsent(t, customer.customer.CustomerNumber, arrangementID)
-	require.Equal(t, http.StatusOK, reply.status, string(reply.body))
+	require.Equal(t, http.StatusOK, reply.Status, string(reply.Body))
 
 	return customer, arrangementID
 }
@@ -58,7 +58,7 @@ func requireNotices(t *testing.T, arrangementID string) []labtest.Notice {
 func noticeStatusOf(t *testing.T, customer account, arrangementID string) string {
 	t.Helper()
 
-	for _, a := range arrangementsOf(t, customer.customer.CustomerNumber) {
+	for _, a := range labtest.BankArrangements(t, customer.customer.CustomerNumber) {
 		if a.ArrangementID == arrangementID {
 			return a.NoticeStatus
 		}

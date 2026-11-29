@@ -12,24 +12,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
 // All transaction data in this file is invented.
 
 const transactionScope = "openid bank:accounts.basic:read bank:transactions:read"
-
-// operatorTransaction has no TransactionID in a request, because the data holder creates it.
-type operatorTransaction struct {
-	TransactionID     string         `json:"transactionId,omitempty"`
-	Type              string         `json:"type"`
-	Status            string         `json:"status"`
-	Description       string         `json:"description"`
-	Amount            string         `json:"amount"`
-	Reference         string         `json:"reference"`
-	PostingDateTime   string         `json:"postingDateTime,omitempty"`
-	ExecutionDateTime string         `json:"executionDateTime,omitempty"`
-	ExtendedData      map[string]any `json:"extendedData,omitempty"`
-}
 
 type transactionPage struct {
 	Data struct {
@@ -39,18 +28,14 @@ type transactionPage struct {
 	Meta  map[string]any    `json:"meta"`
 }
 
-func transactionsPath(customerNumber, accountID string) string {
-	return accountsPath(customerNumber) + "/" + accountID + "/transactions"
-}
-
-func posted(description, amount string, at time.Time) operatorTransaction {
-	return operatorTransaction{
+func posted(description, amount string, at time.Time) labtest.BankTransaction {
+	return labtest.BankTransaction{
 		Type: "PAYMENT", Status: "POSTED", Description: description, Amount: amount,
 		PostingDateTime: at.UTC().Format(time.RFC3339),
 	}
 }
 
-func nppDetail(transaction operatorTransaction, party, name string) operatorTransaction {
+func nppDetail(transaction labtest.BankTransaction, party, name string) labtest.BankTransaction {
 	transaction.ExtendedData = map[string]any{
 		party: name, "extensionUType": "nppPayload",
 		"nppPayload": map[string]any{
@@ -61,16 +46,10 @@ func nppDetail(transaction operatorTransaction, party, name string) operatorTran
 	return transaction
 }
 
-func addTransaction(t *testing.T, customerNumber, accountID string, transaction operatorTransaction) string {
+func addTransaction(t *testing.T, customerNumber, accountID string, transaction labtest.BankTransaction) string {
 	t.Helper()
 
-	reply := operate(t, http.MethodPost, transactionsPath(customerNumber, accountID), transaction)
-	require.Equal(t, http.StatusCreated, reply.status, string(reply.body))
-
-	var created operatorTransaction
-	reply.decode(t, &created)
-
-	return created.TransactionID
+	return labtest.CreateBankTransaction(t, customerNumber, accountID, transaction).TransactionID
 }
 
 func getTransactions(t *testing.T, client registeredClient, accountID, query, token string) transactionPage {
@@ -124,7 +103,7 @@ func TestASoftwareProductReadsTheTransactionsOfAnAccountInAConsent(t *testing.T)
 	savings := customer.addAccount("Savings", "40000002")
 	now := time.Now()
 
-	pending := operatorTransaction{
+	pending := labtest.BankTransaction{
 		Type: "PAYMENT", Status: "PENDING", Description: "Lunch", Amount: "-12.50",
 		ExecutionDateTime: now.Add(-30 * time.Minute).UTC().Format(time.RFC3339),
 	}

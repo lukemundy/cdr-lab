@@ -22,6 +22,7 @@ type Operator interface {
 	Execute(ctx context.Context, legalEntityID string, command domain.DataRecipientCommand) error
 	ExecuteDataHolder(ctx context.Context, legalEntityID string, command domain.DataHolderCommand) error
 	ParticipantLoader
+	app.DataRecipientDetailReader
 }
 
 // CertificateIssuer gives the certificate and then the certificate of its issuer.
