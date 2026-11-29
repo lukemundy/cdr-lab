@@ -26,6 +26,8 @@ var (
 		BrandID: "wattle", Name: "Wattle Bank", Issuer: bankIssuer, ResourceBaseURI: resourceBaseURI,
 	}
 	lastSignIn = startTime.Add(-time.Hour)
+	// consentExpiresAt is the end of the sharing period of the consent of newCollectionsTest.
+	consentExpiresAt = startTime.Add(90 * 24 * time.Hour)
 )
 
 type clock struct{ now time.Time }
@@ -212,7 +214,7 @@ func newCollectionsTest(t *testing.T, scopes ...string) *collectionsTest {
 		Choices: domain.ConsentChoices{BankBrandID: "wattle", Scopes: scopes, SharingDays: 90, ConsentVersion: 1},
 	}))
 	require.NoError(t, app.ConsentType.Execute(t.Context(), c.events, consentID, domain.GrantAuthorisation{
-		CDRArrangementID: "arr-1", ExpiresAt: startTime.Add(90 * 24 * time.Hour),
+		CDRArrangementID: "arr-1", ExpiresAt: consentExpiresAt,
 	}))
 
 	return c
@@ -393,6 +395,16 @@ func TestAConnectionThatNeedsAttentionOrExpiredHasNoRun(t *testing.T) {
 
 	assert.Equal(t, app.CollectionSkipped, expired.run(t, domain.TriggerScheduled, nil).Outcome)
 	assert.Empty(t, expired.bank.calls)
+}
+
+// Verifies: DR-1249
+func TestARunStartsNoCallFromTheExpiryTimeAlsoBeforeTheRecordOfTheExpiry(t *testing.T) {
+	c := newCollectionsTest(t)
+	c.clock.now = consentExpiresAt.Add(time.Second)
+
+	assert.Equal(t, app.CollectionSkipped, c.run(t, domain.TriggerScheduled, nil).Outcome)
+	assert.Empty(t, c.bank.calls)
+	assert.IsType(t, domain.AuthorisationGranted{}, c.lastEvent(t), "no outcome is recorded")
 }
 
 // Verifies: DR-1016

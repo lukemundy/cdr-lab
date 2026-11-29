@@ -54,11 +54,11 @@ func TestAConnectionWithANoticeHasNoScheduledRunAndKeepsItsAccounts(t *testing.T
 
 	receiveNotice(t, events, first)
 
-	scheduled, err := store.CurrentConnections(t.Context())
+	scheduled, err := store.CurrentConnections(t.Context(), startedAt)
 	require.NoError(t, err)
 	assert.Empty(t, scheduled)
 
-	connections, err := store.Connections(t.Context(), 42)
+	connections, err := store.Connections(t.Context(), 42, startedAt)
 	require.NoError(t, err)
 	assert.Len(t, connections, 1, "the use consent stays current")
 	assert.NotEmpty(t, accountIDOf(t, store), "the collected data stays")

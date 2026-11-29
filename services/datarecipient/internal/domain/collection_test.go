@@ -69,7 +69,7 @@ func TestAFailedRunRecordsItsTimesItsTriggerAndItsReason(t *testing.T) {
 
 	state := apply(authorised(t, consentExpiry), events)
 	assert.Equal(t, 1, state.Collection.Runs)
-	assert.True(t, state.Collectable(), "a different reason waits for the next run")
+	assert.True(t, state.Collectable(runStart), "a different reason waits for the next run")
 }
 
 // Verifies: DR-1020, DR-1021
@@ -79,7 +79,7 @@ func TestAnArrangementThatEndedMakesTheConnectionNeedAttentionWithNoMoreRuns(t *
 	}})
 
 	assert.True(t, state.Collection.NeedsAttention)
-	assert.False(t, state.Collectable())
+	assert.False(t, state.Collectable(runStart))
 
 	_, err := domain.HandleConsent(state, domain.RecordCollection{StartedAt: runStart, Trigger: domain.TriggerMember})
 	require.ErrorIs(t, err, domain.ErrNotCollectable)
@@ -98,7 +98,7 @@ func TestAConsentThatIsNotACurrentConnectionHasNoRun(t *testing.T) {
 	for name, state := range map[string]domain.ConsentState{
 		"pending": given(t), "not authorised": refused, "expired": expired, "withdrawn": withdrawn,
 	} {
-		assert.False(t, state.Collectable(), name)
+		assert.False(t, state.Collectable(runStart), name)
 
 		_, err := domain.HandleConsent(
 			state,
@@ -111,6 +111,27 @@ func TestAConsentThatIsNotACurrentConnectionHasNoRun(t *testing.T) {
 		})
 		require.ErrorIs(t, err, domain.ErrNotCollectable, name)
 	}
+}
+
+// Verifies: DR-1249, DR-1197
+func TestAConsentHasNoRunFromItsExpiryTimeAlsoBeforeTheRecordOfTheExpiry(t *testing.T) {
+	state := authorised(t, consentExpiry)
+
+	assert.True(t, state.Collectable(consentExpiry.Add(-time.Second)))
+	assert.False(t, state.Collectable(consentExpiry), "at the expiry time")
+	assert.False(t, state.Collectable(consentExpiry.Add(time.Second)), "1 second after the expiry time")
+
+	_, err := domain.HandleConsent(state, domain.RecordCollection{
+		StartedAt: consentExpiry.Add(-time.Second), EndedAt: consentExpiry.Add(time.Second),
+		Trigger: domain.TriggerScheduled,
+	})
+	require.ErrorIs(t, err, domain.ErrNotCollectable, "a run in progress at the expiry time stores no data")
+
+	_, err = domain.HandleConsent(state, domain.RecordCollectionFailure{
+		StartedAt: consentExpiry.Add(-time.Second), EndedAt: consentExpiry, Trigger: domain.TriggerScheduled,
+		Reason: domain.BankUnavailable,
+	})
+	require.ErrorIs(t, err, domain.ErrNotCollectable, "a failure that ends at the expiry time")
 }
 
 // Verifies: DR-1011, DR-1012

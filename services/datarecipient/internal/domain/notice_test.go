@@ -27,7 +27,7 @@ func TestANoticeEndsTheCollectionConsentOneTimeWithTheBankAndTheTime(t *testing.
 	ended := apply(authorised(t, consentExpiry), events)
 	assert.True(t, ended.CollectionEnded)
 	assert.Equal(t, receivedAt, ended.CollectionEndedAt)
-	assert.False(t, ended.Collectable(), "no run after a notice")
+	assert.False(t, ended.Collectable(receivedAt), "no run after a notice")
 	assert.False(t, ended.Withdrawn, "the use consent stays current")
 	assert.False(t, ended.Expired, "the use consent stays current")
 

@@ -45,7 +45,7 @@ func TestAConnectionThatAnAuthorisedConsentReplacesIsNoCurrentConnection(t *test
 
 	giveReplacement(t, events)
 
-	connections, err := store.Connections(t.Context(), 42)
+	connections, err := store.Connections(t.Context(), 42, startedAt)
 	require.NoError(t, err)
 	require.Len(t, connections, 1, "a consent with no authorisation replaces nothing")
 
@@ -53,12 +53,12 @@ func TestAConnectionThatAnAuthorisedConsentReplacesIsNoCurrentConnection(t *test
 		CDRArrangementID: "arr-2", ExpiresAt: expiry,
 	}))
 
-	connections, err = store.Connections(t.Context(), 42)
+	connections, err = store.Connections(t.Context(), 42, startedAt)
 	require.NoError(t, err)
 	assert.Equal(t, []string{second}, []string{connections[0].ConsentID})
 	assert.Len(t, connections, 1)
 
-	_, found, err := store.Account(t.Context(), 42, accountID)
+	_, found, err := store.Account(t.Context(), 42, startedAt, accountID)
 	require.NoError(t, err)
 	assert.False(t, found, "an account of the replaced connection")
 
@@ -102,11 +102,11 @@ func TestAWithdrawnConnectionIsNoCurrentConnectionUntilItsDataIsDeleted(t *testi
 		Method: domain.WithdrawnOnDashboard, At: withdrawnAt,
 	}))
 
-	connections, err := store.Connections(t.Context(), 42)
+	connections, err := store.Connections(t.Context(), 42, startedAt)
 	require.NoError(t, err)
 	assert.Empty(t, connections, "the home page does not show the connection")
 
-	scheduled, err := store.CurrentConnections(t.Context())
+	scheduled, err := store.CurrentConnections(t.Context(), startedAt)
 	require.NoError(t, err)
 	assert.Empty(t, scheduled, "no scheduled run")
 

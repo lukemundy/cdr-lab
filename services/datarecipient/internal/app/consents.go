@@ -116,11 +116,14 @@ type Connection struct {
 }
 
 type ConnectionReader interface {
-	// Connections gives the connections of the member, the newest first, each with its collected accounts.
-	Connections(ctx context.Context, memberID int64) ([]Connection, error)
-	// Account gives false for an account that is not of a current connection of the member.
-	Account(ctx context.Context, memberID int64, accountID string) (CollectedAccount, bool, error)
-	Transactions(ctx context.Context, memberID int64, accountID string, page PageRequest) (TransactionPage, error)
+	// Connections gives the current connections of the member at the time, the newest first, each with its
+	// collected accounts.
+	Connections(ctx context.Context, memberID int64, at time.Time) ([]Connection, error)
+	// Account gives false for an account that is not of a current connection of the member at the time.
+	Account(ctx context.Context, memberID int64, at time.Time, accountID string) (CollectedAccount, bool, error)
+	Transactions(
+		ctx context.Context, memberID int64, at time.Time, accountID string, page PageRequest,
+	) (TransactionPage, error)
 	// ConsentRecords gives each consent of the member, current and ended, the newest time of the consent first.
 	ConsentRecords(ctx context.Context, memberID int64) ([]ConsentRecord, error)
 }
@@ -426,7 +429,7 @@ func (c Consents) connect(
 }
 
 func (c Consents) ConnectionsOf(ctx context.Context, memberID int64) ([]Connection, error) {
-	return c.Connections.Connections(ctx, memberID)
+	return c.Connections.Connections(ctx, memberID, c.Now())
 }
 
 func hash(value string) []byte {

@@ -85,6 +85,30 @@ func TestTheConsentRecordOfAnExpiredConsentHasItsEndAndItsDeletion(t *testing.T)
 	assert.Nil(t, records[0].FirstCollectedAt)
 }
 
+// Verifies: DR-1250, DR-0835, DR-1243
+func TestTheConsentRecordOfAConsentThatExpiredAfterANoticeStaysAfterTheDeletion(t *testing.T) {
+	pool, events, store := newStores(t)
+	connect(t, events, first)
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.RecordNotice{
+		BankBrandID: "wattle", At: startedAt,
+	}))
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.ExpireConsent{At: expiry}))
+	require.NoError(t, store.DeleteConnectionData(t.Context(), first))
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.RecordDataDeletion{}))
+
+	records, err := store.ConsentRecords(t.Context(), 42)
+
+	require.NoError(t, err)
+	require.Len(t, records, 1)
+	require.NotNil(t, records[0].ExpiredAt)
+	assert.True(t, expiry.Equal(*records[0].ExpiredAt), "the expiry has the expiry time")
+	assert.NotNil(t, records[0].DataDeletedAt)
+
+	var collectionEndedAt time.Time
+	require.NoError(t, pool.QueryRow(t.Context(), "SELECT collection_ended_at FROM consents").Scan(&collectionEndedAt))
+	assert.True(t, startedAt.Equal(collectionEndedAt))
+}
+
 // Verifies: DR-1167
 func TestTheConsentRecordOfAnExpiredFlowHasTheEndOfTheFlow(t *testing.T) {
 	_, events, store := newStores(t)
