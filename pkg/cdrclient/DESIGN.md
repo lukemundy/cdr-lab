@@ -39,7 +39,7 @@ flowchart LR
 ## Non-goals
 
 - The endpoints that a software product serves: the JWKS and the CDR Arrangement Revocation endpoint. The service serves them. The library gives only the JWKS document.
-- The self-signed JWT client authentication of a data holder that calls a software product. The specification of the service that serves the CDR Arrangement Revocation endpoint gives it.
+- The self-signed JWT client authentication of a data holder that calls a software product. The specification of the service that serves the CDR Arrangement Revocation endpoint gives it, for example [the data recipient](../../services/datarecipient/design/arrangement-revocation.md). The library gives the `authDetails` of each data holder brand and the `recipient_base_uri` of an SSA for it.
 - The update and the deletion of a registration, token introspection and token revocation.
 - The conformance suite. It keeps its own client code. A later change can move the suite to the library.
 - The storage of the tokens, the registrations and the keys. The service keeps them.
@@ -79,6 +79,8 @@ flowchart LR
 - <a id="cdrc-0031"></a>**CDRC-0031** The library uses a Register access token until 30 seconds before its `expires_in` ends. It then gets a new token. ([CDS: Token Expiry][cds-token-expiry]; [Judgement: JWTs that expire after 60 seconds](#cdrc-0052))
 - <a id="cdrc-0032"></a>**CDRC-0032** The library gets the SSA of a software product with Get Software Statement Assertion, version 4, with the industry `all`. ([CDS: Get Software Statement Assertion][cds-get-ssa]; [CDS: Endpoint Version Schedule][cds-version-schedule])
 - <a id="cdrc-0033"></a>**CDRC-0033** The library gets the data holder brands with Get Data Holder Brands, version 3, with the industry `all`. It gets each page, with the page size 1000, until the response has no `next` link. ([CDS: Get Data Holder Brands][cds-get-dh-brands]; [CDS: Pagination][cds-pagination])
+- <a id="cdrc-0103"></a>**CDRC-0103** For each data holder brand, the library gives the service each item of its `authDetails`, with the `registerUType` and the `jwksEndpoint`. ([CDS: Get Data Holder Brands][cds-get-dh-brands]; [CDS: Register API schemas][cds-register-schemas])
+- <a id="cdrc-0104"></a>**CDRC-0104** The library gives the service the `recipient_base_uri` of each SSA that it gets. ([CDS: SSA Definition][cds-ssa-definition])
 - <a id="cdrc-0034"></a>**CDRC-0034** The library gets the data recipients with Get Data Recipients, version 4, with no authentication. ([CDS: Get Data Recipients][cds-get-drs])
 
 ## Registration
@@ -234,12 +236,14 @@ None.
 [cds-performance]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#performance-requirements
 [cds-private-key-jwt]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#private-key-jwt-client-authentication
 [cds-refresh-token]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#refresh-token
+[cds-register-schemas]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-register-api-schemas
 [cds-registration-errors]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#registration-errors
 [cds-registration-request]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#registration-request-using-jwt
 [cds-registration-response]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#registration-response
 [cds-request-object-dr]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#security-profile_request-object_data-recipient-software-products
 [cds-schema-jwk]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-register-api_schemas_tocSjwk
 [cds-sharing-duration]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#requesting-sharing-duration
+[cds-ssa-definition]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#ssa-definition
 [cds-token-expiry]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#token-expiry
 [cds-tokens]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#tokens
 [cds-use-of-mtls]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#use-of-mtls

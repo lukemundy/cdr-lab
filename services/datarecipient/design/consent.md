@@ -1,6 +1,6 @@
 # Mock data recipient: Consent
 
-This area gives the selection of a bank, the consent page, the redirection notice, the record of each consent and the end of a consent. A member gives two consents together: a collection consent and a use consent. The [authorisation](authorisation.md) at the bank follows the consent.
+This area gives the selection of a bank, the consent page, the redirection notice, the record of each consent, its withdrawal, the end of the collection by the bank and the end of a consent. A member gives two consents together: a collection consent and a use consent. The [authorisation](authorisation.md) at the bank follows the consent.
 
 ## Selection of a bank
 
@@ -68,6 +68,7 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
   - the authorisation flow ended with no authorisation: the error code
   - [a collection run succeeded](data-collection.md#dr-1015), or [a collection run failed](data-collection.md#dr-1016)
   - the consent expired
+  - [the bank notified the end of the arrangement](#dr-1243): the data holder brand ID and the time of the receipt
   - the member withdrew the consent, and [the method of the withdrawal](#dr-1196)
   - the data recipient deleted the collected data and the tokens of the consent
 - <a id="dr-0840"></a>**DR-0840** The error code of an authorisation flow with no authorisation is the OAuth error code of the bank, for example `access_denied`. When the bank gives no error code, the code is one of these values. ([JARM, section 2.1][jarm-response]; [Judgement: one business fact for each event type (ADR 0021)][adr-0021])
@@ -82,7 +83,9 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
 ## End of a consent
 
 - <a id="dr-0834"></a>**DR-0834** The collection consent and the use consent have the same period. They expire together at the end of the sharing period, from the time of the authorisation. ([CDR Rules][cdr-rules], rule 4.14(1)(d); [Judgement: a collection consent and a use consent on one page](#dr-0850))
-- <a id="dr-0835"></a>**DR-0835** Within 1 hour after a consent expires, the data recipient deletes the collected data and the tokens of the consent, and records the deletion. ([CDR Rules][cdr-rules], rule 1.18 and rule 7.13; [Competition and Consumer Act 2010][cdr-act], section 56EO(2))
+- <a id="dr-0835"></a>**DR-0835** Within 1 hour after the use consent expires, the data recipient deletes the collected data and the tokens of the consent, and records the deletion. ([CDR Rules][cdr-rules], rule 1.18 and rule 7.13; [Competition and Consumer Act 2010][cdr-act], section 56EO(2); [Judgement: the deletion follows the end of the use consent](#dr-1252))
+- <a id="dr-1249"></a>**DR-1249** A consent is not current from its expiry time, also before the data recipient records the expiry. For example, no collection run starts 1 second after the expiry time, and the dashboard then shows the consent as expired. ([CDR Rules][cdr-rules], rule 4.3(4), rule 4.14(1)(d) and rule 4.19(1))
+- <a id="dr-1250"></a>**DR-1250** The stream records the expiry with the expiry time as the time of the event. ([CDR Rules][cdr-rules], rule 9.3(3); [the times of an event](#dr-0830))
 - <a id="dr-0836"></a>**DR-0836** When a consent expires at the end of its sharing period, the data recipient does not call the CDR Arrangement Revocation endpoint of the bank. ([CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation])
 - <a id="dr-0837"></a>**DR-0837** A consent with no authorisation 30 minutes after the member agreed gives no connection and no collection. The stream of the consent then records an authorisation flow with no authorisation, and the data recipient refuses the callback of its flow. ([Judgement: an authorisation flow of 30 minutes at most](authorisation.md#dr-0951))
 
@@ -90,13 +93,26 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
 
 A member withdraws a consent with [the action on the dashboard](consumer-dashboard.md#dr-1178), or with [a new connection that replaces a connection that needs attention](authorisation.md#dr-0920). These rules apply to each withdrawal.
 
-- <a id="dr-1196"></a>**DR-1196** A withdrawal ends the collection consent and the use consent of the connection together, at the time of the request. The stream records the withdrawal and its method: the dashboard, or a replacement. ([CDR Rules][cdr-rules], rule 4.13(1)(a), rule 4.14(1)(b) and rule 9.3(2)(b); [DSB CX Guidelines: Consent management (data recipient)][cx-consent-dr]; [Judgement: one withdrawal for the two consents of a connection](#dr-1202))
-- <a id="dr-1197"></a>**DR-1197** When a consent ends while a collection run is in progress, the run stores no data, and the stream records no successful run after the end. ([CDR Rules][cdr-rules], rule 4.3(4) and rule 4.14(1); [no run for a consent that ended](data-collection.md#dr-1025))
-- <a id="dr-1198"></a>**DR-1198** In the request of the withdrawal, the data recipient [revokes the arrangement of the consent](../../../pkg/cdrclient/DESIGN.md#cdrc-0088) at the bank. A 422 from the bank is a success. ([CDR Rules][cdr-rules], rule 4.18AA(2)(a); [CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]; [Judgement: a revocation in the request of the withdrawal, tried again by a job](#dr-1203))
+- <a id="dr-1196"></a>**DR-1196** A withdrawal ends each current consent of the connection, at the time of the request. When the bank did not end the collection, it ends the collection consent and the use consent together. The stream records the withdrawal and its method: the dashboard, or a replacement. ([CDR Rules][cdr-rules], rule 4.13(1)(a), rule 4.14(1)(b) and rule 9.3(2)(b); [DSB CX Guidelines: Consent management (data recipient)][cx-consent-dr]; [Judgement: one withdrawal for the two consents of a connection](#dr-1202))
+- <a id="dr-1197"></a>**DR-1197** When a collection consent ends while a collection run is in progress, the run stores no data, and the stream records no successful run after the end. ([CDR Rules][cdr-rules], rule 4.3(4) and rule 4.14(1); [no run for a consent that ended](data-collection.md#dr-1025))
+- <a id="dr-1198"></a>**DR-1198** When the bank did not end the collection, the data recipient [revokes the arrangement of the consent](../../../pkg/cdrclient/DESIGN.md#cdrc-0088) at the bank in the request of the withdrawal. A 422 from the bank is a success. ([CDR Rules][cdr-rules], rule 4.18AA(2)(a); [CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]; [Judgement: a revocation in the request of the withdrawal, tried again by a job](#dr-1203))
 - <a id="dr-1199"></a>**DR-1199** After the bank accepts the revocation, the data recipient deletes the collected data and the tokens of the consent, and records the deletion. ([CDR Rules][cdr-rules], rule 1.18 and rule 7.13; [the deletion at the end of a consent](#dr-0835))
 - <a id="dr-0922"></a>**DR-0922** When the revocation gets no response, or a response that is not 204 or 422, the data recipient keeps the collected data and the tokens, and tries the revocation again at the next end of consents. 1 hour after the withdrawal, it deletes them with no revocation. ([CDR Rules][cdr-rules], rule 1.18 and rule 4.18AA; [Judgement: a revocation that is tried again for 1 hour](#dr-0956))
 - <a id="dr-1200"></a>**DR-1200** When the revocation fails, the withdrawal still completes for the member. The consent stays ended, and the dashboard shows it as withdrawn. ([CDR Rules][cdr-rules], rule 4.14(1)(b); [Judgement: a revocation in the request of the withdrawal, tried again by a job](#dr-1203))
 - <a id="dr-1201"></a>**DR-1201** A withdrawal of a consent before its authorisation calls no bank, because the consent has no arrangement. The data recipient then refuses the callback of its flow, as for [a flow of 30 minutes with no authorisation](#dr-0837). ([CDR Rules][cdr-rules], rule 1.14(1)(c) and rule 4.14(1)(b); [Judgement: each consent on the dashboard, with no time limit](consumer-dashboard.md#dr-1187))
+
+- <a id="dr-1247"></a>**DR-1247** A withdrawal of a consent whose collection consent [the bank ended](#dr-1243) ends the use consent. The data recipient calls no bank. It deletes the collected data in the request of the withdrawal, and records the deletion. ([CDR Rules][cdr-rules], rule 1.18, rule 4.13(1)(a) and rule 7.13; [CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]; [Judgement: the deletion follows the end of the use consent](#dr-1252))
+
+## End of the collection by the bank
+
+A bank sends a notice to [the CDR Arrangement Revocation endpoint](arrangement-revocation.md#dr-1212) when the consumer or its operator withdraws the authorisation, or when the customer closes the last open account ([the events of the data holder with a notice](../../dataholder/design/end-of-an-arrangement.md#dh-0900)).
+
+- <a id="dr-1243"></a>**DR-1243** When the data recipient accepts a notice, the collection consent of the consent expires at the time of the receipt. The stream records the notice, with the data holder brand ID and the time of the receipt. ([CDR Rules][cdr-rules], rule 4.14(3), rule 9.3(2)(c) and rule 9.3(3))
+- <a id="dr-1244"></a>**DR-1244** After a notice, the use consent stays current until the end of its sharing period or its withdrawal. The data recipient keeps the collected data, and the web app shows it. ([CDR Rules][cdr-rules], rule 4.14(3) and its note; [Judgement: the use consent stays current after a notice from the bank](#dr-1251))
+- <a id="dr-1245"></a>**DR-1245** After a notice, the data recipient does not call the CDR Arrangement Revocation endpoint of the bank for the consent. This includes a later withdrawal and the expiry of the use consent. ([CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation])
+- <a id="dr-1246"></a>**DR-1246** Within 1 hour after a notice, the data recipient deletes the tokens of the consent. It keeps the `cdr_arrangement_id` and the collected data. ([the bank revokes the tokens at the end](../../dataholder/design/end-of-an-arrangement.md#dh-0908); [CDR Rules][cdr-rules], rule 1.8; [the arrangement of a notice after the deletion of the tokens](arrangement-revocation.md#dr-1230))
+- <a id="dr-1248"></a>**DR-1248** After a notice, the data recipient sends the member no notice that the collection consent expired. ([CDR Rules][cdr-rules], rule 4.18A; [Judgement: no notice to the member after the end of the collection](#dr-1253))
+- <a id="dr-1259"></a>**DR-1259** A notice also applies to a connection that [needs attention](data-collection.md#dr-1020). The dashboard then shows [the state "Ended by the bank"](consumer-dashboard.md#dr-1254), not "Needs attention". ([CDR Rules][cdr-rules], rule 4.14(3); [Judgement: a connection that needs attention when the bank sends no notice](data-collection.md#dr-1053))
 
 ## Judgements
 
@@ -165,6 +181,24 @@ A member withdraws a consent with [the action on the dashboard](consumer-dashboa
 - Kind: choice
 - Basis: Step 1. When a collection consent expires, the accredited person notifies the data holder in accordance with the data standards ([CDR Rules][cdr-rules], rule 4.18AA(2)(a)), and the CDS gives the CDR Arrangement Revocation endpoint for the notice ([CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]). The data recipient deletes the redundant data within 1 hour of the end of a consent ([the deletion at the end of a consent](#dr-0835)).
 - Reason: The revocation needs the `cdr_arrangement_id` and the client ID, so the data recipient keeps the tokens until the bank accepts the notice. A bank that is not available does not stop the deletion for more than the 1 hour of an expired consent.
+
+### <a id="dr-1251"></a>DR-1251 The use consent stays current after a notice from the bank
+
+- Kind: choice
+- Basis: Step 1. When a data holder notifies the withdrawal of an authorisation, the collection consent expires. The note to the rule says that the use consent of the data that the accredited person already collected does not expire ([CDR Rules][cdr-rules], rule 4.14(3)). Data is redundant data only when the entity no longer needs it for a purpose that the rules permit ([Competition and Consumer Act 2010][cdr-act], section 56EO(2)).
+- Reason: The data then stays for the use that the member agreed to, and a lab user sees the effect of rule 4.14(3). A deletion at the notice leaves a current use consent with no data. The member can withdraw the use consent on the dashboard at any time.
+
+### <a id="dr-1252"></a>DR-1252 The deletion follows the end of the use consent
+
+- Kind: choice
+- Basis: Step 1. The brand deletes redundant data, and it says so at the consent ([CDR Rules][cdr-rules], rule 4.17(1)(a)). Thus rule 7.12 does not apply, and rule 7.13 applies the CDR data deletion process to the redundant data ([CDR Rules][cdr-rules], rule 7.12, rule 7.13 and rule 1.18). The collected data has a use while the use consent is current ([Competition and Consumer Act 2010][cdr-act], section 56EO(2)).
+- Reason: The end of the collection consent alone does not make the data redundant. The end of the use consent does, because the brand has no other use for the data. The 1 hour is the time of the lab, because the Act and the Rules give no time limit.
+
+### <a id="dr-1253"></a>DR-1253 No notice to the member after the end of the collection
+
+- Kind: gap
+- Basis: Step 1. When the collection consent expires and the use consent is current, the accredited person tells the consumer that they can withdraw the use consent ([CDR Rules][cdr-rules], rule 4.18A). The notice is in writing, not only on the dashboard.
+- Reason: The notifications by email are a [non-goal of the data recipient](README.md#non-goals). The dashboard and the home page show the end of the collection, and the member can withdraw the use consent there.
 
 [adr-0003]: ../../../docs/adr/0003-event-sourcing.md
 [adr-0021]: ../../../docs/adr/0021-record-one-business-fact-in-each-event-type.md

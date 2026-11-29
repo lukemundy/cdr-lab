@@ -52,7 +52,7 @@ This area gives the collection runs of a connection: when they occur, the calls 
 - <a id="dr-1022"></a>**DR-1022** The home page shows a connection that needs attention with a message that the bank stopped the sharing, and the offer to [connect the bank again](authorisation.md#dr-0919). ([Judgement: a connection that needs attention when the bank sends no notice](#dr-1053))
 - <a id="dr-1023"></a>**DR-1023** After a run fails for a different reason, the data recipient makes no new attempt before the next scheduled run. The member can start a run. ([CDS: Data Recipient Requirements][cds-dr-requirements]; [Judgement: a failed run keeps the data and waits for the next run](#dr-1054))
 - <a id="dr-1024"></a>**DR-1024** When a run that the member started fails, the page of the account says that the brand could not get new data from the bank, and shows the data of the last successful run. ([Judgement: a failed run keeps the data and waits for the next run](#dr-1054))
-- <a id="dr-1025"></a>**DR-1025** No collection run starts for a consent that ended. For example, no run starts after a withdrawal. ([CDR Rules][cdr-rules], rule 4.3(4) and rule 4.14(1))
+- <a id="dr-1025"></a>**DR-1025** No collection run starts for a consent whose collection consent ended. For example, no run starts after a withdrawal, a notice from the bank or the expiry time. ([CDR Rules][cdr-rules], rule 4.3(4) and rule 4.14(1))
 
 ## Judgements
 
@@ -76,8 +76,8 @@ This area gives the collection runs of a connection: when they occur, the calls 
 
 ### <a id="dr-1053"></a>DR-1053 A connection that needs attention when the bank sends no notice
 
-- Kind: gap
-- Basis: Step 1. When a data holder notifies the withdrawal of an authorisation, the collection consent expires ([CDR Rules][cdr-rules], rule 4.14(3)). The data recipient has no endpoint for the notice ([no endpoint for the end of an arrangement](participation.md#dr-0751)).
+- Kind: choice
+- Basis: Step 3.3. When a data holder notifies the withdrawal of an authorisation, the collection consent expires ([CDR Rules][cdr-rules], rule 4.14(3)), and the data recipient [accepts the notice](arrangement-revocation.md#dr-1232). A notice can fail with no new attempt ([the failed notice of the data holder](../../dataholder/design/end-of-an-arrangement.md#dh-0935)), and a data holder of a different team can send none.
 - Reason: An error at the token endpoint or a revoked consent shows that the arrangement ended, but it is not the notice of the rule. The data recipient stops the collection and keeps the consent. The member withdraws the consent on the dashboard, or connects the bank again.
 
 ### <a id="dr-1054"></a>DR-1054 A failed run keeps the data and waits for the next run
