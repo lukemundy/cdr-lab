@@ -18,7 +18,7 @@ flowchart LR
   suite -- "Gets SSAs, base URIs and the CRL, and sets up participants<br>HTTPS, mTLS" --> register
   suite -- "Registers, gets authorisations and gets CDR data<br>HTTPS, mTLS" --> dataholder
   dataholder -- "Gets the JWKS and calls the software product endpoints<br>HTTPS" --> suite
-  suite -- "Gets the JWKS, and connects a bank as the browser of a member<br>HTTPS" --> recipient
+  suite -- "Gets the JWKS, and connects a bank and stops the sharing as the browser of a member<br>HTTPS" --> recipient
 
   classDef person fill:#08427b,color:#fff,stroke:#052e56
   classDef system fill:#1168bd,color:#fff,stroke:#0b4884
@@ -38,7 +38,7 @@ flowchart LR
 
 - The black-box tests of the deployed Register, data holder and data recipient, in one Go package for each component. The Register serves the CRL of the mock CDR PKI ([ADR 0022][adr-0022]), so the Register package has the CRL tests.
 - The pinned CDS OpenAPI specifications, in the `spec/` directory of each package.
-- The tests of the data recipient as a participant: its JWKS, and one connection to the default preset brand of the data holder.
+- The tests of the data recipient as a participant: its JWKS, one connection to the default preset brand of the data holder, and the withdrawal of that connection.
 - The test code that the packages share.
 
 ## Non-goals
@@ -117,6 +117,7 @@ Each row is an exception to the subject of a test or to the check of each CDS re
 |---|---|---|---|
 | <a id="conf-0029"></a>**CONF-0029** | The data holder tests of the end of eligibility, the removal of a software product and the notices | The test reads the arrangements of a customer from the operator interface. It uses them to see the end reason of an arrangement and the outcome of a notice. | [Judgement: the operator interface shows the end of an arrangement](#conf-0047) |
 | <a id="conf-0065"></a>**CONF-0065** | The data recipient test of a connection | The test signs up a member and gives the consent through the web app API, as a set-up. To see the outcome, it reads the arrangements of the customer from the operator interface of the bank. It also reads the accounts of the member from the web app API. | [Judgement: the web app API shows the outcome of a connection](#conf-0067) |
+| <a id="conf-0071"></a>**CONF-0071** | The data recipient test of a withdrawal | The test connects a member, as in the test of a connection, and withdraws the consent through the web app API. To see the outcome, it reads the end reason of the arrangement from the operator interface of the bank. | [Judgement: the web app API shows the outcome of a connection](#conf-0067); [Judgement: the operator interface shows the end of an arrangement](#conf-0047) |
 | <a id="conf-0068"></a>**CONF-0068** | The data recipient tests | The test reads the software product of the data recipient from the operator interface of the Register, to compare its URIs with the settings of the suite. | [Judgement: the operator interface of the Register gives the URIs of a software product](#conf-0069) |
 | <a id="conf-0030"></a>**CONF-0030** | The data holder test of the logo | The test checks the `Content-Security-Policy` and `X-Content-Type-Options` headers of the logo, which the CDR does not define. | [Judgement: the logo test checks the headers that stop a script](#conf-0048) |
 | <a id="conf-0031"></a>**CONF-0031** | The data holder test of the stylesheets and the font of the authentication page | The test checks that the stylesheets of the page, and one font that they refer to, load from the origin of the page. The CDR does not define the styles of the page. | [Judgement: the test checks that the authentication page styles load from its origin](#conf-0049) |

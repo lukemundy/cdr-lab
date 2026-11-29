@@ -12,7 +12,7 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 
 ## Public listener
 
-- <a id="dr-0704"></a>**DR-0704** The data recipient has a public listener with TLS and no client authentication. It serves only the JWKS and the sector identifier document. ([CDS: Use of MTLS][cds-use-of-mtls]; [Judgement: listeners by TLS mode and audience (ADR 0025)][adr-0025]; [Judgement: no endpoint for the end of an arrangement before the dashboard](#dr-0751))
+- <a id="dr-0704"></a>**DR-0704** The data recipient has a public listener with TLS and no client authentication. It serves only the JWKS and the sector identifier document. ([CDS: Use of MTLS][cds-use-of-mtls]; [Judgement: listeners by TLS mode and audience (ADR 0025)][adr-0025]; [Judgement: no endpoint for a notice from a bank](#dr-0751))
 - <a id="dr-0705"></a>**DR-0705** The public listener has [the TLS profile of the CDS library](../../../pkg/cds/DESIGN.md#cdsl-0041) and [requests no client certificate](../../../pkg/cds/DESIGN.md#cdsl-0043). ([CDS: Use of MTLS][cds-use-of-mtls])
 - <a id="dr-0706"></a>**DR-0706** The server certificate of the public listener is from the public CA of the deployment. It gets its certificate from a certificate file and a key file, and [uses a renewed certificate with no restart](../../../pkg/cds/DESIGN.md#cdsl-0089). ([CDS: Participant Endpoints][cds-participant-endpoints]; [the trust of a data holder for a JWKS](../../dataholder/design/registration.md#dh-0623))
 - <a id="dr-0707"></a>**DR-0707** A request for a path other than `/jwks` and `/sector-identifier.json` on the public listener gets 404 with no body. ([Judgement: listeners by TLS mode and audience (ADR 0025)][adr-0025])
@@ -65,11 +65,11 @@ This area gives the work of the data recipient as a participant of the CDR: its 
 - Basis: Step 3.3. The SSA gives the redirect URIs, the JWKS URI and the recipient base URI as separate values ([CDS: SSA Definition][cds-ssa-definition]). The browser follows only the redirect URI. A data holder gets the JWKS, and later sends the notices to the recipient base URI.
 - Reason: The redirect URI goes to the web app, which has the session of the member. The JWKS and the notices are on a listener with no cookie and no catch-all route, as ADR 0025 requires, so each URI can be on a host that its client reaches.
 
-### <a id="dr-0751"></a>DR-0751 No endpoint for the end of an arrangement before the dashboard
+### <a id="dr-0751"></a>DR-0751 No endpoint for a notice from a bank
 
 - Kind: gap
 - Basis: Step 1. A software product serves the CDR Arrangement Revocation endpoint at its recipient base URI ([CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]). The data holder sends no new attempt after a 404 ([the failed notice of the data holder](../../dataholder/design/end-of-an-arrangement.md#dh-0935)).
-- Reason: The endpoint, the withdrawal and the dashboard are [non-goals of the data recipient](README.md#non-goals), because they make one function together. Without the endpoint, a collection run finds an arrangement that ended ([a connection that needs attention](data-collection.md#dr-1020)).
+- Reason: The endpoint is a [non-goal of the data recipient](README.md#non-goals). Without the endpoint, a collection run finds an arrangement that ended ([a connection that needs attention](data-collection.md#dr-1020)).
 
 ### <a id="dr-0752"></a>DR-0752 The accreditation number from the Register
 
