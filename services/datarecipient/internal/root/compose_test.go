@@ -168,6 +168,7 @@ func TestTheRegisterSeedHasARecordOfEachPresetBrandWithItsOwnLegalEntity(t *test
 
 		webApp := fmt.Sprintf("https://localhost:%d", p.portBlock+5)
 		public := "https://" + p.name + ":8081"
+
 		assert.Equal(t, []string{webApp + "/connect/callback"}, product.RedirectURIs)
 		assert.Equal(t, webApp, product.ClientURI)
 		assert.Equal(t, public+"/jwks", product.JWKSURI)

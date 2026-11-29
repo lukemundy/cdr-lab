@@ -104,6 +104,11 @@ func productOf(record map[string]any) (brand, product map[string]any) {
 	return brand, brand["softwareProducts"].([]any)[0].(map[string]any)
 }
 
+const (
+	sorrelBrandID = "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6"
+	basaltBrandID = "70b54021-6e76-494a-aee7-cb50afc5ab3c"
+)
+
 // Verifies: LAB-0136, DR-0630, DR-0632
 func TestTheSeedHasTheRecordOfEachPresetBrandWithTheURIsOfItsListeners(t *testing.T) {
 	for _, c := range []struct {
@@ -112,15 +117,15 @@ func TestTheSeedHasTheRecordOfEachPresetBrandWithTheURIsOfItsListeners(t *testin
 		webApp, public             string
 	}{
 		{
-			name: "sorrel, service names", legalEntity: "Sorrel Pty Ltd", brandID: "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6",
+			name: "sorrel, service names", legalEntity: "Sorrel Pty Ltd", brandID: sorrelBrandID,
 			objects: render(t), webApp: "https://sorrel:8085", public: "https://sorrel:8081",
 		},
 		{
-			name: "sorrel, external hosts", legalEntity: "Sorrel Pty Ltd", brandID: "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6",
+			name: "sorrel, external hosts", legalEntity: "Sorrel Pty Ltd", brandID: sorrelBrandID,
 			objects: renderLint(t), webApp: "https://sorrel.lab.test", public: "https://cdr.sorrel.lab.test",
 		},
 		{
-			name: "basalt, external hosts", legalEntity: "Basalt Pty Ltd", brandID: "70b54021-6e76-494a-aee7-cb50afc5ab3c",
+			name: "basalt, external hosts", legalEntity: "Basalt Pty Ltd", brandID: basaltBrandID,
 			objects: renderLint(t), webApp: "https://basalt.lab.test", public: "https://cdr.basalt.lab.test",
 		},
 	} {
@@ -158,10 +163,13 @@ func TestTheSeedHasTheRecordOfEachPresetBrandWithTheURIsOfItsListeners(t *testin
 // Verifies: DR-0730
 func TestThePresetBrandsOfAReleaseHaveSectorIdentifierURIsOnDifferentHosts(t *testing.T) {
 	for name, objects := range map[string][]object{
-		"service names": render(t, set("recipientBrands.basalt.database.name=basalt",
+		"service names": render(t, set(
+			"recipientBrands.basalt.database.name=basalt",
 			"recipientBrands.basalt.database.ownerSecret=basalt-owner",
 			"recipientBrands.basalt.database.serviceSecret=basalt-service",
-			"recipientBrands.basalt.mail.smtpAddress=mail.test:25", "recipientBrands.basalt.mail.from=no-reply@basalt.test")...),
+			"recipientBrands.basalt.mail.smtpAddress=mail.test:25",
+			"recipientBrands.basalt.mail.from=no-reply@basalt.test",
+		)...),
 		"external hosts": renderLint(t),
 	} {
 		hosts := map[string]bool{}
