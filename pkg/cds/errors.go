@@ -64,6 +64,10 @@ var (
 		Code:  "urn:au-cds:error:cds-all:Authorisation/AdrStatusNotActive",
 		Title: "ADR Status Is Not Active",
 	}
+	RevokedConsent = Error{
+		Code:  "urn:au-cds:error:cds-all:Authorisation/RevokedConsent",
+		Title: "Consent Is Revoked",
+	}
 	InvalidConsent = Error{
 		Code:  "urn:au-cds:error:cds-all:Authorisation/InvalidConsent",
 		Title: "Consent Is Invalid",
