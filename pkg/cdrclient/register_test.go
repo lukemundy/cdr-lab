@@ -1,13 +1,20 @@
 package cdrclient_test
 
 import (
+	"crypto/rand"
+	"crypto/rsa"
+	"io"
 	"net/http"
 	"net/url"
 	"testing"
 	"time"
 
+	"github.com/go-jose/go-jose/v4"
+	"github.com/go-jose/go-jose/v4/jwt"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
 )
 
 const brandsPath = "/cdr-register/v1/all/data-holders/brands"
@@ -113,4 +120,72 @@ func TestTheLibraryGetsTheDataRecipientsWithVersion4AndNoAuthentication(t *testi
 	assert.Equal(t, "4", requests[0].header.Get("x-v"))
 	assert.Empty(t, requests[0].header.Get("Authorization"))
 	assert.Empty(t, p.received(http.MethodPost, "/idp/connect/token"))
+}
+
+// Verifies: CDRC-0104
+func TestTheLibraryGivesTheRecipientBaseURIOfANewSSA(t *testing.T) {
+	p := newParticipants(t)
+	p.handle("GET "+ssaPath, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, signedSSA(t, map[string]any{"recipient_base_uri": "https://sorrel:8581"}))
+	})
+	c := p.client()
+
+	first, err := c.RecipientBaseURI(t.Context())
+	require.NoError(t, err)
+	_, err = c.RecipientBaseURI(t.Context())
+	require.NoError(t, err)
+
+	assert.Equal(t, "https://sorrel:8581", first)
+	assert.Len(t, p.received(http.MethodGet, ssaPath), 2)
+}
+
+func TestTheLibraryRefusesAnSSAWithNoRecipientBaseURI(t *testing.T) {
+	p := newParticipants(t)
+	p.handle("GET "+ssaPath, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, signedSSA(t, map[string]any{"software_id": softwareProductID}))
+	})
+
+	_, err := p.client().RecipientBaseURI(t.Context())
+
+	require.ErrorContains(t, err, "recipient_base_uri")
+}
+
+// Verifies: CDRC-0103
+func TestTheLibraryGivesTheAuthDetailsOfEachDataHolderBrand(t *testing.T) {
+	p := newParticipants(t)
+	p.handle("GET "+brandsPath, jsonHandler(http.StatusOK, map[string]any{
+		"data": []any{map[string]any{
+			"dataHolderBrandId": "first",
+			"authDetails": []any{map[string]any{
+				"registerUType": "SIGNED-JWT", "jwksEndpoint": "https://wattle-bank:8181/jwks",
+			}},
+		}},
+		"links": map[string]any{},
+	}))
+
+	brands, err := p.client().DataHolderBrands(t.Context())
+
+	require.NoError(t, err)
+	require.Len(t, brands, 1)
+	assert.Equal(t, []cdrclient.AuthDetail{{
+		RegisterUType: "SIGNED-JWT", JWKSEndpoint: "https://wattle-bank:8181/jwks",
+	}}, brands[0].AuthDetails)
+}
+
+const ssaPath = "/cdr-register/v1/all/data-recipients/brands/" + recipientBrandID + "/software-products/" +
+	softwareProductID + "/ssa"
+
+func signedSSA(t *testing.T, claims map[string]any) string {
+	t.Helper()
+
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	require.NoError(t, err)
+
+	signer, err := jose.NewSigner(jose.SigningKey{Algorithm: jose.PS256, Key: key}, nil)
+	require.NoError(t, err)
+
+	ssa, err := jwt.Signed(signer).Claims(claims).Serialize()
+	require.NoError(t, err)
+
+	return ssa
 }
