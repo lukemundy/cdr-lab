@@ -1,0 +1,68 @@
+import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
+import { runs } from "@cdr-lab/web-platform/e2e/dataholder-lab";
+import { expect, test, type Page } from "@playwright/test";
+
+import { expectBrandLook } from "./brand";
+import { newMember, newMemberWithDetails, password, signIn } from "./member";
+
+// The other browser tests run on sorrel only. This short test finds a part of the web app that ignores the colours of
+// the dark brand basalt (services/datarecipient/design/deployment.md, DR-0622).
+const baseURL = process.env.DATARECIPIENT_BASALT_WEB_APP_URL;
+if (!baseURL)
+  throw new Error("Set DATARECIPIENT_BASALT_WEB_APP_URL to the URL of the web app of basalt.");
+
+test.use({ baseURL });
+
+test.beforeEach(async () => {
+  test.skip(!(await runs(baseURL)), "basalt does not run in this lab");
+});
+
+async function expectHeading(page: Page, name: string) {
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+}
+
+// Verifies: DR-0622, DR-0128, DR-0129
+test("basalt has its name, its logo, its colours and its dark colour scheme", async ({ page }) => {
+  await expectBrandLook(page, "/");
+
+  const logo = page.locator("img.app-logo");
+  await expect(logo).toHaveAttribute("alt", "Basalt");
+  await expect
+    .poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(page.getByRole("contentinfo")).toContainText(
+    "Basalt never needs your bank password.",
+  );
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
+    "dark",
+  );
+
+  await page.goto("/cdr-policy");
+  await expect(page).toHaveTitle("CDR policy - Basalt");
+});
+
+// Verifies: DR-0622
+for (const [path, heading] of [
+  ["/", "See all your bank accounts in one place."],
+  ["/sign-up", "Sign up"],
+  ["/sign-in", "Sign in"],
+  ["/privacy-policy", "Privacy policy"],
+  ["/cdr-policy", "CDR policy"],
+] as const) {
+  test(`the page ${path} of basalt passes the automated accessibility checks`, async ({ page }) => {
+    await page.goto(path);
+    await expectHeading(page, heading);
+    await expectNoAxeViolations(page);
+  });
+}
+
+// Verifies: DR-0622
+test("the member pages of basalt pass the automated accessibility checks", async ({ page }) => {
+  await signIn(page, await newMember(page), password);
+  await expectHeading(page, "Your details");
+  await expectNoAxeViolations(page);
+
+  await signIn(page, await newMemberWithDetails(page), password);
+  await expectHeading(page, "Your banks");
+  await expectNoAxeViolations(page);
+});

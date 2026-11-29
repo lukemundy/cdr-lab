@@ -2,7 +2,9 @@ package cdrlab_test
 
 import (
 	"encoding/json"
+	"net/url"
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -20,7 +22,7 @@ func TestADataRecipientKeyMustBeAPresetName(t *testing.T) {
 	err := renderErr(t, set("recipientBrands.fernleaf.database.name=x")...)
 
 	assert.Contains(t, err.Error(), "recipientBrands.fernleaf")
-	assert.Contains(t, err.Error(), "sorrel")
+	assert.Contains(t, err.Error(), "basalt, sorrel")
 }
 
 // Verifies: LAB-0139, DR-0615
@@ -78,32 +80,57 @@ func TestTheDataRecipientCallsTheRegisterAtItsServiceName(t *testing.T) {
 	assert.Contains(t, err.Error(), "dataRecipients.registerCacheInterval")
 }
 
+// seedRecipients gives the data recipient records of the Register seed of the release, by legal entity name.
+func seedRecipients(t *testing.T, objects []object) map[string]map[string]any {
+	t.Helper()
+
+	var s struct {
+		DataRecipients []map[string]any `json:"dataRecipients"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(str(named(t, objects, "ConfigMap", "test-cdr-lab-seed"), "data",
+		"participants.json")), &s))
+
+	records := map[string]map[string]any{}
+	for _, r := range s.DataRecipients {
+		records[r["legalEntityName"].(string)] = r
+	}
+
+	return records
+}
+
+func productOf(record map[string]any) (brand, product map[string]any) {
+	brand = record["dataRecipientBrands"].([]any)[0].(map[string]any)
+
+	return brand, brand["softwareProducts"].([]any)[0].(map[string]any)
+}
+
 // Verifies: LAB-0136, DR-0630, DR-0632
-func TestTheSeedHasTheRecordOfSorrelWithTheURIsOfItsListeners(t *testing.T) {
+func TestTheSeedHasTheRecordOfEachPresetBrandWithTheURIsOfItsListeners(t *testing.T) {
 	for _, c := range []struct {
-		name           string
-		objects        []object
-		webApp, public string
+		name, legalEntity, brandID string
+		objects                    []object
+		webApp, public             string
 	}{
-		{name: "service names", objects: render(t), webApp: "https://sorrel:8085", public: "https://sorrel:8081"},
 		{
-			name: "external hosts", objects: renderLint(t),
-			webApp: "https://sorrel.lab.test", public: "https://cdr.sorrel.lab.test",
+			name: "sorrel, service names", legalEntity: "Sorrel Pty Ltd", brandID: "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6",
+			objects: render(t), webApp: "https://sorrel:8085", public: "https://sorrel:8081",
+		},
+		{
+			name: "sorrel, external hosts", legalEntity: "Sorrel Pty Ltd", brandID: "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6",
+			objects: renderLint(t), webApp: "https://sorrel.lab.test", public: "https://cdr.sorrel.lab.test",
+		},
+		{
+			name: "basalt, external hosts", legalEntity: "Basalt Pty Ltd", brandID: "70b54021-6e76-494a-aee7-cb50afc5ab3c",
+			objects: renderLint(t), webApp: "https://basalt.lab.test", public: "https://cdr.basalt.lab.test",
 		},
 	} {
-		var s struct {
-			DataRecipients []map[string]any `json:"dataRecipients"`
-		}
-		require.NoError(t, json.Unmarshal([]byte(str(named(t, c.objects, "ConfigMap", "test-cdr-lab-seed"), "data",
-			"participants.json")), &s))
+		record, ok := seedRecipients(t, c.objects)[c.legalEntity]
+		require.True(t, ok, c.name)
 
-		record := s.DataRecipients[0]
-		brand := record["dataRecipientBrands"].([]any)[0].(map[string]any)
-		product := brand["softwareProducts"].([]any)[0].(map[string]any)
+		brand, product := productOf(record)
 
-		assert.Equal(t, "Sorrel Pty Ltd", record["legalEntityName"], c.name)
 		assert.Equal(t, "ACTIVE", record["status"], c.name)
-		assert.Equal(t, "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6", brand["dataRecipientBrandId"], c.name)
+		assert.Equal(t, c.brandID, brand["dataRecipientBrandId"], c.name)
 		assert.Equal(t, "ACTIVE", brand["status"], c.name)
 		assert.Equal(t, "ACTIVE", product["status"], c.name)
 
@@ -126,8 +153,36 @@ func TestTheSeedHasTheRecordOfSorrelWithTheURIsOfItsListeners(t *testing.T) {
 	}
 }
 
+// A data holder gives a different pairwise sub for each host of a sector identifier URI (DH-0509, DH-0510).
+//
+// Verifies: DR-0730
+func TestThePresetBrandsOfAReleaseHaveSectorIdentifierURIsOnDifferentHosts(t *testing.T) {
+	for name, objects := range map[string][]object{
+		"service names": render(t, set("recipientBrands.basalt.database.name=basalt",
+			"recipientBrands.basalt.database.ownerSecret=basalt-owner",
+			"recipientBrands.basalt.database.serviceSecret=basalt-service",
+			"recipientBrands.basalt.mail.smtpAddress=mail.test:25", "recipientBrands.basalt.mail.from=no-reply@basalt.test")...),
+		"external hosts": renderLint(t),
+	} {
+		hosts := map[string]bool{}
+
+		for _, legalEntity := range []string{"Sorrel Pty Ltd", "Basalt Pty Ltd"} {
+			record, ok := seedRecipients(t, objects)[legalEntity]
+			require.True(t, ok, "%s: %s", name, legalEntity)
+
+			_, product := productOf(record)
+			uri, err := url.Parse(product["sectorIdentifierUri"].(string))
+			require.NoError(t, err)
+
+			hosts[uri.Hostname()] = true
+		}
+
+		assert.Len(t, hosts, 2, name)
+	}
+}
+
 // Verifies: LAB-0136
-func TestThePresetRecordOfSorrelIsItsRecordInTheLabSeed(t *testing.T) {
+func TestThePresetRecordsOfTheChartAreTheirRecordsInTheLabSeed(t *testing.T) {
 	var chart, lab struct {
 		DataRecipients []map[string]any `json:"dataRecipients"`
 	}
@@ -140,16 +195,18 @@ func TestThePresetRecordOfSorrelIsItsRecordInTheLabSeed(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, json.Unmarshal(data, &lab))
 
-	require.Len(t, chart.DataRecipients, 1)
+	var names []string
 
-	for _, r := range lab.DataRecipients {
-		if r["legalEntityId"] == chart.DataRecipients[0]["legalEntityId"] {
-			assert.Equal(t, r, chart.DataRecipients[0])
-			return
-		}
+	for _, preset := range chart.DataRecipients {
+		names = append(names, preset["legalEntityName"].(string))
+		i := slices.IndexFunc(lab.DataRecipients, func(r map[string]any) bool {
+			return r["legalEntityId"] == preset["legalEntityId"]
+		})
+		require.NotEqual(t, -1, i, "the lab seed has no record of %s", preset["legalEntityName"])
+		assert.Equal(t, lab.DataRecipients[i], preset)
 	}
 
-	t.Fatal("the lab seed has no record of sorrel")
+	assert.ElementsMatch(t, []string{"Sorrel Pty Ltd", "Basalt Pty Ltd"}, names)
 }
 
 // Verifies: LAB-0138, DR-0634

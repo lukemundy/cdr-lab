@@ -235,11 +235,12 @@ jobs:
         run: mise run build:index services/register services/dataholder services/datarecipient
 
       # Each compose service that builds from services/<name>/Dockerfile gets the linux/amd64 image of the layout. The
-      # profile all-banks adds the tags of the other preset banks, for example redgum-bank of the data recipient job.
+      # profiles all-banks and all-recipients add the tags of the other preset brands, for example redgum-bank and basalt
+      # of the data recipient job.
       - name: Load the linux/amd64 images
         run: |
           set -euo pipefail
-          config=$(docker-compose --profile all-banks config --format json)
+          config=$(docker-compose --profile all-banks --profile all-recipients config --format json)
           for name in register dataholder datarecipient; do
             mapfile -t tags < <(jq -r --arg file "services/$name/Dockerfile" \
               '.name as $project | .services | to_entries[] | select(.value.build.dockerfile == $file) |
@@ -254,7 +255,7 @@ jobs:
       - name: Save the images
         run: |
           set -euo pipefail
-          docker save $(docker-compose --profile all-banks config --images | grep -v /) \
+          docker save $(docker-compose --profile all-banks --profile all-recipients config --images | grep -v /) \
             --output "$RUNNER_TEMP/images.tar"
 
       - name: Upload the images
@@ -338,6 +339,9 @@ jobs:
       # No job starts the other preset banks, so this check finds a fault in their services before a lab starts them.
       - name: Check the compose file with the all-banks profile
         run: docker-compose --profile all-banks config --quiet
+
+      - name: Check the compose file with the all-recipients profile
+        run: docker-compose --profile all-recipients config --quiet
 
       - &download-images
         name: Download the images
@@ -862,9 +866,11 @@ jobs:
 
       - *download-images
 
-      # A browser test connects wattle-bank and redgum-bank (services/datarecipient/design/deployment.md, DR-0623).
+      # A browser test connects wattle-bank and redgum-bank, and a brand test runs on basalt
+      # (services/datarecipient/design/deployment.md, DR-0622, DR-0623). The up waits until each named service is
+      # healthy, so the job fails here when basalt does not start, and the brand test cannot skip.
       - name: Start the data recipient
-        run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry sorrel redgum-bank
+        run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry sorrel basalt redgum-bank
 
       - name: Check that the data recipient image has no Node
         run: |

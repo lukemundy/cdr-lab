@@ -1356,6 +1356,48 @@
           ]
         }
       ]
+    },
+    {
+      "legalEntityId": "256d2cae-c1ae-4c41-a2a1-bcd449bf7f37",
+      "legalEntityName": "Basalt Pty Ltd",
+      "accreditationNumber": "ADR-BSL-0001",
+      "accreditationLevel": "UNRESTRICTED",
+      "logoUri": "https://localhost:8685/brand/logo.svg",
+      "status": "ACTIVE",
+      "dataRecipientBrands": [
+        {
+          "dataRecipientBrandId": "70b54021-6e76-494a-aee7-cb50afc5ab3c",
+          "brandName": "Basalt",
+          "logoUri": "https://localhost:8685/brand/logo.svg",
+          "status": "ACTIVE",
+          "softwareProducts": [
+            {
+              "softwareProductId": "0102a42c-3dca-4db4-af30-3c4b3fe87413",
+              "softwareProductName": "Basalt Web",
+              "softwareProductDescription": "Basalt Web, the web app of the Basalt data recipient",
+              "logoUri": "https://localhost:8685/brand/logo.svg",
+              "status": "ACTIVE",
+              "clientUri": "https://localhost:8685",
+              "redirectUris": [
+                "https://localhost:8685/connect/callback"
+              ],
+              "tosUri": "https://localhost:8685/cdr-policy",
+              "policyUri": "https://localhost:8685/cdr-policy",
+              "jwksUri": "https://basalt:8081/jwks",
+              "sectorIdentifierUri": "https://basalt:8081/sector-identifier.json",
+              "revocationUri": "https://basalt:8081/arrangements/revoke",
+              "recipientBaseUri": "https://basalt:8081",
+              "scopes": [
+                "openid",
+                "profile",
+                "bank:accounts.basic:read",
+                "bank:transactions:read",
+                "cdr:registration"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

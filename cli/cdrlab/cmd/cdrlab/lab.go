@@ -60,6 +60,8 @@ func up(ctx context.Context, args []string, stdout io.Writer, d deps) error {
 	)
 	imageTag := fs.String("image-tag", "", "the image tag of the release mode (default: the version of cdrlab)")
 	allBanks := fs.Bool("all-banks", false, "also start the three other preset brands (compose profile all-banks)")
+	allRecipients := fs.Bool("all-recipients", false,
+		"also start the other preset brand of the data recipient (compose profile all-recipients)")
 	noBuild := fs.Bool("no-build", false, "use the images that are there, with no build")
 	noTelemetry := fs.Bool("no-telemetry", false, "start no telemetry backend, and export no telemetry")
 	waitTimeout := fs.Duration("wait-timeout", 60*time.Second,
@@ -77,7 +79,7 @@ func up(ctx context.Context, args []string, stdout io.Writer, d deps) error {
 		return fmt.Errorf("%w: -wait-timeout must be more than 0", errUsage)
 	}
 
-	env := composeEnv(d.environ(), *allBanks, *noTelemetry)
+	env := composeEnv(d.environ(), *allBanks, *allRecipients, *noTelemetry)
 
 	if *source {
 		env = compose.SetEnv(env, builtImageEnv()...)
@@ -166,8 +168,8 @@ func builtImageEnv() []string {
 	return env
 }
 
-// composeEnv sets the profiles, so that an inherited value cannot change them (CLI-0151, CLI-0152).
-func composeEnv(environ []string, allBanks, noTelemetry bool) []string {
+// composeEnv sets the profiles, so that an inherited value cannot change them (CLI-0151, CLI-0152, CLI-0195).
+func composeEnv(environ []string, allBanks, allRecipients, noTelemetry bool) []string {
 	var profiles []string
 	if !noTelemetry {
 		profiles = append(profiles, "telemetry")
@@ -175,6 +177,10 @@ func composeEnv(environ []string, allBanks, noTelemetry bool) []string {
 
 	if allBanks {
 		profiles = append(profiles, "all-banks")
+	}
+
+	if allRecipients {
+		profiles = append(profiles, "all-recipients")
 	}
 
 	set := []string{"COMPOSE_PROFILES=" + strings.Join(profiles, ",")}

@@ -190,7 +190,7 @@ dir = "web"
 # Node trusts the lab public CA, so that the tests can call the CDR APIs of the Register with TLS verification.
 # The data holder tests create their customers with the operator interface. The data recipient tests read the emails
 # from the mail sink.
-env = { REGISTER_INTERNAL_URL = "http://localhost:8080", REGISTER_PUBLIC_URL = "https://localhost:8081", DATAHOLDER_INTERNAL_URL = "http://localhost:8180", DATAHOLDER_OPERATOR_TOKEN = "lab-operator-token", DATAHOLDER_PUBLIC_URL = "https://localhost:8181", BANK_SITE_URL = "https://localhost:8185", DATARECIPIENT_WEB_APP_URL = "https://localhost:8585", MAIL_SINK_URL = "http://localhost:8025", NODE_EXTRA_CA_CERTS = "{{config_root}}/.lab/pki/public/root.crt" }
+env = { REGISTER_INTERNAL_URL = "http://localhost:8080", REGISTER_PUBLIC_URL = "https://localhost:8081", DATAHOLDER_INTERNAL_URL = "http://localhost:8180", DATAHOLDER_OPERATOR_TOKEN = "lab-operator-token", DATAHOLDER_PUBLIC_URL = "https://localhost:8181", BANK_SITE_URL = "https://localhost:8185", DATARECIPIENT_WEB_APP_URL = "https://localhost:8585", DATARECIPIENT_BASALT_WEB_APP_URL = "https://localhost:8685", MAIL_SINK_URL = "http://localhost:8025", NODE_EXTRA_CA_CERTS = "{{config_root}}/.lab/pki/public/root.crt" }
 run = [
   "pnpm exec playwright install --only-shell chromium",
   "pnpm exec playwright test",
@@ -362,6 +362,7 @@ description = "Make the lab CAs and certificates, build and start the lab deploy
 usage = """
 arg "[service]..." help="Start only these services and their dependencies"
 flag "--all-banks" help="Also start the three other preset banks (compose profile all-banks)"
+flag "--all-recipients" help="Also start the other preset data recipient brand, basalt (compose profile all-recipients)"
 flag "--no-build" help="Do not build the images. Use the images that are there, for example the images that CI loads"
 flag "--no-telemetry" help="Do not start the telemetry backend, and export no telemetry"
 """
@@ -370,6 +371,7 @@ run = """
 set -eu
 set --
 if [ "${usage_all_banks:-}" = true ]; then set -- "$@" -all-banks; fi
+if [ "${usage_all_recipients:-}" = true ]; then set -- "$@" -all-recipients; fi
 if [ "${usage_no_build:-}" = true ]; then set -- "$@" -no-build; fi
 if [ "${usage_no_telemetry:-}" = true ]; then set -- "$@" -no-telemetry; fi
 # lab/certificates.json gives the certificates (cli/cdrlab/design/compose-lab.md#cli-0147).

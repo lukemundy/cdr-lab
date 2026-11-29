@@ -53,6 +53,14 @@
       ]
     },
     {
+      "cert": ".lab/pki/basalt/public.crt",
+      "key": ".lab/pki/basalt/public.key",
+      "names": [
+        "basalt",
+        "localhost"
+      ]
+    },
+    {
       "cert": ".lab/pki/conformance/jwks.crt",
       "key": ".lab/pki/conformance/jwks.key",
       "names": [
@@ -136,6 +144,15 @@
       "o": "Sorrel",
       "cert": ".lab/pki/sorrel/client.crt",
       "key": ".lab/pki/sorrel/client.key"
+    },
+    {
+      "kind": "client",
+      "legal-entity-id": "256d2cae-c1ae-4c41-a2a1-bcd449bf7f37",
+      "software-product-id": "0102a42c-3dca-4db4-af30-3c4b3fe87413",
+      "cn": "Basalt Web",
+      "o": "Basalt",
+      "cert": ".lab/pki/basalt/client.crt",
+      "key": ".lab/pki/basalt/client.key"
     },
     {
       "kind": "client",

@@ -423,7 +423,7 @@ services:
         <<: *build-args
         # mise.toml sets it.
         PNPM_VERSION: ${PNPM_VERSION:-}
-    environment:
+    environment: &datarecipient-environment
       <<: *telemetry-environment
       PGHOST: postgres
       PGSSLMODE: disable
@@ -452,7 +452,7 @@ services:
       CLIENT_TLS_CERT_FILE: /tls/client.crt
       CLIENT_TLS_KEY_FILE: /tls/client.key
       CDR_CA_BUNDLE_FILE: /pki/cdr-ca-bundle.pem
-      # The public listener has the certificate of the web app, whose names include sorrel.
+      # The public listener has the certificate of the web app, whose names include the compose service name.
       PUBLIC_TLS_CERT_FILE: /tls/public.crt
       PUBLIC_TLS_KEY_FILE: /tls/public.key
       # The Register and the banks have certificates from the mock public CA.
@@ -465,7 +465,7 @@ services:
       - ./.lab/pki/sorrel:/tls:ro,z
       - ./.lab/pki/cdr/ca-bundle.pem:/pki/cdr-ca-bundle.pem:ro,z
       - ./.lab/pki/public/root.crt:/pki/public-root.crt:ro,z
-    depends_on:
+    depends_on: &datarecipient-depends-on
       postgres-grants:
         condition: service_completed_successfully
       # The data recipient gets its copy of the Register at start-up, and tries again until the Register answers.
@@ -482,7 +482,7 @@ services:
     <<: *lab-dns
     image: ${CDRLAB_DATARECIPIENT_IMAGE:-cdr-lab-sorrel-migrate}
     build: *datarecipient-build
-    environment:
+    environment: &datarecipient-migrate-environment
       <<: *telemetry-environment
       PGHOST: postgres
       PGSSLMODE: disable
@@ -490,6 +490,53 @@ services:
       PGUSER: sorrel_owner
       PGPASSWORD: sorrel_owner
       PGDATABASE: sorrel
+    command: [migrate]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # The other preset brand of the data recipient has the same settings as sorrel, with its own names and ports.
+  basalt:
+    <<: *lab-dns
+    profiles: [all-recipients]
+    image: ${CDRLAB_DATARECIPIENT_IMAGE:-cdr-lab-basalt}
+    build: *datarecipient-build
+    environment:
+      <<: *datarecipient-environment
+      PGUSER: basalt
+      PGPASSWORD: basalt
+      PGDATABASE: basalt
+      DATA_RECIPIENT_BRAND: basalt
+      DATA_RECIPIENT_BRAND_ID: 70b54021-6e76-494a-aee7-cb50afc5ab3c
+      WEB_APP_BASE_URI: https://localhost:8685
+      WEB_APP_ALLOWED_HOSTS: localhost:8685,127.0.0.1:8685
+      MAIL_FROM: no-reply@basalt.test
+      # The software product of Basalt in services/register/seed/example.json.
+      SOFTWARE_PRODUCT_ID: 0102a42c-3dca-4db4-af30-3c4b3fe87413
+    ports:
+      - 127.0.0.1:8680:8080
+      - 127.0.0.1:8681:8081
+      - 127.0.0.1:8685:8085
+    volumes:
+      - ./.lab/pki/basalt:/tls:ro,z
+      - ./.lab/pki/cdr/ca-bundle.pem:/pki/cdr-ca-bundle.pem:ro,z
+      - ./.lab/pki/public/root.crt:/pki/public-root.crt:ro,z
+    depends_on:
+      <<: *datarecipient-depends-on
+      # postgres-grants waits for the migrations of sorrel only, because basalt has a profile.
+      basalt-migrate:
+        condition: service_completed_successfully
+
+  basalt-migrate:
+    <<: *lab-dns
+    profiles: [all-recipients]
+    image: ${CDRLAB_DATARECIPIENT_IMAGE:-cdr-lab-basalt-migrate}
+    build: *datarecipient-build
+    environment:
+      <<: *datarecipient-migrate-environment
+      PGUSER: basalt_owner
+      PGPASSWORD: basalt_owner
+      PGDATABASE: basalt
     command: [migrate]
     depends_on:
       postgres:

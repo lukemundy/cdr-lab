@@ -207,7 +207,7 @@ func TestUpStartsOnlyTheNamedServicesWithTheImagesThatAreThereAndTheWaitTime(t *
 	}, ups[1].argv)
 }
 
-// Verifies: CLI-0151, CLI-0152
+// Verifies: CLI-0151, CLI-0152, CLI-0195
 func TestUpSetsTheProfilesAndTheTelemetryOfCompose(t *testing.T) {
 	cases := []struct {
 		flags    []string
@@ -218,6 +218,8 @@ func TestUpSetsTheProfilesAndTheTelemetryOfCompose(t *testing.T) {
 		{[]string{"-all-banks"}, "telemetry,all-banks", false},
 		{[]string{"-no-telemetry"}, "", true},
 		{[]string{"-no-telemetry", "-all-banks"}, "all-banks", true},
+		{[]string{"-all-recipients"}, "telemetry,all-recipients", false},
+		{[]string{"-no-telemetry", "-all-banks", "-all-recipients"}, "all-banks,all-recipients", true},
 	}
 
 	for _, c := range cases {

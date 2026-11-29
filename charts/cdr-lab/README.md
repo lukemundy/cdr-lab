@@ -1,6 +1,6 @@
 # Umbrella chart
 
-A Helm chart that deploys the lab to one namespace of a Kubernetes cluster with one release: the mock CDR Register, a set of the four preset brands of the mock data holder, and the preset brand `sorrel` of the mock data recipient. It makes the mock CDR CA when it is absent, gets the CDR certificates from the Register and renews them, and adds the participants and the customers of its values ([seed data](#seed-data)). The requirements are in the [umbrella chart specification](DESIGN.md), and the decisions are in [ADR 0033](../../docs/adr/0033-deploy-the-lab-to-a-cluster-with-one-umbrella-chart-that-derives-each-brand-from-its-register-record.md) and [ADR 0034](../../docs/adr/0034-expose-the-tls-listeners-of-a-cluster-deployment-with-optional-gateway-api-tlsroutes-in-passthrough-mode.md).
+A Helm chart that deploys the lab to one namespace of a Kubernetes cluster with one release: the mock CDR Register, a set of the four preset brands of the mock data holder, and a set of the two preset brands `sorrel` and `basalt` of the mock data recipient. It makes the mock CDR CA when it is absent, gets the CDR certificates from the Register and renews them, and adds the participants and the customers of its values ([seed data](#seed-data)). The requirements are in the [umbrella chart specification](DESIGN.md), and the decisions are in [ADR 0033](../../docs/adr/0033-deploy-the-lab-to-a-cluster-with-one-umbrella-chart-that-derives-each-brand-from-its-register-record.md) and [ADR 0034](../../docs/adr/0034-expose-the-tls-listeners-of-a-cluster-deployment-with-optional-gateway-api-tlsroutes-in-passthrough-mode.md).
 
 A namespace holds one release of the chart. The Services have the fixed names `register` and the name of each brand, for example `wattle-bank` and `sorrel`, and the Secrets have fixed names. For a second lab, use a second namespace.
 
@@ -21,7 +21,7 @@ Each pod must reach the CRL URL and each base URI that has an external host name
 
 ## Install
 
-`values.yaml` gives each value with a comment. The chart does not render when a required value is missing, and the error names the value. The values of a brand have no field of its Register record: the chart gives the brand ID, the names, the statuses and the base URIs from one source, so a brand cannot disagree with its record. The values file below runs the Register, the four preset brands and the data recipient brand `sorrel`, with no external host names:
+`values.yaml` gives each value with a comment. The chart does not render when a required value is missing, and the error names the value. The values of a brand have no field of its Register record: the chart gives the brand ID, the names, the statuses and the base URIs from one source, so a brand cannot disagree with its record. The values file below runs the Register, the four preset brands and the two data recipient brands `sorrel` and `basalt`, with no external host names:
 
 ```yaml
 operator:
@@ -54,6 +54,9 @@ recipientBrands:
   sorrel:
     database: {name: sorrel, ownerSecret: sorrel-owner, serviceSecret: sorrel-service}
     mail: {smtpAddress: "mail:1025", from: no-reply@sorrel.test}
+  basalt:
+    database: {name: basalt, ownerSecret: basalt-owner, serviceSecret: basalt-service}
+    mail: {smtpAddress: "mail:1025", from: no-reply@basalt.test}
 ```
 
 The chart also gives each data recipient brand its Register record, with the URIs of its web app listener and of its public listener.
@@ -295,6 +298,9 @@ recipientBrands:
   sorrel:
     webApp: {host: sorrel.lab.example}
     public: {host: cdr.sorrel.lab.example}
+  basalt:
+    webApp: {host: basalt.lab.example}
+    public: {host: cdr.basalt.lab.example}
 ```
 
 When the platform gives a port for each listener instead, give the port of the Gateway listener in the values, for example `secure: {host: wattle.lab.example, port: 8443}`, and refer to that listener with `sectionName` or `port` in `routes.tls.parentRefs`. The base URI is then `https://wattle.lab.example:8443`.
