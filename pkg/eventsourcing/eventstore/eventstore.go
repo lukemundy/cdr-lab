@@ -136,7 +136,24 @@ func (s *Store) Append(ctx context.Context, appends ...eventsourcing.Append) err
 		return err
 	}
 
+	if write, ok := ctx.Value(writeKey{}).(Write); ok {
+		if err := write(ctx, tx); err != nil {
+			return err
+		}
+	}
+
 	return conflictOr(tx.Commit(ctx))
+}
+
+// Write changes rows that are not a read model, in the transaction of an append.
+type Write func(ctx context.Context, tx pgx.Tx) error
+
+type writeKey struct{}
+
+// WithWrite gives a context in which each Append also runs write in its transaction, so that the write commits only
+// with the events that record it.
+func WithWrite(ctx context.Context, write Write) context.Context {
+	return context.WithValue(ctx, writeKey{}, write)
 }
 
 func (s *Store) project(ctx context.Context, tx pgx.Tx, appends []eventsourcing.Append) error {
