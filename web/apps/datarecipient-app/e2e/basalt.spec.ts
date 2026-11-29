@@ -65,6 +65,10 @@ test("the member pages of basalt pass the automated accessibility checks", async
   await signIn(page, await newMemberWithDetails(page), password);
   await expectHeading(page, "Your banks");
   await expectNoAxeViolations(page);
+
+  await page.goto("/data-sharing");
+  await expectHeading(page, "Data sharing");
+  await expectNoAxeViolations(page);
 });
 
 // Verifies: DR-1153

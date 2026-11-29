@@ -128,7 +128,7 @@ async function authenticate(page: Page, customer: Customer) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-// Verifies: DR-0800, DR-0801, DR-0802, DR-0818, DR-0824, DR-0900, DR-0906, DR-0912, DR-0916, DR-0917, DR-1003, DR-1101, DR-1102, DR-1104, DR-1106, DR-1107, DR-1108, DR-1110
+// Verifies: DR-0800, DR-0801, DR-0802, DR-0818, DR-0824, DR-0900, DR-0906, DR-0912, DR-0916, DR-0917, DR-1003, DR-1101, DR-1102, DR-1104, DR-1106, DR-1107, DR-1108, DR-1110, DR-1160, DR-1163, DR-1173
 test("a member connects a bank and sees the account with its balance and its transactions", async ({
   page,
 }) => {
@@ -171,9 +171,28 @@ test("a member connects a bank and sees the account with its balance and its tra
     page.viewportSize()?.width ?? 0,
   );
   await expectNoAxeViolations(page);
+
+  // The consumer dashboard shows the consent with the first collection run (DR-1160, DR-1163, DR-1173).
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Data sharing" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1, name: "Data sharing" })).toBeVisible();
+  const consent = page
+    .getByRole("region", { name: "Current consents" })
+    .getByRole("article", { name: bank });
+  await expect(consent.getByText("Active", { exact: true })).toBeVisible();
+  await expect(definitionOf(consent, "Sharing period")).toHaveText("3 months (90 days)");
+  const accountCluster = consent.getByRole("region", { name: "Account name, type and balance" });
+  await expect(definitionOf(accountCluster, "Successful collections")).toHaveText("1");
+  await expect(consent.getByRole("region", { name: "Transaction details" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()?.width ?? 0,
+  );
+  await expectNoAxeViolations(page);
 });
 
-// Verifies: DR-0910, DR-0911
+// Verifies: DR-0910, DR-0911, DR-1167
 test("a member who cancels at the bank returns to the app with no connection", async ({ page }) => {
   const customer = await newCustomer();
   const address = await newMemberWithDetails(page);
@@ -189,6 +208,15 @@ test("a member who cancels at the bank returns to the app with no connection", a
   await expect(page.getByText(/collects no data from Wattle Bank\./)).toBeVisible();
   await page.getByRole("link", { name: "Go to your banks" }).click();
   await expect(page.getByText("You have no connected bank.")).toBeVisible();
+
+  // The consent with no authorisation is an ended consent on the dashboard (DR-1167, DR-1187).
+  await page.goto("/data-sharing");
+  const consent = page
+    .getByRole("region", { name: "Ended consents" })
+    .getByRole("article", { name: bank });
+  await expect(consent.getByText("Not connected", { exact: true })).toBeVisible();
+  await expect(consent.getByText("No data collected")).toBeVisible();
+  await expectNoAxeViolations(page);
 });
 
 // connect gives the consent at the bank, authenticates and shares the account, and waits for the home page.

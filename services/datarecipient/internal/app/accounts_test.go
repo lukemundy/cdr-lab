@@ -14,9 +14,18 @@ import (
 // collectedData has the accounts and the connections of the member 42 only, as the access check of the store gives.
 type collectedData struct {
 	connections []app.Connection
+	records     []app.ConsentRecord
 	accounts    map[string]app.CollectedAccount
 	err         error
 	pages       []app.PageRequest
+}
+
+func (c *collectedData) ConsentRecords(_ context.Context, memberID int64) ([]app.ConsentRecord, error) {
+	if memberID != member {
+		return nil, c.err
+	}
+
+	return c.records, c.err
 }
 
 func (c *collectedData) Connections(_ context.Context, memberID int64) ([]app.Connection, error) {

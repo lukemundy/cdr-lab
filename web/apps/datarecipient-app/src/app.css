@@ -302,9 +302,31 @@
     gap: var(--ds-space-4);
   }
 
-  .connection-bank h2 {
+  .connection-bank :is(h2, h3) {
     margin: 0;
     font-size: var(--ds-font-size-xl);
+  }
+
+  /* The consumer dashboard (services/datarecipient/design/consumer-dashboard.md). */
+  .consent-group {
+    margin-block-start: var(--ds-space-6);
+  }
+
+  .connection h4 {
+    margin: var(--ds-space-2) 0 0;
+    font-size: var(--ds-font-size-md);
+  }
+
+  .consent-clusters {
+    display: grid;
+    gap: var(--ds-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .consent-cluster-name {
+    font-weight: 600;
   }
 
   .account-list {

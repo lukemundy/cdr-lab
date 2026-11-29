@@ -120,6 +120,8 @@ type ConnectionReader interface {
 	// Account gives false for an account that is not of a current connection of the member.
 	Account(ctx context.Context, memberID int64, accountID string) (CollectedAccount, bool, error)
 	Transactions(ctx context.Context, memberID int64, accountID string, page PageRequest) (TransactionPage, error)
+	// ConsentRecords gives each consent of the member, current and ended, the newest time of the consent first.
+	ConsentRecords(ctx context.Context, memberID int64) ([]ConsentRecord, error)
 }
 
 type Authoriser interface {
