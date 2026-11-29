@@ -285,6 +285,31 @@ paths:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
+  /api/records:
+    get:
+      operationId: getRecords
+      summary: Get the copy of the records of the consents of the member, as a JSON file
+      description: >-
+        The copy of the records of rule 9.3(2) for each consent of the member, current and ended, the newest first,
+        made from the events of each consent only (services/datarecipient/design/copy-of-the-records.md). It has no
+        member details and no collected data.
+      responses:
+        "200":
+          description: >-
+            The copy. The Content-Disposition header is attachment, with a file name that has the brand and the date
+            of the copy in UTC, for example sorrel-records-2026-11-29.json.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecordsCopy"
+        "403":
+          $ref: "#/components/responses/NoMemberDetails"
+        default:
+          $ref: "#/components/responses/Error"
   /api/consents/{consentId}/authorisation:
     post:
       operationId: startAuthorisation
@@ -699,6 +724,333 @@ components:
         collections:
           type: integer
           description: The number of successful collection runs that got the data cluster.
+    RecordsCopy:
+      type: object
+      additionalProperties: false
+      required: [formatVersion, brandName, accreditationNumber, createdAt, consents, recordsWithNoContent]
+      properties:
+        formatVersion:
+          type: integer
+          enum: [1]
+          description: The version of the format of the copy.
+        brandName:
+          type: string
+        accreditationNumber:
+          type: string
+          description: The accreditation number of the data recipient on the Register.
+        createdAt:
+          type: string
+          format: date-time
+          description: The time at which the data recipient made the copy.
+        consents:
+          type: array
+          description: Each consent of the member, current and ended, the newest first.
+          items:
+            $ref: "#/components/schemas/RecordsConsent"
+        recordsWithNoContent:
+          type: array
+          description: Each paragraph of rule 9.3(2) for which the brand keeps no record, with the reason.
+          items:
+            $ref: "#/components/schemas/NoContentRecord"
+    RecordsConsent:
+      type: object
+      additionalProperties: false
+      required:
+        - consentId
+        - bankBrandId
+        - scopes
+        - dataClusters
+        - use
+        - sharingDays
+        - sharingPeriod
+        - consentVersion
+        - status
+        - statusText
+        - records
+      properties:
+        consentId:
+          type: string
+        bankBrandId:
+          type: string
+        bankName:
+          type: string
+          description: The brand name of the bank. It is absent when the list of banks does not have the bank.
+        scopes:
+          type: array
+          items:
+            type: string
+          description: The scopes of the data clusters of the consent.
+        dataClusters:
+          type: array
+          description: Each data cluster, with its permissions, in the words of the consent page.
+          items:
+            $ref: "#/components/schemas/DataClusterText"
+        use:
+          type: string
+          description: The use of the data, in the words of the consent page.
+        sharingDays:
+          type: integer
+        sharingPeriod:
+          type: string
+          description: The sharing period, in the words of the consent page.
+        consentVersion:
+          type: integer
+          description: The version of the text of the consent page that the member agreed to.
+        cdrArrangementId:
+          type: string
+          description: The cdr_arrangement_id of the bank. It is absent when the bank gave no authorisation.
+        status:
+          type: string
+          enum: [waiting, active, needs_attention, ended_by_bank, expired, withdrawn, not_connected]
+          description: The state of the consent at the time of the copy.
+        statusText:
+          type: string
+          description: The text of the status badge of the state on the dashboard.
+        records:
+          type: array
+          description: Each record of the consent, the oldest first.
+          items:
+            $ref: "#/components/schemas/ConsentRecord"
+    DataClusterText:
+      type: object
+      additionalProperties: false
+      required: [title, permissions]
+      properties:
+        title:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+    ConsentRecord:
+      description: >-
+        A record of a consent. Each record has its kind, the time at which the data recipient recorded it
+        (recordedAt) and the time of its event (occurredAt).
+      oneOf:
+        - $ref: "#/components/schemas/ConsentGivenRecord"
+        - $ref: "#/components/schemas/AuthorisationGrantedRecord"
+        - $ref: "#/components/schemas/AuthorisationNotGrantedRecord"
+        - $ref: "#/components/schemas/CollectionSucceededRecord"
+        - $ref: "#/components/schemas/CollectionFailedRecord"
+        - $ref: "#/components/schemas/NoticeFromBankRecord"
+        - $ref: "#/components/schemas/ConsentWithdrawnRecord"
+        - $ref: "#/components/schemas/ConsentExpiredRecord"
+        - $ref: "#/components/schemas/DataDeletedRecord"
+        - $ref: "#/components/schemas/NotificationSentRecord"
+      discriminator:
+        propertyName: kind
+        mapping:
+          consent_given: "#/components/schemas/ConsentGivenRecord"
+          authorisation_granted: "#/components/schemas/AuthorisationGrantedRecord"
+          authorisation_not_granted: "#/components/schemas/AuthorisationNotGrantedRecord"
+          collection_succeeded: "#/components/schemas/CollectionSucceededRecord"
+          collection_failed: "#/components/schemas/CollectionFailedRecord"
+          notice_from_bank: "#/components/schemas/NoticeFromBankRecord"
+          consent_withdrawn: "#/components/schemas/ConsentWithdrawnRecord"
+          consent_expired: "#/components/schemas/ConsentExpiredRecord"
+          data_deleted: "#/components/schemas/DataDeletedRecord"
+          notification_sent: "#/components/schemas/NotificationSentRecord"
+    RecordTime:
+      type: string
+      format: date-time
+    ConsentGivenRecord:
+      type: object
+      additionalProperties: false
+      required: [kind, recordedAt, occurredAt]
+      properties:
+        kind:
+          type: string
+          enum: [consent_given]
+        recordedAt:
+          $ref: "#/components/schemas/RecordTime"
+        occurredAt:
+          $ref: "#/components/schemas/RecordTime"
+        replacesConsentId:
+          type: string
+          description: The consent that needs attention that this consent replaces.
+    AuthorisationGrantedRecord:
+      type: object
+      additionalProperties: false
+      required: [kind, recordedAt, occurredAt, cdrArrangementId, expiresAt]
+      properties:
+        kind:
+          type: string
+          enum: [authorisation_granted]
+        recordedAt:
+          $ref: "#/components/schemas/RecordTime"
+        occurredAt:
+          $ref: "#/components/schemas/RecordTime"
+        cdrArrangementId:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+          description: The time at which the consent expires.
+    AuthorisationNotGrantedRecord:
+      type: object
+      additionalProperties: false
+      required: [kind, recordedAt, occurredAt, errorCode]
+      properties:
+        kind:
+          type: string
+          enum: [authorisation_not_granted]
+        recordedAt:
+          $ref: "#/components/schemas/RecordTime"
+        occurredAt:
+          $ref: "#/components/schemas/RecordTime"
+        errorCode:
+          type: string
+          description: The OAuth error code of the bank, or the code of the data recipient for the end of the flow.
+    CollectionSucceededRecord:
+      type: object
+      additionalProperties: false
+      required: [kind, recordedAt, occurredAt, startedAt, trigger, accounts, transactions]
+      properties:
+        kind:
+          type: string
+          enum: [collection_succeeded]
+        recordedAt:
+          $ref: "#/components/schemas/RecordTime"
+        occurredAt:
+          $ref: "#/components/schemas/RecordTime"
+        startedAt:
+          type: string
+          format: date-time
+        trigger:
+          $ref: "#/components/schemas/CollectionTrigger"
+        accounts:
+          type: integer
+          description: The number of accounts that the run collected.
+        transactions:
+          type: integer
+          description: The number of transactions that the run collected.
+    CollectionFailedRecord:
+      type: object
+      additionalProperties: false
+      required: [kind, recordedAt, occurredAt, startedAt, trigger, reason]
+      properties:
+        kind:
+          type: string
+          enum: [collection_failed]
+        recordedAt:
+          $ref: "#/components/schemas/RecordTime"
+        occurredAt:
+          $ref: "#/components/schemas/RecordTime"
+        startedAt:
+          type: string
+          format: date-time
+        trigger:
+          $ref: "#/components/schemas/CollectionTrigger"
+        reason:
+          type: string
+          enum: [arrangement_ended, software_product_not_active, bank_unavailable, response_not_valid]
+    CollectionTrigger:
+      type: string
+      enum: [first, scheduled, member]
+    NoticeFromBankRecord:
+      type: object
+      additionalProperties: false
+      required: [kind, recordedAt, occurredAt, dataHolderBrandId]
+      properties:
+        kind:
+          type: string
+          enum: [notice_from_bank]
+        recordedAt:
+          $ref: "#/components/schemas/RecordTime"
+        occurredAt:
+          $ref: "#/components/schemas/RecordTime"
+        dataHolderBrandId:
+          type: string
+        dataHolderBrandName:
+          type: string
+          description: The brand name of the bank. It is absent when the list of banks does not have the bank.
+    ConsentWithdrawnRecord:
+      type: object
+      additionalProperties: false
+      required: [kind, recordedAt, occurredAt, method, ended]
+      properties:
+        kind:
+          type: string
+          enum: [consent_withdrawn]
+        recordedAt:
+          $ref: "#/components/schemas/RecordTime"
+        occurredAt:
+          $ref: "#/components/schemas/RecordTime"
+        method:
+          type: string
+          enum: [dashboard, replacement]
+        replacedBy:
+          type: string
+          description: The new consent of a replacement.
+        ended:
+          type: array
+          description: >-
+            The consents that the withdrawal ended. It is use only when the bank ended the collection consent before.
+          items:
+            type: string
+            enum: [collection, use]
+    ConsentExpiredRecord:
+      type: object
+      additionalProperties: false
+      required: [kind, recordedAt, occurredAt]
+      properties:
+        kind:
+          type: string
+          enum: [consent_expired]
+        recordedAt:
+          $ref: "#/components/schemas/RecordTime"
+        occurredAt:
+          $ref: "#/components/schemas/RecordTime"
+    DataDeletedRecord:
+      type: object
+      additionalProperties: false
+      required: [kind, recordedAt, occurredAt]
+      properties:
+        kind:
+          type: string
+          enum: [data_deleted]
+        recordedAt:
+          $ref: "#/components/schemas/RecordTime"
+        occurredAt:
+          $ref: "#/components/schemas/RecordTime"
+    NotificationSentRecord:
+      type: object
+      additionalProperties: false
+      required: [kind, recordedAt, occurredAt, notificationKind]
+      properties:
+        kind:
+          type: string
+          enum: [notification_sent]
+        recordedAt:
+          $ref: "#/components/schemas/RecordTime"
+        occurredAt:
+          $ref: "#/components/schemas/RecordTime"
+        notificationKind:
+          type: string
+          enum: [receipt_consent, receipt_withdrawal, collection_expiry, ninety_day]
+          description: >-
+            The kind of the email: the CDR receipt of the consent or of the withdrawal, the collection expiry
+            notification, or the 90-day notification.
+    NoContentRecord:
+      type: object
+      additionalProperties: false
+      required: [paragraphs, record, content, reason]
+      properties:
+        paragraphs:
+          type: array
+          description: The paragraphs of rule 9.3(2), for example d and da.
+          items:
+            type: string
+        record:
+          type: string
+        content:
+          type: string
+          enum: [None]
+        reason:
+          type: string
+        link:
+          type: string
+          description: The URL of a page that tells more, for example the CDR policy.
     ConnectionList:
       type: object
       additionalProperties: false

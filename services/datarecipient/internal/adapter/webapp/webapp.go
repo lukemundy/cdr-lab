@@ -42,6 +42,8 @@ type Ports struct {
 	BrandPhotos []string
 	// ContactEmail is the address for a withdrawal of a consent and for a request for copies of records.
 	ContactEmail string
+	// CDRPolicyURL is the absolute URL of the CDR policy page of the web app, for the copy of the records.
+	CDRPolicyURL string
 	// SignUps is the sign-up and the verification of the email address; a test can leave it nil.
 	SignUps SignUps
 	// SignIns is the sign-in; a test can leave it nil. The session routes then have no handler.
@@ -104,6 +106,7 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 				routes.Handle("GET /api/connections",
 					listConnections(ports.Consents, ports.Banks, ports.MemberDetails, s))
 				routes.Handle("GET /api/consents", listConsents(ports.Consents, ports.Banks, ports.MemberDetails, s))
+				routes.Handle("GET /api/records", copyOfRecords(ports, ports.MemberDetails, s))
 				routes.Handle("POST /api/connections/{consentId}/collection-runs",
 					requestCollectionRun(ports.Consents, ports.MemberDetails, s))
 				routes.Handle("GET /api/accounts/{accountId}",

@@ -171,26 +171,30 @@ func TestAnEmailTimeIsInSydneyWithItsOffsetFromUTC(t *testing.T) {
 	assert.Equal(t, "28 February 2027", domain.EmailDate(expiresAt))
 }
 
-// The receipt gives the data and the use in the words of the consent page (DR-1267, DR-1269), so the Go copy of the
-// text is the same as the newest text of the web app.
+// The receipt and the copy of the records give the data and the use in the words of the consent page (DR-1267,
+// DR-1269, DR-1315). The copy has consents of each version, so the Go copy of the text is the same as the text of each
+// version of the web app.
 //
-// Verifies: DR-1267, DR-1269
-func TestTheReceiptTextIsTheTextOfTheNewestConsentPage(t *testing.T) {
-	file := "../../../../web/apps/datarecipient-app/src/consent/v" + strconv.Itoa(domain.ConsentTextVersion) + ".tsx"
-	source, err := os.ReadFile(filepath.Clean(file))
-	require.NoError(t, err)
+// Verifies: DR-1267, DR-1269, DR-1315
+func TestTheReceiptTextIsTheTextOfEachConsentPage(t *testing.T) {
+	for version := 1; version <= domain.ConsentTextVersion; version++ {
+		file := "../../../../web/apps/datarecipient-app/src/consent/v" + strconv.Itoa(version) + ".tsx"
+		source, err := os.ReadFile(filepath.Clean(file))
+		require.NoError(t, err)
 
-	text := strings.Join(strings.Fields(string(source)), " ")
+		text := strings.Join(strings.Fields(string(source)), " ")
 
-	for _, cluster := range []domain.DataCluster{domain.AccountCluster, domain.TransactionCluster} {
-		assert.Contains(t, text, `title: "`+cluster.Title+`"`)
-		permissions := `"` + strings.Join(cluster.Permissions, `", "`) + `"`
-		assert.Contains(t, strings.ReplaceAll(text, "[ ", "["), `permissions: [`+permissions)
+		for _, cluster := range []domain.DataCluster{domain.AccountCluster, domain.TransactionCluster} {
+			assert.Contains(t, text, `title: "`+cluster.Title+`"`, file)
+			permissions := `"` + strings.Join(cluster.Permissions, `", "`) + `"`
+			assert.Contains(t, strings.ReplaceAll(text, "[ ", "["), `permissions: [`+permissions, file)
+		}
+
+		for _, days := range domain.SharingPeriodDays {
+			label := `{ days: ` + strconv.Itoa(days) + `, label: "` + domain.SharingPeriodLabel(days) + `" }`
+			assert.Contains(t, text, label, file)
+		}
+
+		assert.Contains(t, text, domain.UseStatement("{brand}"), file)
 	}
-
-	for _, days := range domain.SharingPeriodDays {
-		assert.Contains(t, text, `{ days: `+strconv.Itoa(days)+`, label: "`+domain.SharingPeriodLabel(days)+`" }`)
-	}
-
-	assert.Contains(t, text, domain.UseStatement("{brand}"))
 }

@@ -182,6 +182,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the copy of the records of the consents of the member, as a JSON file
+         * @description The copy of the records of rule 9.3(2) for each consent of the member, current and ended, the newest first, made from the events of each consent only (services/datarecipient/design/copy-of-the-records.md). It has no member details and no collected data.
+         */
+        get: operations["getRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/consents/{consentId}/authorisation": {
         parameters: {
             query?: never;
@@ -405,6 +425,199 @@ export interface components {
             lastCollectedAt?: string;
             /** @description The number of successful collection runs that got the data cluster. */
             collections: number;
+        };
+        RecordsCopy: {
+            /**
+             * @description The version of the format of the copy.
+             * @enum {integer}
+             */
+            formatVersion: 1;
+            brandName: string;
+            /** @description The accreditation number of the data recipient on the Register. */
+            accreditationNumber: string;
+            /**
+             * Format: date-time
+             * @description The time at which the data recipient made the copy.
+             */
+            createdAt: string;
+            /** @description Each consent of the member, current and ended, the newest first. */
+            consents: components["schemas"]["RecordsConsent"][];
+            /** @description Each paragraph of rule 9.3(2) for which the brand keeps no record, with the reason. */
+            recordsWithNoContent: components["schemas"]["NoContentRecord"][];
+        };
+        RecordsConsent: {
+            consentId: string;
+            bankBrandId: string;
+            /** @description The brand name of the bank. It is absent when the list of banks does not have the bank. */
+            bankName?: string;
+            /** @description The scopes of the data clusters of the consent. */
+            scopes: string[];
+            /** @description Each data cluster, with its permissions, in the words of the consent page. */
+            dataClusters: components["schemas"]["DataClusterText"][];
+            /** @description The use of the data, in the words of the consent page. */
+            use: string;
+            sharingDays: number;
+            /** @description The sharing period, in the words of the consent page. */
+            sharingPeriod: string;
+            /** @description The version of the text of the consent page that the member agreed to. */
+            consentVersion: number;
+            /** @description The cdr_arrangement_id of the bank. It is absent when the bank gave no authorisation. */
+            cdrArrangementId?: string;
+            /**
+             * @description The state of the consent at the time of the copy.
+             * @enum {string}
+             */
+            status: "waiting" | "active" | "needs_attention" | "ended_by_bank" | "expired" | "withdrawn" | "not_connected";
+            /** @description The text of the status badge of the state on the dashboard. */
+            statusText: string;
+            /** @description Each record of the consent, the oldest first. */
+            records: components["schemas"]["ConsentRecord"][];
+        };
+        DataClusterText: {
+            title: string;
+            permissions: string[];
+        };
+        /** @description A record of a consent. Each record has its kind, the time at which the data recipient recorded it (recordedAt) and the time of its event (occurredAt). */
+        ConsentRecord: components["schemas"]["ConsentGivenRecord"] | components["schemas"]["AuthorisationGrantedRecord"] | components["schemas"]["AuthorisationNotGrantedRecord"] | components["schemas"]["CollectionSucceededRecord"] | components["schemas"]["CollectionFailedRecord"] | components["schemas"]["NoticeFromBankRecord"] | components["schemas"]["ConsentWithdrawnRecord"] | components["schemas"]["ConsentExpiredRecord"] | components["schemas"]["DataDeletedRecord"] | components["schemas"]["NotificationSentRecord"];
+        /** Format: date-time */
+        RecordTime: string;
+        ConsentGivenRecord: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "consent_given";
+            recordedAt: components["schemas"]["RecordTime"];
+            occurredAt: components["schemas"]["RecordTime"];
+            /** @description The consent that needs attention that this consent replaces. */
+            replacesConsentId?: string;
+        };
+        AuthorisationGrantedRecord: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "authorisation_granted";
+            recordedAt: components["schemas"]["RecordTime"];
+            occurredAt: components["schemas"]["RecordTime"];
+            cdrArrangementId: string;
+            /**
+             * Format: date-time
+             * @description The time at which the consent expires.
+             */
+            expiresAt: string;
+        };
+        AuthorisationNotGrantedRecord: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "authorisation_not_granted";
+            recordedAt: components["schemas"]["RecordTime"];
+            occurredAt: components["schemas"]["RecordTime"];
+            /** @description The OAuth error code of the bank, or the code of the data recipient for the end of the flow. */
+            errorCode: string;
+        };
+        CollectionSucceededRecord: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "collection_succeeded";
+            recordedAt: components["schemas"]["RecordTime"];
+            occurredAt: components["schemas"]["RecordTime"];
+            /** Format: date-time */
+            startedAt: string;
+            trigger: components["schemas"]["CollectionTrigger"];
+            /** @description The number of accounts that the run collected. */
+            accounts: number;
+            /** @description The number of transactions that the run collected. */
+            transactions: number;
+        };
+        CollectionFailedRecord: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "collection_failed";
+            recordedAt: components["schemas"]["RecordTime"];
+            occurredAt: components["schemas"]["RecordTime"];
+            /** Format: date-time */
+            startedAt: string;
+            trigger: components["schemas"]["CollectionTrigger"];
+            /** @enum {string} */
+            reason: "arrangement_ended" | "software_product_not_active" | "bank_unavailable" | "response_not_valid";
+        };
+        /** @enum {string} */
+        CollectionTrigger: "first" | "scheduled" | "member";
+        NoticeFromBankRecord: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "notice_from_bank";
+            recordedAt: components["schemas"]["RecordTime"];
+            occurredAt: components["schemas"]["RecordTime"];
+            dataHolderBrandId: string;
+            /** @description The brand name of the bank. It is absent when the list of banks does not have the bank. */
+            dataHolderBrandName?: string;
+        };
+        ConsentWithdrawnRecord: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "consent_withdrawn";
+            recordedAt: components["schemas"]["RecordTime"];
+            occurredAt: components["schemas"]["RecordTime"];
+            /** @enum {string} */
+            method: "dashboard" | "replacement";
+            /** @description The new consent of a replacement. */
+            replacedBy?: string;
+            /** @description The consents that the withdrawal ended. It is use only when the bank ended the collection consent before. */
+            ended: ("collection" | "use")[];
+        };
+        ConsentExpiredRecord: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "consent_expired";
+            recordedAt: components["schemas"]["RecordTime"];
+            occurredAt: components["schemas"]["RecordTime"];
+        };
+        DataDeletedRecord: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "data_deleted";
+            recordedAt: components["schemas"]["RecordTime"];
+            occurredAt: components["schemas"]["RecordTime"];
+        };
+        NotificationSentRecord: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "notification_sent";
+            recordedAt: components["schemas"]["RecordTime"];
+            occurredAt: components["schemas"]["RecordTime"];
+            /**
+             * @description The kind of the email: the CDR receipt of the consent or of the withdrawal, the collection expiry notification, or the 90-day notification.
+             * @enum {string}
+             */
+            notificationKind: "receipt_consent" | "receipt_withdrawal" | "collection_expiry" | "ninety_day";
+        };
+        NoContentRecord: {
+            /** @description The paragraphs of rule 9.3(2), for example d and da. */
+            paragraphs: string[];
+            record: string;
+            /** @enum {string} */
+            content: "None";
+            reason: string;
+            /** @description The URL of a page that tells more, for example the CDR policy. */
+            link?: string;
         };
         ConnectionList: {
             connections: components["schemas"]["Connection"][];
@@ -993,6 +1206,29 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The copy. The Content-Disposition header is attachment, with a file name that has the brand and the date of the copy in UTC, for example sorrel-records-2026-11-29.json. */
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordsCopy"];
+                };
+            };
+            403: components["responses"]["NoMemberDetails"];
+            default: components["responses"]["Error"];
+        };
+    };
     startAuthorisation: {
         parameters: {
             query?: never;
@@ -1250,6 +1486,24 @@ type ReadonlyArray<T> = [
 export const callbackResultOutcomeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CallbackResult"]["outcome"]> = ["connected", "cancelled", "notAuthorised", "failed"];
 export const consentSummaryStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConsentSummary"]["status"]> = ["waiting", "active", "needs_attention", "ended_by_bank", "expired", "withdrawn", "not_connected"];
 export const dataClusterScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DataCluster"]["scope"]> = ["bank:accounts.basic:read", "bank:transactions:read"];
+export const recordsCopyFormatVersionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RecordsCopy"]["formatVersion"]> = [1];
+export const recordsConsentStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RecordsConsent"]["status"]> = ["waiting", "active", "needs_attention", "ended_by_bank", "expired", "withdrawn", "not_connected"];
+export const consentGivenRecordKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConsentGivenRecord"]["kind"]> = ["consent_given"];
+export const authorisationGrantedRecordKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AuthorisationGrantedRecord"]["kind"]> = ["authorisation_granted"];
+export const authorisationNotGrantedRecordKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AuthorisationNotGrantedRecord"]["kind"]> = ["authorisation_not_granted"];
+export const collectionSucceededRecordKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CollectionSucceededRecord"]["kind"]> = ["collection_succeeded"];
+export const collectionFailedRecordKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CollectionFailedRecord"]["kind"]> = ["collection_failed"];
+export const collectionFailedRecordReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CollectionFailedRecord"]["reason"]> = ["arrangement_ended", "software_product_not_active", "bank_unavailable", "response_not_valid"];
+export const collectionTriggerValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CollectionTrigger"]> = ["first", "scheduled", "member"];
+export const noticeFromBankRecordKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NoticeFromBankRecord"]["kind"]> = ["notice_from_bank"];
+export const consentWithdrawnRecordKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConsentWithdrawnRecord"]["kind"]> = ["consent_withdrawn"];
+export const consentWithdrawnRecordMethodValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConsentWithdrawnRecord"]["method"]> = ["dashboard", "replacement"];
+export const consentWithdrawnRecordEndedValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConsentWithdrawnRecord"]["ended"]> = ["collection", "use"];
+export const consentExpiredRecordKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConsentExpiredRecord"]["kind"]> = ["consent_expired"];
+export const dataDeletedRecordKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DataDeletedRecord"]["kind"]> = ["data_deleted"];
+export const notificationSentRecordKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationSentRecord"]["kind"]> = ["notification_sent"];
+export const notificationSentRecordNotificationKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationSentRecord"]["notificationKind"]> = ["receipt_consent", "receipt_withdrawal", "collection_expiry", "ninety_day"];
+export const noContentRecordContentValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NoContentRecord"]["content"]> = ["None"];
 export const brandPhotosValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Brand"]["photos"]> = ["hero.webp", "access.webp"];
 export const problemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Problem"]["type"]> = ["about:blank"];
 export const sessionEndedProblemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SessionEndedProblem"]["type"]> = ["https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010"];
