@@ -1,132 +1,16 @@
-import { randomUUID } from "node:crypto";
-
 import { definitionOf, expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
-import {
-  createAccount,
-  createCustomer,
-  createTransaction,
-  type Customer,
-  runs,
-  uniqueAccountNumber,
-} from "@cdr-lab/web-platform/e2e/dataholder-lab";
-import { waitForEmails } from "@cdr-lab/web-platform/e2e/mail-sink";
-import { expect, test, type Page } from "@playwright/test";
+import { requiredEnv, runs } from "@cdr-lab/web-platform/e2e/dataholder-lab";
+import { expect, test } from "@playwright/test";
 
+import { authenticate, bank, connect, giveConsent, newCustomer } from "./connection";
 import { newMemberWithDetails, password, signIn } from "./member";
 
-const bank = "Wattle Bank";
 // The second bank of the data recipient CI job (services/datarecipient/design/deployment.md, DR-0623). The lab runs it
 // with mise run up --all-banks.
 const secondBank = { name: "Redgum Bank", operatorURL: "http://localhost:8280" };
 
 // The wait for the copy of the logo can take one refresh of the Register.
 test.describe.configure({ timeout: 120_000 });
-
-const hourAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
-
-// The banks of the lab have no seed customers, so each test makes its own customer at the bank (wattle-bank by
-// default), with one open account with two transactions, and its own member. All data is invented. The test runs also
-// in CI, where the lab has no conformance data.
-async function newCustomer(operatorURL?: string): Promise<Customer & { account: string }> {
-  const customer = await createCustomer(
-    {
-      firstName: "Alex",
-      lastName: "Citizen",
-      emailAddress: `e2e-${randomUUID()}@example.test`,
-    },
-    operatorURL,
-  );
-  const account = `Everyday ${randomUUID().slice(0, 8)}`;
-  const accountId = await createAccount(
-    customer.customerNumber,
-    {
-      displayName: account,
-      productCategory: "TRANS_AND_SAVINGS_ACCOUNTS",
-      productName: "Everyday Account",
-      bsb: "372100",
-      accountNumber: uniqueAccountNumber(),
-    },
-    operatorURL,
-  );
-  // The times are some hours ago, so that they are in the default period of the bank also with a small clock skew.
-  await createTransaction(
-    customer.customerNumber,
-    accountId,
-    {
-      type: "TRANSFER_INCOMING",
-      status: "POSTED",
-      description: "Salary",
-      amount: "2500.00",
-      reference: "Pay",
-      postingDateTime: hourAgo(3),
-    },
-    operatorURL,
-  );
-  await createTransaction(
-    customer.customerNumber,
-    accountId,
-    {
-      type: "PAYMENT",
-      status: "POSTED",
-      description: "Corner Cafe",
-      amount: "-4.50",
-      reference: "Card",
-      postingDateTime: hourAgo(2),
-    },
-    operatorURL,
-  );
-  return { ...customer, account };
-}
-
-// otpOf reads the one-time password from the newest email to the customer.
-async function otpOf(customer: Customer, count: number): Promise<string> {
-  const [email] = await waitForEmails(customer.emailAddress, count);
-  const otp = /one-time password is ([0-9]{6})\./.exec(email?.text ?? "")?.[1];
-  if (!otp) throw new Error(`The email has no one-time password:\n${email?.text}`);
-  return otp;
-}
-
-// giveConsent goes from the home page to the page of the bank, with the transactions and a sharing period of 90 days.
-async function giveConsent(page: Page, name = bank) {
-  await page.getByRole("main").getByRole("link", { name: "Connect a bank" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Connect a bank" })).toBeVisible();
-
-  const item = page.getByRole("main").getByRole("link", { name });
-  // The copy of the logo is on the origin of the web app, and it loads (DR-0721, DR-0722). A bank that started after
-  // the data recipient gets its copy at the next refresh of the Register, which is 1 minute in the lab.
-  const logo = item.locator("img.bank-logo");
-  await expect(async () => {
-    await page.reload();
-    await expect(logo).toHaveAttribute("src", /^\/bank-logos\/[\w-]+$/, { timeout: 1000 });
-    await expect
-      .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth), { timeout: 2000 })
-      .toBeGreaterThan(0);
-  }).toPass({ timeout: 90_000 });
-  await item.click();
-
-  await expect(page.getByRole("heading", { level: 1, name: `Connect ${name}` })).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: "Transaction details" })).not.toBeChecked();
-  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
-  await expect(page.getByRole("radio")).toHaveCount(4);
-  await expectNoAxeViolations(page);
-
-  await page.getByRole("checkbox", { name: "Transaction details" }).check();
-  await page.getByRole("radio", { name: "3 months (90 days)" }).check();
-  await page.getByRole("button", { name: "I agree" }).click();
-
-  await expect(
-    page.getByRole("heading", { level: 1, name: `We are sending you to ${name}` }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: `Continue to ${name}` }).click();
-}
-
-// authenticate completes the customer number and the one-time password at the bank.
-async function authenticate(page: Page, customer: Customer) {
-  await page.getByLabel("Email address or customer number").fill(customer.customerNumber);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByLabel("One-time password").fill(await otpOf(customer, 1));
-  await page.getByRole("button", { name: "Continue" }).click();
-}
 
 // Verifies: DR-0800, DR-0801, DR-0802, DR-0818, DR-0824, DR-0900, DR-0906, DR-0912, DR-0916, DR-0917, DR-1003, DR-1101, DR-1102, DR-1104, DR-1106, DR-1107, DR-1108, DR-1110, DR-1160, DR-1163, DR-1173
 test("a member connects a bank and sees the account with its balance and its transactions", async ({
@@ -227,15 +111,6 @@ test("a member who cancels at the bank returns to the app with no connection", a
   await expectNoAxeViolations(page);
 });
 
-// connect gives the consent at the bank, authenticates and shares the account, and waits for the home page.
-async function connect(page: Page, name: string, customer: Customer & { account: string }) {
-  await giveConsent(page, name);
-  await authenticate(page, customer);
-  await page.getByRole("checkbox", { name: new RegExp(customer.account) }).check();
-  await page.getByRole("button", { name: "Share my data" }).click();
-  await expect(page.getByText(`You connected ${name}.`)).toBeVisible();
-}
-
 // Verifies: DR-0623, DR-0839
 test("a member connects two banks and sees the accounts of both", async ({ page }) => {
   test.skip(
@@ -267,4 +142,59 @@ test("a member connects two banks and sees the accounts of both", async ({ page 
       .getByRole("link", { name: customer.account });
   await expect(accountOf(secondBank.name, second)).toBeVisible({ timeout: 30_000 });
   await expect(accountOf(bank, first)).toBeVisible({ timeout: 30_000 });
+});
+
+// Verifies: DR-1210, DR-1179, DR-1180, DR-1182, DR-1183
+test("a member stops the sharing on the dashboard, and the bank ends the arrangement", async ({
+  page,
+}) => {
+  const customer = await newCustomer();
+  const address = await newMemberWithDetails(page);
+  await signIn(page, address, password);
+  await connect(page, bank, customer);
+
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Data sharing" })
+    .click();
+  const current = page
+    .getByRole("region", { name: "Current consents" })
+    .getByRole("article", { name: bank });
+  await current.getByRole("button", { name: "Stop sharing" }).click();
+
+  const dialog = page.getByRole("alertdialog", {
+    name: `Stop sharing your data from ${bank}?`,
+  });
+  await expect(dialog).toContainText("We tell the bank to stop the sharing.");
+  await expect(dialog).toContainText("You cannot reverse this action.");
+  await expectNoAxeViolations(page);
+  await dialog.getByRole("button", { name: "Stop sharing" }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(`You stopped sharing your data from ${bank}.`)).toBeVisible();
+  const withdrawn = page
+    .getByRole("region", { name: "Ended consents" })
+    .getByRole("article", { name: bank });
+  await expect(withdrawn.getByText("Withdrawn", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Current consents" })).toHaveCount(0);
+  await expectNoAxeViolations(page);
+
+  await page.goto("/home");
+  await expect(page.getByText("You have no connected bank.")).toBeVisible();
+
+  // The data recipient revokes the arrangement at the bank in the request of the withdrawal (DR-1198), so the online
+  // bank site shows it in the ended consents of the customer. The bank site accepts any password.
+  const bankSite = await page.context().newPage();
+  await bankSite.goto(new URL("/sign-in", requiredEnv("BANK_SITE_URL")).href);
+  await bankSite.getByLabel("Email address or customer number").fill(customer.customerNumber);
+  await bankSite.getByLabel("Password").fill("any password at all");
+  await bankSite.getByRole("button", { name: "Sign in" }).click();
+  await bankSite
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Data sharing" })
+    .click();
+  await expect(
+    bankSite.getByRole("region", { name: "Ended consents" }).getByRole("article"),
+  ).toHaveCount(1);
+  await expect(bankSite.getByRole("region", { name: "Current consents" })).toHaveCount(0);
 });

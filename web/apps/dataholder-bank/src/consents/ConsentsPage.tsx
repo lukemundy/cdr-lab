@@ -1,13 +1,13 @@
 import { DescriptionItem, DescriptionList } from "@cdr-lab/ui/description-list";
 import { ConsumerCard } from "@cdr-lab/ui/consumer-page";
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
+import { PageHeading } from "@cdr-lab/web-platform/page-heading";
 import type { ReactNode } from "react";
 
 import { problemOf, type Consent, type DataCluster } from "../api/client";
 import { usePageTitle } from "../brand";
 import { formatDate } from "../products/format";
 import { SignedIn, useSessionEndedBy } from "../session/session";
-import { PageHeading } from "../status";
 
 import { formatPeriod } from "./period";
 import { StopSharing } from "./StopSharing";

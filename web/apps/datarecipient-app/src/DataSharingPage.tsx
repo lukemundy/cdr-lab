@@ -3,6 +3,7 @@ import { DescriptionItem, DescriptionList } from "@cdr-lab/ui/description-list";
 import { LocalTime } from "@cdr-lab/ui/local-time";
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
 import { StatusBadge, type StatusBadgeProps } from "@cdr-lab/ui/status-badge";
+import { PageHeading } from "@cdr-lab/web-platform/page-heading";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
@@ -12,6 +13,7 @@ import { type ConsentSummary, type DataCluster, listConsents } from "./api/clien
 import { BankLogo } from "./BankSelectionPage";
 import { useBrand, usePageTitle } from "./brand";
 import { consentText } from "./consent/versions";
+import { StopSharing } from "./StopSharing";
 
 type Status = ConsentSummary["status"];
 
@@ -51,7 +53,7 @@ export function DataSharingPage() {
 
   return (
     <div className="app-page">
-      <h1>Data sharing</h1>
+      <PageHeading>Data sharing</PageHeading>
       {consents.isPending && <LoadingState label="Loading your data sharing" />}
       {consents.isError && (
         <ErrorState
@@ -136,6 +138,7 @@ function ConsentCard({ consent }: { consent: ConsentSummary }) {
           </li>
         ))}
       </ul>
+      {status.current && <StopSharing consent={consent} />}
     </article>
   );
 }

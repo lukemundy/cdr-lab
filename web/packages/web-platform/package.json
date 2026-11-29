@@ -7,6 +7,7 @@
     "./cds-format": "./src/cds-format.ts",
     "./form-values": "./src/form-values.ts",
     "./list-search": "./src/list-search.ts",
+    "./page-heading": "./src/page-heading.tsx",
     "./problem": "./src/problem.ts",
     "./query": "./src/query.ts",
     "./record-actions": "./src/record-actions.tsx",

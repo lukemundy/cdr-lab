@@ -2,13 +2,13 @@ import { DescriptionItem, DescriptionList } from "@cdr-lab/ui/description-list";
 import { ConsumerCard } from "@cdr-lab/ui/consumer-page";
 import { Link as TextLink } from "@cdr-lab/ui/link";
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
+import { PageHeading } from "@cdr-lab/web-platform/page-heading";
 import { categoryLabels, formatAmount } from "@cdr-lab/web-platform/cds-format";
 import { Link } from "@tanstack/react-router";
 
 import { problemOf, type Account } from "../api/client";
 import { usePageTitle } from "../brand";
 import { SignedIn, useSessionEndedBy } from "../session/session";
-import { PageHeading } from "../status";
 
 import { useAccounts } from "./useAccounts";
 

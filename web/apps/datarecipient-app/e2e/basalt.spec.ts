@@ -3,6 +3,7 @@ import { runs } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 import { expect, test, type Page } from "@playwright/test";
 
 import { expectBrandLook } from "./brand";
+import { bank, connect, newCustomer } from "./connection";
 import { newMember, newMemberWithDetails, password, signIn } from "./member";
 
 // The other browser tests run on sorrel only. This short test finds a part of the web app that ignores the colours of
@@ -86,4 +87,30 @@ test("basalt shows each bank logo on a white plate", async ({ page }) => {
   }).toPass({ timeout: 90_000 });
   await expect(logo).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expectNoAxeViolations(page);
+});
+
+// Verifies: DR-1211
+test("the dashboard of basalt with one current consent, and its withdrawal dialog, pass the automated checks", async ({
+  page,
+}) => {
+  // The wait for the copy of the logo can take one refresh of the Register.
+  test.setTimeout(120_000);
+  const customer = await newCustomer();
+  await signIn(page, await newMemberWithDetails(page), password);
+  await connect(page, bank, customer);
+
+  await page.goto("/data-sharing");
+  await expectHeading(page, "Data sharing");
+  const consent = page
+    .getByRole("region", { name: "Current consents" })
+    .getByRole("article", { name: bank });
+  await expect(consent).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await consent.getByRole("button", { name: "Stop sharing" }).click();
+  const dialog = page.getByRole("alertdialog", { name: `Stop sharing your data from ${bank}?` });
+  await expect(dialog).toBeVisible();
+  await expectNoAxeViolations(page);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
 });
