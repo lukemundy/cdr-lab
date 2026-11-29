@@ -45,7 +45,7 @@ None.
 
 ## Unexpected errors
 
-- <a id="prob-0015"></a>**PROB-0015** Telemetry: the log of an unexpected error has the type of each error in its chain, and the SQLSTATE code of a database error, but not a message. For example, a database error that contains a query argument logs only its Go types and its code. ([no CDR data or personal information in telemetry](../telemetry/DESIGN.md#tele-0004))
+- <a id="prob-0015"></a>**PROB-0015** Telemetry: the log of an unexpected error has the type of each error in its chain, the SQLSTATE code of a database error, the method and the route pattern of the request, but not a message and not the path. When the client ended the request before the response, the log is information, not an error. For example, a database error that contains a query argument logs only its Go types and its code. ([no CDR data or personal information in telemetry](../telemetry/DESIGN.md#tele-0004))
 
 ## Field errors
 

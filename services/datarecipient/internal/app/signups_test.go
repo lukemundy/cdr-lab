@@ -34,6 +34,20 @@ func (m *memoryStore) AddPendingSignUp(_ context.Context, p domain.PendingSignUp
 	return nil
 }
 
+func (m *memoryStore) DeletePendingSignUp(_ context.Context, hash [sha256.Size]byte) error {
+	var kept []domain.PendingSignUp
+
+	for _, p := range m.pending {
+		if p.TokenHash != hash {
+			kept = append(kept, p)
+		}
+	}
+
+	m.pending = kept
+
+	return nil
+}
+
 func (m *memoryStore) PendingSignUp(
 	_ context.Context, hash [sha256.Size]byte, now time.Time,
 ) (domain.PendingSignUp, bool, error) {
@@ -99,9 +113,15 @@ type sent struct {
 type memoryMail struct {
 	sent []sent
 	fail bool
+	// atSend is called before each send, for example to look at the store at the time of the send.
+	atSend func()
 }
 
 func (m *memoryMail) Send(_ context.Context, to string, email domain.Email) error {
+	if m.atSend != nil {
+		m.atSend()
+	}
+
 	if m.fail {
 		return errors.New("550 mailbox " + to + " is not available")
 	}
@@ -195,6 +215,33 @@ func TestASignUpForTheAddressOfAMemberKeepsNothingAndSendsTheMemberEmail(t *test
 	require.NoError(t, err, "the result is the same as for a new address")
 	assert.Empty(t, f.store.pending)
 	assert.Equal(t, "You already have a membership", f.mail.sent[len(f.mail.sent)-1].email.Heading)
+}
+
+// Verifies: DR-0346
+func TestASignUpKeepsThePendingSignUpBeforeItSendsTheEmail(t *testing.T) {
+	f := newFixture()
+	pendingAtSend := -1
+	f.mail.atSend = func() { pendingAtSend = len(f.store.pending) }
+
+	require.NoError(t, f.signUps.SignUp(t.Context(), "name@example.test"))
+
+	assert.Equal(t, 1, pendingAtSend, "the link of the email works when the email arrives")
+}
+
+// Verifies: DR-0346
+func TestTheLinkOfASignUpWorksAlsoWhenTheConsumerLeavesAfterTheSend(t *testing.T) {
+	f := newFixture()
+	ctx, cancel := context.WithCancel(t.Context())
+	f.mail.atSend = cancel
+
+	require.NoError(t, f.signUps.SignUp(ctx, "name@example.test"))
+
+	link := f.mail.sent[0].email.Button.URL
+	_, token, ok := strings.Cut(link, "#token=")
+	require.True(t, ok, link)
+	require.NoError(t, f.signUps.Verify(t.Context(), app.Verification{
+		Token: token, Password: "a quiet orange kayak on the river",
+	}))
 }
 
 // Verifies: DR-0502

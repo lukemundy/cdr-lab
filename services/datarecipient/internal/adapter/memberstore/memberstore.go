@@ -65,6 +65,12 @@ func (s Store) PendingSignUp(
 	return pending, true, nil
 }
 
+func (s Store) DeletePendingSignUp(ctx context.Context, tokenHash [sha256.Size]byte) error {
+	_, err := s.pool.Exec(ctx, "DELETE FROM pending_sign_ups WHERE token_hash = $1", tokenHash[:])
+
+	return err
+}
+
 // AddMember first locks each pending sign-up of the address, in the sequence of the IDs. Of two at the same time for
 // one
 // address, the second thus waits for the first, and then finds its pending sign-up deleted.

@@ -2,6 +2,7 @@ package problem_test
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -60,7 +61,7 @@ func (e databaseError) Error() string    { return "duplicate key value (email)=(
 func (e databaseError) SQLState() string { return e.code }
 
 // Verifies: PROB-0015
-func TestAnUnexpectedErrorLogsEachTypeOfItsChainAndTheCodeOfADatabaseError(t *testing.T) {
+func TestAnUnexpectedErrorLogsEachTypeOfItsChainTheCodeOfADatabaseErrorAndTheRoute(t *testing.T) {
 	var logs bytes.Buffer
 
 	previous := slog.Default()
@@ -68,12 +69,16 @@ func TestAnUnexpectedErrorLogsEachTypeOfItsChainAndTheCodeOfADatabaseError(t *te
 	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
 	t.Cleanup(func() { slog.SetDefault(previous) })
 
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/members/42", nil)
+	req.Pattern = "POST /api/members/{memberId}"
 	problem.WriteUnexpected(httptest.NewRecorder(), req,
 		fmt.Errorf("add the member: %w", databaseError{code: "23505"}), "The service failed.")
 
 	assert.Contains(t, logs.String(), `"error.type":"*fmt.wrapError problem_test.databaseError"`)
 	assert.Contains(t, logs.String(), `"db.response.status_code":"23505"`)
+	assert.Contains(t, logs.String(), `"http.request.method":"POST"`)
+	assert.Contains(t, logs.String(), `"http.route":"/api/members/{memberId}"`)
+	assert.NotContains(t, logs.String(), "/api/members/42")
 	assert.NotContains(t, logs.String(), "name@example.test")
 }
 
@@ -169,4 +174,29 @@ func TestABodyRefusalGives400ForEachOtherBody(t *testing.T) {
 		assert.JSONEq(t, `{"type": "about:blank", "title": "Bad Request", "status": 400,
 			"detail": "The body is not valid."}`, rec.Body.String())
 	}
+}
+
+// Verifies: PROB-0015
+func TestAnErrorOfARequestThatTheClientEndedIsInformationNotAnError(t *testing.T) {
+	var logs bytes.Buffer
+
+	previous := slog.Default()
+
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	req := httptest.NewRequestWithContext(ctx, http.MethodGet, "/", nil)
+	problem.WriteUnexpected(
+		httptest.NewRecorder(),
+		req,
+		fmt.Errorf("read: %w", context.Canceled),
+		"The service failed.",
+	)
+
+	assert.Contains(t, logs.String(), `"level":"INFO"`)
+	assert.Contains(t, logs.String(), "the client ended the request before the response")
+	assert.NotContains(t, logs.String(), "request failed")
 }
