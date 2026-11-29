@@ -90,32 +90,85 @@ func TestTheStatusOfAConsentIsItsStateAtTheTimeOfTheRequest(t *testing.T) {
 	}
 }
 
+// dashboardUses keeps the last use of each member, or fails with err.
+type dashboardUses struct {
+	used map[int64]time.Time
+	err  error
+}
+
+func newDashboardUses() *dashboardUses { return &dashboardUses{used: map[int64]time.Time{}} }
+
+func (d *dashboardUses) RecordDashboardUse(_ context.Context, memberID int64, at time.Time) error {
+	if d.err != nil {
+		return d.err
+	}
+
+	d.used[memberID] = at
+
+	return nil
+}
+
 // Verifies: DR-1160, DR-1192
 func TestTheDashboardGivesEachConsentOfTheMemberWithItsStatusAtTheTimeOfTheRequest(t *testing.T) {
 	data := newCollectedData()
 	data.records = []app.ConsentRecord{authorisedRecord(dashboardNow.Add(-time.Minute))}
-	consents := app.Consents{Connections: data, Now: func() time.Time { return dashboardNow }}
+	consents := app.Consents{
+		Connections: data, DashboardUses: newDashboardUses(), Now: func() time.Time { return dashboardNow },
+	}
 
-	summaries, err := consents.Dashboard(context.Background(), member)
+	view, err := consents.Dashboard(context.Background(), member)
 
 	require.NoError(t, err)
-	require.Len(t, summaries, 1)
-	assert.Equal(t, app.StatusExpired, summaries[0].Status)
-	assert.Equal(t, new(dashboardNow.Add(-time.Minute)), summaries[0].EndedAt)
-	assert.Equal(t, data.records[0], summaries[0].ConsentRecord)
+	require.Len(t, view.Consents, 1)
+	assert.Equal(t, app.StatusExpired, view.Consents[0].Status)
+	assert.Equal(t, new(dashboardNow.Add(-time.Minute)), view.Consents[0].EndedAt)
+	assert.Equal(t, data.records[0], view.Consents[0].ConsentRecord)
 
 	other, err := consents.Dashboard(context.Background(), member+1)
 
 	require.NoError(t, err)
-	assert.Empty(t, other)
+	assert.Empty(t, other.Consents)
 }
 
 func TestTheDashboardGivesTheErrorOfTheStore(t *testing.T) {
 	data := newCollectedData()
 	data.err = errors.New("down")
-	consents := app.Consents{Connections: data, Now: func() time.Time { return dashboardNow }}
+	uses := newDashboardUses()
+	consents := app.Consents{Connections: data, DashboardUses: uses, Now: func() time.Time { return dashboardNow }}
 
 	_, err := consents.Dashboard(context.Background(), member)
 
 	require.ErrorIs(t, err, data.err)
+	assert.Empty(t, uses.used, "no use, because the member did not see the consents")
+}
+
+// Verifies: DR-1278
+func TestEachViewOfTheDashboardRecordsTheLastUseOfTheMember(t *testing.T) {
+	uses := newDashboardUses()
+	now := dashboardNow
+	consents := app.Consents{Connections: newCollectedData(), DashboardUses: uses, Now: func() time.Time { return now }}
+
+	_, err := consents.Dashboard(context.Background(), member)
+	require.NoError(t, err)
+	assert.Equal(t, map[int64]time.Time{member: dashboardNow}, uses.used)
+
+	now = dashboardNow.Add(time.Hour)
+	_, err = consents.Dashboard(context.Background(), member)
+	require.NoError(t, err)
+	assert.Equal(t, map[int64]time.Time{member: now}, uses.used)
+}
+
+// Verifies: DR-1278
+func TestADashboardUseThatIsNotRecordedKeepsTheConsentsOfThePage(t *testing.T) {
+	data := newCollectedData()
+	data.records = []app.ConsentRecord{authorisedRecord(dashboardNow.Add(time.Hour))}
+	uses := newDashboardUses()
+	uses.err = errors.New("down")
+	consents := app.Consents{Connections: data, DashboardUses: uses, Now: func() time.Time { return dashboardNow }}
+
+	view, err := consents.Dashboard(context.Background(), member)
+
+	require.NoError(t, err)
+	require.ErrorIs(t, view.UseError, uses.err)
+	assert.Len(t, view.Consents, 1)
 }

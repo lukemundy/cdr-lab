@@ -18,7 +18,8 @@ import (
 
 // Interval ends a flow within 35 minutes of its consent, and a consent or the tokens after a notice within 1 hour of
 // its end (services/datarecipient/design/consent.md, DR-0835, DR-0837, DR-0922 and DR-1246). It also sends a
-// notification that did not go within 5 minutes (notifications.md, DR-1287).
+// notification that did not go and a 90-day notification within 5 minutes (notifications.md, DR-1281 and
+// DR-1287).
 const Interval = 5 * time.Minute
 
 type Ends interface {
@@ -30,6 +31,7 @@ type Ends interface {
 
 type Notifications interface {
 	SendAllDue(ctx context.Context) (int, error)
+	SendNinetyDay(ctx context.Context) (int, error)
 }
 
 type Args struct{}
@@ -69,6 +71,7 @@ func (w Worker) Work(ctx context.Context, _ *river.Job[Args]) error {
 		end(ctx, "consent", "expired consent", w.Ends.ExpireConsents),
 		end(ctx, "notice", "noticed collection", w.Ends.EndNoticedCollections),
 		end(ctx, "notification", "notification", w.Notifications.SendAllDue),
+		end(ctx, "ninety_day", "90-day notification", w.Notifications.SendNinetyDay),
 	)
 }
 

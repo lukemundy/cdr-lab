@@ -73,19 +73,37 @@ type ConsentSummary struct {
 	EndedAt *time.Time
 }
 
-func (c Consents) Dashboard(ctx context.Context, memberID int64) ([]ConsentSummary, error) {
+// DashboardUses keeps the last use of the dashboard by each member, for the 90-day notifications
+// (services/datarecipient/design/notifications.md, DR-1278).
+type DashboardUses interface {
+	RecordDashboardUse(ctx context.Context, memberID int64, at time.Time) error
+}
+
+// DashboardView has the error of the record of the use apart, because the page does not need the record: a lost
+// use gives at most one 90-day notification that is not necessary.
+type DashboardView struct {
+	Consents []ConsentSummary
+	UseError error
+}
+
+// Dashboard records the time as the last use of the dashboard by the member after it reads the consents (DR-1278).
+func (c Consents) Dashboard(ctx context.Context, memberID int64) (DashboardView, error) {
 	records, err := c.Connections.ConsentRecords(ctx, memberID)
 	if err != nil {
-		return nil, fmt.Errorf("read the consents: %w", err)
+		return DashboardView{}, fmt.Errorf("read the consents: %w", err)
 	}
 
 	now := c.Now()
-	summaries := make([]ConsentSummary, 0, len(records))
+	view := DashboardView{Consents: make([]ConsentSummary, 0, len(records))}
 
 	for _, r := range records {
 		status, endedAt := r.StatusAt(now)
-		summaries = append(summaries, ConsentSummary{ConsentRecord: r, Status: status, EndedAt: endedAt})
+		view.Consents = append(view.Consents, ConsentSummary{ConsentRecord: r, Status: status, EndedAt: endedAt})
 	}
 
-	return summaries, nil
+	if err := c.DashboardUses.RecordDashboardUse(ctx, memberID, now); err != nil {
+		view.UseError = fmt.Errorf("record the use of the dashboard: %w", err)
+	}
+
+	return view, nil
 }

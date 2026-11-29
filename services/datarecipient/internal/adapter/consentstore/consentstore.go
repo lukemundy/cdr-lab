@@ -83,9 +83,9 @@ func (p projection) project(
 			expired_at, data_deleted_at, last_collected_at, needs_attention_at, last_run_at, last_run_failed,
 			last_scheduled_at, transactions_shared, replaces_consent_id, withdrawn_at, withdrawal_method, sharing_days,
 			consent_version, not_authorised_at, first_collected_at, collection_count, cdr_arrangement_id,
-			collection_ended_at, notification_due)
+			collection_ended_at, notification_due, ninety_day_from)
 		VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), $8, $9, $10, $11, $12, $13, $14, $15, nullif($16, '')::uuid,
-			$17, nullif($18, ''), $19, $20, $21, $22, $23, nullif($24, ''), $25, $26)
+			$17, nullif($18, ''), $19, $20, $21, $22, $23, nullif($24, ''), $25, $26, $27)
 		ON CONFLICT (consent_id) DO UPDATE SET
 			authorised_at = excluded.authorised_at, expires_at = excluded.expires_at, failure = excluded.failure,
 			expired_at = excluded.expired_at, data_deleted_at = excluded.data_deleted_at,
@@ -95,13 +95,14 @@ func (p projection) project(
 			withdrawal_method = excluded.withdrawal_method, not_authorised_at = excluded.not_authorised_at,
 			first_collected_at = excluded.first_collected_at, collection_count = excluded.collection_count,
 			cdr_arrangement_id = excluded.cdr_arrangement_id, collection_ended_at = excluded.collection_ended_at,
-			notification_due = excluded.notification_due`,
+			notification_due = excluded.notification_due, ninety_day_from = excluded.ninety_day_from`,
 		consentID, state.MemberID, state.Choices.BankBrandID, recorded[0].RecordedAt, authorisedAt, expiresAt,
 		state.ErrorCode, expiredAt, deletedAt, nullTime(runs.LastSuccessEnded), attentionAt,
 		nullTime(runs.LastRunEnded), runs.LastRunFailed, nullTime(runs.LastScheduledStarted),
 		state.Choices.SharesTransactions(), state.Replaces, withdrawnAt, method, state.Choices.SharingDays,
 		state.Choices.ConsentVersion, notAuthorisedAt, nullTime(runs.FirstSuccessEnded), runs.Successes,
 		state.CDRArrangementID, nullTime(state.CollectionEndedAt), len(state.DueNotifications()) > 0,
+		ninetyDayFrom(state, recorded[0].RecordedAt),
 	); err != nil {
 		return err
 	}

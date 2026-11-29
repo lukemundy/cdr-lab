@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -111,6 +112,12 @@ func TestTheBrandNameAndTheContentAreEscapedInTheHTMLPart(t *testing.T) {
 	assert.NotContains(t, html, "<b>")
 }
 
+// ninetyDayItems has a consent that the bank ended, so that the golden file shows each sentence.
+var ninetyDayItems = []domain.NinetyDayItem{
+	{BankName: "Wattle Bank", ExpiresAt: time.Date(2027, 11, 29, 8, 0, 0, 0, time.UTC)},
+	{BankName: "Redgum Bank", ExpiresAt: time.Date(2027, 2, 27, 8, 0, 0, 0, time.UTC), CollectionEnded: true},
+}
+
 func TestEachEmailOfEachPresetBrandIsTheGoldenFile(t *testing.T) {
 	var names []string
 
@@ -135,6 +142,7 @@ func TestEachEmailOfEachPresetBrandIsTheGoldenFile(t *testing.T) {
 			"member":             links.MemberEmail(),
 			"receipt-consent":    links.ReceiptEmail(receipt(domain.ReceiptOfConsent)),
 			"receipt-withdrawal": links.ReceiptEmail(receipt(domain.ReceiptOfWithdrawal)),
+			"ninety-day":         links.NinetyDayEmail(ninetyDayItems),
 		} {
 			name := preset + "-" + kind + ".html"
 			names = append(names, name)

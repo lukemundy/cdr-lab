@@ -36,11 +36,12 @@ type Accreditation interface {
 	AccreditationNumber() string
 }
 
-// Notifications sends the CDR receipts and the collection expiry notification, and records each send in the stream
-// of its consent (services/datarecipient/design/notifications.md, DR-1285 to DR-1290).
+// Notifications sends the CDR receipts, the collection expiry notifications and the 90-day notifications, and records
+// each send in the stream of its consent (services/datarecipient/design/notifications.md, DR-1285 to DR-1290).
 type Notifications struct {
 	Store         eventsourcing.Store
 	Due           NotificationStore
+	NinetyDay     NinetyDayStore
 	Members       MemberAddresses
 	Mail          NotificationMailer
 	Brands        DataHolderBrands
@@ -117,6 +118,9 @@ func (n Notifications) send(ctx context.Context, consentID string) error {
 			email = emails.CollectionExpiryEmail(domain.NewCollectionExpiry(state, bank.Name))
 		case domain.ReceiptOfConsent, domain.ReceiptOfWithdrawal:
 			email = emails.ReceiptEmail(domain.NewReceipt(kind, state, bank.Name, recorded[0].RecordedAt))
+		case domain.NinetyDayNotification:
+			// One 90-day notification lists each due consent of the member, so SendNinetyDay sends it.
+			continue
 		}
 
 		if err := n.Mail.SendNotification(ctx, kind, address.Address, email); err != nil {

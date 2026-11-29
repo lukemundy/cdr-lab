@@ -193,6 +193,7 @@ type Consents struct {
 	Runs          RunStarter
 	Withdrawals   ReplacedConnections
 	Receipts      Receipts
+	DashboardUses DashboardUses
 	RedirectURI   string
 	NewID         func() string
 	Now           func() time.Time
