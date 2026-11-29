@@ -35,6 +35,7 @@ type participant struct {
 	consents      app.Consents
 	consentEnds   app.ConsentEnds
 	collections   app.Collections
+	schedule      app.CollectionSchedule
 }
 
 func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (participant, error) {
@@ -91,8 +92,9 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 		return participant{}, fmt.Errorf("create the job client of the projections: %w", err)
 	}
 
+	runs := collectionjobs.Inserter{Client: inserter}
 	consents := consentstore.New(pool)
-	events := eventstore.New(pool, consentstore.Projections(collectionjobs.Inserter{Client: inserter})...)
+	events := eventstore.New(pool, consentstore.Projections(runs)...)
 
 	return participant{
 		cdr:           cdr,
@@ -101,7 +103,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 		logos:         logos,
 		consents: app.Consents{
 			Store: events, Flows: consents, Tokens: consents,
-			Connections: consents, Banks: participation, Registrations: registrations, CDR: cdr,
+			Connections: consents, Banks: participation, Registrations: registrations, CDR: cdr, Runs: runs,
 			RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString, Now: time.Now,
 		},
 		consentEnds: app.ConsentEnds{Store: events, Ends: consents, Flows: consents, Now: time.Now},
@@ -110,6 +112,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 			SignIns: memberstore.New(pool), Bank: bankdata.Client{CDR: cdr}, Collected: consents, Now: time.Now,
 			Wait: wait,
 		},
+		schedule: app.CollectionSchedule{Connections: consents, Runs: runs, Now: time.Now},
 	}, nil
 }
 

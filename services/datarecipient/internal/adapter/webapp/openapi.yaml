@@ -333,6 +333,50 @@ paths:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
+  /api/connections/{consentId}/collection-runs:
+    post:
+      operationId: requestCollectionRun
+      summary: Start a collection run of a connection, to get new data from the bank
+      description: >-
+        The run is in the background. The member can start one run each 15 minutes. A connection has one run at a
+        time.
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "202":
+          description: The run started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionRun"
+        "200":
+          description: >-
+            No run started, because a run is in progress, or because a run that the member started began less than
+            15 minutes before. The second case has availableAt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionRun"
+        "403":
+          $ref: "#/components/responses/NoMemberDetails"
+        "404":
+          description: The member has no current connection with this ID.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: The connection needs attention, because the bank ended the sharing. It gets no more runs.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Error"
   /api/connections:
     get:
       operationId: listConnections
@@ -451,7 +495,7 @@ components:
     Connection:
       type: object
       additionalProperties: false
-      required: [consentId, bankBrandId, brandName, connectedAt]
+      required: [consentId, bankBrandId, brandName, connectedAt, collecting, needsAttention, lastRunFailed]
       properties:
         consentId:
           type: string
@@ -470,6 +514,26 @@ components:
           type: string
           format: date-time
           description: The end of the last successful collection run. It is absent before the first one.
+        collecting:
+          type: boolean
+          description: True until the first collection run of the connection ends.
+        needsAttention:
+          type: boolean
+          description: True when the bank ended the sharing. The connection gets no more runs.
+        lastRunFailed:
+          type: boolean
+          description: True when the last collection run failed. The data is that of the last successful run.
+    CollectionRun:
+      type: object
+      additionalProperties: false
+      required: [started]
+      properties:
+        started:
+          type: boolean
+        availableAt:
+          type: string
+          format: date-time
+          description: The time from which the member can start a run, when the member started a run recently.
     BankList:
       type: object
       additionalProperties: false

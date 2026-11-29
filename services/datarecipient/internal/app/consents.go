@@ -100,6 +100,10 @@ type Connection struct {
 	AuthorisedAt time.Time
 	// LastCollectedAt is nil before the first successful collection run.
 	LastCollectedAt *time.Time
+	// Collecting is true until the first run of the connection ends (DR-1103).
+	Collecting     bool
+	NeedsAttention bool
+	LastRunFailed  bool
 }
 
 type ConnectionReader interface {
@@ -153,6 +157,7 @@ type Consents struct {
 	Banks         OfferedBanks
 	Registrations BankRegistration
 	CDR           Authoriser
+	Runs          RunStarter
 	RedirectURI   string
 	NewID         func() string
 	Now           func() time.Time

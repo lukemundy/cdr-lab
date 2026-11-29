@@ -28,6 +28,8 @@ type Consents interface {
 	Start(ctx context.Context, session app.Session, consentID string) (string, error)
 	Complete(ctx context.Context, session app.Session, response string) (app.CallbackResult, error)
 	ConnectionsOf(ctx context.Context, memberID int64) ([]app.Connection, error)
+	RequestRun(ctx context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent) (
+		app.MemberRun, error)
 }
 
 type consentRequest struct {
@@ -62,6 +64,14 @@ type connectionBody struct {
 	ConnectedAt time.Time `json:"connectedAt"`
 	// LastCollectedAt is absent while the first run is in progress.
 	LastCollectedAt *time.Time `json:"lastCollectedAt,omitempty"`
+	Collecting      bool       `json:"collecting"`
+	NeedsAttention  bool       `json:"needsAttention"`
+	LastRunFailed   bool       `json:"lastRunFailed"`
+}
+
+type collectionRunBody struct {
+	Started     bool       `json:"started"`
+	AvailableAt *time.Time `json:"availableAt,omitempty"`
 }
 
 type connectionsBody struct {
@@ -190,7 +200,8 @@ func listConnections(consents Consents, banks Banks, details MemberDetails, s se
 		for _, c := range connections {
 			item := connectionBody{
 				ConsentID: c.ConsentID, BankBrandID: c.BankBrandID, BrandName: unknownBankName,
-				ConnectedAt: c.AuthorisedAt, LastCollectedAt: c.LastCollectedAt,
+				ConnectedAt: c.AuthorisedAt, LastCollectedAt: c.LastCollectedAt, Collecting: c.Collecting,
+				NeedsAttention: c.NeedsAttention, LastRunFailed: c.LastRunFailed,
 			}
 
 			if bank, ok := offered[c.BankBrandID]; ok {
@@ -204,6 +215,41 @@ func listConnections(consents Consents, banks Banks, details MemberDetails, s se
 		}
 
 		jsonhttp.Write(w, http.StatusOK, body)
+	}
+}
+
+func requestCollectionRun(consents Consents, details MemberDetails, s sessions) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		memberID, ok := memberWithDetails(w, r, s, details)
+		if !ok {
+			return
+		}
+
+		run, err := consents.RequestRun(r.Context(), memberID, r.PathValue("consentId"), customerOf(r))
+
+		switch {
+		case err == nil && run.Started:
+			setOutcome(r, outcomeSucceeded)
+			jsonhttp.Write(w, http.StatusAccepted, collectionRunBody{Started: true})
+		case err == nil:
+			setOutcome(r, outcomeRefused)
+
+			body := collectionRunBody{}
+			if !run.AvailableAt.IsZero() {
+				body.AvailableAt = &run.AvailableAt
+			}
+
+			jsonhttp.Write(w, http.StatusOK, body)
+		case errors.Is(err, domain.ErrConsentNotFound):
+			setOutcome(r, outcomeRefused)
+			problem.Write(w, http.StatusNotFound, "We cannot find this bank. Go back to your banks.")
+		case errors.Is(err, app.ErrNeedsAttention):
+			setOutcome(r, outcomeRefused)
+			problem.Write(w, http.StatusConflict, "The bank stopped the sharing. Connect the bank again.")
+		default:
+			failed(r, err)
+			problem.WriteUnexpected(w, r, err, "We could not get new data. Try again in a few minutes.")
+		}
 	}
 }
 

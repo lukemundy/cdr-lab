@@ -97,9 +97,17 @@ func serve(ctx context.Context, pool *pgxpool.Pool) error {
 	river.AddWorker(workers, linkjobs.Worker{SignUps: cases.signUps, Resets: cases.resets})
 	river.AddWorker(workers, consentjobs.Worker{Ends: participant.consentEnds})
 	river.AddWorker(workers, collectionjobs.Worker{Runs: participant.collections})
+	river.AddWorker(workers, collectionjobs.ScheduleWorker{Schedule: participant.schedule})
 
-	client, err := jobs.NewWorkerClient(pool, workers, linkjobs.PeriodicJob(linkjobs.Interval),
-		consentjobs.PeriodicJob(consentjobs.Interval))
+	client, err := jobs.NewWorkerClient(
+		pool,
+		workers,
+		linkjobs.PeriodicJob(linkjobs.Interval),
+		consentjobs.PeriodicJob(
+			consentjobs.Interval,
+		),
+		collectionjobs.SchedulePeriodicJob(collectionjobs.ScheduleInterval),
+	)
 	if err != nil {
 		return fmt.Errorf("create the job client: %w", err)
 	}

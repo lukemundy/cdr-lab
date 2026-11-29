@@ -247,6 +247,9 @@ function serveCallback(status: number, body: object) {
 }
 
 // Verifies: DR-0906, DR-0917
+// runStatus is a connection whose first collection run is in progress.
+const runStatus = { collecting: true, needsAttention: false, lastRunFailed: false };
+
 test("the callback posts the response, removes it from the address, and shows the new connection", async () => {
   serveSession();
   serveBanks();
@@ -257,6 +260,7 @@ test("the callback posts the response, removes it from the address, and shows th
       brandName: "Wattle Bank",
       logoPath,
       connectedAt: "2026-11-29T08:00:00Z",
+      ...runStatus,
     },
   ]);
   const sent = serveCallback(200, { outcome: "connected", bankBrandId: "wattle" });
@@ -329,6 +333,7 @@ test("the home page lists the connections with the logo and the name of each ban
       bankBrandId: "redgum",
       brandName: "Redgum Bank",
       connectedAt: "2026-11-29T09:00:00Z",
+      ...runStatus,
     },
     {
       consentId: "c-1",
@@ -336,6 +341,7 @@ test("the home page lists the connections with the logo and the name of each ban
       brandName: "Wattle Bank",
       logoPath,
       connectedAt: "2026-11-29T08:00:00Z",
+      ...runStatus,
     },
   ]);
 

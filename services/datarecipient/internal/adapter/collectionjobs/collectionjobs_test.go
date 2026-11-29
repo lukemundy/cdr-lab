@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/riverqueue/river"
@@ -107,4 +108,50 @@ func TestARunWithNoOutcomeGivesRiverNoTextOfTheError(t *testing.T) {
 	})
 
 	require.EqualError(t, err, "the collection run recorded no outcome")
+}
+
+// Verifies: DR-1008
+func TestAStartGivesFalseWhenTheConnectionHasARunThatHasNotEnded(t *testing.T) {
+	pool := databasetest.New(t)
+	require.NoError(t, database.Migrate(t.Context(), pool, migrations.FS))
+
+	client, err := jobs.NewInsertOnlyClient(pool)
+	require.NoError(t, err)
+
+	inserter := collectionjobs.Inserter{Client: client}
+	req := app.CollectionRequest{ConsentID: consentID, Trigger: domain.TriggerMember}
+
+	started, err := inserter.StartRun(t.Context(), req)
+	require.NoError(t, err)
+	assert.True(t, started)
+
+	started, err = inserter.StartRun(t.Context(), app.CollectionRequest{
+		ConsentID: consentID, Trigger: domain.TriggerScheduled,
+	})
+	require.NoError(t, err)
+	assert.False(t, started)
+}
+
+type schedule struct {
+	started int
+	err     error
+}
+
+func (s schedule) StartDue(context.Context) (int, error) { return s.started, s.err }
+
+// Verifies: DR-1000
+func TestTheScheduleRunsEach5MinutesWithNoRetry(t *testing.T) {
+	assert.Equal(t, 5*time.Minute, collectionjobs.ScheduleInterval)
+
+	opts := collectionjobs.ScheduleArgs{}.InsertOpts()
+	assert.Equal(t, 1, opts.MaxAttempts)
+	assert.NotContains(t, opts.UniqueOpts.ByState, rivertype.JobStateCompleted)
+
+	job := &river.Job[collectionjobs.ScheduleArgs]{JobRow: &rivertype.JobRow{Attempt: 1}}
+	require.NoError(t, collectionjobs.ScheduleWorker{Schedule: schedule{started: 2}}.Work(t.Context(), job))
+
+	err := collectionjobs.ScheduleWorker{
+		Schedule: schedule{err: errors.New(`insert where consent_id = '` + consentID + `'`)},
+	}.Work(t.Context(), job)
+	require.EqualError(t, err, "the scheduled runs did not start")
 }

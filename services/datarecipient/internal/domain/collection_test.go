@@ -1,6 +1,7 @@
 package domain_test
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -116,4 +117,96 @@ func TestTheEffectiveTimeIsThePostingTimeOrTheExecutionTime(t *testing.T) {
 
 	assert.Equal(t, posted, domain.Transaction{PostingDateTime: posted, ExecutionDateTime: executed}.EffectiveTime())
 	assert.Equal(t, executed, domain.Transaction{ExecutionDateTime: executed}.EffectiveTime())
+}
+
+var sydney = func() *time.Location {
+	zone, err := time.LoadLocation("Australia/Sydney")
+	if err != nil {
+		panic(err)
+	}
+
+	return zone
+}()
+
+// consentAt finds a consent ID whose scheduled run is at the offset, so that a test can use a known time.
+func consentAt(t *testing.T, offset time.Duration) string {
+	t.Helper()
+
+	for i := range 1_000_000 {
+		id := fmt.Sprintf("consent-%d", i)
+		if domain.ScheduledOffset(id) == offset {
+			return id
+		}
+	}
+
+	t.Fatalf("no consent ID has the offset %s", offset)
+
+	return ""
+}
+
+// Verifies: DR-1000, DR-1001
+func TestEachConnectionHasAFixedTimeInTheLowTrafficPeriod(t *testing.T) {
+	seen := map[time.Duration]bool{}
+
+	for i := range 200 {
+		offset := domain.ScheduledOffset(fmt.Sprintf("0f7d3c1e-5b2a-4c8d-9e6f-%012d", i))
+
+		assert.GreaterOrEqual(t, offset, time.Duration(0))
+		assert.Less(t, offset, 6*time.Hour)
+
+		seen[offset] = true
+	}
+
+	assert.Greater(t, len(seen), 190, "the times are random")
+
+	first := domain.ScheduledOffset("c-1")
+	assert.Equal(t, first, domain.ScheduledOffset("c-1"), "the time does not change")
+}
+
+// Verifies: DR-1000, DR-1001
+func TestAScheduledRunIsDueFromItsTimeUntilTheEndOfTheLowTrafficPeriodOneTimeEachDay(t *testing.T) {
+	id := consentAt(t, 2*time.Hour+17*time.Minute+5*time.Second)
+	at := func(day, hour, minute, second int) time.Time {
+		return time.Date(2026, 11, day, hour, minute, second, 0, sydney)
+	}
+
+	assert.False(t, domain.ScheduledRunDue(id, time.Time{}, at(30, 2, 17, 4)), "before its time")
+	assert.True(t, domain.ScheduledRunDue(id, time.Time{}, at(30, 2, 17, 5)), "at its time")
+	assert.True(t, domain.ScheduledRunDue(id, time.Time{}, at(30, 5, 59, 59)), "late in the period")
+	assert.False(t, domain.ScheduledRunDue(id, time.Time{}, at(30, 6, 0, 0)), "after the period")
+	assert.False(t, domain.ScheduledRunDue(id, at(30, 2, 18, 0), at(30, 3, 0, 0)), "a run that day")
+	assert.True(t, domain.ScheduledRunDue(id, at(29, 2, 18, 0), at(30, 3, 0, 0)), "a run the day before")
+	assert.False(t, domain.ScheduledRunDue(id, time.Time{}, at(30, 23, 0, 0)), "the day time")
+
+	utc := time.Date(2026, 11, 29, 15, 17, 5, 0, time.UTC)
+	assert.True(t, domain.ScheduledRunDue(id, time.Time{}, utc), "the time zone is Australia/Sydney")
+}
+
+// Verifies: DR-1000
+func TestAScheduledRunInTheHourThatDaylightSavingTimeSkipsIsDueAfterTheChange(t *testing.T) {
+	id := consentAt(t, 2*time.Hour+30*time.Minute)
+
+	// Daylight saving time starts in Sydney at 02:00 on 4 October 2026, and the clock goes to 03:00.
+	before := time.Date(2026, 10, 4, 1, 59, 0, 0, sydney)
+	after := time.Date(2026, 10, 4, 3, 30, 0, 0, sydney)
+
+	assert.False(t, domain.ScheduledRunDue(id, time.Time{}, before))
+	assert.True(t, domain.ScheduledRunDue(id, time.Time{}, after))
+}
+
+// Verifies: DR-1005
+func TestAMemberCanStartARun15MinutesAfterTheStartOfTheLastRunThatTheMemberWasPresentFor(t *testing.T) {
+	state := authorised(t, consentExpiry)
+	assert.True(t, state.MemberRunAvailableAt().IsZero())
+
+	state = apply(state, []domain.ConsentEvent{succeeded(runStart)})
+	assert.Equal(t, runStart.Add(15*time.Minute), state.MemberRunAvailableAt())
+
+	scheduled := runStart.Add(10 * time.Minute)
+	state = apply(state, []domain.ConsentEvent{domain.CollectionFailed{
+		StartedAt: scheduled, EndedAt: scheduled, Trigger: domain.TriggerScheduled, Reason: domain.BankUnavailable,
+	}})
+	assert.Equal(t, runStart.Add(15*time.Minute), state.MemberRunAvailableAt(), "a scheduled run is not counted")
+	assert.Equal(t, scheduled, state.Collection.LastScheduledStarted)
+	assert.True(t, state.Collection.LastRunFailed)
 }

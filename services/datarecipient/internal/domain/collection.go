@@ -115,7 +115,13 @@ type CollectionState struct {
 	Runs               int
 	LastSuccessStarted time.Time
 	LastSuccessEnded   time.Time
-	NeedsAttention     bool
+	// LastRunEnded and LastRunFailed are of the last run, with either outcome.
+	LastRunEnded  time.Time
+	LastRunFailed bool
+	// LastAttendedStarted is the start of the last run that the member was present for.
+	LastAttendedStarted  time.Time
+	LastScheduledStarted time.Time
+	NeedsAttention       bool
 }
 
 // Collectable is true for a current connection that does not need attention (DR-1021, DR-1025).
@@ -151,11 +157,26 @@ func handleCollection(state ConsentState, command ConsentCommand) ([]ConsentEven
 func applyCollection(s CollectionState, event ConsentEvent) CollectionState {
 	s.Runs++
 
+	var (
+		trigger CollectionTrigger
+		started time.Time
+	)
+
 	switch e := event.(type) {
 	case CollectionSucceeded:
 		s.LastSuccessStarted, s.LastSuccessEnded = e.StartedAt, e.EndedAt
+		s.LastRunEnded, s.LastRunFailed = e.EndedAt, false
+		trigger, started = e.Trigger, e.StartedAt
 	case CollectionFailed:
 		s.NeedsAttention = s.NeedsAttention || e.Reason == ArrangementEnded
+		s.LastRunEnded, s.LastRunFailed = e.EndedAt, true
+		trigger, started = e.Trigger, e.StartedAt
+	}
+
+	if trigger == TriggerScheduled {
+		s.LastScheduledStarted = started
+	} else {
+		s.LastAttendedStarted = started
 	}
 
 	return s
