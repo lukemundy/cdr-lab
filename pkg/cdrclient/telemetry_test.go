@@ -14,6 +14,7 @@ import (
 // Verifies: CDRC-0091, CDRC-0100, CDRC-0101, CDRC-0102
 func TestEachCallHasAClientSpanWithTheRouteAndTheInteractionIDAndNoSecretValue(t *testing.T) {
 	p := newParticipants(t)
+	p.pages(2)
 	c := p.client()
 
 	_, err := c.DataHolderBrands(t.Context())
@@ -32,10 +33,19 @@ func TestEachCallHasAClientSpanWithTheRouteAndTheInteractionIDAndNoSecretValue(t
 	require.NoError(t, err)
 	_, err = c.ExchangeCode(t.Context(), p.codeExchange())
 	require.NoError(t, err)
+	_, err = c.RefreshTokens(t.Context(), p.refresh())
+	require.NoError(t, err)
+
+	req := p.resourceRequest()
+	req.Customer = customer()
+	_, err = collect(t, c, req)
+	require.NoError(t, err)
 
 	secrets := []string{
 		registerToken, ssaValue, clientID, "page-size", "client_assertion", "eyJ", requestURI, flow.State, flow.Nonce,
-		flow.CodeVerifier, flowCode, flowVerifier, accessToken, refreshToken, arrangementID,
+		flow.CodeVerifier, flowCode, flowVerifier, accessToken, refreshToken, arrangementID, bankAccountID,
+		"oldest-time", customerIP, customerAgent, "en-AU",
+		p.received(http.MethodGet, transactionsPath)[0].header.Get("x-cds-client-headers"),
 	}
 
 	var names []string
@@ -77,7 +87,22 @@ func TestEachCallHasAClientSpanWithTheRouteAndTheInteractionIDAndNoSecretValue(t
 		"POST /par",
 		"GET /bank/jwks",
 		"POST /token",
+		"POST /token",
+		"GET " + transactionsRoute,
+		"GET " + transactionsRoute,
 	}, names)
+
+	for _, span := range p.spans.Ended() {
+		if span.Name() != "GET "+transactionsRoute {
+			continue
+		}
+
+		for _, a := range span.Attributes() {
+			if a.Key == "http.request.header.x-v" {
+				assert.Equal(t, []string{"2"}, a.Value.AsStringSlice())
+			}
+		}
+	}
 
 	// The data holder gets the same interaction ID as the span.
 	registration := p.received(http.MethodPost, "/register")[0]
