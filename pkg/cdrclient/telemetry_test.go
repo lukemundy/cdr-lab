@@ -11,7 +11,7 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 )
 
-// Verifies: CDRC-0091, CDRC-0100, CDRC-0101, CDRC-0102
+// Verifies: CDRC-0088, CDRC-0091, CDRC-0100, CDRC-0101, CDRC-0102
 func TestEachCallHasAClientSpanWithTheRouteAndTheInteractionIDAndNoSecretValue(t *testing.T) {
 	p := newParticipants(t)
 	p.pages(2)
@@ -35,6 +35,7 @@ func TestEachCallHasAClientSpanWithTheRouteAndTheInteractionIDAndNoSecretValue(t
 	require.NoError(t, err)
 	_, err = c.RefreshTokens(t.Context(), p.refresh())
 	require.NoError(t, err)
+	require.NoError(t, c.RevokeArrangement(t.Context(), p.revocation()))
 
 	req := p.resourceRequest()
 	req.Customer = customer()
@@ -88,6 +89,7 @@ func TestEachCallHasAClientSpanWithTheRouteAndTheInteractionIDAndNoSecretValue(t
 		"GET /bank/jwks",
 		"POST /token",
 		"POST /token",
+		"POST " + revocationPath,
 		"GET " + transactionsRoute,
 		"GET " + transactionsRoute,
 	}, names)
