@@ -14,7 +14,7 @@ flowchart LR
 
   consumer -- "Signs up, signs in, gives and withdraws a consent, and sees the data<br>HTTPS" --> recipient
   consumer -- "Authorises the sharing<br>HTTPS" --> holder
-  recipient -- "Sends the emails of the membership<br>SMTP" --> mail
+  recipient -- "Sends the emails of the membership, the CDR receipts and the notifications<br>SMTP" --> mail
   recipient -- "Gets SSAs, the banks and the accreditation number<br>HTTPS with mTLS" --> register
   recipient -- "Registers, gets tokens, collects CDR data and revokes arrangements<br>HTTPS with mTLS" --> holder
   holder -- "Gets the JWKS and notifies the end of an arrangement<br>HTTPS" --> recipient
@@ -42,6 +42,7 @@ flowchart LR
 | Arrangement revocation | [arrangement-revocation.md](arrangement-revocation.md) | The CDR Arrangement Revocation endpoint: the notice of a bank, its authentication, and the checks of the arrangement. |
 | Accounts and transactions | [accounts-and-transactions.md](accounts-and-transactions.md) | The connections, the accounts, the balances and the transactions in the web app. |
 | Consumer dashboard | [consumer-dashboard.md](consumer-dashboard.md) | The page with each consent of a member, current and ended, and the withdrawal of a consent. |
+| Notifications | [notifications.md](notifications.md) | The CDR receipts, the collection expiry notification and the 90-day notifications, their content, their sending and their records. |
 | Email | [email.md](email.md) | The emails to a member, their content and their presentation. |
 | Deployment | [deployment.md](deployment.md) | The preset brands in the lab, the ports, the Register records, the deployment from the umbrella chart, and CI. |
 | Non-functional requirements | [non-functional-requirements.md](non-functional-requirements.md) | Telemetry, secrets, restart, portability and health. |
@@ -73,6 +74,7 @@ flowchart LR
 - One data recipient brand for each instance. The brand comes from a brand directory that the configuration selects, or from a preset brand ([brand](brand.md)).
 - For consumers: a web app that is mobile-first, with a landing page, sign-up, the verification of the email address, the member details, sign-in, sign-out and a password reset ([web app](web-app.md), [sign-up](sign-up.md), [sign-in](sign-in.md)).
 - The emails of the membership, through the mail server of the deployment ([email](email.md)).
+- A CDR receipt after each consent and each withdrawal, a collection expiry notification after a notice from a bank, and a 90-day notification for each current consent, by email ([notifications](notifications.md)).
 - The participation of the brand in the CDR: a software product on the Register, a JWKS, a client certificate, the list of banks and a registration with each bank, through the [CDR client library](../../../pkg/cdrclient/DESIGN.md) ([participation](participation.md)).
 - A connection to a bank: a collection consent and a use consent with the information of the CDR Rules, and an authorisation at the bank with PAR, PKCE and JARM ([consent](consent.md), [authorisation](authorisation.md)).
 - A collection of the accounts, the balances and the transactions after the connection, each day and when the member asks, with a record of each consent and each collection run ([data collection](data-collection.md)).
@@ -90,7 +92,8 @@ flowchart LR
 - The removal of a member.
 - An operator interface and an operator console. Engineers use the telemetry ([non-functional requirements](non-functional-requirements.md)).
 - A native mobile app.
-- The CDR receipts, the notice after the end of a collection consent, the notifications after 90 days and the download of a copy of the records ([no CDR receipt](consent.md#dr-0857)). Milestone 3 of the project P-CDR-14 gives the receipts and the notifications, also the notice of rule 4.18A after a notice from a bank.
+- The download of a copy of the records. Milestone 4 of the project P-CDR-14 gives it.
+- A CDR receipt or a notification by SMS or push notification. Each goes by email ([notifications](notifications.md)).
 - The amendment of a consent. The data holder does not support the amendment of an authorisation ([data holder non-goals](../../dataholder/design/README.md#non-goals)).
 - An election to delete redundant data, and de-identification. Each brand deletes all redundant data ([no election to delete](consent.md#dr-0853)).
 - Direct marketing consents, de-identification consents and disclosure consents.
@@ -106,4 +109,6 @@ flowchart LR
 - <a id="dr-0432"></a>**DR-0432** Moved to [no `Domain`, no `Max-Age` and no `Expires`](../../../pkg/platform/websession/DESIGN.md#sess-0010).
 - <a id="dr-0626"></a>**DR-0626** Moved to [the connection test of the conformance suite](../../../conformance/DESIGN.md#conf-0065).
 - <a id="dr-0751"></a>**DR-0751** Removed.
+- <a id="dr-0838"></a>**DR-0838** Removed.
 - <a id="dr-0854"></a>**DR-0854** Removed.
+- <a id="dr-0857"></a>**DR-0857** Removed.

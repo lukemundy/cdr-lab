@@ -47,7 +47,6 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
 
 - <a id="dr-0821"></a>**DR-0821** The consent page has one primary action, "I agree", and a control to cancel. No control of the page is selected for the member, except the required data cluster. ([CDR Rules][cdr-rules], rule 4.11(1)(c) and Note 1)
 - <a id="dr-0822"></a>**DR-0822** When the member agrees with no sharing period selected, the page shows a field error at the sharing period, and the data recipient records no consent. ([CDR Rules][cdr-rules], rule 4.11(1)(b); [the field errors of a problem](../../../pkg/platform/problem/DESIGN.md#prob-0003))
-- <a id="dr-0838"></a>**DR-0838** The data recipient gives no CDR receipt. ([CDR Rules][cdr-rules], rule 4.18; [Judgement: no CDR receipt for a consent or a withdrawal](#dr-0857))
 - <a id="dr-0823"></a>**DR-0823** When the member agrees, the data recipient records [the consent](#dr-0831). When the member cancels, it records nothing, and the web app shows the home page. ([CDR Rules][cdr-rules], rule 9.3(2)(a))
 
 ## Redirection notice
@@ -62,7 +61,7 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
 - <a id="dr-0828"></a>**DR-0828** Each event type records one fact. ([Judgement: one business fact for each event type (ADR 0021)][adr-0021])
 - <a id="dr-0829"></a>**DR-0829** An event contains only identifiers, times, codes, counts and the choices of the consent. It contains no CDR data, and no personal information other than the member ID. For example, it contains no name, email address, IP address, account ID, amount, description or token. ([CDR Rules][cdr-rules], rule 9.3; [Judgement: one stream for each consent, with one event for each collection run](#dr-0856))
 - <a id="dr-0830"></a>**DR-0830** Each event has the time when the data recipient recorded it. When the fact occurred at a different time, the event also has that time. ([CDR Rules][cdr-rules], rule 9.3(3))
-- <a id="dr-0831"></a>**DR-0831** The stream of a consent records these facts. ([CDR Rules][cdr-rules], rule 9.3(2)(a), (b), (c), (e) and rule 1.18(b); [Judgement: one business fact for each event type (ADR 0021)][adr-0021])
+- <a id="dr-0831"></a>**DR-0831** The stream of a consent records these facts. ([CDR Rules][cdr-rules], rule 9.3(2)(a), (b), (c), (e), rule 9.3(3) and rule 1.18(b); [Judgement: a record of each notification in the stream of the consent](notifications.md#dr-1298); [Judgement: one business fact for each event type (ADR 0021)][adr-0021])
   - the member gave the consent: the consent ID, the member ID, the brand ID of the bank, the scopes, the sharing period and the version of the consent text
   - the bank gave the authorisation: the `cdr_arrangement_id` and the time at which the consent expires
   - the authorisation flow ended with no authorisation: the error code
@@ -71,6 +70,7 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
   - [the bank notified the end of the arrangement](#dr-1243): the data holder brand ID and the time of the receipt
   - the member withdrew the consent, and [the method of the withdrawal](#dr-1196)
   - the data recipient deleted the collected data and the tokens of the consent
+  - the data recipient sent [a CDR receipt or a notification](notifications.md#dr-1288): its kind
 - <a id="dr-0840"></a>**DR-0840** The error code of an authorisation flow with no authorisation is the OAuth error code of the bank, for example `access_denied`. When the bank gives no error code, the code is one of these values. ([JARM, section 2.1][jarm-response]; [Judgement: one business fact for each event type (ADR 0021)][adr-0021])
   - `registration_failed`: [the registration at the bank failed](participation.md#dr-0729)
   - `par_failed`: [the pushed authorisation request failed](authorisation.md#dr-0905)
@@ -151,12 +151,6 @@ A bank sends a notice to [the CDR Arrangement Revocation endpoint](arrangement-r
 - Basis: Step 1. The accredited data recipient keeps records of the consents, of their amendments and withdrawals, and of the collections of CDR data, with the time of each record and of its event ([CDR Rules][cdr-rules], rule 9.3(2) and rule 9.3(3)). The records stay after the deletion of the redundant data.
 - Reason: One event for each run, not for each call, and one scheduled run each day give approximately 365 events in a consent of 12 months. A load of that stream completes within the limit of [the load of a stream](non-functional-requirements.md#dr-0016) with no snapshot. Events with no personal information and no CDR data can stay for the records after a deletion.
 
-### <a id="dr-0857"></a>DR-0857 No CDR receipt for a consent or a withdrawal
-
-- Kind: gap
-- Basis: Step 1. An accredited person gives the consumer a CDR receipt as soon as practicable after the consumer gives a collection consent or a use consent ([CDR Rules][cdr-rules], rule 4.18). The CDS gives the content of the receipt with the dashboard ([CDS: Notification Standards][cds-cx-notifications]).
-- Reason: The CDR receipts are a [non-goal of the data recipient](README.md#non-goals). The lab has invented members only.
-
 ### <a id="dr-0858"></a>DR-0858 A label for a connected bank, with no block
 
 - Kind: choice
@@ -185,7 +179,7 @@ A bank sends a notice to [the CDR Arrangement Revocation endpoint](arrangement-r
 
 - Kind: choice
 - Basis: Step 1. When a data holder notifies the withdrawal of an authorisation, the collection consent expires. The note to the rule says that the use consent of the data that the accredited person already collected does not expire ([CDR Rules][cdr-rules], rule 4.14(3)). Data is redundant data only when the entity no longer needs it for a purpose that the rules permit ([Competition and Consumer Act 2010][cdr-act], section 56EO(2)).
-- Reason: The data then stays for the use that the member agreed to, and a lab user sees the effect of rule 4.14(3). A deletion at the notice leaves a current use consent with no data. The member can withdraw the use consent on the dashboard at any time, and milestone 3 of the project P-CDR-14 gives the notice of rule 4.18A.
+- Reason: The data then stays for the use that the member agreed to, and a lab user sees the effect of rule 4.14(3). A deletion at the notice leaves a current use consent with no data. The member can withdraw the use consent on the dashboard at any time, and [the collection expiry notification](notifications.md#dr-1274) tells the member so.
 
 ### <a id="dr-1252"></a>DR-1252 The deletion follows the end of the use consent
 
@@ -203,7 +197,6 @@ A bank sends a notice to [the CDR Arrangement Revocation endpoint](arrangement-r
 [cds-cx-authentication]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_common-authentication-standards
 [cds-cx-consent]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_consent-standards
 [cx-consent-dr]: https://cx.dsb.gov.au/consent-management/consent-management-data-recipient
-[cds-cx-notifications]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#consumer-experience_notification-standards
 [cds-data-language]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#data-language-standards-common
 [cds-get-dh-brands]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#cdr-register-api_get-data-holder-brands
 [cds-request-object-submission]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#request-object-submission

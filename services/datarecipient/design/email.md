@@ -1,6 +1,6 @@
 # Mock data recipient: Email
 
-This area gives the emails that the data recipient sends to a consumer, their content and their presentation.
+This area gives the emails that the data recipient sends to a consumer, their content and their presentation. [The notifications area](notifications.md#dr-1261) gives the content of the CDR receipts and the notifications.
 
 ## Sending
 
