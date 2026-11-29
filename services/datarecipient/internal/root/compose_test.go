@@ -88,7 +88,7 @@ func TestTheLabPublishesTheListenersOfEachPresetBrandInItsPortBlockOnTheLoopback
 	}
 }
 
-// Verifies: DR-0606, DR-0607
+// Verifies: DR-0606, DR-0607, DR-1209
 func TestTheLabGivesEachPresetBrandTheMailSinkAndTheBaseURIOfTheHost(t *testing.T) {
 	for _, p := range presets {
 		env := presetService(t, p.name).Environment
@@ -96,6 +96,7 @@ func TestTheLabGivesEachPresetBrandTheMailSinkAndTheBaseURIOfTheHost(t *testing.
 
 		assert.Equal(t, "mail:1025", env["SMTP_ADDRESS"], p.name)
 		assert.Equal(t, "no-reply@"+p.name+".test", env["MAIL_FROM"])
+		assert.Equal(t, "cdr@"+p.name+".test", env["CDR_CONTACT_EMAIL"])
 		assert.Equal(t, "https://"+webApp, env["WEB_APP_BASE_URI"])
 		assert.Equal(t, fmt.Sprintf("%s,127.0.0.1:%d", webApp, p.portBlock+5), env["WEB_APP_ALLOWED_HOSTS"])
 	}

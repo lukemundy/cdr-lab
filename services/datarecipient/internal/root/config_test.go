@@ -64,6 +64,7 @@ func serveSettings(t *testing.T) map[string]string {
 		"WEB_APP_BASE_URI":         "https://" + webAppHost,
 		"SMTP_ADDRESS":             "mail.example:25",
 		"MAIL_FROM":                "no-reply@fernleaf.test",
+		"CDR_CONTACT_EMAIL":        "cdr@fernleaf.test",
 		"SOFTWARE_PRODUCT_ID":      testSoftwareProductID,
 		"REGISTER_PUBLIC_BASE_URI": "https://register.example:8081",
 		"REGISTER_SECURE_BASE_URI": "https://register.example:8083/",
@@ -101,6 +102,7 @@ func TestTheConfigurationLoadsWhenEachSettingIsPresent(t *testing.T) {
 	assert.Equal(t, "https://localhost:8585", cfg.webAppBaseURI)
 	assert.Equal(t, "mail.example:25", cfg.mail.SMTPAddress)
 	assert.Equal(t, "no-reply@fernleaf.test", cfg.mail.From)
+	assert.Equal(t, "cdr@fernleaf.test", cfg.contactEmail)
 	assert.Equal(t, testSoftwareProductID, cfg.participant.softwareProductID)
 	assert.Equal(t, "https://register.example:8081", cfg.participant.registerPublicBaseURI)
 	assert.Equal(t, "https://register.example:8083", cfg.participant.registerSecureBaseURI)
@@ -110,7 +112,7 @@ func TestTheConfigurationLoadsWhenEachSettingIsPresent(t *testing.T) {
 	assert.NotEmpty(t, cfg.participant.publicCert.key)
 }
 
-// Verifies: DR-0011, DR-0102, DR-0206, DR-0207, DR-0500, DR-0700, DR-0701, DR-0712, DR-0716
+// Verifies: DR-0011, DR-0102, DR-0206, DR-0207, DR-0500, DR-0700, DR-0701, DR-0712, DR-0716, DR-1206
 func TestServeDoesNotStartWithoutASettingAndTheErrorNamesIt(t *testing.T) {
 	// The error of a missing brand names the two brand settings.
 	tests := map[string]string{
@@ -122,6 +124,7 @@ func TestServeDoesNotStartWithoutASettingAndTheErrorNamesIt(t *testing.T) {
 		"WEB_APP_BASE_URI":         "WEB_APP_BASE_URI",
 		"SMTP_ADDRESS":             "SMTP_ADDRESS",
 		"MAIL_FROM":                "MAIL_FROM",
+		"CDR_CONTACT_EMAIL":        "CDR_CONTACT_EMAIL",
 		"SOFTWARE_PRODUCT_ID":      "SOFTWARE_PRODUCT_ID",
 		"REGISTER_PUBLIC_BASE_URI": "REGISTER_PUBLIC_BASE_URI",
 		"REGISTER_SECURE_BASE_URI": "REGISTER_SECURE_BASE_URI",
@@ -247,4 +250,18 @@ func TestTheSenderAddressOfTheDataRecipientIsAnAddressOnly(t *testing.T) {
 	_, err := loadConfig()
 
 	require.ErrorContains(t, err, "MAIL_FROM: give only the sender address, with no display name")
+}
+
+// Verifies: DR-1206
+func TestTheContactAddressOfTheBrandIsAnAddressOnly(t *testing.T) {
+	for _, value := range []string{"Sorrel <cdr@sorrel.test>", "cdr", "cdr@sorrel.test, other@sorrel.test"} {
+		t.Run(value, func(t *testing.T) {
+			setServe(t)
+			t.Setenv("CDR_CONTACT_EMAIL", value)
+
+			_, err := loadConfig()
+
+			require.ErrorContains(t, err, "CDR_CONTACT_EMAIL")
+		})
+	}
 }

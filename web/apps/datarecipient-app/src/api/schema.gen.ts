@@ -435,6 +435,11 @@ export interface components {
         Brand: {
             /** @description The brandName of the brand on the Register. */
             brandName: string;
+            /**
+             * Format: email
+             * @description The contact address of the brand, for a withdrawal of a consent and for a request for copies of records.
+             */
+            contactEmail: string;
             /** @description The file name of each photo of the brand, which the web app gets at /brand/<file name>. The web app asks for no other photo. */
             photos: ("hero.webp" | "access.webp")[];
         };

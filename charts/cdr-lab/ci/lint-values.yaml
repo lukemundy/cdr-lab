@@ -110,6 +110,7 @@ recipientBrands:
     mail:
       smtpAddress: mail.test:25
       from: no-reply@basalt.test
+    contactEmail: cdr@basalt.test
 participants:
   dataRecipients:
     - legalEntityId: 00000000-0000-4000-8000-0000000000a1

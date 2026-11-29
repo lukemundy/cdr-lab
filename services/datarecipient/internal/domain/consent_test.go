@@ -13,7 +13,11 @@ import (
 const bankBrandID = "d7385786-d8b1-4d4b-bb80-b21616df1a4d"
 
 func consentForm() domain.ConsentForm {
-	return domain.ConsentForm{BankBrandID: bankBrandID, SharingPeriodDays: 90, ConsentVersion: 1}
+	return domain.ConsentForm{
+		BankBrandID:       bankBrandID,
+		SharingPeriodDays: 90,
+		ConsentVersion:    domain.ConsentTextVersion,
+	}
 }
 
 // Verifies: DR-0807, DR-0808, DR-0809
@@ -66,14 +70,18 @@ func TestAConsentWithNoSharingPeriodOrAnUnknownTextVersionHasAFieldError(t *test
 		field string
 	}{
 		{
-			name: "no sharing period", form: domain.ConsentForm{BankBrandID: bankBrandID, ConsentVersion: 1},
+			name:  "no sharing period",
+			form:  domain.ConsentForm{BankBrandID: bankBrandID, ConsentVersion: domain.ConsentTextVersion},
 			field: "sharingPeriodDays",
 		},
 		{name: "a period that the page does not offer", form: domain.ConsentForm{
-			BankBrandID: bankBrandID, SharingPeriodDays: 400, ConsentVersion: 1,
+			BankBrandID: bankBrandID, SharingPeriodDays: 400, ConsentVersion: domain.ConsentTextVersion,
 		}, field: "sharingPeriodDays"},
+		{name: "an earlier text version", form: domain.ConsentForm{
+			BankBrandID: bankBrandID, SharingPeriodDays: 90, ConsentVersion: 1,
+		}, field: "consentVersion"},
 		{name: "an unknown text version", form: domain.ConsentForm{
-			BankBrandID: bankBrandID, SharingPeriodDays: 90, ConsentVersion: 2,
+			BankBrandID: bankBrandID, SharingPeriodDays: 90, ConsentVersion: domain.ConsentTextVersion + 1,
 		}, field: "consentVersion"},
 	}
 	for _, tc := range tests {

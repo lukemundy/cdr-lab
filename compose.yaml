@@ -442,6 +442,8 @@ services:
       # The mail sink keeps each email, and delivers none.
       SMTP_ADDRESS: mail:1025
       MAIL_FROM: no-reply@sorrel.test
+      # Nobody reads an email to the contact address (docs/production-gaps.md).
+      CDR_CONTACT_EMAIL: cdr@sorrel.test
       # The software product of Sorrel in services/register/seed/example.json.
       SOFTWARE_PRODUCT_ID: 721450c3-5659-4316-aa02-934606b0f20c
       REGISTER_PUBLIC_BASE_URI: https://register:8081
@@ -511,6 +513,7 @@ services:
       WEB_APP_BASE_URI: https://localhost:8685
       WEB_APP_ALLOWED_HOSTS: localhost:8685,127.0.0.1:8685
       MAIL_FROM: no-reply@basalt.test
+      CDR_CONTACT_EMAIL: cdr@basalt.test
       # The software product of Basalt in services/register/seed/example.json.
       SOFTWARE_PRODUCT_ID: 0102a42c-3dca-4db4-af30-3c4b3fe87413
     ports:

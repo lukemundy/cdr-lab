@@ -125,7 +125,7 @@ test("the pages say This app when the data recipient gives no brand", async () =
 
 // Verifies: DR-0214
 test("the landing page has the hero photo, a sign-up action and a sign-in link", async () => {
-  serveBrand({ brandName: "Fernleaf", photos: ["hero.webp"] });
+  serveBrand({ brandName: "Fernleaf", photos: ["hero.webp"], contactEmail: "cdr@fernleaf.test" });
 
   renderApp("/");
 
@@ -189,7 +189,7 @@ test.each([
   },
 );
 
-// Verifies: DR-0227
+// Verifies: DR-0227, DR-1206
 test("the privacy policy covers each item of APP 1.4", async () => {
   renderApp("/privacy-policy");
 
@@ -205,5 +205,28 @@ test("the privacy policy covers each item of APP 1.4", async () => {
   ]);
   await expect
     .poll(() => document.querySelector("main")?.textContent)
-    .toContain("privacy@fernleaf.test");
+    .toContain("cdr@fernleaf.test");
+});
+
+// Verifies: DR-1206, DR-1207, DR-1208
+test("the CDR policy gives the two methods of withdrawal, the consequences and the request for records", async () => {
+  renderApp("/cdr-policy");
+
+  const main = page.getByRole("main");
+  await expect.element(main.getByRole("heading", { level: 2, name: "Stop sharing" })).toBeVisible();
+  await expect.poll(() => main.element().textContent).toContain("cdr@fernleaf.test");
+  const text = main.element().textContent ?? "";
+  for (const required of [
+    "Select Stop sharing on the Data sharing page",
+    "send an email to cdr@fernleaf.test",
+    "as soon as we can, and within 2 business days",
+    "We stop the collection of data from the bank at once.",
+    "We delete the accounts, the balances and the transactions that we collected from the bank, within 1 hour.",
+    "We tell the bank to stop the sharing.",
+    "To see the accounts again, connect the bank again with a new consent.",
+    "ask us for copies of the records of your consents and of our collections of your data, at no cost",
+  ]) {
+    expect(text).toContain(required);
+  }
+  expect(text).not.toContain("privacy@");
 });

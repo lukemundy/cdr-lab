@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Verifies: DR-0214, DR-0223
+// Verifies: DR-0214, DR-0223, DR-1209
 test("a consumer sees what the app does, the statements and the two policies", async ({ page }) => {
   await page.goto("/");
 
@@ -22,6 +22,7 @@ test("a consumer sees what the app does, the statements and the two policies", a
   await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
   await page.getByRole("contentinfo").getByRole("link", { name: "CDR policy" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "CDR policy" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("send an email to cdr@sorrel.test");
 });
 
 // Verifies: DR-0217

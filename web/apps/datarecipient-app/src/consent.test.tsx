@@ -111,7 +111,7 @@ test("the consent page gives each item of rule 4.11(3), and selects no sharing p
     "We use your data only to show your accounts, balances and transactions to you in Fernleaf. We do not use it for any other purpose.",
     "We collect it one time each day, and also when you ask for new data.",
     "the transactions of up to 90 days before you connect",
-    "You can stop the sharing at any time on the data sharing page of the online banking of Wattle Bank.",
+    "You can withdraw your consent at any time. Select Stop sharing on the Data sharing page, or send an email to cdr@fernleaf.test. Then Fernleaf collects no more data from Wattle Bank.",
     "we delete it. We do not de-identify your data.",
   ]) {
     expect(text).toContain(required);
@@ -168,7 +168,7 @@ test("I agree records the consent with the choices of the member and shows the r
     .element(page.getByRole("heading", { level: 1, name: "We are sending you to Wattle Bank" }))
     .toBeVisible();
   expect(sent).toEqual([
-    { bankBrandId: "wattle", transactions: true, sharingPeriodDays: 90, consentVersion: 1 },
+    { bankBrandId: "wattle", transactions: true, sharingPeriodDays: 90, consentVersion: 2 },
   ]);
 });
 
@@ -190,7 +190,7 @@ test("the consent from the offer to connect again has the consent that it replac
       bankBrandId: "wattle",
       transactions: false,
       sharingPeriodDays: 30,
-      consentVersion: 1,
+      consentVersion: 2,
       replacesConsentId: "consent-0",
     },
   ]);
@@ -209,7 +209,7 @@ test("I agree with no sharing period shows the field error at the sharing period
     .element(page.getByRole("group", { name: "Sharing period" }))
     .toHaveAccessibleDescription("Select how long you want to share your data");
   expect(sent).toEqual([
-    { bankBrandId: "wattle", transactions: false, sharingPeriodDays: 0, consentVersion: 1 },
+    { bankBrandId: "wattle", transactions: false, sharingPeriodDays: 0, consentVersion: 2 },
   ]);
 });
 

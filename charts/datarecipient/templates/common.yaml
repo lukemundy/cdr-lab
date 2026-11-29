@@ -86,6 +86,7 @@ controllers:
           WEB_APP_TLS_KEY_FILE: /tls/public/tls.key
           SMTP_ADDRESS: {{ include "datarecipient.required" (list "mail.smtpAddress" $v.mail.smtpAddress "the host:port of the SMTP server") | quote }}
           MAIL_FROM: {{ include "datarecipient.required" (list "mail.from" $v.mail.from "the sender address of the email") | quote }}
+          CDR_CONTACT_EMAIL: {{ include "datarecipient.required" (list "contactEmail" $v.contactEmail "the contact address of the brand") | quote }}
           SOFTWARE_PRODUCT_ID: {{ include "datarecipient.required" (list "softwareProduct.id" $v.softwareProduct.id "the software product ID of the brand on the Register") | quote }}
           REGISTER_PUBLIC_BASE_URI: {{ include "datarecipient.required" (list "register.publicBaseURI" $v.register.publicBaseURI "the public base URI of the Register") }}
           REGISTER_SECURE_BASE_URI: {{ include "datarecipient.required" (list "register.secureBaseURI" $v.register.secureBaseURI "the secure base URI of the Register") }}

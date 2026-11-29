@@ -154,6 +154,7 @@
     "dbService" (include "cdrlab.required" (list (printf "recipientBrands.%s.database.serviceSecret" $name) $db.serviceSecret "the Secret of the service user"))
     "smtpAddress" (include "cdrlab.required" (list (printf "recipientBrands.%s.mail.smtpAddress" $name) $mail.smtpAddress "the host:port of the SMTP server"))
     "mailFrom" (include "cdrlab.required" (list (printf "recipientBrands.%s.mail.from" $name) $mail.from "the sender address of the email"))
+    "contactEmail" (include "cdrlab.required" (list (printf "recipientBrands.%s.contactEmail" $name) $r.contactEmail "the contact address of the brand"))
   ) -}}
 {{- end -}}
 
@@ -426,6 +427,7 @@ controllers:
           WEB_APP_TLS_KEY_FILE: /tls/public/tls.key
           SMTP_ADDRESS: {{ $r.smtpAddress | quote }}
           MAIL_FROM: {{ $r.mailFrom | quote }}
+          CDR_CONTACT_EMAIL: {{ $r.contactEmail | quote }}
           SOFTWARE_PRODUCT_ID: {{ $r.softwareProductId | quote }}
           REGISTER_PUBLIC_BASE_URI: https://register:8081
           REGISTER_SECURE_BASE_URI: https://register:8083

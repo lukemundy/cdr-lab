@@ -123,6 +123,7 @@ dataRecipients:
 #   public: {host: "", port: null}   # the public listener of the JWKS and the sector identifier document
 #   database: {name: "", ownerSecret: "", serviceSecret: ""}   # required
 #   mail: {smtpAddress: "", from: ""}   # required
+#   contactEmail: ""   # required: the contact address for a withdrawal and for a request for copies of records
 recipientBrands: {}
 
 # More participant records for the Register seed, in the format of the load file of the Register, for example the

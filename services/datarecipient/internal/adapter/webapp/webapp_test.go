@@ -66,18 +66,22 @@ func TestTheDocumentClosesEachObjectSchema(t *testing.T) {
 	assert.NoError(t, loadSpec(t).CheckClosed())
 }
 
-// Verifies: DR-0220
-func TestTheBrandGivesTheBrandNameAndThePhotos(t *testing.T) {
-	rec := serve(t, webapp.Ports{BrandName: "Sorrel", BrandPhotos: []string{"access.webp", "hero.webp"}},
-		http.MethodGet, "/api/brand")
+// Verifies: DR-0220, DR-1206
+func TestTheBrandGivesTheBrandNameThePhotosAndTheContactAddress(t *testing.T) {
+	rec := serve(t, webapp.Ports{
+		BrandName: "Sorrel", BrandPhotos: []string{"access.webp", "hero.webp"}, ContactEmail: "cdr@sorrel.test",
+	}, http.MethodGet, "/api/brand")
 
 	require.Equal(t, http.StatusOK, rec.Code)
-	assert.JSONEq(t, `{"brandName": "Sorrel", "photos": ["access.webp", "hero.webp"]}`, rec.Body.String())
+	assert.JSONEq(t,
+		`{"brandName": "Sorrel", "photos": ["access.webp", "hero.webp"], "contactEmail": "cdr@sorrel.test"}`,
+		rec.Body.String())
 }
 
 // The app then shows no broken image for a brand with no photos.
 func TestABrandWithNoPhotosGivesAnEmptyList(t *testing.T) {
-	rec := serve(t, webapp.Ports{BrandName: "Sorrel"}, http.MethodGet, "/api/brand")
+	ports := webapp.Ports{BrandName: "Sorrel", ContactEmail: "cdr@sorrel.test"}
+	rec := serve(t, ports, http.MethodGet, "/api/brand")
 
 	require.Equal(t, http.StatusOK, rec.Code)
 	assert.Contains(t, rec.Body.String(), `"photos":[]`)

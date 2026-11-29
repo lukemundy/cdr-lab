@@ -20,6 +20,7 @@
 //	WEB_APP_ALLOWED_HOSTS                         the Host header values of the web app
 //	WEB_APP_TLS_CERT_FILE, WEB_APP_TLS_KEY_FILE   the certificate and key of the web app, from the public CA
 //	SMTP_ADDRESS, MAIL_FROM                       the SMTP server and the sender address of the emails
+//	CDR_CONTACT_EMAIL                             the address for a withdrawal and for a request for copies of records
 //	SOFTWARE_PRODUCT_ID                           the software product of the instance on the Register
 //	REGISTER_PUBLIC_BASE_URI                      the base URI of the public APIs of the Register
 //	REGISTER_SECURE_BASE_URI                      the base URI of the secure APIs of the Register

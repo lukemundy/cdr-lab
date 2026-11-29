@@ -2,16 +2,11 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { useBrand, usePageTitle } from "./brand";
+import { withdrawalConsequences } from "./withdrawal";
 
 // The policies are invented text for a demonstration brand (services/datarecipient/design/web-app.md, DR-0226 to
 // DR-0228). They agree with the specification of the data recipient: no outsourced service provider, no sponsor, no CDR
 // representative, no disclosure, no de-identification and a deletion of all redundant data.
-
-// The contact address is invented, with the top-level domain .test (RFC 6761), and nobody reads it.
-export function contactAddress(brandName: string) {
-  const label = brandName.toLowerCase().replaceAll(/[^a-z0-9]+/g, "");
-  return `privacy@${label || "app"}.test`;
-}
 
 function Policy({ title, children }: { title: string; children: ReactNode }) {
   usePageTitle(title);
@@ -30,8 +25,7 @@ function Policy({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function PrivacyPolicyPage() {
-  const { name } = useBrand();
-  const contact = contactAddress(name);
+  const { name, contactEmail: contact } = useBrand();
 
   return (
     <Policy title="Privacy policy">
@@ -80,8 +74,7 @@ export function PrivacyPolicyPage() {
 }
 
 export function CdrPolicyPage() {
-  const { name } = useBrand();
-  const contact = contactAddress(name);
+  const { name, contactEmail: contact } = useBrand();
 
   return (
     <Policy title="CDR policy">
@@ -107,9 +100,16 @@ export function CdrPolicyPage() {
 
       <h2>Stop sharing</h2>
       <p>
-        You can stop the sharing at any time with your bank. When you stop it, we stop collecting
-        your data and we can no longer show those accounts to you.
+        You can withdraw your consent at any time, in one of two ways. Select Stop sharing on the
+        Data sharing page of the app, or send an email to {contact} and tell us which bank. We give
+        effect to an email as soon as we can, and within 2 business days.
       </p>
+      <p>When you withdraw a consent:</p>
+      <ul>
+        {withdrawalConsequences.map((consequence) => (
+          <li key={consequence}>{consequence}</li>
+        ))}
+      </ul>
 
       <h2>When we delete your data</h2>
       <p>
@@ -122,6 +122,12 @@ export function CdrPolicyPage() {
       <p>
         You can see your CDR data in the app. Your bank holds the original data, so ask your bank to
         correct it. When your bank corrects it, we get the correct data at our next collection.
+      </p>
+
+      <h2>Ask for copies of your records</h2>
+      <p>
+        You can ask us for copies of the records of your consents and of our collections of your
+        data, at no cost. Send an email to {contact}.
       </p>
 
       <h2>Make a complaint</h2>

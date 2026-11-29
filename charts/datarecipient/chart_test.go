@@ -18,7 +18,7 @@ func TestEachRequiredValueFailsTheRenderWithItsName(t *testing.T) {
 		"image.tag", "brand.id", "webApp.baseURI", "webApp.allowedHosts", "mail.smtpAddress", "mail.from",
 		"database.host", "database.name", "database.ownerSecret", "database.serviceSecret", "pki.publicTLSSecret",
 		"softwareProduct.id", "register.publicBaseURI", "register.secureBaseURI", "register.cacheInterval",
-		"pki.clientTLSSecret", "pki.caBundleSecret",
+		"pki.clientTLSSecret", "pki.caBundleSecret", "contactEmail",
 	} {
 		_, err := charttest.Render(t, value+"=null")
 
@@ -156,6 +156,7 @@ func TestTheDataRecipientGetsItsConfiguration(t *testing.T) {
 		"WEB_APP_TLS_KEY_FILE":        "/tls/public/tls.key",
 		"SMTP_ADDRESS":                "mail.test:25",
 		"MAIL_FROM":                   "no-reply@sorrel.test",
+		"CDR_CONTACT_EMAIL":           "cdr@sorrel.test",
 		"OTEL_EXPORTER_OTLP_ENDPOINT": "http://otel.test:4318",
 		"SOFTWARE_PRODUCT_ID":         "721450c3-5659-4316-aa02-934606b0f20c",
 		"REGISTER_PUBLIC_BASE_URI":    "https://register.test:8081",

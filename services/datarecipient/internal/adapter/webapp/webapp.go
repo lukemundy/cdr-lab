@@ -40,6 +40,8 @@ type Ports struct {
 	BrandFiles  func(*httproute.Routes)
 	BrandName   string
 	BrandPhotos []string
+	// ContactEmail is the address for a withdrawal of a consent and for a request for copies of records.
+	ContactEmail string
 	// SignUps is the sign-up and the verification of the email address; a test can leave it nil.
 	SignUps SignUps
 	// SignIns is the sign-in; a test can leave it nil. The session routes then have no handler.
@@ -123,12 +125,15 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 }
 
 type brandBody struct {
-	BrandName string   `json:"brandName"`
-	Photos    []string `json:"photos"`
+	BrandName    string   `json:"brandName"`
+	Photos       []string `json:"photos"`
+	ContactEmail string   `json:"contactEmail"`
 }
 
 func brand(ports Ports) http.Handler {
-	body := brandBody{BrandName: ports.BrandName, Photos: append([]string{}, ports.BrandPhotos...)}
+	body := brandBody{
+		BrandName: ports.BrandName, Photos: append([]string{}, ports.BrandPhotos...), ContactEmail: ports.ContactEmail,
+	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		jsonhttp.Write(w, http.StatusOK, body)
