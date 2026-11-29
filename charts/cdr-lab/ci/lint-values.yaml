@@ -98,6 +98,18 @@ recipientBrands:
       host: sorrel.lab.test
     public:
       host: cdr.sorrel.lab.test
+  basalt:
+    webApp:
+      host: basalt.lab.test
+    public:
+      host: cdr.basalt.lab.test
+    database:
+      name: basalt
+      ownerSecret: basalt-owner
+      serviceSecret: basalt-service
+    mail:
+      smtpAddress: mail.test:25
+      from: no-reply@basalt.test
 participants:
   dataRecipients:
     - legalEntityId: 00000000-0000-4000-8000-0000000000a1

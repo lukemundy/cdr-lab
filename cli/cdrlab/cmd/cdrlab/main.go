@@ -64,12 +64,12 @@ commands:
   cdrlab up                 make the CAs and the certificates of the compose lab, and start the compose lab. The
                             certificate list lab/certificates.json of the lab directory gives the certificates.
                             In a checkout, -source uses the compose project of the checkout and builds the images:
-                            cdrlab up -source [-dir DIR] [-all-banks] [-no-build] [-no-telemetry]
-                              [-wait-timeout DURATION] [SERVICE]...
+                            cdrlab up -source [-dir DIR] [-all-banks] [-all-recipients] [-no-build]
+                              [-no-telemetry] [-wait-timeout DURATION] [SERVICE]...
                             With no -source, cdrlab writes its own compose project into the lab directory, and
                             Compose pulls the release images of the version of cdrlab:
                             cdrlab up [-dir DIR] [-image-prefix PREFIX] [-image-tag TAG] [-all-banks]
-                              [-no-telemetry] [-wait-timeout DURATION] [SERVICE]...
+                              [-all-recipients] [-no-telemetry] [-wait-timeout DURATION] [SERVICE]...
   cdrlab down               stop the compose lab, and keep its data: cdrlab down [-dir DIR]
   cdrlab reset              stop the compose lab, and delete its data and its CAs, and the compose project that
                             cdrlab up wrote: cdrlab reset [-dir DIR]

@@ -1,6 +1,7 @@
 package root
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"testing"
@@ -16,7 +17,23 @@ type composeService struct {
 	Environment map[string]string `yaml:"environment"`
 }
 
-func sorrelService(t *testing.T) composeService {
+var presets = []struct {
+	name, legalEntityName, brandID, softwareProductID string
+	profiles                                          []string
+	portBlock                                         int
+}{
+	{
+		name: "sorrel", legalEntityName: "Sorrel Pty Ltd", brandID: testBrandID,
+		softwareProductID: testSoftwareProductID, portBlock: 8580,
+	},
+	{
+		name: "basalt", legalEntityName: "Basalt Pty Ltd", brandID: "70b54021-6e76-494a-aee7-cb50afc5ab3c",
+		softwareProductID: "0102a42c-3dca-4db4-af30-3c4b3fe87413", profiles: []string{"all-recipients"},
+		portBlock: 8680,
+	},
+}
+
+func composeServices(t *testing.T) map[string]composeService {
 	t.Helper()
 
 	data, err := os.ReadFile("../../../../compose.yaml")
@@ -27,47 +44,139 @@ func sorrelService(t *testing.T) composeService {
 	}
 	require.NoError(t, yaml.Unmarshal(data, &compose))
 
-	service, ok := compose.Services["sorrel"]
-	require.True(t, ok, "compose.yaml has no service sorrel")
+	return compose.Services
+}
+
+func presetService(t *testing.T, name string) composeService {
+	t.Helper()
+
+	service, ok := composeServices(t)[name]
+	require.True(t, ok, "compose.yaml has no service %s", name)
 
 	return service
 }
 
-// Verifies: DR-0600, DR-0601
-func TestTheLabRunsTheDefaultPresetBrandWithNoProfile(t *testing.T) {
-	service := sorrelService(t)
+// Verifies: DR-0600, DR-0601, DR-0609
+func TestTheLabRunsSorrelWithNoProfileAndBasaltWithTheProfileAllRecipients(t *testing.T) {
+	services := composeServices(t)
 
-	assert.Empty(t, service.Profiles)
-	assert.Equal(t, "sorrel", service.Environment["DATA_RECIPIENT_BRAND"])
-	assert.Equal(t, testBrandID, service.Environment["DATA_RECIPIENT_BRAND_ID"])
-	assert.Equal(t, "sorrel", service.Environment["PGDATABASE"])
+	for _, p := range presets {
+		for _, name := range []string{p.name, p.name + "-migrate"} {
+			service, ok := services[name]
+			require.True(t, ok, "compose.yaml has no service %s", name)
+			assert.Equal(t, p.profiles, service.Profiles, name)
+		}
+
+		env := services[p.name].Environment
+		assert.Equal(t, p.name, env["DATA_RECIPIENT_BRAND"])
+		assert.Equal(t, p.brandID, env["DATA_RECIPIENT_BRAND_ID"])
+		assert.Equal(t, p.name, env["PGDATABASE"])
+		assert.Equal(t, p.name, env["PGUSER"])
+		assert.Equal(t, p.name, services[p.name+"-migrate"].Environment["PGDATABASE"])
+	}
 }
 
 // Verifies: DR-0602, DR-0603, DR-0637
-func TestTheLabPublishesTheListenersOfSorrelInItsPortBlockOnTheLoopbackOnly(t *testing.T) {
-	var want []string
-	for _, port := range []int{internalPort, publicPort, webAppPort} {
-		want = append(want, fmt.Sprintf("127.0.0.1:%d:%d", 8580+port%10, port))
-	}
+func TestTheLabPublishesTheListenersOfEachPresetBrandInItsPortBlockOnTheLoopbackOnly(t *testing.T) {
+	for _, p := range presets {
+		var want []string
+		for _, port := range []int{internalPort, publicPort, webAppPort} {
+			want = append(want, fmt.Sprintf("127.0.0.1:%d:%d", p.portBlock+port%10, port))
+		}
 
-	assert.ElementsMatch(t, want, sorrelService(t).Ports)
+		assert.ElementsMatch(t, want, presetService(t, p.name).Ports, p.name)
+	}
 }
 
 // Verifies: DR-0606, DR-0607
-func TestTheLabGivesSorrelTheMailSinkAndTheBaseURIOfTheHost(t *testing.T) {
-	env := sorrelService(t).Environment
+func TestTheLabGivesEachPresetBrandTheMailSinkAndTheBaseURIOfTheHost(t *testing.T) {
+	for _, p := range presets {
+		env := presetService(t, p.name).Environment
+		webApp := fmt.Sprintf("localhost:%d", p.portBlock+5)
 
-	assert.Equal(t, "mail:1025", env["SMTP_ADDRESS"])
-	assert.Equal(t, "no-reply@sorrel.test", env["MAIL_FROM"])
-	assert.Equal(t, "https://localhost:8585", env["WEB_APP_BASE_URI"])
+		assert.Equal(t, "mail:1025", env["SMTP_ADDRESS"], p.name)
+		assert.Equal(t, "no-reply@"+p.name+".test", env["MAIL_FROM"])
+		assert.Equal(t, "https://"+webApp, env["WEB_APP_BASE_URI"])
+		assert.Equal(t, fmt.Sprintf("%s,127.0.0.1:%d", webApp, p.portBlock+5), env["WEB_APP_ALLOWED_HOSTS"])
+	}
 }
 
 // Verifies: DR-0635, DR-0636
-func TestTheLabGivesSorrelItsSoftwareProductAndTheRegisterOnTheLabNetwork(t *testing.T) {
-	env := sorrelService(t).Environment
+func TestTheLabGivesEachPresetBrandItsSoftwareProductAndTheRegisterOnTheLabNetwork(t *testing.T) {
+	for _, p := range presets {
+		env := presetService(t, p.name).Environment
 
-	assert.Equal(t, testSoftwareProductID, env["SOFTWARE_PRODUCT_ID"])
-	assert.Equal(t, "https://register:8081", env["REGISTER_PUBLIC_BASE_URI"])
-	assert.Equal(t, "https://register:8083", env["REGISTER_SECURE_BASE_URI"])
-	assert.Equal(t, "1m", env["REGISTER_CACHE_INTERVAL"])
+		assert.Equal(t, p.softwareProductID, env["SOFTWARE_PRODUCT_ID"], p.name)
+		assert.Equal(t, "https://register:8081", env["REGISTER_PUBLIC_BASE_URI"], p.name)
+		assert.Equal(t, "https://register:8083", env["REGISTER_SECURE_BASE_URI"], p.name)
+		assert.Equal(t, "1m", env["REGISTER_CACHE_INTERVAL"], p.name)
+	}
+}
+
+type seedRecipient struct {
+	LegalEntityName     string `json:"legalEntityName"`
+	AccreditationNumber string `json:"accreditationNumber"`
+	Status              string `json:"status"`
+	DataRecipientBrands []struct {
+		DataRecipientBrandID string `json:"dataRecipientBrandId"`
+		Status               string `json:"status"`
+		SoftwareProducts     []struct {
+			SoftwareProductID   string   `json:"softwareProductId"`
+			Status              string   `json:"status"`
+			RedirectURIs        []string `json:"redirectUris"`
+			JWKSURI             string   `json:"jwksUri"`
+			SectorIdentifierURI string   `json:"sectorIdentifierUri"`
+			RecipientBaseURI    string   `json:"recipientBaseUri"`
+			RevocationURI       string   `json:"revocationUri"`
+			ClientURI           string   `json:"clientUri"`
+			Scopes              []string `json:"scopes"`
+		} `json:"softwareProducts"`
+	} `json:"dataRecipientBrands"`
+}
+
+// Verifies: DR-0630, DR-0631, DR-0632, DR-0633, DR-0730
+func TestTheRegisterSeedHasARecordOfEachPresetBrandWithItsOwnLegalEntity(t *testing.T) {
+	data, err := os.ReadFile("../../../../services/register/seed/example.json")
+	require.NoError(t, err)
+
+	var seed struct {
+		DataRecipients []seedRecipient `json:"dataRecipients"`
+	}
+	require.NoError(t, json.Unmarshal(data, &seed))
+
+	records := map[string]seedRecipient{}
+	for _, r := range seed.DataRecipients {
+		records[r.LegalEntityName] = r
+	}
+
+	accreditations := map[string]bool{}
+
+	for _, p := range presets {
+		r, ok := records[p.legalEntityName]
+		require.True(t, ok, "the seed has no legal entity %s", p.legalEntityName)
+		require.Len(t, r.DataRecipientBrands, 1)
+		brand := r.DataRecipientBrands[0]
+		require.Len(t, brand.SoftwareProducts, 1)
+		product := brand.SoftwareProducts[0]
+
+		assert.False(t, accreditations[r.AccreditationNumber], "two preset brands have one accreditation number")
+		accreditations[r.AccreditationNumber] = true
+
+		assert.Equal(t, []string{"ACTIVE", "ACTIVE", "ACTIVE"}, []string{r.Status, brand.Status, product.Status})
+		assert.Equal(t, p.brandID, brand.DataRecipientBrandID)
+		assert.Equal(t, p.softwareProductID, product.SoftwareProductID)
+
+		webApp := fmt.Sprintf("https://localhost:%d", p.portBlock+5)
+		public := "https://" + p.name + ":8081"
+
+		assert.Equal(t, []string{webApp + "/connect/callback"}, product.RedirectURIs)
+		assert.Equal(t, webApp, product.ClientURI)
+		assert.Equal(t, public+"/jwks", product.JWKSURI)
+		assert.Equal(t, public+"/sector-identifier.json", product.SectorIdentifierURI)
+		assert.Equal(t, public, product.RecipientBaseURI)
+		assert.Equal(t, public+"/arrangements/revoke", product.RevocationURI)
+		assert.Equal(t,
+			[]string{"openid", "profile", "bank:accounts.basic:read", "bank:transactions:read", "cdr:registration"},
+			product.Scopes)
+	}
 }

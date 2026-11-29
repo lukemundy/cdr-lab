@@ -116,8 +116,8 @@ dataRecipients:
   # Required when the release has a data recipient brand.
   registerCacheInterval: ""
 
-# The data recipient brands of the release. Each key is the name of a preset brand of the data recipient: sorrel. The
-# chart gives each brand its Register record. Each brand has these values:
+# The data recipient brands of the release. Each key is the name of a preset brand of the data recipient: sorrel or
+# basalt. The chart gives each brand its Register record. Each brand has these values:
 #
 #   webApp: {host: "", port: null}   # the web app listener; its base URI is also the base URI of the links in emails
 #   public: {host: "", port: null}   # the public listener of the JWKS and the sector identifier document

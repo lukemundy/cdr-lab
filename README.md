@@ -113,7 +113,7 @@ mise run down       # stop the lab and keep its data
 mise run reset      # stop the lab and delete its data and its CAs
 ```
 
-`mise run up --no-telemetry` starts the lab without telemetry, as CI does. By default the lab runs one bank, `wattle-bank`, and one data recipient, `sorrel`. `mise run up --all-banks` also starts the other three preset banks.
+`mise run up --no-telemetry` starts the lab without telemetry, as CI does. By default the lab runs one bank, `wattle-bank`, and one data recipient, `sorrel`. `mise run up --all-banks` also starts the other three preset banks, and `mise run up --all-recipients` also starts the second data recipient, `basalt`.
 
 All ports bind to `127.0.0.1`. The operator interfaces need the bearer token `lab-operator-token`.
 
@@ -132,6 +132,7 @@ All ports bind to `127.0.0.1`. The operator interfaces need the bearer token `la
 | 8580 | `sorrel` | Internal (HTTP): health |
 | 8581 | `sorrel` | Public listener (TLS): JWKS and sector identifier document |
 | 8585 | `sorrel` | Web app (TLS) |
+| 8680–8685 | `basalt` | As 8580–8585 (`--all-recipients`) |
 | 8025 | `mail` | Mail sink |
 | 8443 | `openid` | OpenID conformance suite (profile `openid`) |
 | 5432 | `postgres` | PostgreSQL, one database for each service |
@@ -173,7 +174,7 @@ mise run cluster:up && mise run cluster:conformance; mise run cluster:down
 
 ## Cluster deployment
 
-The umbrella chart [`charts/cdr-lab`](charts/cdr-lab/README.md) deploys the Register, the preset banks and the data recipient `sorrel` to one Kubernetes namespace ([specification](charts/cdr-lab/DESIGN.md)). Its README gives the prerequisites, an example values file and the operator access.
+The umbrella chart [`charts/cdr-lab`](charts/cdr-lab/README.md) deploys the Register, the preset banks and the data recipients `sorrel` and `basalt` to one Kubernetes namespace ([specification](charts/cdr-lab/DESIGN.md)). Its README gives the prerequisites, an example values file and the operator access.
 
 ## Licence
 

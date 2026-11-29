@@ -1,6 +1,7 @@
 -- Lab-only users and passwords. The PostgreSQL image runs this file one time, when the volume is empty.
 -- The owner users have CREATEROLE, because the migrations of each service create its roles.
--- All four preset banks have a database, also when the all-banks profile is off, so that a lab can turn it on later.
+-- All four preset banks and both preset data recipient brands have a database, also when their profile is off, so that
+-- a lab can turn it on later.
 
 CREATE ROLE register_owner LOGIN CREATEROLE PASSWORD 'register_owner';
 CREATE ROLE register LOGIN PASSWORD 'register';
@@ -37,3 +38,9 @@ CREATE ROLE sorrel LOGIN PASSWORD 'sorrel';
 CREATE DATABASE sorrel OWNER sorrel_owner;
 REVOKE ALL ON DATABASE sorrel FROM PUBLIC;
 GRANT CONNECT ON DATABASE sorrel TO sorrel;
+
+CREATE ROLE basalt_owner LOGIN CREATEROLE PASSWORD 'basalt_owner';
+CREATE ROLE basalt LOGIN PASSWORD 'basalt';
+CREATE DATABASE basalt OWNER basalt_owner;
+REVOKE ALL ON DATABASE basalt FROM PUBLIC;
+GRANT CONNECT ON DATABASE basalt TO basalt;
