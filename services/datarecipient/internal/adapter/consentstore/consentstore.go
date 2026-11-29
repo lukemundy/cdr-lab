@@ -50,7 +50,10 @@ func (p projection) project(
 		return err
 	}
 
-	var authorisedAt, expiresAt, expiredAt, deletedAt, attentionAt, replacedAt *time.Time
+	var (
+		authorisedAt, expiresAt, expiredAt, deletedAt, attentionAt, withdrawnAt *time.Time
+		method                                                                  string
+	)
 
 	for _, r := range recorded {
 		switch r.EventType {
@@ -60,8 +63,8 @@ func (p projection) project(
 			expiredAt = &state.ExpiresAt
 		case "ConsentDataDeleted":
 			deletedAt = &r.RecordedAt
-		case "ConsentReplaced":
-			replacedAt = replacementTime(r)
+		case "ConsentWithdrawn":
+			withdrawnAt, method = &state.WithdrawnAt, string(withdrawalMethod(r))
 		case "CollectionFailed":
 			if attentionAt == nil && endsArrangement(r) {
 				attentionAt = &r.RecordedAt
@@ -74,19 +77,20 @@ func (p projection) project(
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO consents (consent_id, member_id, bank_brand_id, given_at, authorised_at, expires_at, failure,
 			expired_at, data_deleted_at, last_collected_at, needs_attention_at, last_run_at, last_run_failed,
-			last_scheduled_at, transactions_shared, replaces_consent_id, replaced_at)
+			last_scheduled_at, transactions_shared, replaces_consent_id, withdrawn_at, withdrawal_method)
 		VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), $8, $9, $10, $11, $12, $13, $14, $15, nullif($16, '')::uuid,
-			$17)
+			$17, nullif($18, ''))
 		ON CONFLICT (consent_id) DO UPDATE SET
 			authorised_at = excluded.authorised_at, expires_at = excluded.expires_at, failure = excluded.failure,
 			expired_at = excluded.expired_at, data_deleted_at = excluded.data_deleted_at,
 			last_collected_at = excluded.last_collected_at, needs_attention_at = excluded.needs_attention_at,
 			last_run_at = excluded.last_run_at, last_run_failed = excluded.last_run_failed,
-			last_scheduled_at = excluded.last_scheduled_at, replaced_at = excluded.replaced_at`,
+			last_scheduled_at = excluded.last_scheduled_at, withdrawn_at = excluded.withdrawn_at,
+			withdrawal_method = excluded.withdrawal_method`,
 		consentID, state.MemberID, state.Choices.BankBrandID, recorded[0].RecordedAt, authorisedAt, expiresAt,
 		state.ErrorCode, expiredAt, deletedAt, nullTime(runs.LastSuccessEnded), attentionAt,
 		nullTime(runs.LastRunEnded), runs.LastRunFailed, nullTime(runs.LastScheduledStarted),
-		state.Choices.SharesTransactions(), state.Replaces, replacedAt,
+		state.Choices.SharesTransactions(), state.Replaces, withdrawnAt, method,
 	); err != nil {
 		return err
 	}
@@ -119,14 +123,15 @@ func (p projection) insertFirstRun(ctx context.Context, tx pgx.Tx, consentID str
 	return p.firstRuns.InsertFirstRunTx(ctx, tx, consentID, &customer)
 }
 
-// replacementTime is the time of the new connection from the event.
-func replacementTime(r eventsourcing.RecordedEvent) *time.Time {
+func withdrawalMethod(r eventsourcing.RecordedEvent) domain.WithdrawalMethod {
 	event, err := app.ConsentType.Codec.Decode(r.EventData)
-	if replaced, ok := event.(domain.ConsentReplaced); err == nil && ok {
-		return &replaced.ReplacedAt
+	withdrawn, ok := event.(domain.ConsentWithdrawn)
+
+	if err != nil || !ok {
+		return ""
 	}
 
-	return &r.RecordedAt
+	return withdrawn.Method
 }
 
 func endsArrangement(r eventsourcing.RecordedEvent) bool {
@@ -220,7 +225,7 @@ func (s Store) SaveTokens(ctx context.Context, consentID string, t app.Connectio
 func (s Store) CurrentConnections(ctx context.Context) ([]app.ScheduledConnection, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT consent_id::text, last_scheduled_at FROM consents
-		WHERE authorised_at IS NOT NULL AND expired_at IS NULL AND needs_attention_at IS NULL AND replaced_at IS NULL
+		WHERE authorised_at IS NOT NULL AND expired_at IS NULL AND needs_attention_at IS NULL AND withdrawn_at IS NULL
 		ORDER BY consent_id`,
 	)
 	if err != nil {
@@ -245,7 +250,7 @@ func (s Store) OpenFlowsStartedBefore(ctx context.Context, before time.Time) ([]
 func (s Store) ConsentsToEnd(ctx context.Context, at time.Time) ([]string, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT consent_id::text FROM consents
-		WHERE expires_at <= $1 AND data_deleted_at IS NULL AND replaced_at IS NULL
+		WHERE expires_at <= $1 AND data_deleted_at IS NULL AND withdrawn_at IS NULL
 		ORDER BY expires_at`, at,
 	)
 	if err != nil {
@@ -297,17 +302,22 @@ func (s Store) WithReplacement(ctx context.Context, consentID string, data domai
 	})
 }
 
-// Replacements gives the first authorised consent for a connection that two new connections replace.
-func (s Store) Replacements(ctx context.Context) ([]app.Replacement, error) {
+// Withdrawals gives each withdrawn authorised consent with data not deleted, and the first authorised consent for a
+// connection that two new connections replace before the record of its withdrawal.
+func (s Store) Withdrawals(ctx context.Context) ([]app.Withdrawal, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT DISTINCT ON (o.consent_id) o.consent_id::text, n.consent_id::text, n.authorised_at
+		SELECT consent_id::text, withdrawn_at, '' FROM consents
+		WHERE withdrawn_at IS NOT NULL AND authorised_at IS NOT NULL AND data_deleted_at IS NULL
+		UNION ALL
+		(SELECT DISTINCT ON (o.consent_id) o.consent_id::text, n.authorised_at, n.consent_id::text
 		FROM consents n JOIN consents o ON o.consent_id = n.replaces_consent_id
-		WHERE n.authorised_at IS NOT NULL AND o.expired_at IS NULL AND o.data_deleted_at IS NULL
-		ORDER BY o.consent_id, n.authorised_at`,
+		WHERE n.authorised_at IS NOT NULL AND o.withdrawn_at IS NULL AND o.expired_at IS NULL
+			AND o.data_deleted_at IS NULL
+		ORDER BY o.consent_id, n.authorised_at)`,
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	return pgx.CollectRows(rows, pgx.RowToStructByPos[app.Replacement])
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[app.Withdrawal])
 }

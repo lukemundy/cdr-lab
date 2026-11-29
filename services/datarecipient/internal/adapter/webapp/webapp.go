@@ -57,6 +57,8 @@ type Ports struct {
 	Banks Banks
 	// Consents is the consent and the authorisation flow; a test can leave it nil. Its routes need Banks too.
 	Consents Consents
+	// Withdrawals is the withdrawal of a consent; a test can leave it nil. Its route needs Consents too.
+	Withdrawals Withdrawals
 }
 
 // Register returns an error when ui has no build of the UI or allowedHosts is empty.
@@ -105,6 +107,11 @@ func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) 
 					readAccount(ports.Consents, ports.Banks, ports.MemberDetails, s))
 				routes.Handle("GET /api/accounts/{accountId}/transactions",
 					listTransactions(ports.Consents, ports.MemberDetails, s))
+
+				if ports.Withdrawals != nil {
+					routes.Handle("POST /api/consents/{consentId}/withdrawal",
+						withdrawConsent(ports.Withdrawals, ports.MemberDetails, s))
+				}
 			}
 		}
 

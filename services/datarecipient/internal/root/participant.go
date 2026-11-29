@@ -95,6 +95,10 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 	runs := collectionjobs.Inserter{Client: inserter}
 	consents := consentstore.New(pool)
 	events := eventstore.New(pool, consentstore.Projections(runs)...)
+	ends := app.ConsentEnds{
+		Store: events, Ends: consents, Flows: consents, Banks: participation, Registrations: registrations,
+		CDR: cdr, Now: time.Now,
+	}
 
 	return participant{
 		cdr:           cdr,
@@ -104,12 +108,9 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config) (partic
 		consents: app.Consents{
 			Store: events, Flows: consents, Tokens: consents,
 			Connections: consents, Banks: participation, Registrations: registrations, CDR: cdr, Runs: runs,
-			RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString, Now: time.Now,
+			Withdrawals: ends, RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString, Now: time.Now,
 		},
-		consentEnds: app.ConsentEnds{
-			Store: events, Ends: consents, Flows: consents, Banks: participation, Registrations: registrations,
-			CDR: cdr, Now: time.Now,
-		},
+		consentEnds: ends,
 		collections: app.Collections{
 			Store: events, Banks: participation, Registrations: registrations, Tokens: consents, Refresher: cdr,
 			SignIns: memberstore.New(pool), Bank: bankdata.Client{CDR: cdr}, Collected: consents, Now: time.Now,
@@ -138,6 +139,7 @@ func (p participant) ports(cfg config) participantPorts {
 		Ready:       p.participation.Ready,
 		Banks:       app.BankSelection{Participation: p.participation, Logos: p.logos},
 		Consents:    p.consents,
+		Withdrawals: p.consentEnds,
 	}
 }
 
@@ -148,4 +150,5 @@ type participantPorts struct {
 	Ready       func(context.Context) error
 	Banks       app.BankSelection
 	Consents    app.Consents
+	Withdrawals app.ConsentEnds
 }

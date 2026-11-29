@@ -57,11 +57,12 @@
       "replacesConsentId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
     }
   },
-  "consent/ConsentReplaced": {
+  "consent/ConsentWithdrawn": {
     "schemaVersion": 1,
     "payload": {
+      "method": "replacement",
       "replacedBy": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
-      "replacedAt": "2026-12-03T09:00:00Z"
+      "withdrawnAt": "2026-12-03T09:00:00Z"
     }
   }
 }

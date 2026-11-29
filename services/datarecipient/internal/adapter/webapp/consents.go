@@ -175,6 +175,11 @@ func completeAuthorisation(consents Consents, s sessions) http.HandlerFunc {
 		switch {
 		case err == nil:
 			setOutcome(r, outcomeSucceeded)
+
+			if result.Withdrawal != (app.WithdrawalResult{}) {
+				recordWithdrawal(r, domain.WithdrawnByReplacement, result.Withdrawal)
+			}
+
 			jsonhttp.Write(w, http.StatusOK, callbackBody{Outcome: result.Outcome, BankBrandID: result.BankBrandID})
 		case errors.Is(err, app.ErrInvalidCallback):
 			setOutcome(r, outcomeRefused)

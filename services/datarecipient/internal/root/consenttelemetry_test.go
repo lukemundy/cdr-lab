@@ -82,6 +82,7 @@ func newFakeBank(t *testing.T) *fakeBank {
 			"authorization_endpoint":                b.server.URL + "/authorize",
 			"pushed_authorization_request_endpoint": b.server.URL + "/par",
 			"token_endpoint":                        b.server.URL + "/token",
+			"cdr_arrangement_revocation_endpoint":   b.server.URL + "/arrangements/revoke",
 		})
 	})
 	mux.HandleFunc("GET /jwks", func(w http.ResponseWriter, _ *http.Request) {
@@ -89,6 +90,9 @@ func newFakeBank(t *testing.T) *fakeBank {
 	})
 	mux.HandleFunc("POST /par", b.par)
 	mux.HandleFunc("POST /token", b.token)
+	mux.HandleFunc("POST /arrangements/revoke", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	})
 
 	resource := func(path string, data map[string]any) {
 		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
@@ -319,6 +323,10 @@ func webAppWithBank(
 		SignIns: memberstore.New(pool), Bank: bankdata.Client{CDR: cdr}, Collected: store, Now: time.Now,
 		Wait: wait,
 	}
+	ports.Withdrawals = app.ConsentEnds{
+		Store: events, Ends: store, Flows: store, Banks: participation, Registrations: fixedRegistration{},
+		CDR: cdr, Now: time.Now,
+	}
 
 	got, err := listeners(pool, cfg, testCertificates(t, cfg), ui, cases, ports)
 	require.NoError(t, err)
@@ -372,7 +380,7 @@ func assertClientIPOnlyAsThePeer(t *testing.T, spans *tracetest.SpanRecorder, ip
 	}
 }
 
-// Verifies: DR-0002, DR-0003, DR-0018, DR-0019, DR-1115, CDRC-0102
+// Verifies: DR-0002, DR-0003, DR-0018, DR-0019, DR-1115, DR-1195, CDRC-0102
 func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetricsOrLogs(t *testing.T) {
 	spans, metrics, logs := recordTelemetry(t)
 	server := emailtest.NewServer(t)
@@ -443,6 +451,8 @@ func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetrics
 	transactions := callFrom(t, web, http.MethodGet, accountPath+"/transactions", "", http.StatusOK, session)
 	assert.Contains(t, transactions.Body.String(), flowDescription)
 
+	callFrom(t, web, http.MethodPost, "/api/consents/"+consentID+"/withdrawal", "", http.StatusNoContent, session)
+
 	assertNoSecretInTelemetry(t, spans, metrics, logs, []string{
 		flowCode, flowAccessToken, flowRefreshToken, flowArrangementID, state, nonce, verifier, requestURI,
 		response, flowClientID, flowRefreshedToken, flowAccountID, flowDescription, flowAmount, flowBalance,
@@ -457,7 +467,8 @@ func TestAFlowAndItsCollectionRunsPutNoTokenCodeCDRDataOrSecretInTheSpansMetrics
 		"POST /par", "GET /jwks", "POST /token", "GET /cds-au/v1/banking/accounts",
 		"GET /cds-au/v1/banking/accounts/balances", "GET /cds-au/v1/banking/accounts/{accountId}/transactions",
 		"GET /api/accounts/{accountId}", "GET /api/accounts/{accountId}/transactions",
-	}, "the client spans of the flow and of the runs, and the server spans of the pages of an account")
+		"POST /arrangements/revoke", "POST /api/consents/{consentId}/withdrawal",
+	}, "the client spans of the flow, of the runs and of the withdrawal, and the server spans of the web app")
 	assert.NotContains(t, logs.String(), flowClientIP)
 	assertClientIPOnlyAsThePeer(t, spans, flowClientIP)
 }

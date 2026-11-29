@@ -33,9 +33,9 @@ func TestTheEncodedSampleOfEachEventTypeIsTheEventGoldenFile(t *testing.T) {
 			ErrorCode: "flow_expired", EndedAt: time.Date(2026, 11, 29, 8, 30, 0, 0, time.UTC),
 		},
 		domain.ConsentExpired{ExpiredAt: time.Date(2027, 2, 27, 8, 0, 0, 0, time.UTC)},
-		domain.ConsentReplaced{
-			ReplacedBy: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
-			ReplacedAt: time.Date(2026, 12, 3, 9, 0, 0, 0, time.UTC),
+		domain.ConsentWithdrawn{
+			Method: domain.WithdrawnByReplacement, ReplacedBy: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+			WithdrawnAt: time.Date(2026, 12, 3, 9, 0, 0, 0, time.UTC),
 		},
 		domain.ConsentDataDeleted{},
 		domain.CollectionSucceeded{

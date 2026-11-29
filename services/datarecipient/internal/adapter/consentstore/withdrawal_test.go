@@ -62,29 +62,80 @@ func TestAConnectionThatAnAuthorisedConsentReplacesIsNoCurrentConnection(t *test
 	require.NoError(t, err)
 	assert.False(t, found, "an account of the replaced connection")
 
-	replacements, err := store.Replacements(t.Context())
+	withdrawals, err := store.Withdrawals(t.Context())
 	require.NoError(t, err)
-	require.Len(t, replacements, 1)
-	assert.Equal(t, first, replacements[0].ConsentID)
-	assert.Equal(t, second, replacements[0].ReplacedBy)
-	assert.WithinDuration(t, time.Now(), replacements[0].ReplacedAt, time.Minute, "the time of the authorisation")
+	require.Len(t, withdrawals, 1)
+	assert.Equal(t, first, withdrawals[0].ConsentID)
+	assert.Equal(t, second, withdrawals[0].ReplacedBy)
+	assert.WithinDuration(t, time.Now(), withdrawals[0].WithdrawnAt, time.Minute, "the time of the authorisation")
 
-	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.ReplaceConsent{
-		ReplacedBy: second, At: replacements[0].ReplacedAt,
+	replacedAt := withdrawals[0].WithdrawnAt
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.WithdrawConsent{
+		Method: domain.WithdrawnByReplacement, ReplacedBy: second, At: replacedAt,
 	}))
 
 	toEnd, err := store.ConsentsToEnd(t.Context(), expiry.Add(time.Hour))
 	require.NoError(t, err)
 	assert.Equal(t, []string{second}, toEnd, "the end of the period does not end a replaced connection")
 
-	replacements, err = store.Replacements(t.Context())
+	withdrawals, err = store.Withdrawals(t.Context())
 	require.NoError(t, err)
-	assert.Len(t, replacements, 1, "a replacement with data that is not deleted")
+	assert.Equal(t, []app.Withdrawal{{ConsentID: first, WithdrawnAt: replacedAt}}, withdrawals,
+		"a recorded withdrawal with data that is not deleted")
 
 	require.NoError(t, store.DeleteConnectionData(t.Context(), first))
 	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.RecordDataDeletion{}))
 
-	replacements, err = store.Replacements(t.Context())
+	withdrawals, err = store.Withdrawals(t.Context())
 	require.NoError(t, err)
-	assert.Empty(t, replacements)
+	assert.Empty(t, withdrawals)
+}
+
+// Verifies: DR-1105, DR-1025, DR-0922, DR-0831
+func TestAWithdrawnConnectionIsNoCurrentConnectionUntilItsDataIsDeleted(t *testing.T) {
+	pool, events, store := newStores(t)
+	connect(t, events, first)
+
+	withdrawnAt := startedAt.Add(time.Hour)
+
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.WithdrawConsent{
+		Method: domain.WithdrawnOnDashboard, At: withdrawnAt,
+	}))
+
+	connections, err := store.Connections(t.Context(), 42)
+	require.NoError(t, err)
+	assert.Empty(t, connections, "the home page does not show the connection")
+
+	scheduled, err := store.CurrentConnections(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, scheduled, "no scheduled run")
+
+	toEnd, err := store.ConsentsToEnd(t.Context(), expiry.Add(time.Hour))
+	require.NoError(t, err)
+	assert.Empty(t, toEnd, "the end of the period does not end a withdrawn consent")
+
+	withdrawals, err := store.Withdrawals(t.Context())
+	require.NoError(t, err)
+	require.Len(t, withdrawals, 1)
+	assert.Equal(t, first, withdrawals[0].ConsentID)
+	assert.True(t, withdrawnAt.Equal(withdrawals[0].WithdrawnAt), "the time of the request")
+	assert.Empty(t, withdrawals[0].ReplacedBy)
+
+	var method string
+	require.NoError(t, pool.QueryRow(t.Context(), "SELECT withdrawal_method FROM consents").Scan(&method))
+	assert.Equal(t, "dashboard", method)
+}
+
+// Verifies: DR-1201
+func TestAWithdrawalBeforeTheAuthorisationHasNoArrangementToEnd(t *testing.T) {
+	_, events, store := newStores(t)
+	give(t, events, first)
+
+	require.NoError(t, app.ConsentType.Execute(t.Context(), events, first, domain.WithdrawConsent{
+		Method: domain.WithdrawnOnDashboard, At: startedAt,
+	}))
+
+	withdrawals, err := store.Withdrawals(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, withdrawals)
 }

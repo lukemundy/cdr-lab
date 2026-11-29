@@ -14,11 +14,11 @@ import (
 )
 
 type memoryEnds struct {
-	flows        []app.OpenFlow
-	toEnd        []string
-	replacements []app.Replacement
-	deleted      []string
-	deleteOK     bool
+	flows       []app.OpenFlow
+	toEnd       []string
+	withdrawals []app.Withdrawal
+	deleted     []string
+	deleteOK    bool
 }
 
 func (m *memoryEnds) OpenFlowsStartedBefore(_ context.Context, before time.Time) ([]app.OpenFlow, error) {
@@ -35,8 +35,8 @@ func (m *memoryEnds) OpenFlowsStartedBefore(_ context.Context, before time.Time)
 
 func (m *memoryEnds) ConsentsToEnd(context.Context, time.Time) ([]string, error) { return m.toEnd, nil }
 
-func (m *memoryEnds) Replacements(context.Context) ([]app.Replacement, error) {
-	return m.replacements, nil
+func (m *memoryEnds) Withdrawals(context.Context) ([]app.Withdrawal, error) {
+	return m.withdrawals, nil
 }
 
 func (m *memoryEnds) DeleteConnectionData(_ context.Context, consentID string) error {
