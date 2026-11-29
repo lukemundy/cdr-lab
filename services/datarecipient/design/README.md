@@ -100,3 +100,4 @@ flowchart LR
 - <a id="dr-0427"></a>**DR-0427** Moved to [no access after the end of a session](../../../pkg/platform/websession/DESIGN.md#sess-0007).
 - <a id="dr-0428"></a>**DR-0428** Moved to [the free place of the request](../../../pkg/platform/websession/DESIGN.md#sess-0006).
 - <a id="dr-0432"></a>**DR-0432** Moved to [no `Domain`, no `Max-Age` and no `Expires`](../../../pkg/platform/websession/DESIGN.md#sess-0010).
+- <a id="dr-0626"></a>**DR-0626** Moved to [the connection test of the conformance suite](../../../conformance/DESIGN.md#conf-0065).

@@ -32,10 +32,10 @@ func tokensOf(t *testing.T, tokens map[string]any) consentTokens {
 	}
 }
 
-func arrangementOf(t *testing.T, customer account, arrangementID string) operatorArrangement {
+func arrangementOf(t *testing.T, customer account, arrangementID string) labtest.BankArrangement {
 	t.Helper()
 
-	for _, a := range arrangementsOf(t, customer.customer.CustomerNumber) {
+	for _, a := range labtest.BankArrangements(t, customer.customer.CustomerNumber) {
 		if a.ArrangementID == arrangementID {
 			return a
 		}
@@ -43,7 +43,7 @@ func arrangementOf(t *testing.T, customer account, arrangementID string) operato
 
 	t.Fatalf("the customer has no arrangement %s", arrangementID)
 
-	return operatorArrangement{}
+	return labtest.BankArrangement{}
 }
 
 // This test is the full sequence of the end of eligibility: a close that leaves an open account ends nothing, and

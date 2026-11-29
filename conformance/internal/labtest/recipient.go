@@ -276,6 +276,18 @@ func ChangeSoftwareProductStatus(t *testing.T, legalEntityID, softwareProductID,
 	require.Equal(t, http.StatusNoContent, status, string(body))
 }
 
+// ReadDataRecipient reads the record of a data recipient from the operator interface of the Register, in the format
+// of the load file of the Register.
+func ReadDataRecipient(t *testing.T, legalEntityID string, into any) {
+	t.Helper()
+
+	status, body := operator(t, http.MethodGet,
+		Env(t, "REGISTER_INTERNAL_URL")+registerDataRecipientsPath+url.PathEscape(legalEntityID), nil)
+
+	require.Equal(t, http.StatusOK, status, string(body))
+	require.NoError(t, json.Unmarshal(body, into), string(body))
+}
+
 func operator(t *testing.T, method, target string, request []byte) (status int, body []byte) {
 	t.Helper()
 

@@ -65,14 +65,14 @@ func getAsset(t *testing.T, target *url.URL, contentType string) string {
 func TestTheAuthenticationPageLoadsItsStylesheetsAndAFontFromItsOrigin(t *testing.T) {
 	_, first := registered(t, registrationTestProduct).startFlow(t)
 
-	links := stylesheetLink.FindAllStringSubmatch(first.body, -1)
+	links := stylesheetLink.FindAllStringSubmatch(first.Body, -1)
 	require.NotEmpty(t, links, "the page links a stylesheet")
 
 	var fonts []*url.URL
 
 	for _, link := range links {
-		stylesheet := first.url.ResolveReference(&url.URL{Path: link[1]})
-		assert.Equal(t, first.url.Host, stylesheet.Host, "the stylesheet is on the origin of the page")
+		stylesheet := first.URL.ResolveReference(&url.URL{Path: link[1]})
+		assert.Equal(t, first.URL.Host, stylesheet.Host, "the stylesheet is on the origin of the page")
 
 		css := getAsset(t, stylesheet, "text/css; charset=utf-8")
 		for _, font := range fontURL.FindAllStringSubmatch(css, -1) {

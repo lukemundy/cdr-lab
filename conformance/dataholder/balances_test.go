@@ -14,6 +14,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
 // All balance data in this file is invented.
@@ -118,14 +120,14 @@ func TestASoftwareProductReadsTheBalancesOfTheAccountsInAConsent(t *testing.T) {
 	customer := newAccount(t)
 	number := customer.customer.CustomerNumber
 	everyday := customer.addAccount("Everyday", "50000001")
-	card := createAccount(t, number, operatorAccount{
+	card := labtest.CreateBankAccount(t, number, labtest.BankAccount{
 		DisplayName: "Card", ProductCategory: "CRED_AND_CHRG_CARDS", ProductName: "Low Rate Card",
 		BSB: "372100", AccountNumber: "5000000002", CreditLimit: "2500.00",
 	})
 	savings := customer.addAccount("Savings", "50000003")
 	now := time.Now()
-	pending := func(description, amount string) operatorTransaction {
-		return operatorTransaction{
+	pending := func(description, amount string) labtest.BankTransaction {
+		return labtest.BankTransaction{
 			Type: "PAYMENT", Status: "PENDING", Description: description, Amount: amount,
 			ExecutionDateTime: now.UTC().Format(time.RFC3339),
 		}

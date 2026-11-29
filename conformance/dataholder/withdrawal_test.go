@@ -21,7 +21,7 @@ func TestAWithdrawalByTheConsumerStopsEachTokenOfTheConsent(t *testing.T) {
 	refreshToken := tokens["refresh_token"].(string)
 
 	reply := withdrawConsent(t, customer.customer.CustomerNumber, arrangementIDOf(t, tokens))
-	require.Equal(t, http.StatusOK, reply.status, string(reply.body))
+	require.Equal(t, http.StatusOK, reply.Status, string(reply.Body))
 
 	requireRefusedToken(t, client.accountsStatus(t, accessToken), `Bearer error="invalid_token"`)
 	requireTokenError(t, client.refresh(t, refreshToken), http.StatusBadRequest, "invalid_grant")
