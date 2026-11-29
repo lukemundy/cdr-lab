@@ -3,7 +3,6 @@
 package dataholder
 
 import (
-	"net/http"
 	"testing"
 
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
@@ -23,14 +22,4 @@ func newCustomerWithEmail(t *testing.T, emailAddress string) labtest.BankCustome
 
 func closePath(customerNumber, accountID string) string {
 	return labtest.BankAccountsPath(customerNumber) + "/" + accountID + "/close"
-}
-
-func withdrawPath(customerNumber, arrangementID string) string {
-	return labtest.BankArrangementsPath(customerNumber) + "/" + arrangementID + "/withdraw"
-}
-
-func withdrawConsent(t *testing.T, customerNumber, arrangementID string) labtest.BankReply {
-	t.Helper()
-
-	return labtest.OperateBank(t, http.MethodPost, withdrawPath(customerNumber, arrangementID), nil)
 }

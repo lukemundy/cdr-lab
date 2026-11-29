@@ -45,6 +45,8 @@ brands:
             creditLimit: "500.00"
             openStatus: CLOSED
 dataRecipients:
+  # The same as the REGISTER_CACHE_INTERVAL of sorrel in compose.yaml, because the Job of the suite gets the limit of
+  # its poll for the copy of the Register from the compose service (CONF-0074).
   registerCacheInterval: 1m
 recipientBrands:
   sorrel:

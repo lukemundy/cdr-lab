@@ -122,6 +122,13 @@ func BankArrangementsPath(customerNumber string) string {
 	return "/v1/customers/" + customerNumber + "/arrangements"
 }
 
+// WithdrawBankArrangement withdraws the authorisation at the bank, as the customer asks the bank to.
+func WithdrawBankArrangement(t *testing.T, customerNumber, arrangementID string) BankReply {
+	t.Helper()
+
+	return OperateBank(t, http.MethodPost, BankArrangementsPath(customerNumber)+"/"+arrangementID+"/withdraw", nil)
+}
+
 func CreateBankCustomer(t *testing.T, customer BankCustomerRequest) BankCustomer {
 	t.Helper()
 

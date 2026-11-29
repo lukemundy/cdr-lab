@@ -1,6 +1,7 @@
 //go:build conformance
 
-// Package datarecipient tests the default preset brand of the data recipient, and acts as no software product.
+// Package datarecipient tests the default preset brand of the data recipient. It acts as no software product, and as
+// one test data holder brand for the notices that no real bank sends (CONF-0072).
 package datarecipient
 
 import (

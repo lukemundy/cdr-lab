@@ -449,7 +449,7 @@ services:
       REGISTER_PUBLIC_BASE_URI: https://register:8081
       REGISTER_SECURE_BASE_URI: https://register:8083
       # Short, so that a bank that a lab user adds shows in the web app within 1 minute.
-      REGISTER_CACHE_INTERVAL: 1m
+      REGISTER_CACHE_INTERVAL: &datarecipient-register-cache-interval 1m
       # cdrlab up gets the client certificate from the Register (lab/certificates.json).
       CLIENT_TLS_CERT_FILE: /tls/client.crt
       CLIENT_TLS_KEY_FILE: /tls/client.key
@@ -577,6 +577,8 @@ services:
       # with the Host of the redirect URI.
       DATARECIPIENT_PUBLIC_URL: https://sorrel:8081
       DATARECIPIENT_WEB_APP_URL: https://sorrel:8085
+      # The limit of the poll for the test data holder brand in the copy of the Register of sorrel (CONF-0074).
+      DATARECIPIENT_REGISTER_CACHE_INTERVAL: *datarecipient-register-cache-interval
       # The seed file has the records of all four preset brands, also when the all-banks profile is off.
       REGISTER_PRESET_BRANDS: wattle-bank,redgum-bank,harbour-bank,kestrel-bank
       PKI_CA_BUNDLE: /src/.lab/pki/cdr/ca-bundle.pem
@@ -600,6 +602,9 @@ services:
       # The seed file gives https://conformance:8444 as the JWKS host of the software products of the data holder tests,
       # and as the recipient base URI of one of them.
       DATAHOLDER_JWKS_LISTEN_ADDRESS: :8444
+      # The seed file gives https://conformance:8445 as the JWKS host of the test data holder brand of the data recipient
+      # tests.
+      DATARECIPIENT_JWKS_LISTEN_ADDRESS: :8445
       JWKS_TLS_CERT: /src/.lab/pki/conformance/jwks.crt
       JWKS_TLS_KEY: /src/.lab/pki/conformance/jwks.key
     volumes:

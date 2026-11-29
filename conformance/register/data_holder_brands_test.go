@@ -29,11 +29,11 @@ const (
 
 const dataHolderBrandsPath = "/cdr-register/v1/all/data-holders/brands"
 
-// registeredBrands gives the number of data holder brands with a dataHolderBrandId. The seed file has 8 of them that
+// registeredBrands gives the number of data holder brands with a dataHolderBrandId. The seed file has 9 of them that
 // are not preset brands, and 2 more brands with only an interimId.
 func registeredBrands(t *testing.T) int {
 	t.Helper()
-	return 8 + len(registerPresets(t))
+	return 9 + len(registerPresets(t))
 }
 
 // The CDS OpenAPI specification gives only these statuses for Get Data Holder Brands.
@@ -145,7 +145,7 @@ func TestADataRecipientGetsTheDataHolderBrandsOfEachIndustryWithTheirEndpoints(t
 	presets := len(registerPresets(t))
 
 	tests := map[string]int{
-		"all": registeredBrands(t), "banking": 1 + presets, "energy": 3, "telco": 3, "non-bank-lending": 2,
+		"all": registeredBrands(t), "banking": 1 + presets, "energy": 4, "telco": 3, "non-bank-lending": 2,
 	}
 	for industry, want := range tests {
 		t.Run(industry, func(t *testing.T) {
