@@ -117,6 +117,15 @@ export async function listConnections(signal: AbortSignal): Promise<Connection[]
   return data.connections;
 }
 
+export type ConsentSummary = components["schemas"]["ConsentSummary"];
+export type DataCluster = components["schemas"]["DataCluster"];
+
+export async function listConsents(signal: AbortSignal): Promise<ConsentSummary[]> {
+  const { data, error, response } = await api.GET("/api/consents", { signal });
+  if (error) throw new ProblemError(error, response.status);
+  return data.consents;
+}
+
 export type Account = components["schemas"]["Account"];
 export type AccountDetail = components["schemas"]["AccountDetail"];
 export type Transaction = components["schemas"]["Transaction"];

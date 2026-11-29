@@ -51,14 +51,16 @@ func (p projection) project(
 	}
 
 	var (
-		authorisedAt, expiresAt, expiredAt, deletedAt, attentionAt, withdrawnAt *time.Time
-		method                                                                  string
+		authorisedAt, expiresAt, expiredAt, deletedAt, attentionAt, withdrawnAt, notAuthorisedAt *time.Time
+		method                                                                                   string
 	)
 
 	for _, r := range recorded {
 		switch r.EventType {
 		case "AuthorisationGranted":
 			authorisedAt, expiresAt = &r.RecordedAt, &state.ExpiresAt
+		case "AuthorisationNotGranted":
+			notAuthorisedAt = flowEndTime(r)
 		case "ConsentExpired":
 			expiredAt = &state.ExpiresAt
 		case "ConsentDataDeleted":
@@ -77,20 +79,23 @@ func (p projection) project(
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO consents (consent_id, member_id, bank_brand_id, given_at, authorised_at, expires_at, failure,
 			expired_at, data_deleted_at, last_collected_at, needs_attention_at, last_run_at, last_run_failed,
-			last_scheduled_at, transactions_shared, replaces_consent_id, withdrawn_at, withdrawal_method)
+			last_scheduled_at, transactions_shared, replaces_consent_id, withdrawn_at, withdrawal_method, sharing_days,
+			consent_version, not_authorised_at, first_collected_at, collection_count)
 		VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), $8, $9, $10, $11, $12, $13, $14, $15, nullif($16, '')::uuid,
-			$17, nullif($18, ''))
+			$17, nullif($18, ''), $19, $20, $21, $22, $23)
 		ON CONFLICT (consent_id) DO UPDATE SET
 			authorised_at = excluded.authorised_at, expires_at = excluded.expires_at, failure = excluded.failure,
 			expired_at = excluded.expired_at, data_deleted_at = excluded.data_deleted_at,
 			last_collected_at = excluded.last_collected_at, needs_attention_at = excluded.needs_attention_at,
 			last_run_at = excluded.last_run_at, last_run_failed = excluded.last_run_failed,
 			last_scheduled_at = excluded.last_scheduled_at, withdrawn_at = excluded.withdrawn_at,
-			withdrawal_method = excluded.withdrawal_method`,
+			withdrawal_method = excluded.withdrawal_method, not_authorised_at = excluded.not_authorised_at,
+			first_collected_at = excluded.first_collected_at, collection_count = excluded.collection_count`,
 		consentID, state.MemberID, state.Choices.BankBrandID, recorded[0].RecordedAt, authorisedAt, expiresAt,
 		state.ErrorCode, expiredAt, deletedAt, nullTime(runs.LastSuccessEnded), attentionAt,
 		nullTime(runs.LastRunEnded), runs.LastRunFailed, nullTime(runs.LastScheduledStarted),
-		state.Choices.SharesTransactions(), state.Replaces, withdrawnAt, method,
+		state.Choices.SharesTransactions(), state.Replaces, withdrawnAt, method, state.Choices.SharingDays,
+		state.Choices.ConsentVersion, notAuthorisedAt, nullTime(runs.FirstSuccessEnded), runs.Successes,
 	); err != nil {
 		return err
 	}
@@ -132,6 +137,16 @@ func withdrawalMethod(r eventsourcing.RecordedEvent) domain.WithdrawalMethod {
 	}
 
 	return withdrawn.Method
+}
+
+// flowEndTime is the end of a flow that expired from the event, or the time of the record.
+func flowEndTime(r eventsourcing.RecordedEvent) *time.Time {
+	event, err := app.ConsentType.Codec.Decode(r.EventData)
+	if notGranted, ok := event.(domain.AuthorisationNotGranted); err == nil && ok && !notGranted.EndedAt.IsZero() {
+		return &notGranted.EndedAt
+	}
+
+	return &r.RecordedAt
 }
 
 func endsArrangement(r eventsourcing.RecordedEvent) bool {

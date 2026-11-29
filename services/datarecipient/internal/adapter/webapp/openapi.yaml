@@ -233,6 +233,23 @@ paths:
         default:
           $ref: "#/components/responses/Error"
   /api/consents:
+    get:
+      operationId: listConsents
+      summary: Get each consent of the member for the consumer dashboard, the newest first
+      description: >-
+        Each consent of the member, current and ended, with its state at the time of the request
+        (services/datarecipient/design/consumer-dashboard.md).
+      responses:
+        "200":
+          description: The consents.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentList"
+        "403":
+          $ref: "#/components/responses/NoMemberDetails"
+        default:
+          $ref: "#/components/responses/Error"
     post:
       operationId: giveConsent
       summary: Give a consent for a bank
@@ -592,6 +609,89 @@ components:
             did not authorise the sharing. failed: the connection failed after the authorisation.
         bankBrandId:
           type: string
+    ConsentList:
+      type: object
+      additionalProperties: false
+      required: [consents]
+      properties:
+        consents:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConsentSummary"
+    ConsentSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - consentId
+        - bankBrandId
+        - brandName
+        - status
+        - givenAt
+        - sharingDays
+        - consentVersion
+        - dataClusters
+      properties:
+        consentId:
+          type: string
+        bankBrandId:
+          type: string
+        brandName:
+          type: string
+          description: The brand name on the Register, or "Your bank" when the Register no longer offers the bank.
+        logoPath:
+          type: string
+          description: The path of the copy of the logo on the origin of the web app.
+        status:
+          type: string
+          enum: [waiting, active, needs_attention, expired, withdrawn, not_connected]
+          description: >-
+            The state of the consent at the time of the request. waiting, active and needs_attention are current, and
+            the other values are ended.
+        givenAt:
+          type: string
+          format: date-time
+          description: The time at which the member agreed.
+        sharingDays:
+          type: integer
+          description: The sharing period that the member selected, in days.
+        consentVersion:
+          type: integer
+          description: The version of the text of the consent page that the member agreed to.
+        expiresAt:
+          type: string
+          format: date-time
+          description: The end of the sharing period. It is absent before the authorisation.
+        endedAt:
+          type: string
+          format: date-time
+          description: The time of the end of an ended consent.
+        dataDeletedAt:
+          type: string
+          format: date-time
+          description: The time at which the data recipient deleted the collected data and the tokens.
+        dataClusters:
+          type: array
+          items:
+            $ref: "#/components/schemas/DataCluster"
+    DataCluster:
+      type: object
+      additionalProperties: false
+      required: [scope, collections]
+      properties:
+        scope:
+          type: string
+          enum: ["bank:accounts.basic:read", "bank:transactions:read"]
+        firstCollectedAt:
+          type: string
+          format: date-time
+          description: The end of the first successful collection run that got the data cluster.
+        lastCollectedAt:
+          type: string
+          format: date-time
+          description: The end of the last successful collection run that got the data cluster.
+        collections:
+          type: integer
+          description: The number of successful collection runs that got the data cluster.
     ConnectionList:
       type: object
       additionalProperties: false

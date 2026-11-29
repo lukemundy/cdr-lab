@@ -113,6 +113,8 @@ func (CollectionFailed) isConsentEvent()    {}
 // CollectionState is the part of the state of a consent that the collection runs give.
 type CollectionState struct {
 	Runs               int
+	Successes          int
+	FirstSuccessEnded  time.Time
 	LastSuccessStarted time.Time
 	LastSuccessEnded   time.Time
 	// LastRunEnded and LastRunFailed are of the last run, with either outcome.
@@ -164,6 +166,11 @@ func applyCollection(s CollectionState, event ConsentEvent) CollectionState {
 
 	switch e := event.(type) {
 	case CollectionSucceeded:
+		if s.Successes == 0 {
+			s.FirstSuccessEnded = e.EndedAt
+		}
+
+		s.Successes++
 		s.LastSuccessStarted, s.LastSuccessEnded = e.StartedAt, e.EndedAt
 		s.LastRunEnded, s.LastRunFailed = e.EndedAt, false
 		trigger, started = e.Trigger, e.StartedAt

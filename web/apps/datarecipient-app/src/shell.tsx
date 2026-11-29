@@ -61,8 +61,8 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-// When the member is signed in, the header has the home page, the member details page and the sign-out control
-// (services/datarecipient/design/web-app.md, DR-0221).
+// When the member is signed in, the header has the home page, the consumer dashboard, the member details page and the
+// sign-out control (services/datarecipient/design/web-app.md, DR-0221).
 function SessionNavItems() {
   const session = useSession();
   const queryClient = useQueryClient();
@@ -86,6 +86,7 @@ function SessionNavItems() {
   return (
     <>
       <ConsumerNavItem render={<Link to="/home" />}>Home</ConsumerNavItem>
+      <ConsumerNavItem render={<Link to="/data-sharing" />}>Data sharing</ConsumerNavItem>
       <ConsumerNavItem render={<Link to="/member-details" />}>Your details</ConsumerNavItem>
       <ConsumerNavItem
         render={(props) => <button {...props} type="button" onClick={() => void end()} />}

@@ -1,0 +1,85 @@
+package app
+
+import (
+	"context"
+	"fmt"
+	"time"
+)
+
+// ConsentStatus is the state of a consent on the consumer dashboard
+// (services/datarecipient/design/consumer-dashboard.md, DR-1162 to DR-1167).
+type ConsentStatus string
+
+const (
+	StatusWaiting        ConsentStatus = "waiting"
+	StatusActive         ConsentStatus = "active"
+	StatusNeedsAttention ConsentStatus = "needs_attention"
+	StatusExpired        ConsentStatus = "expired"
+	StatusWithdrawn      ConsentStatus = "withdrawn"
+	StatusNotConnected   ConsentStatus = "not_connected"
+)
+
+// ConsentRecord has a nil time until its fact.
+type ConsentRecord struct {
+	ConsentID          string
+	BankBrandID        string
+	GivenAt            time.Time
+	SharingDays        int
+	ConsentVersion     int
+	TransactionsShared bool
+	AuthorisedAt       *time.Time
+	ExpiresAt          *time.Time
+	NotAuthorisedAt    *time.Time
+	ExpiredAt          *time.Time
+	WithdrawnAt        *time.Time
+	DataDeletedAt      *time.Time
+	NeedsAttention     bool
+	// The successful collection runs. Each run gets each data cluster of the consent (DR-1173).
+	FirstCollectedAt *time.Time
+	LastCollectedAt  *time.Time
+	Collections      int
+}
+
+// StatusAt gives an expired consent after the end of its sharing period, also before the end of consents records it
+// (DR-1160).
+func (r ConsentRecord) StatusAt(now time.Time) (ConsentStatus, *time.Time) {
+	switch {
+	case r.WithdrawnAt != nil:
+		return StatusWithdrawn, r.WithdrawnAt
+	case r.NotAuthorisedAt != nil:
+		return StatusNotConnected, r.NotAuthorisedAt
+	case r.ExpiredAt != nil:
+		return StatusExpired, r.ExpiredAt
+	case r.AuthorisedAt == nil:
+		return StatusWaiting, nil
+	case !now.Before(*r.ExpiresAt):
+		return StatusExpired, r.ExpiresAt
+	case r.NeedsAttention:
+		return StatusNeedsAttention, nil
+	default:
+		return StatusActive, nil
+	}
+}
+
+type ConsentSummary struct {
+	ConsentRecord
+	Status  ConsentStatus
+	EndedAt *time.Time
+}
+
+func (c Consents) Dashboard(ctx context.Context, memberID int64) ([]ConsentSummary, error) {
+	records, err := c.Connections.ConsentRecords(ctx, memberID)
+	if err != nil {
+		return nil, fmt.Errorf("read the consents: %w", err)
+	}
+
+	now := c.Now()
+	summaries := make([]ConsentSummary, 0, len(records))
+
+	for _, r := range records {
+		status, endedAt := r.StatusAt(now)
+		summaries = append(summaries, ConsentSummary{ConsentRecord: r, Status: status, EndedAt: endedAt})
+	}
+
+	return summaries, nil
+}

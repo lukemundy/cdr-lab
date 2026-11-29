@@ -165,7 +165,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Get each consent of the member for the consumer dashboard, the newest first
+         * @description Each consent of the member, current and ended, with its state at the time of the request (services/datarecipient/design/consumer-dashboard.md).
+         */
+        get: operations["listConsents"];
         put?: never;
         /**
          * Give a consent for a bank
@@ -339,6 +343,63 @@ export interface components {
              */
             outcome: "connected" | "cancelled" | "notAuthorised" | "failed";
             bankBrandId: string;
+        };
+        ConsentList: {
+            consents: components["schemas"]["ConsentSummary"][];
+        };
+        ConsentSummary: {
+            consentId: string;
+            bankBrandId: string;
+            /** @description The brand name on the Register, or "Your bank" when the Register no longer offers the bank. */
+            brandName: string;
+            /** @description The path of the copy of the logo on the origin of the web app. */
+            logoPath?: string;
+            /**
+             * @description The state of the consent at the time of the request. waiting, active and needs_attention are current, and the other values are ended.
+             * @enum {string}
+             */
+            status: "waiting" | "active" | "needs_attention" | "expired" | "withdrawn" | "not_connected";
+            /**
+             * Format: date-time
+             * @description The time at which the member agreed.
+             */
+            givenAt: string;
+            /** @description The sharing period that the member selected, in days. */
+            sharingDays: number;
+            /** @description The version of the text of the consent page that the member agreed to. */
+            consentVersion: number;
+            /**
+             * Format: date-time
+             * @description The end of the sharing period. It is absent before the authorisation.
+             */
+            expiresAt?: string;
+            /**
+             * Format: date-time
+             * @description The time of the end of an ended consent.
+             */
+            endedAt?: string;
+            /**
+             * Format: date-time
+             * @description The time at which the data recipient deleted the collected data and the tokens.
+             */
+            dataDeletedAt?: string;
+            dataClusters: components["schemas"]["DataCluster"][];
+        };
+        DataCluster: {
+            /** @enum {string} */
+            scope: "bank:accounts.basic:read" | "bank:transactions:read";
+            /**
+             * Format: date-time
+             * @description The end of the first successful collection run that got the data cluster.
+             */
+            firstCollectedAt?: string;
+            /**
+             * Format: date-time
+             * @description The end of the last successful collection run that got the data cluster.
+             */
+            lastCollectedAt?: string;
+            /** @description The number of successful collection runs that got the data cluster. */
+            collections: number;
         };
         ConnectionList: {
             connections: components["schemas"]["Connection"][];
@@ -866,6 +927,28 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    listConsents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The consents. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentList"];
+                };
+            };
+            403: components["responses"]["NoMemberDetails"];
+            default: components["responses"]["Error"];
+        };
+    };
     giveConsent: {
         parameters: {
             query?: never;
@@ -1158,6 +1241,8 @@ type ReadonlyArray<T> = [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const callbackResultOutcomeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CallbackResult"]["outcome"]> = ["connected", "cancelled", "notAuthorised", "failed"];
+export const consentSummaryStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConsentSummary"]["status"]> = ["waiting", "active", "needs_attention", "expired", "withdrawn", "not_connected"];
+export const dataClusterScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DataCluster"]["scope"]> = ["bank:accounts.basic:read", "bank:transactions:read"];
 export const brandPhotosValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Brand"]["photos"]> = ["hero.webp", "access.webp"];
 export const problemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Problem"]["type"]> = ["about:blank"];
 export const sessionEndedProblemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SessionEndedProblem"]["type"]> = ["https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010"];

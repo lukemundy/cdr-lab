@@ -35,6 +35,13 @@ type fakeConsents struct {
 	accountID    string
 	page         app.PageRequest
 	transactions app.TransactionPage
+	summaries    []app.ConsentSummary
+}
+
+func (f *fakeConsents) Dashboard(_ context.Context, memberID int64) ([]app.ConsentSummary, error) {
+	f.memberID = memberID
+
+	return f.summaries, f.err
 }
 
 func (f *fakeConsents) Give(
@@ -143,6 +150,7 @@ func TestTheOperationsThatConnectABankNeedASessionAndTheMemberDetails(t *testing
 		{http.MethodPost, "/api/consents", consentRequest},
 		{http.MethodPost, "/api/consents/" + consentID + "/authorisation", ""},
 		{http.MethodGet, "/api/connections", ""},
+		{http.MethodGet, "/api/consents", ""},
 		{http.MethodPost, "/api/connections/" + consentID + "/collection-runs", ""},
 		{http.MethodGet, "/api/accounts/" + accountID, ""},
 		{http.MethodGet, "/api/accounts/" + accountID + "/transactions", ""},

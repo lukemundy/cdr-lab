@@ -9,6 +9,7 @@ import {
 import { AccountPage } from "./AccountPage";
 import { BankSelectionPage } from "./BankSelectionPage";
 import { CallbackPage } from "./CallbackPage";
+import { DataSharingPage } from "./DataSharingPage";
 import { ConsentPage } from "./ConsentPage";
 import { HomePage } from "./HomePage";
 import { LandingPage } from "./LandingPage";
@@ -105,6 +106,16 @@ const homeRoute = createRoute({
       </SignedIn>
     );
   },
+});
+
+const dataSharingRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/data-sharing",
+  component: () => (
+    <SignedIn>
+      <DataSharingPage />
+    </SignedIn>
+  ),
 });
 
 // A page number that is not a whole number of 1 or more is the first page.
@@ -208,6 +219,7 @@ const routeTree = rootRoute.addChildren([
   resetPasswordRoute,
   newPasswordRoute,
   homeRoute,
+  dataSharingRoute,
   accountRoute,
   bankSelectionRoute,
   consentRoute,

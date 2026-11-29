@@ -39,6 +39,22 @@ func TestASuccessfulRunRecordsItsTimesItsTriggerAndItsCounts(t *testing.T) {
 	assert.Equal(t, runStart.Add(2*time.Second), state.Collection.LastSuccessEnded)
 }
 
+// Verifies: DR-1173
+func TestTheStateHasTheEndOfTheFirstSuccessfulRunAndTheNumberOfSuccessfulRuns(t *testing.T) {
+	second := runStart.Add(24 * time.Hour)
+	failure := domain.CollectionFailed{
+		StartedAt: second.Add(time.Hour), EndedAt: second.Add(time.Hour), Trigger: domain.TriggerScheduled,
+		Reason: domain.BankUnavailable,
+	}
+
+	state := apply(authorised(t, consentExpiry), []domain.ConsentEvent{succeeded(runStart), succeeded(second), failure})
+
+	assert.Equal(t, 3, state.Collection.Runs)
+	assert.Equal(t, 2, state.Collection.Successes)
+	assert.Equal(t, runStart.Add(2*time.Second), state.Collection.FirstSuccessEnded)
+	assert.Equal(t, second.Add(2*time.Second), state.Collection.LastSuccessEnded)
+}
+
 // Verifies: DR-1016
 func TestAFailedRunRecordsItsTimesItsTriggerAndItsReason(t *testing.T) {
 	failure := domain.RecordCollectionFailure{
