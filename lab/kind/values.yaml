@@ -50,3 +50,4 @@ recipientBrands:
   sorrel:
     database: {name: sorrel, ownerSecret: sorrel-owner, serviceSecret: sorrel-service}
     mail: {smtpAddress: "mail:1025", from: no-reply@sorrel.test}
+    contactEmail: cdr@sorrel.test

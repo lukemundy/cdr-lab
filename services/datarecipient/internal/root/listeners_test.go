@@ -143,13 +143,15 @@ func TestTheWebAppServesTheStylesheetAndTheMarkOfTheBrand(t *testing.T) {
 	assert.Equal(t, "image/svg+xml", mark.Header().Get("Content-Type"))
 }
 
-// Verifies: DR-0220
+// Verifies: DR-0220, DR-1206
 func TestTheWebAppGivesTheBrandOfTheInstance(t *testing.T) {
 	_, web := testListeners(t)
 
 	brand := send(t, web, webAppHost, "/api/brand")
 	require.Equal(t, http.StatusOK, brand.Code)
-	assert.JSONEq(t, `{"brandName": "Fernleaf", "photos": []}`, brand.Body.String())
+
+	want := `{"brandName": "Fernleaf", "photos": [], "contactEmail": "cdr@fernleaf.test"}`
+	assert.JSONEq(t, want, brand.Body.String())
 }
 
 // Verifies: DR-0637, DR-0704, DR-0705

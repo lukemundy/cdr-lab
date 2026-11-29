@@ -40,7 +40,7 @@ export const savedDetails: MemberDetails = {
 // worker.use. The browser has no session at the start of each test. A member of a session has the member details.
 export const worker = setupWorker(
   http.get("/api/brand", ({ response }) =>
-    response(200).json({ brandName: "Fernleaf", photos: [] }),
+    response(200).json({ brandName: "Fernleaf", photos: [], contactEmail: "cdr@fernleaf.test" }),
   ),
   http.get("/api/session", ({ response }) =>
     response(403).json({
@@ -171,6 +171,7 @@ export async function showPreset(preset: Preset, url: string) {
   serveBrand({
     brandName: preset.brandName,
     photos: photoNames.filter((file) => file in preset.photos),
+    contactEmail: "cdr@example.test",
   });
   worker.use(
     // The data recipient serves the photos at /brand/<file name>, and the test server has them at a different URL.

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/mail"
 	"net/url"
 	"os"
 	"strings"
@@ -30,6 +31,7 @@ type config struct {
 	// webAppBaseURI is the base URI of the links in the emails, with no trailing slash.
 	webAppBaseURI string
 	mail          email.Settings
+	contactEmail  string
 	participant   participantConfig
 }
 
@@ -87,6 +89,15 @@ func loadConfig() (config, error) {
 
 	if cfg.mail, err = email.LoadSettings("members", "no-reply@sorrel.test"); err != nil {
 		return config{}, err
+	}
+
+	cfg.contactEmail = os.Getenv("CDR_CONTACT_EMAIL")
+	if contact, parseErr := mail.ParseAddress(cfg.contactEmail); parseErr != nil || contact.Name != "" ||
+		contact.Address != cfg.contactEmail {
+		return config{}, errors.New(
+			"set CDR_CONTACT_EMAIL to the contact address of the brand, with no display name, " +
+				"for example cdr@sorrel.test",
+		)
 	}
 
 	if cfg.participant, err = loadParticipant(); err != nil {

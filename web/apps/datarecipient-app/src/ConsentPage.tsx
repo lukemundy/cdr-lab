@@ -10,7 +10,7 @@ import { type Bank, giveConsent } from "./api/client";
 import { BankLogo } from "./BankSelectionPage";
 import { useBanks } from "./banks";
 import { useBrand, usePageTitle } from "./brand";
-import * as text from "./consent/v1";
+import * as text from "./consent/v2";
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -63,7 +63,7 @@ type ConsentFormProps = {
 };
 
 function ConsentForm({ bank, accreditationNumber, replaces }: ConsentFormProps) {
-  const { name } = useBrand();
+  const { name, contactEmail } = useBrand();
   const navigate = useNavigate();
   const [expires, setExpires] = useState<string>();
 
@@ -143,7 +143,7 @@ function ConsentForm({ bank, accreditationNumber, replaces }: ConsentFormProps) 
         </section>
         <section aria-labelledby="consent-end">
           <h2 id="consent-end">How to stop the sharing</h2>
-          <text.End brand={name} bank={bank.brandName} />
+          <text.End brand={name} bank={bank.brandName} contactEmail={contactEmail} />
         </section>
       </Form>
     </div>

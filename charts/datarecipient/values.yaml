@@ -43,6 +43,10 @@ mail:
   # The sender address, with no display name.
   from: ""
 
+# The contact address of the brand, with no display name: the CDR policy gives it for a withdrawal of a consent and
+# for a request for copies of records.
+contactEmail: ""
+
 telemetry:
   # The OTLP HTTP endpoint for traces, metrics and logs. Empty: the pods send no telemetry.
   otlpEndpoint: ""

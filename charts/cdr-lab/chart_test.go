@@ -92,7 +92,7 @@ func TestEachRequiredValueFailsTheRenderWithItsName(t *testing.T) {
 		"brands.wattle-bank.mail.from", "images.datarecipient.tag",
 		"recipientBrands.sorrel.database.name", "recipientBrands.sorrel.database.ownerSecret",
 		"recipientBrands.sorrel.database.serviceSecret", "recipientBrands.sorrel.mail.smtpAddress",
-		"recipientBrands.sorrel.mail.from",
+		"recipientBrands.sorrel.mail.from", "recipientBrands.sorrel.contactEmail",
 	} {
 		err := renderErr(t, set(value+"=")...)
 

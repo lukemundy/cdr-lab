@@ -220,7 +220,9 @@ func newConsentsTest() *consentsTest {
 var session = app.Session{MemberID: member, ID: sessionID}
 
 func form() domain.ConsentForm {
-	return domain.ConsentForm{BankBrandID: "wattle", Transactions: true, SharingPeriodDays: 90, ConsentVersion: 1}
+	return domain.ConsentForm{
+		BankBrandID: "wattle", Transactions: true, SharingPeriodDays: 90, ConsentVersion: domain.ConsentTextVersion,
+	}
 }
 
 func (c *consentsTest) give(t *testing.T) {
@@ -275,7 +277,8 @@ func TestAConsentRecordsItsChoicesAndTheRecordOfItsFlow(t *testing.T) {
 
 	assert.Equal(t, []domain.ConsentEvent{domain.ConsentGiven{
 		ConsentID: consentID, MemberID: member, BankBrandID: "wattle",
-		Scopes: []string{"bank:accounts.basic:read", "bank:transactions:read"}, SharingDays: 90, ConsentVersion: 1,
+		Scopes: []string{"bank:accounts.basic:read", "bank:transactions:read"}, SharingDays: 90,
+		ConsentVersion: domain.ConsentTextVersion,
 	}}, c.events.events(t))
 	assert.Equal(t, app.FlowRecord{
 		ConsentID: consentID, MemberID: member, Customer: customer,

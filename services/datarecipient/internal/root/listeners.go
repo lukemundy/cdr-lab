@@ -114,6 +114,7 @@ func listeners(
 		BrandFiles:    func(routes *httproute.Routes) { cfg.brand.RegisterWebApp(routes) },
 		BrandName:     cfg.brand.Name,
 		BrandPhotos:   cfg.brand.Photos(),
+		ContactEmail:  cfg.contactEmail,
 		SignUps:       cases.signUps,
 		SignIns:       cases.signIns,
 		Resets:        cases.resets,

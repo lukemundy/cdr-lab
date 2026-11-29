@@ -39,3 +39,4 @@ recipientBrands:
     mail:
       smtpAddress: mail.test:25
       from: no-reply@sorrel.test
+    contactEmail: cdr@sorrel.test

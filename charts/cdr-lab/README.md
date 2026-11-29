@@ -54,9 +54,11 @@ recipientBrands:
   sorrel:
     database: {name: sorrel, ownerSecret: sorrel-owner, serviceSecret: sorrel-service}
     mail: {smtpAddress: "mail:1025", from: no-reply@sorrel.test}
+    contactEmail: cdr@sorrel.test
   basalt:
     database: {name: basalt, ownerSecret: basalt-owner, serviceSecret: basalt-service}
     mail: {smtpAddress: "mail:1025", from: no-reply@basalt.test}
+    contactEmail: cdr@basalt.test
 ```
 
 The chart also gives each data recipient brand its Register record, with the URIs of its web app listener and of its public listener.

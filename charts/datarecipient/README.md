@@ -22,6 +22,7 @@ The chart does not render when a required value is missing, and the error names 
 | `webApp.baseURI` | yes | `WEB_APP_BASE_URI`: the base URI that browsers use. The links in the emails start with it. |
 | `webApp.allowedHosts` | yes | `WEB_APP_ALLOWED_HOSTS`: the `Host` allowlist of the web app |
 | `mail.smtpAddress`, `mail.from` | yes | `SMTP_ADDRESS`, `MAIL_FROM` |
+| `contactEmail` | yes | `CDR_CONTACT_EMAIL`: the contact address of the brand for a withdrawal of a consent and for a request for copies of records |
 | `softwareProduct.id` | yes | `SOFTWARE_PRODUCT_ID`: the software product of the brand on the Register |
 | `register.publicBaseURI`, `register.secureBaseURI` | yes | `REGISTER_PUBLIC_BASE_URI`, `REGISTER_SECURE_BASE_URI`: the base URIs of the Register, for example `https://register:8081` and `https://register:8083` |
 | `register.cacheInterval` | yes | `REGISTER_CACHE_INTERVAL`: the interval of the copy of the banks and of the accreditation number, for example `6h` |
@@ -38,6 +39,7 @@ webApp:
   baseURI: https://sorrel.lab.example
   allowedHosts: [sorrel.lab.example]
 mail: {smtpAddress: "mail:1025", from: no-reply@sorrel.test}
+contactEmail: cdr@sorrel.test
 database: {host: pg-rw, name: sorrel, ownerSecret: sorrel-owner, serviceSecret: sorrel-service}
 softwareProduct: {id: 721450c3-5659-4316-aa02-934606b0f20c}
 register: {publicBaseURI: "https://register:8081", secureBaseURI: "https://register:8083", cacheInterval: 6h}

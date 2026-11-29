@@ -25,8 +25,8 @@ func TestADataRecipientKeyMustBeAPresetName(t *testing.T) {
 	assert.Contains(t, err.Error(), "basalt, sorrel")
 }
 
-// Verifies: LAB-0139, DR-0615
-func TestTheDataRecipientRunsItsPresetBrandWithItsDatabaseAndMail(t *testing.T) {
+// Verifies: LAB-0139, DR-0615, DR-0616
+func TestTheDataRecipientRunsItsPresetBrandWithItsDatabaseMailAndContactAddress(t *testing.T) {
 	vars := recipientMain(t, render(t), "sorrel")
 
 	assert.Equal(t, "sorrel", vars["DATA_RECIPIENT_BRAND"])
@@ -35,6 +35,7 @@ func TestTheDataRecipientRunsItsPresetBrandWithItsDatabaseAndMail(t *testing.T) 
 	assert.Equal(t, "sorrel-service:username", vars["PGUSER"])
 	assert.Equal(t, "mail.test:25", vars["SMTP_ADDRESS"])
 	assert.Equal(t, "no-reply@sorrel.test", vars["MAIL_FROM"])
+	assert.Equal(t, "cdr@sorrel.test", vars["CDR_CONTACT_EMAIL"])
 }
 
 // Verifies: LAB-0030, LAB-0031, LAB-0032, LAB-0033, DR-0616
@@ -169,6 +170,7 @@ func TestThePresetBrandsOfAReleaseHaveSectorIdentifierURIsOnDifferentHosts(t *te
 			"recipientBrands.basalt.database.serviceSecret=basalt-service",
 			"recipientBrands.basalt.mail.smtpAddress=mail.test:25",
 			"recipientBrands.basalt.mail.from=no-reply@basalt.test",
+			"recipientBrands.basalt.contactEmail=cdr@basalt.test",
 		)...),
 		"external hosts": renderLint(t),
 	} {

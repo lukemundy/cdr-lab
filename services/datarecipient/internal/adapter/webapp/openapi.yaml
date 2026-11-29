@@ -761,11 +761,16 @@ components:
     Brand:
       type: object
       additionalProperties: false
-      required: [brandName, photos]
+      required: [brandName, photos, contactEmail]
       properties:
         brandName:
           type: string
           description: The brandName of the brand on the Register.
+        contactEmail:
+          type: string
+          format: email
+          description: >-
+            The contact address of the brand, for a withdrawal of a consent and for a request for copies of records.
         photos:
           type: array
           description: >-

@@ -24,7 +24,7 @@ test("the sign-up page asks only for the email address, with an example on the d
 
 // Verifies: DR-0229
 test("the sign-up page has the access photo above the form on a phone and next to it on a wide screen", async () => {
-  serveBrand({ brandName: "Fernleaf", photos: ["access.webp"] });
+  serveBrand({ brandName: "Fernleaf", photos: ["access.webp"], contactEmail: "cdr@fernleaf.test" });
   renderApp("/sign-up");
 
   await expect
