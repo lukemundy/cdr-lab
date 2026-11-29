@@ -96,8 +96,8 @@ func TestOldJTIsAreRemoved(t *testing.T) {
 	store := idp.NewStore(pool)
 	_, err := pool.Exec(
 		t.Context(),
-		"INSERT INTO consumed_jtis (jti, consumed_at) "+
-			"VALUES ('old', now() - interval '2 hours'), ('recent', now() - interval '30 minutes')",
+		"INSERT INTO consumed_jtis (jti, keep_until) "+
+			"VALUES ('old', now() - interval '1 hour'), ('recent', now() + interval '30 minutes')",
 	)
 	require.NoError(t, err)
 

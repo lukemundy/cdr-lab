@@ -47,7 +47,7 @@ func TestAJTIThatIsOlderThanTheRetentionCanBeConsumedAgain(t *testing.T) {
 	store := jtistore.New(pool)
 	require.NoError(t, store.Consume(t.Context(), "jti-1"))
 
-	_, err := pool.Exec(t.Context(), "UPDATE consumed_jtis SET consumed_at = now() - interval '121 minutes'")
+	_, err := pool.Exec(t.Context(), "UPDATE consumed_jtis SET keep_until = keep_until - interval '121 minutes'")
 	require.NoError(t, err)
 
 	assert.NoError(t, store.Consume(t.Context(), "jti-1"))
@@ -59,7 +59,7 @@ func TestAJTIStaysConsumedForTheRetention(t *testing.T) {
 	store := jtistore.New(pool)
 	require.NoError(t, store.Consume(t.Context(), "jti-1"))
 
-	_, err := pool.Exec(t.Context(), "UPDATE consumed_jtis SET consumed_at = now() - interval '119 minutes'")
+	_, err := pool.Exec(t.Context(), "UPDATE consumed_jtis SET keep_until = keep_until - interval '119 minutes'")
 	require.NoError(t, err)
 
 	assert.ErrorIs(t, store.Consume(t.Context(), "jti-1"), app.ErrJTIUsed)

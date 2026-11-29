@@ -29,7 +29,7 @@ flowchart LR
 | Area | File | Summary |
 |---|---|---|
 | Configuration | [configuration.md](configuration.md) | The OpenID Provider configuration of each server, the JWKS and the signing keys. |
-| Client authentication | [client-authentication.md](client-authentication.md) | The `private_key_jwt` client authentication at each endpoint that authenticates a client. |
+| Client authentication | [client-authentication.md](client-authentication.md) | The `private_key_jwt` client authentication at each endpoint that authenticates a client, and the store of the JWT IDs. |
 | Token endpoint | [token-endpoint.md](token-endpoint.md) | The grants, the client credentials token, the token response and errors, and the verification of an access token. |
 | Authorisation request | [authorisation-request.md](authorisation-request.md) | The pushed authorisation request, the request object, the authorisation endpoint, the authorisation response and the status checks of the software product. |
 | Tokens of an arrangement | [tokens-of-an-arrangement.md](tokens-of-an-arrangement.md) | The authorisation code and refresh token grants, the ID token, introspection, token revocation and CDR arrangement revocation. |
@@ -45,6 +45,7 @@ flowchart LR
 
 - One implementation of each authorisation server rule that the Register and the data holder share.
 - A rule that the CDS leaves open has one judgement for the two servers.
+- One store of the JWT IDs in PostgreSQL, for each service that refuses a JWT ID that it accepted before.
 
 ## Non-goals
 

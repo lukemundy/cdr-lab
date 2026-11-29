@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/lukemundy/cdr-lab/pkg/authserver"
+	"github.com/lukemundy/cdr-lab/pkg/authserver/jtistore"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/app"
 )
 
@@ -16,58 +17,36 @@ import (
 // leeway.
 const retention = 2 * time.Hour
 
+// Store keeps the JWT IDs of SSAs separate from those of other JWTs, because a different issuer gives them.
 type Store struct {
-	pool *pgxpool.Pool
+	jwts *jtistore.Store
+	ssas *jtistore.Store
 }
 
 var _ app.JTIStore = (*Store)(nil)
 
 func New(pool *pgxpool.Pool) *Store {
-	return &Store{pool: pool}
+	return &Store{
+		jwts: jtistore.New(pool, "consumed_jtis", retention),
+		ssas: jtistore.New(pool, "consumed_ssa_jtis", 0),
+	}
 }
 
 func (s *Store) Consume(ctx context.Context, jti string) error {
-	if _, err := s.pool.Exec(
-		ctx,
-		"DELETE FROM consumed_jtis WHERE consumed_at < now() - $1::interval",
-		retention,
-	); err != nil {
-		return err
-	}
-
-	tag, err := s.pool.Exec(ctx, "INSERT INTO consumed_jtis (jti) VALUES ($1) ON CONFLICT DO NOTHING", jti)
-	if err != nil {
-		return err
-	}
-
-	if tag.RowsAffected() == 0 {
-		return app.ErrJTIUsed
-	}
-
-	return nil
+	return appError(s.jwts.Consume(ctx, jti))
 }
 
 // ConsumeSSA keeps the JWT ID also at expiresAt, which is the last time at which the data holder accepts the SSA.
 func (s *Store) ConsumeSSA(ctx context.Context, jti string, expiresAt time.Time) error {
-	if _, err := s.pool.Exec(ctx, "DELETE FROM consumed_ssa_jtis WHERE expires_at < now()"); err != nil {
-		return err
-	}
+	return appError(s.ssas.ConsumeUntil(ctx, jti, expiresAt))
+}
 
-	tag, err := s.pool.Exec(
-		ctx,
-		"INSERT INTO consumed_ssa_jtis (jti, expires_at) VALUES ($1, $2) ON CONFLICT DO NOTHING",
-		jti,
-		expiresAt,
-	)
-	if err != nil {
-		return err
-	}
-
-	if tag.RowsAffected() == 0 {
+func appError(err error) error {
+	if errors.Is(err, authserver.ErrJTIUsed) {
 		return app.ErrJTIUsed
 	}
 
-	return nil
+	return err
 }
 
 // AuthServer gives the authorisation server the same store, so that a JWT ID is used one time across all endpoints.
@@ -78,10 +57,5 @@ type AuthServer struct {
 var _ authserver.JTIStore = AuthServer{}
 
 func (a AuthServer) Consume(ctx context.Context, jti string) error {
-	err := a.Store.Consume(ctx, jti)
-	if errors.Is(err, app.ErrJTIUsed) {
-		return authserver.ErrJTIUsed
-	}
-
-	return err
+	return a.Store.jwts.Consume(ctx, jti)
 }
