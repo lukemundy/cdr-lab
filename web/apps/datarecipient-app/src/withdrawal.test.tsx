@@ -138,7 +138,9 @@ test("a withdrawal names the bank in a status message, and shows the consent in 
     .toHaveTextContent("You stopped sharing your data from Wattle Bank.");
   await expect.element(page.getByRole("heading", { level: 1, name: "Data sharing" })).toHaveFocus();
   const withdrawn = ended().getByRole("article", { name: "Wattle Bank" });
-  await expect.element(withdrawn.getByText("Withdrawn", { exact: true }).first()).toBeVisible();
+  await expect.element(withdrawn).toBeVisible();
+  // The status badge is beside the name of the bank, and the end time has the term "Withdrawn" too.
+  expect(withdrawn.element().querySelector(".connection-bank")?.textContent).toContain("Withdrawn");
   expect(page.getByRole("region", { name: "Current consents" }).query()).toBeNull();
   expect(requests).toEqual(["c-1"]);
 });

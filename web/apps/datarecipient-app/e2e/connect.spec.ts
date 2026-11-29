@@ -175,7 +175,10 @@ test("a member stops the sharing on the dashboard, and the bank ends the arrange
   const withdrawn = page
     .getByRole("region", { name: "Ended consents" })
     .getByRole("article", { name: bank });
-  await expect(withdrawn.getByText("Withdrawn", { exact: true })).toBeVisible();
+  // The status badge is beside the name of the bank, and the end time has the term "Withdrawn" too.
+  await expect(
+    withdrawn.locator(".connection-bank").getByText("Withdrawn", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("region", { name: "Current consents" })).toHaveCount(0);
   await expectNoAxeViolations(page);
 
