@@ -25,6 +25,13 @@ type ends struct {
 	withdrawals int
 	notices     int
 	sends       int
+	ninetyDays  int
+}
+
+func (e *ends) SendNinetyDay(context.Context) (int, error) {
+	e.ninetyDays++
+
+	return 0, e.err
 }
 
 func (e *ends) SendAllDue(context.Context) (int, error) {
@@ -57,7 +64,7 @@ func (e *ends) EndNoticedCollections(context.Context) (int, error) {
 	return 0, e.err
 }
 
-// Verifies: DR-0835, DR-0837, DR-0922, DR-1246, DR-1287
+// Verifies: DR-0835, DR-0837, DR-0922, DR-1246, DR-1281, DR-1287
 func TestTheEndRunsAtTheStartAndThenAtEachInterval(t *testing.T) {
 	assert.LessOrEqual(t, consentjobs.Interval+30*time.Minute, time.Hour)
 	assert.LessOrEqual(t, consentjobs.Interval, 5*time.Minute, "a notification that did not go goes within 5 minutes")
@@ -101,9 +108,11 @@ func TestAFailedEndGivesRiverNoTextOfTheError(t *testing.T) {
 	)
 
 	require.EqualError(t, err, "the expired flow items failed\nthe withdrawn items failed\n"+
-		"the expired consent items failed\nthe noticed collection items failed\nthe notification items failed")
+		"the expired consent items failed\nthe noticed collection items failed\nthe notification items failed\n"+
+		"the 90-day notification items failed")
 	assert.Equal(t, 1, e.consents, "a failed end of the flows does not stop the end of the consents")
 	assert.Equal(t, 1, e.withdrawals)
 	assert.Equal(t, 1, e.notices)
 	assert.Equal(t, 1, e.sends, "a failed end does not stop the notifications")
+	assert.Equal(t, 1, e.ninetyDays, "a failed send does not stop the 90-day notifications")
 }

@@ -74,3 +74,21 @@ func TestAFailureToReadTheConsentsIsAnUnexpectedError(t *testing.T) {
 
 	assert.Equal(t, http.StatusInternalServerError, r.rec.Code)
 }
+
+// Verifies: DR-1278
+func TestADashboardUseThatIsNotRecordedKeepsThePageAndTheSpanRecordsIt(t *testing.T) {
+	s, cookie := consentsSite(t, &fakeConsents{
+		summaries: []app.ConsentSummary{{ConsentID: "c-1", BankBrandID: "d7385786-wattle", Status: app.StatusWaiting}},
+		useErr:    errors.New("down: member@example.test"),
+	})
+
+	r := s.do(t, http.MethodGet, "/api/consents", "", cookie)
+
+	require.Equal(t, http.StatusOK, r.rec.Code)
+	assert.Contains(t, r.rec.Body.String(), `"consentId":"c-1"`)
+	assert.Equal(t, "failed", r.span["app.dashboard_use.outcome"])
+
+	for _, value := range r.span {
+		assert.NotContains(t, value, "member@example.test", "no text of the error")
+	}
+}

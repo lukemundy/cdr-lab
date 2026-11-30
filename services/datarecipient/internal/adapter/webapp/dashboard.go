@@ -1,8 +1,12 @@
 package webapp
 
 import (
+	"log/slog"
 	"net/http"
 	"time"
+
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/lukemundy/cdr-lab/pkg/platform/jsonhttp"
 	"github.com/lukemundy/cdr-lab/pkg/platform/problem"
@@ -44,7 +48,7 @@ func listConsents(consents Consents, banks Banks, details MemberDetails, s sessi
 			return
 		}
 
-		summaries, err := consents.Dashboard(r.Context(), memberID)
+		view, err := consents.Dashboard(r.Context(), memberID)
 		if err != nil {
 			failed(r, err)
 			problem.WriteUnexpected(w, r, err, "We could not get your data sharing. Try again in a few minutes.")
@@ -52,15 +56,28 @@ func listConsents(consents Consents, banks Banks, details MemberDetails, s sessi
 			return
 		}
 
-		offered := offeredBanks(banks)
-		body := dashboardBody{Consents: make([]dashboardConsentBody, 0, len(summaries))}
+		recordDashboardUse(r, view.UseError)
 
-		for _, c := range summaries {
+		offered := offeredBanks(banks)
+		body := dashboardBody{Consents: make([]dashboardConsentBody, 0, len(view.Consents))}
+
+		for _, c := range view.Consents {
 			body.Consents = append(body.Consents, dashboardConsentOf(c, offered))
 		}
 
 		jsonhttp.Write(w, http.StatusOK, body)
 	}
+}
+
+// recordDashboardUse keeps the response, because access to the dashboard is more important than a 90-day notification
+// that is not necessary (services/datarecipient/design/notifications.md, DR-1278).
+func recordDashboardUse(r *http.Request, err error) {
+	if err == nil {
+		return
+	}
+
+	trace.SpanFromContext(r.Context()).SetAttributes(attribute.String("app.dashboard_use.outcome", "failed"))
+	slog.WarnContext(r.Context(), "the use of the dashboard was not recorded", "error.type", problem.ErrorTypes(err))
 }
 
 // dashboardConsentOf gives each data cluster the same collections, because each successful run gets each data cluster

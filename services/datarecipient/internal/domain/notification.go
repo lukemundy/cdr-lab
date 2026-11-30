@@ -19,6 +19,8 @@ const (
 	// CollectionExpiryNotification tells the member that the collection consent ended while the use consent is
 	// current (DR-1274).
 	CollectionExpiryNotification NotificationKind = "collection_expiry"
+	// NinetyDayNotification says that a consent is still current (DR-1278 to DR-1284).
+	NinetyDayNotification NotificationKind = "ninety_day"
 )
 
 // ErrNotificationNotDue is a record of a notification that the consent does not need, or a second record of one.
@@ -65,6 +67,10 @@ func (s ConsentState) DueNotifications() []NotificationKind {
 }
 
 func handleNotification(state ConsentState, c RecordNotification) ([]ConsentEvent, error) {
+	if c.Kind == NinetyDayNotification {
+		return handleNinetyDay(state, c)
+	}
+
 	if !slices.Contains(state.DueNotifications(), c.Kind) {
 		return nil, ErrNotificationNotDue
 	}

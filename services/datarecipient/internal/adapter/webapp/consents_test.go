@@ -36,12 +36,13 @@ type fakeConsents struct {
 	page         app.PageRequest
 	transactions app.TransactionPage
 	summaries    []app.ConsentSummary
+	useErr       error
 }
 
-func (f *fakeConsents) Dashboard(_ context.Context, memberID int64) ([]app.ConsentSummary, error) {
+func (f *fakeConsents) Dashboard(_ context.Context, memberID int64) (app.DashboardView, error) {
 	f.memberID = memberID
 
-	return f.summaries, f.err
+	return app.DashboardView{Consents: f.summaries, UseError: f.useErr}, f.err
 }
 
 func (f *fakeConsents) Give(

@@ -134,8 +134,8 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer 
 		consents: app.Consents{
 			Store: events, Flows: consents, Tokens: consents,
 			Connections: consents, Banks: participation, Registrations: registrations, CDR: cdr, Runs: runs,
-			Withdrawals: ends, Receipts: sender, RedirectURI: cfg.webAppBaseURI + callbackPath, NewID: uuid.NewString,
-			Now: time.Now,
+			Withdrawals: ends, Receipts: sender, DashboardUses: consents, RedirectURI: cfg.webAppBaseURI + callbackPath,
+			NewID: uuid.NewString, Now: time.Now,
 		},
 		consentEnds:   ends,
 		notifications: sender,
@@ -149,7 +149,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer 
 	}, nil
 }
 
-// newNotifications sends the CDR receipts with the mailer of the sign-up emails
+// newNotifications sends the CDR receipts and the 90-day notifications with the mailer of the sign-up emails
 // (services/datarecipient/design/notifications.md).
 func newNotifications(
 	pool *pgxpool.Pool,
@@ -159,8 +159,9 @@ func newNotifications(
 	mailer smtpmail.Mailer,
 ) app.Notifications {
 	return app.Notifications{
-		Store: events, Due: consentstore.New(pool), Members: memberstore.New(pool),
-		Mail: smtpmail.Notifier{Mailer: mailer}, Brands: participation, Accreditation: participation,
+		Store: events, Due: consentstore.New(pool), NinetyDay: consentstore.New(pool),
+		Members: memberstore.New(pool), Mail: smtpmail.Notifier{Mailer: mailer}, Brands: participation,
+		Accreditation: participation,
 		Emails: domain.EmailContext{
 			BrandName: cfg.brand.Name, BaseURI: cfg.webAppBaseURI, ContactAddress: cfg.contactEmail,
 		},
