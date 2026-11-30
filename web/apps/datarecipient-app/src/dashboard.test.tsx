@@ -280,25 +280,44 @@ test("a member with no consent sees that they share no data, and the action to c
     .toHaveAttribute("href", "/connect");
 });
 
-// Verifies: DR-1177
+// Verifies: DR-1177, DR-1303, DR-1304
 test.each([[[active]], [[]]])(
-  "the dashboard says how to ask for copies of the records, also with no consent",
+  "the dashboard gives the copies of the records, also with no consent",
   async (consents) => {
     serveSession();
     serveConsents(consents);
 
     renderApp("/data-sharing");
 
+    const records = main().getByRole("region", { name: "Your records" });
     await expect
       .element(
-        main().getByText(
-          "You can ask Fernleaf for copies of the records of your consents and of our collections of your " +
-            "data, at no cost. Send an email to cdr@fernleaf.test.",
+        records.getByText(
+          "You can get copies of the records of your consents and of our collections of your data at any " +
+            "time, at no cost. Download or print them here, or send an email to cdr@fernleaf.test.",
         ),
       )
       .toBeVisible();
+    const download = records.getByRole("link", { name: "Download records" });
+    await expect.element(download).toHaveAttribute("href", "/api/records");
+    await expect.element(download).toHaveAttribute("download");
+    await expect
+      .element(records.getByRole("link", { name: "Print records" }))
+      .toHaveAttribute("href", "/data-sharing/records");
   },
 );
+
+// Verifies: DR-1303
+test("the section of the records is after the groups of consents", async () => {
+  serveSession();
+  serveConsents([active, withdrawn]);
+
+  renderApp("/data-sharing");
+
+  await expect.element(main().getByRole("region", { name: "Your records" })).toBeVisible();
+  const headings = [...document.querySelectorAll("main h2")].map((h) => h.textContent);
+  expect(headings).toEqual(["Current consents", "Ended consents", "Your records"]);
+});
 
 // Verifies: DR-0221
 test("the header of a signed-in page has a link to the dashboard", async () => {

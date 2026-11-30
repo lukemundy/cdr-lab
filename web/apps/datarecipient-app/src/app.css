@@ -329,6 +329,39 @@
     font-weight: 600;
   }
 
+  /* The copy of the records (services/datarecipient/design/copy-of-the-records.md). */
+  .records-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-3);
+    margin-block: var(--ds-space-4);
+  }
+
+  .records-actions .cp-button {
+    inline-size: fit-content;
+    margin: 0;
+    padding-inline: var(--ds-space-6);
+  }
+
+  .records-consent {
+    margin-block-start: var(--ds-space-8);
+  }
+
+  .records-consent ul {
+    padding-inline-start: var(--ds-space-6);
+  }
+
+  .records-list {
+    display: grid;
+    gap: var(--ds-space-4);
+    padding-inline-start: var(--ds-space-6);
+  }
+
+  .record-name {
+    margin: 0;
+    font-weight: 600;
+  }
+
   .account-list {
     gap: var(--ds-space-3);
     margin-block-start: var(--ds-space-2);
@@ -573,5 +606,37 @@
       grid-column: 2;
       grid-row: 1;
     }
+  }
+}
+
+/*
+ * Paper (copy-of-the-records.md, DR-1312). Browsers do not print backgrounds, so each brand prints with the light
+ * system colours. The rules are not in a layer, so that they apply over the stylesheet of the brand.
+ */
+@media print {
+  :root:root:root {
+    color-scheme: light;
+    --ds-color-page: Canvas;
+    --ds-color-surface: Canvas;
+    --ds-color-fg: CanvasText;
+    --ds-color-fg-muted: CanvasText;
+    --ds-color-heading: CanvasText;
+    --ds-color-link: CanvasText;
+    --ds-color-border: GrayText;
+  }
+
+  .app-skip,
+  .app-header,
+  .app .cp-footer,
+  .records-actions {
+    display: none;
+  }
+
+  .records-consent :is(h2, h3) {
+    break-after: avoid;
+  }
+
+  .record {
+    break-inside: avoid;
   }
 }
