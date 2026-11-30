@@ -36,8 +36,8 @@ type Accreditation interface {
 	AccreditationNumber() string
 }
 
-// Notifications sends the CDR receipts, and records each send in the stream of its consent
-// (services/datarecipient/design/notifications.md, DR-1285 to DR-1290).
+// Notifications sends the CDR receipts and the collection expiry notification, and records each send in the stream
+// of its consent (services/datarecipient/design/notifications.md, DR-1285 to DR-1290).
 type Notifications struct {
 	Store         eventsourcing.Store
 	Due           NotificationStore
@@ -91,7 +91,7 @@ func (n Notifications) send(ctx context.Context, consentID string) error {
 		return fmt.Errorf("fold the consent: %w", err)
 	}
 
-	due := state.DueNotifications()
+	due := state.DueNotificationsAt(n.Now())
 	if len(due) == 0 {
 		return nil
 	}
@@ -110,8 +110,16 @@ func (n Notifications) send(ctx context.Context, consentID string) error {
 	emails.AccreditationNumber = n.Accreditation.AccreditationNumber()
 
 	for _, kind := range due {
-		receipt := domain.NewReceipt(kind, state, bank.Name, recorded[0].RecordedAt)
-		if err := n.Mail.SendNotification(ctx, kind, address.Address, emails.ReceiptEmail(receipt)); err != nil {
+		var email domain.Email
+
+		switch kind {
+		case domain.CollectionExpiryNotification:
+			email = emails.CollectionExpiryEmail(domain.NewCollectionExpiry(state, bank.Name))
+		case domain.ReceiptOfConsent, domain.ReceiptOfWithdrawal:
+			email = emails.ReceiptEmail(domain.NewReceipt(kind, state, bank.Name, recorded[0].RecordedAt))
+		}
+
+		if err := n.Mail.SendNotification(ctx, kind, address.Address, email); err != nil {
 			return fmt.Errorf("%w: %w", ErrMailNotSent, err)
 		}
 

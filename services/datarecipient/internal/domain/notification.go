@@ -16,6 +16,9 @@ type NotificationKind string
 const (
 	ReceiptOfConsent    NotificationKind = "receipt_consent"
 	ReceiptOfWithdrawal NotificationKind = "receipt_withdrawal"
+	// CollectionExpiryNotification tells the member that the collection consent ended while the use consent is
+	// current (DR-1274).
+	CollectionExpiryNotification NotificationKind = "collection_expiry"
 )
 
 // ErrNotificationNotDue is a record of a notification that the consent does not need, or a second record of one.
@@ -36,7 +39,8 @@ func (RecordNotification) isConsentCommand() {}
 func (NotificationSent) isConsentEvent()     {}
 
 // DueNotifications gives the notifications that the consent needs and that the stream does not record, in the
-// sequence of their send. Only a consent with an authorisation gets a CDR receipt (DR-1261 to DR-1264).
+// sequence of their send. Only a consent with an authorisation gets a CDR receipt (DR-1261 to DR-1264). The result
+// does not depend on the time, so the read model can keep it; DueNotificationsAt gives the notifications to send.
 func (s ConsentState) DueNotifications() []NotificationKind {
 	if s.Outcome != ConsentAuthorised {
 		return nil
@@ -46,6 +50,11 @@ func (s ConsentState) DueNotifications() []NotificationKind {
 
 	if _, sent := s.Notified[ReceiptOfConsent]; !sent {
 		due = append(due, ReceiptOfConsent)
+	}
+
+	// Only a notice from the bank ends the collection consent before the use consent (DR-0834, DR-1243).
+	if _, sent := s.Notified[CollectionExpiryNotification]; s.CollectionEnded && !s.Expired && !s.Withdrawn && !sent {
+		due = append(due, CollectionExpiryNotification)
 	}
 
 	if _, sent := s.Notified[ReceiptOfWithdrawal]; s.Withdrawn && !sent {
