@@ -5,6 +5,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 	"strconv"
 	"time"
@@ -22,10 +23,25 @@ type Listener struct {
 
 // ListenAndServe serves all listeners until ctx ends or one listener fails, and then stops all of them.
 func ListenAndServe(ctx context.Context, listeners []Listener) error {
-	var servers []*http.Server
+	return serve(ctx, listeners, bindPort)
+}
 
+type bindFunc func(ctx context.Context, l Listener) (net.Listener, error)
+
+func bindPort(ctx context.Context, l Listener) (net.Listener, error) {
+	return (&net.ListenConfig{}).Listen(ctx, "tcp", ":"+strconv.Itoa(l.Port))
+}
+
+func serve(ctx context.Context, listeners []Listener, bind bindFunc) error {
+	bound, err := bindAll(ctx, listeners, bind)
+	if err != nil {
+		return err
+	}
+
+	servers := make([]*http.Server, 0, len(listeners))
 	serveErr := make(chan error, len(listeners))
-	for _, l := range listeners {
+
+	for i, l := range listeners {
 		srv := newServer(l)
 
 		servers = append(servers, srv)
@@ -34,17 +50,16 @@ func ListenAndServe(ctx context.Context, listeners []Listener) error {
 		useTLS := l.TLSConfig != nil
 		go func() {
 			if useTLS {
-				serveErr <- srv.ListenAndServeTLS("", "")
+				serveErr <- srv.ServeTLS(bound[i], "", "")
 				return
 			}
 
-			serveErr <- srv.ListenAndServe()
+			serveErr <- srv.Serve(bound[i])
 		}()
 
 		slog.InfoContext(ctx, "server started", "server.port", l.Port, "tls", useTLS)
 	}
 
-	var err error
 	select {
 	case err = <-serveErr:
 	case <-ctx.Done():
@@ -64,7 +79,6 @@ func ListenAndServe(ctx context.Context, listeners []Listener) error {
 
 func newServer(l Listener) *http.Server {
 	return &http.Server{
-		Addr:              ":" + strconv.Itoa(l.Port),
 		Handler:           l.Handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
@@ -72,4 +86,24 @@ func newServer(l Listener) *http.Server {
 		IdleTimeout:       120 * time.Second,
 		TLSConfig:         l.TLSConfig,
 	}
+}
+
+// bindAll binds all ports before a server starts, so that a port in use stops the start with no server started.
+func bindAll(ctx context.Context, listeners []Listener, bind bindFunc) ([]net.Listener, error) {
+	bound := make([]net.Listener, 0, len(listeners))
+
+	for _, l := range listeners {
+		ln, err := bind(ctx, l)
+		if err != nil {
+			for _, b := range bound {
+				_ = b.Close()
+			}
+
+			return nil, err
+		}
+
+		bound = append(bound, ln)
+	}
+
+	return bound, nil
 }
