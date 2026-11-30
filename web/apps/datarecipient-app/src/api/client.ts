@@ -126,6 +126,17 @@ export async function listConsents(signal: AbortSignal): Promise<ConsentSummary[
   return data.consents;
 }
 
+export type RecordsCopy = components["schemas"]["RecordsCopy"];
+export type RecordsConsent = components["schemas"]["RecordsConsent"];
+export type ConsentRecord = components["schemas"]["ConsentRecord"];
+export type NoContentRecord = components["schemas"]["NoContentRecord"];
+
+export async function getRecords(signal: AbortSignal): Promise<RecordsCopy> {
+  const { data, error, response } = await api.GET("/api/records", { signal });
+  if (error) throw new ProblemError(error, response.status);
+  return data;
+}
+
 export async function withdrawConsent(consentId: string) {
   const { error, response } = await api.POST("/api/consents/{consentId}/withdrawal", {
     params: { path: { consentId } },

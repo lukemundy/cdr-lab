@@ -89,8 +89,8 @@ test("basalt shows each bank logo on a white plate", async ({ page }) => {
   await expectNoAxeViolations(page);
 });
 
-// Verifies: DR-1211
-test("the dashboard of basalt with one current consent, and its withdrawal dialog, pass the automated checks", async ({
+// Verifies: DR-1211, DR-1312
+test("the dashboard of basalt with one current consent, its withdrawal dialog and the printable page pass the automated checks", async ({
   page,
 }) => {
   // The wait for the copy of the logo can take one refresh of the Register.
@@ -113,4 +113,20 @@ test("the dashboard of basalt with one current consent, and its withdrawal dialo
   await expectNoAxeViolations(page);
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
+
+  // The printable page of the records of the dark brand passes the checks, and on paper it has dark text.
+  await page
+    .getByRole("region", { name: "Your records" })
+    .getByRole("link", { name: "Print records" })
+    .click();
+  await expectHeading(page, "Your records");
+  await expect(page.getByRole("region", { name: bank }).locator(".record").first()).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".app-header")).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1, name: "Your records" })).toHaveCSS(
+    "color",
+    "rgb(0, 0, 0)",
+  );
+  await expect(page.locator(".record").first()).toHaveCSS("color", "rgb(0, 0, 0)");
 });

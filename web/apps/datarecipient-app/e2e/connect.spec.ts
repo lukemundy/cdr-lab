@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs";
+
 import { definitionOf, expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
-import { runs } from "@cdr-lab/web-platform/e2e/dataholder-lab";
-import { expect, test } from "@playwright/test";
+import { type Customer, runs } from "@cdr-lab/web-platform/e2e/dataholder-lab";
+import { expect, type Page, test } from "@playwright/test";
+
+import type { ConsentRecord, RecordsCopy } from "../src/api/client";
 
 import {
   authenticate,
@@ -201,8 +205,10 @@ test("a member stops the sharing on the dashboard, and the bank ends the arrange
   await expect(bankSite.getByRole("region", { name: "Current consents" })).toHaveCount(0);
 });
 
-// Verifies: DR-1260, DR-1254, DR-1256, DR-1258
-test("a member sees that the bank ended the sharing, and deletes the data", async ({ page }) => {
+// Verifies: DR-1260, DR-1254, DR-1256, DR-1258, DR-1340
+test("a member sees that the bank ended the sharing, deletes the data, and gets the copy of the records", async ({
+  page,
+}) => {
   const customer = await newCustomer();
   const address = await newMemberWithDetails(page);
   await signIn(page, address, password);
@@ -257,6 +263,100 @@ test("a member sees that the bank ended the sharing, and deletes the data", asyn
   await expect(definitionOf(withdrawn, "Ended by the bank")).not.toBeEmpty();
   await expect(definitionOf(withdrawn, "Data deleted")).not.toContainText("within 1 hour");
 
+  await expectCopyOfTheRecords(page, customer);
+
   await page.goto("/home");
   await expect(page.getByText("You have no connected bank.")).toBeVisible();
 });
+
+// The data recipient sends the emails at its own times, so the check of the sequence leaves out the notifications.
+const expectedKinds = [
+  "consent_given",
+  "authorisation_granted",
+  "collection_succeeded",
+  "notice_from_bank",
+  "consent_withdrawn",
+  "data_deleted",
+];
+
+const recordNames: Record<ConsentRecord["kind"], string> = {
+  consent_given: "You gave the consent",
+  authorisation_granted: "The bank gave the authorisation",
+  collection_succeeded: "We collected your data",
+  notice_from_bank: "The bank ended the sharing",
+  consent_withdrawn: "You withdrew the consent",
+  data_deleted: "We deleted your collected data",
+  notification_sent: "We sent you an email",
+  authorisation_not_granted: "The connection ended with no authorisation",
+  collection_failed: "A collection of your data failed",
+  consent_expired: "The consent expired",
+};
+
+async function expectCopyOfTheRecords(page: Page, customer: Customer & { account: string }) {
+  const records = page.getByRole("region", { name: "Your records" });
+  const download = page.waitForEvent("download");
+  await records.getByRole("link", { name: "Download records" }).click();
+  const saved = await download;
+  expect(saved.suggestedFilename()).toMatch(/^sorrel-records-\d{4}-\d{2}-\d{2}\.json$/);
+  const text = readFileSync(await saved.path(), "utf8");
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the OpenAPI document gives the shape, and the checks below fail when the copy does not have it.
+  const copy = JSON.parse(text) as RecordsCopy;
+
+  // The member has one consent.
+  expect(copy.consents).toHaveLength(1);
+  const [consent] = copy.consents;
+  if (!consent) throw new Error("The copy has no consent.");
+  expect(consent.bankName).toBe(bank);
+  expect(consent.status).toBe("withdrawn");
+  const kinds = consent.records.map((r) => r.kind);
+  expect(kinds.filter((kind) => kind !== "notification_sent")).toEqual(expectedKinds);
+  for (const record of consent.records) {
+    expect(Date.parse(record.recordedAt), `${record.kind} recordedAt`).not.toBeNaN();
+    expect(Date.parse(record.occurredAt), `${record.kind} occurredAt`).not.toBeNaN();
+    expect(Date.parse(record.occurredAt)).toBeLessThanOrEqual(Date.parse(record.recordedAt));
+  }
+  const of = (kind: string) => consent.records.find((r) => r.kind === kind);
+  expect(of("collection_succeeded")).toMatchObject({
+    trigger: "first",
+    accounts: 1,
+    transactions: 2,
+  });
+  expect(of("consent_withdrawn")).toMatchObject({ method: "dashboard", ended: ["use"] });
+  expect(copy.recordsWithNoContent.map((r) => [r.paragraphs, r.content])).toEqual([
+    [["d", "da"], "None"],
+    [["f"], "None"],
+    [["m"], "None"],
+  ]);
+  // The copy has no collected data (DR-1337), also after the deletion (DR-1338).
+  for (const value of [
+    customer.account,
+    customer.customerNumber,
+    "Salary",
+    "Corner Cafe",
+    "2500.00",
+    "-4.50",
+  ]) {
+    expect(text).not.toContain(value);
+  }
+
+  await records.getByRole("link", { name: "Print records" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Your records" })).toBeVisible();
+  const printed = page.getByRole("region", { name: bank }).locator(".record");
+  await expect(printed.locator(".record-name")).toHaveText(
+    consent.records.map((r) => recordNames[r.kind]),
+  );
+  const dates = consent.records.map(() => /^\d+ \w+ 20\d\d, /);
+  await expect(definitionOf(printed, "Time of the event")).toHaveText(dates);
+  await expect(definitionOf(printed, "Recorded")).toHaveText(dates);
+  const none = page.getByRole("region", { name: "Records that we do not keep" });
+  await expect(none.getByRole("listitem")).toHaveCount(3);
+  await expectNoAxeViolations(page);
+
+  // On paper, the page has no header, no footer and no action (DR-1312).
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".app-header")).toBeHidden();
+  await expect(page.getByRole("contentinfo")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Print" })).toBeHidden();
+  await expect(printed.first()).toBeVisible();
+  await page.emulateMedia({ media: null });
+}

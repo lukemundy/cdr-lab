@@ -72,12 +72,31 @@ export function DataSharingPage() {
       )}
       {current.length > 0 && <ConsentGroup heading="Current consents" consents={current} />}
       {ended.length > 0 && <ConsentGroup heading="Ended consents" consents={ended} />}
-      <h2>Copies of your records</h2>
-      <p>
-        You can ask {name} for copies of the records of your consents and of our collections of your
-        data, at no cost. Send an email to {contactEmail}.
-      </p>
+      <YourRecords contactEmail={contactEmail} />
     </div>
+  );
+}
+
+// The server gives the JSON file as an attachment with its file name, so the download is a plain link (DR-1308).
+function YourRecords({ contactEmail }: { contactEmail: string }) {
+  const id = useId();
+
+  return (
+    <section aria-labelledby={id} className="consent-group">
+      <h2 id={id}>Your records</h2>
+      <p>
+        You can get copies of the records of your consents and of our collections of your data at
+        any time, at no cost. Download or print them here, or send an email to {contactEmail}.
+      </p>
+      <div className="records-actions">
+        <ConsumerButton href="/api/records" download>
+          Download records
+        </ConsumerButton>
+        <ConsumerButton variant="secondary" render={<Link to="/data-sharing/records" />}>
+          Print records
+        </ConsumerButton>
+      </div>
+    </section>
   );
 }
 

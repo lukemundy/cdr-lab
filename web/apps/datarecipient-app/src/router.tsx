@@ -17,6 +17,7 @@ import { MemberDetailsPage } from "./MemberDetailsPage";
 import { NewPasswordPage } from "./NewPasswordPage";
 import { NoticePage } from "./NoticePage";
 import { NotFoundPage } from "./NotFoundPage";
+import { RecordsPage } from "./RecordsPage";
 import { CdrPolicyPage, PrivacyPolicyPage } from "./policies";
 import { ResetPasswordPage } from "./ResetPasswordPage";
 import { SignedIn } from "./session";
@@ -114,6 +115,16 @@ const dataSharingRoute = createRoute({
   component: () => (
     <SignedIn>
       <DataSharingPage />
+    </SignedIn>
+  ),
+});
+
+const recordsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/data-sharing/records",
+  component: () => (
+    <SignedIn>
+      <RecordsPage />
     </SignedIn>
   ),
 });
@@ -220,6 +231,7 @@ const routeTree = rootRoute.addChildren([
   newPasswordRoute,
   homeRoute,
   dataSharingRoute,
+  recordsRoute,
   accountRoute,
   bankSelectionRoute,
   consentRoute,
