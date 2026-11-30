@@ -93,7 +93,7 @@ func TestTheStreamRecordsA90DayNotificationOnlyWhenNoneIsInTheLast90Days(t *test
 	require.ErrorIs(t, record(state, yearExpiry), domain.ErrNotificationNotDue)
 }
 
-// Verifies: DR-1282, DR-1283, DR-1284, DR-1290, DR-1296, DR-1301, DR-1341
+// Verifies: DR-1282, DR-1283, DR-1284, DR-1290, DR-1301, DR-1341
 func TestThe90DayNotificationListsEachDueConsent(t *testing.T) {
 	email := emailContext().NinetyDayEmail([]domain.NinetyDayItem{
 		{BankName: "Wattle Bank", ExpiresAt: yearExpiry},

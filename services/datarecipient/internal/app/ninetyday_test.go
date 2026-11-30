@@ -16,7 +16,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-var redgumBank = domain.Bank{BrandID: "redgum", Name: "Redgum Bank", Issuer: "https://redgum-bank:8281"}
+// namedRedgumBank has the name that a notification gives.
+var namedRedgumBank = domain.Bank{BrandID: "redgum", Name: "Redgum Bank", Issuer: "https://redgum-bank:8281"}
 
 // clockedEvents records each event at the time of now, as the event store records the time of the append.
 type clockedEvents struct {
@@ -98,7 +99,7 @@ func newNinetyDayTest() *ninetyDayTest {
 	n.events = &clockedEvents{now: &n.now, streams: map[string][]eventsourcing.RecordedEvent{}}
 	n.Notifications = app.Notifications{
 		Store: n.events, NinetyDay: n.store, Members: addresses{}, Mail: n.mail,
-		Brands: banksOf{consentBank, redgumBank}, Accreditation: accreditation("ADR-000123"),
+		Brands: banksOf{consentBank, namedRedgumBank}, Accreditation: accreditation("ADR-000123"),
 		Emails: domain.EmailContext{
 			BrandName: "Sorrel", BaseURI: "https://localhost:8585", ContactAddress: "cdr@sorrel.test",
 		},
@@ -224,13 +225,13 @@ func TestACDRReceiptDoesNotRestartTheClock(t *testing.T) {
 	assert.Len(t, n.mail.sent, 1)
 }
 
-// Verifies: DR-1281, DR-1283, DR-1288, DR-1296
+// Verifies: DR-1281, DR-1283, DR-1288
 func TestOneNotificationListsEachDueConsentOfTheMemberAndEachStreamRecordsIt(t *testing.T) {
 	n := newNinetyDayTest()
 	n.connect(t, consentID, consentBank)
 	n.now = n.day(1)
-	n.connect(t, newConsentID, redgumBank)
-	n.execute(t, newConsentID, domain.RecordNotice{BankBrandID: redgumBank.BrandID, At: n.now})
+	n.connect(t, newConsentID, namedRedgumBank)
+	n.execute(t, newConsentID, domain.RecordNotice{BankBrandID: namedRedgumBank.BrandID, At: n.now})
 
 	n.runAt(t, n.day(91))
 
@@ -248,12 +249,12 @@ func TestOneNotificationListsEachDueConsentOfTheMemberAndEachStreamRecordsIt(t *
 	}
 }
 
-// Verifies: DR-1281, DR-1296
+// Verifies: DR-1281
 func TestANotificationListsOnlyTheConsentsThatAreDue(t *testing.T) {
 	n := newNinetyDayTest()
 	n.connect(t, consentID, consentBank)
 	n.now = n.day(30)
-	n.connect(t, newConsentID, redgumBank)
+	n.connect(t, newConsentID, namedRedgumBank)
 
 	n.runAt(t, n.day(90))
 
