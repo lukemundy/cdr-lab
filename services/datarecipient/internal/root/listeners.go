@@ -119,6 +119,7 @@ func listeners(
 		BrandName:     cfg.brand.Name,
 		BrandPhotos:   cfg.brand.Photos(),
 		ContactEmail:  cfg.contactEmail,
+		CDRPolicyURL:  cfg.webAppBaseURI + "/cdr-policy",
 		SignUps:       cases.signUps,
 		SignIns:       cases.signIns,
 		Resets:        cases.resets,

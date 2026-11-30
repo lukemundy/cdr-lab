@@ -29,6 +29,7 @@ type Consents interface {
 	Complete(ctx context.Context, session app.Session, response string) (app.CallbackResult, error)
 	ConnectionsOf(ctx context.Context, memberID int64) ([]app.Connection, error)
 	Dashboard(ctx context.Context, memberID int64) (app.DashboardView, error)
+	Records(ctx context.Context, memberID int64) (app.RecordsCopy, error)
 	RequestRun(ctx context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent) (
 		app.MemberRun, error)
 	Account(ctx context.Context, memberID int64, accountID string) (app.AccountView, error)
