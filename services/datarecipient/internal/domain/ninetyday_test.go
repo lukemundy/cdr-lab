@@ -47,7 +47,9 @@ func TestAConsentIsDue90DaysAfterTheLatestOfTheConsentTheDashboardAndTheNotifica
 		"a withdrawal":                         {withdrawn(current), time.Time{}, day(90), false},
 		"an expiry":                            {authorised(t, day(90)), time.Time{}, day(90), false},
 		"a recorded expiry": {
-			apply(current, []domain.ConsentEvent{domain.ConsentExpired{ExpiredAt: day(80)}}), time.Time{}, day(90),
+			apply(current, []domain.ConsentEvent{domain.ConsentExpired{ExpiredAt: day(80)}}),
+			time.Time{},
+			day(90),
 			false,
 		},
 	} {
