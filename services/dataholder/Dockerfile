@@ -19,7 +19,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
       --filter @cdr-lab/dataholder-bank... --filter @cdr-lab/datarecipient-app... --filter @cdr-lab/ui... build
 
 # Keep the Go version the same as in mise.toml; mise run lint checks it.
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9 AS build
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS build
 
 ENV CGO_ENABLED=0
 WORKDIR /src
@@ -50,7 +50,7 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
       -X ${buildinfo}.id=${BUILD_ID}" \
       ./services/dataholder/cmd/dataholder
 
-FROM gcr.io/distroless/static-debian13:nonroot@sha256:25ac8f0c3b2334a9eb05452266bd4697864a8c8ef0ef71e5e6480d7f92868329
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 
 LABEL org.opencontainers.image.source=https://github.com/lukemundy/cdr-lab \
       org.opencontainers.image.licenses=Apache-2.0

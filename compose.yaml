@@ -549,7 +549,7 @@ services:
     <<: *lab-dns
     profiles: [test]
     # Keep the Go version the same as in mise.toml.
-    image: docker.io/library/golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9
+    image: docker.io/library/golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28
     working_dir: /src
     command: [go, test, -tags, conformance, -count=1, github.com/lukemundy/cdr-lab/conformance/...]
     environment:
@@ -624,7 +624,7 @@ services:
     <<: *lab-dns
     profiles: [openid]
     # Keep the Go version the same as in mise.toml.
-    image: docker.io/library/golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9
+    image: docker.io/library/golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28
     working_dir: /src
     command: [go, test, -tags, openid, -count=1, -v, -timeout, 90m, github.com/lukemundy/cdr-lab/conformance/openid/...]
     environment:
@@ -668,7 +668,7 @@ services:
   openid:
     <<: *lab-dns
     profiles: [openid]
-    image: docker.io/library/caddy:2.11.9-alpine@sha256:0bbb055bda6793c999bde78b1b5ce3e89f829fb031af2cf50056ea1246559fee
+    image: docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     healthcheck:
       test: [CMD, wget, --quiet, --spider, --no-check-certificate, https://127.0.0.1:8443/]
       interval: 2s
@@ -729,7 +729,7 @@ services:
 
   postgres:
     <<: *lab-dns
-    image: &postgres-image docker.io/library/postgres:18.6-trixie@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81
+    image: &postgres-image docker.io/library/postgres:18.6-trixie@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
     # Lab-only credentials. The tests connect as this superuser (mise.toml).
     environment:
       POSTGRES_USER: postgres
