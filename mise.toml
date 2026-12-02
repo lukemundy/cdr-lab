@@ -6,7 +6,7 @@ cocogitto = "7.0.0"
 docker-compose = "5.8.1"
 # Pin Node and pnpm only here, not also in web/.
 node = "26.13.1"
-pnpm = "12.16.1"
+pnpm = "12.25.1"
 osv-scanner = "2.7.1"
 helm = "4.3.2"
 kubeconform = "0.8.0"
