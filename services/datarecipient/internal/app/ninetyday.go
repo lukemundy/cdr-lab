@@ -7,7 +7,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/lukemundy/cdr-lab/pkg/eventsourcing"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
@@ -143,16 +142,11 @@ func (n Notifications) dueConsents(ctx context.Context, memberID int64) ([]dueCo
 	return due, nil
 }
 
-// recordNinetyDay tries again one time after a different event of the stream, for example a collection run. The
-// record runs also when the job stops, because the email went.
+// recordNinetyDay tries again after a different event of the stream, for example a collection run. The record runs
+// also when the job stops, because the email went.
 func (n Notifications) recordNinetyDay(ctx context.Context, consentID string, sentAt time.Time) error {
-	command := domain.RecordNotification{Kind: domain.NinetyDayNotification, At: sentAt}
-	ctx = context.WithoutCancel(ctx)
-
-	err := ConsentType.Execute(ctx, n.Store, consentID, command)
-	if errors.Is(err, eventsourcing.ErrVersionConflict) {
-		err = ConsentType.Execute(ctx, n.Store, consentID, command)
-	}
+	_, err := ConsentType.ExecuteLatest(context.WithoutCancel(ctx), n.Store, consentID,
+		domain.RecordNotification{Kind: domain.NinetyDayNotification, At: sentAt})
 
 	return err
 }

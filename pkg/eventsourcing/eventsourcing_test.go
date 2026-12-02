@@ -145,3 +145,45 @@ func TestExecuteAtHandlesTheCommandOnTheInitialStateForAStreamThatDoesNotExist(t
 	require.ErrorIs(t, err, errLimit)
 	assert.Empty(t, store.appends)
 }
+
+func TestExecuteLatestHandlesTheCommandAgainOnTheStateAfterAConflict(t *testing.T) {
+	store := newMemoryStore()
+	require.NoError(t, newCounterType().Execute(t.Context(), store, "c-1", increment{By: 1}))
+	store.afterRead = func(read int) {
+		if read == 2 {
+			require.NoError(t, store.appendIncrement("c-1", 5))
+		}
+	}
+
+	state, err := newCounterType().ExecuteLatest(t.Context(), store, "c-1", increment{By: 2})
+
+	require.NoError(t, err)
+	assert.Equal(t, 6, state, "the state that handled the command")
+	total, _, err := newCounterType().Load(t.Context(), store, "c-1")
+	require.NoError(t, err)
+	assert.Equal(t, 8, total)
+}
+
+func TestExecuteLatestGivesTheErrorOfHandleOnTheStateAfterAConflict(t *testing.T) {
+	store := newMemoryStore()
+	store.afterRead = func(read int) {
+		if read == 1 {
+			require.NoError(t, store.appendIncrement("c-1", counterLimit))
+		}
+	}
+
+	_, err := newCounterType().ExecuteLatest(t.Context(), store, "c-1", increment{By: 1})
+
+	require.ErrorIs(t, err, errLimit)
+	assert.Len(t, store.appends, 1, "only the append of the different writer")
+}
+
+func TestExecuteLatestGivesTheConflictAfterThreeAttempts(t *testing.T) {
+	store := newMemoryStore()
+	store.afterRead = func(int) { require.NoError(t, store.appendIncrement("c-1", 1)) }
+
+	_, err := newCounterType().ExecuteLatest(t.Context(), store, "c-1", increment{By: 1})
+
+	require.ErrorIs(t, err, eventsourcing.ErrVersionConflict)
+	assert.Equal(t, 3, store.reads)
+}

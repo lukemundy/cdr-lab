@@ -83,6 +83,9 @@ type memoryStore struct {
 	streams map[string][]eventsourcing.RecordedEvent
 	appends [][]eventsourcing.Append
 	err     error
+	reads   int
+	// afterRead runs after each read with the number of the read, as a different writer that appends then.
+	afterRead func(read int)
 }
 
 func newMemoryStore() *memoryStore {
@@ -90,7 +93,27 @@ func newMemoryStore() *memoryStore {
 }
 
 func (s *memoryStore) Read(_ context.Context, streamType, streamID string) ([]eventsourcing.RecordedEvent, error) {
-	return slices.Clone(s.streams[streamType+"/"+streamID]), nil
+	recorded := slices.Clone(s.streams[streamType+"/"+streamID])
+
+	s.reads++
+	if s.afterRead != nil {
+		s.afterRead(s.reads)
+	}
+
+	return recorded, nil
+}
+
+// appendIncrement appends an increment with no read, as a different writer does.
+func (s *memoryStore) appendIncrement(streamID string, by int) error {
+	data, err := newCounterType().Encode([]counterEvent{incremented{By: by}})
+	if err != nil {
+		return err
+	}
+
+	return s.Append(context.Background(), eventsourcing.Append{
+		StreamType: "counter", StreamID: streamID,
+		ExpectedVersion: int64(len(s.streams["counter/"+streamID])), Events: data,
+	})
 }
 
 func (s *memoryStore) Append(_ context.Context, appends ...eventsourcing.Append) error {
