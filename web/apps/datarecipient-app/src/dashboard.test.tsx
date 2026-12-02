@@ -314,7 +314,8 @@ test("the section of the records is after the groups of consents", async () => {
 
   renderApp("/data-sharing");
 
-  await expect.element(main().getByRole("region", { name: "Your records" })).toBeVisible();
+  // The section of the records shows before the consents load. Wait for the last group of consents.
+  await expect.element(main().getByRole("region", { name: "Ended consents" })).toBeVisible();
   const headings = [...document.querySelectorAll("main h2")].map((h) => h.textContent);
   expect(headings).toEqual(["Current consents", "Ended consents", "Your records"]);
 });
