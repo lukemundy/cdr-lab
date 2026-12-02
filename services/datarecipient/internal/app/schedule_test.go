@@ -116,7 +116,7 @@ func memberRunTest(t *testing.T) (*collectionsTest, *runStarter, app.Consents) {
 func TestAMemberStartsARunWithTheirHeaders(t *testing.T) {
 	_, runs, consents := memberRunTest(t)
 
-	run, err := consents.RequestRun(t.Context(), member, consentID, customer)
+	run, err := consents.RequestRun(t.Context(), member, consentID, customer, false)
 
 	require.NoError(t, err)
 	assert.Equal(t, app.MemberRun{Started: true}, run)
@@ -125,19 +125,32 @@ func TestAMemberStartsARunWithTheirHeaders(t *testing.T) {
 	}, runs.started)
 }
 
+// Verifies: DR-1345
+func TestAMemberStartsARunThatGetsAllTransactions(t *testing.T) {
+	_, runs, consents := memberRunTest(t)
+
+	run, err := consents.RequestRun(t.Context(), member, consentID, customer, true)
+
+	require.NoError(t, err)
+	assert.True(t, run.Started)
+	assert.Equal(t, []app.CollectionRequest{
+		{ConsentID: consentID, Trigger: domain.TriggerMember, Full: true, Customer: &customer},
+	}, runs.started)
+}
+
 // Verifies: DR-1005
-func TestAMemberStartsNoRunWithin15MinutesOfTheStartOfTheLastRunThatTheMemberWasPresentFor(t *testing.T) {
+func TestAMemberStartsNoRunWithin15SecondsOfTheStartOfTheLastRunThatTheMemberWasPresentFor(t *testing.T) {
 	c, runs, consents := memberRunTest(t)
 	c.run(t, domain.TriggerFirst, &customer)
 
-	c.clock.now = startTime.Add(14 * time.Minute)
-	run, err := consents.RequestRun(t.Context(), member, consentID, customer)
+	c.clock.now = startTime.Add(14 * time.Second)
+	run, err := consents.RequestRun(t.Context(), member, consentID, customer, false)
 	require.NoError(t, err)
-	assert.Equal(t, app.MemberRun{AvailableAt: startTime.Add(15 * time.Minute)}, run)
+	assert.Equal(t, app.MemberRun{AvailableAt: startTime.Add(15 * time.Second)}, run)
 	assert.Empty(t, runs.started)
 
-	c.clock.now = startTime.Add(15 * time.Minute)
-	run, err = consents.RequestRun(t.Context(), member, consentID, customer)
+	c.clock.now = startTime.Add(15 * time.Second)
+	run, err = consents.RequestRun(t.Context(), member, consentID, customer, false)
 	require.NoError(t, err)
 	assert.True(t, run.Started)
 }
@@ -147,7 +160,7 @@ func TestAMemberStartsNoRunWhileARunIsInProgress(t *testing.T) {
 	_, runs, consents := memberRunTest(t)
 	runs.inProgress[consentID] = true
 
-	run, err := consents.RequestRun(t.Context(), member, consentID, customer)
+	run, err := consents.RequestRun(t.Context(), member, consentID, customer, false)
 
 	require.NoError(t, err)
 	assert.Equal(t, app.MemberRun{}, run)
@@ -157,16 +170,16 @@ func TestAMemberStartsNoRunWhileARunIsInProgress(t *testing.T) {
 func TestAMemberStartsNoRunOfAConnectionThatNeedsAttentionOrIsNotTheirs(t *testing.T) {
 	c, runs, consents := memberRunTest(t)
 
-	_, err := consents.RequestRun(t.Context(), member+1, consentID, customer)
+	_, err := consents.RequestRun(t.Context(), member+1, consentID, customer, false)
 	require.ErrorIs(t, err, domain.ErrConsentNotFound, "the connection of a different member")
 
-	_, err = consents.RequestRun(t.Context(), member, "unknown", customer)
+	_, err = consents.RequestRun(t.Context(), member, "unknown", customer, false)
 	require.ErrorIs(t, err, domain.ErrConsentNotFound)
 
 	c.refresher.err = cdrclient.ErrGrantEnded
 	c.run(t, domain.TriggerScheduled, nil)
 
-	_, err = consents.RequestRun(t.Context(), member, consentID, customer)
+	_, err = consents.RequestRun(t.Context(), member, consentID, customer, false)
 	require.ErrorIs(t, err, app.ErrNeedsAttention)
 	assert.Empty(t, runs.started)
 
@@ -176,7 +189,7 @@ func TestAMemberStartsNoRunOfAConnectionThatNeedsAttentionOrIsNotTheirs(t *testi
 	}))
 
 	_, err = app.Consents{Store: expired.events, Runs: runs, Now: expired.clock.Now}.
-		RequestRun(t.Context(), member, consentID, customer)
+		RequestRun(t.Context(), member, consentID, customer, false)
 	require.ErrorIs(t, err, domain.ErrConsentNotFound, "an expired consent")
 }
 
@@ -185,7 +198,7 @@ func TestAMemberStartsNoRunFromTheExpiryTimeAlsoBeforeTheRecordOfTheExpiry(t *te
 	c, runs, consents := memberRunTest(t)
 	c.clock.now = consentExpiresAt.Add(time.Second)
 
-	_, err := consents.RequestRun(t.Context(), member, consentID, customer)
+	_, err := consents.RequestRun(t.Context(), member, consentID, customer, false)
 
 	require.ErrorIs(t, err, domain.ErrConsentNotFound)
 	assert.Empty(t, runs.started)
@@ -198,7 +211,7 @@ func TestTheStartOfARunDoesNotStopWhenTheBrowserCancelsTheRequest(t *testing.T) 
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 
-	run, err := consents.RequestRun(ctx, member, consentID, customer)
+	run, err := consents.RequestRun(ctx, member, consentID, customer, false)
 
 	require.NoError(t, err)
 	assert.True(t, run.Started)

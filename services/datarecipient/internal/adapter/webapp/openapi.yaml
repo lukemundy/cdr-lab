@@ -416,7 +416,7 @@ paths:
       operationId: requestCollectionRun
       summary: Start a collection run of a connection, to get new data from the bank
       description: >-
-        The run is in the background. The member can start one run each 15 minutes. A connection has one run at a
+        The run is in the background. The member can start one run each 15 seconds. A connection has one run at a
         time.
       parameters:
         - name: consentId
@@ -424,6 +424,15 @@ paths:
           required: true
           schema:
             type: string
+        - name: window
+          in: query
+          required: false
+          description: >-
+            full gets the transactions of the default window of the bank and replaces the stored transactions. With
+            no value, the run gets the transactions from 7 days before the last successful run.
+          schema:
+            type: string
+            enum: [full]
       responses:
         "202":
           description: The run started.
@@ -434,7 +443,7 @@ paths:
         "200":
           description: >-
             No run started, because a run is in progress, or because a run that the member started began less than
-            15 minutes before. The second case has availableAt.
+            15 seconds before. The second case has availableAt.
           content:
             application/json:
               schema:

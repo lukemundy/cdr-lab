@@ -30,7 +30,7 @@ type Consents interface {
 	ConnectionsOf(ctx context.Context, memberID int64) ([]app.Connection, error)
 	Dashboard(ctx context.Context, memberID int64) (app.DashboardView, error)
 	Records(ctx context.Context, memberID int64) (app.RecordsCopy, error)
-	RequestRun(ctx context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent) (
+	RequestRun(ctx context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent, full bool) (
 		app.MemberRun, error)
 	Account(ctx context.Context, memberID int64, accountID string) (app.AccountView, error)
 	Transactions(ctx context.Context, memberID int64, accountID string, page app.PageRequest) (
@@ -228,7 +228,8 @@ func requestCollectionRun(consents Consents, details MemberDetails, s sessions) 
 			return
 		}
 
-		run, err := consents.RequestRun(r.Context(), memberID, r.PathValue("consentId"), customerOf(r))
+		run, err := consents.RequestRun(r.Context(), memberID, r.PathValue("consentId"), customerOf(r),
+			r.URL.Query().Get("window") == "full")
 
 		switch {
 		case err == nil && run.Started:

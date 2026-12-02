@@ -118,9 +118,6 @@ func TestTheReceiptOfAConsentHasEachItemOfTheStandard(t *testing.T) {
 		"This is your CDR receipt. It is the record of the consent that you gave to Sorrel. Sorrel is an accredited " +
 			"data recipient of the Consumer Data Right, with the accreditation number ADR-000123.",
 		"Bank: Wattle Bank",
-		"Account name, type and balance: Name of account, Type of account, Account balance",
-		"Transaction details: Incoming and outgoing transactions, Amounts, Dates, Descriptions of transactions, " +
-			"Who you have sent money to and received money from",
 		"We use your data only to show your accounts, balances and transactions to you in Sorrel. We do not use it " +
 			"for any other purpose.",
 		"You agreed on 30 November 2026, 7:00 pm UTC+11. You chose to share your data for 3 months (90 days). " +
@@ -128,6 +125,16 @@ func TestTheReceiptOfAConsentHasEachItemOfTheStandard(t *testing.T) {
 		"You can withdraw your consent at any time. Select Stop sharing on the Data sharing page, or send an email " +
 			"to cdr@sorrel.test. We give effect to an email within 2 business days.",
 	}, email.Paragraphs)
+	assert.Equal(t, []domain.List{
+		{Title: "Account name, type and balance", Items: []string{
+			"Name of account", "Type of account",
+			"Account balance",
+		}, After: 1},
+		{Title: "Transaction details", Items: []string{
+			"Incoming and outgoing transactions", "Amounts", "Dates",
+			"Descriptions of transactions", "Who you have sent money to and received money from",
+		}, After: 1},
+	}, email.Lists, "each data cluster is a list of its permissions after the bank")
 	assert.Equal(t, domain.Link{Text: "Review your data sharing", URL: "https://localhost:8585/data-sharing"},
 		email.Button)
 	assert.Equal(t, []domain.Link{{Text: "CDR policy", URL: "https://localhost:8585/cdr-policy"}}, email.Links)
@@ -141,8 +148,7 @@ func TestTheReceiptOfAWithdrawalGivesItsTimeAndTheConsentsThatItEnded(t *testing
 
 	assert.Equal(t, "Your CDR receipt from Sorrel", email.Subject)
 	assert.Equal(t, "You withdrew your consent for Wattle Bank", email.Heading)
-	assert.Equal(t, "Account name, type and balance: Name of account, Type of account, Account balance",
-		email.Paragraphs[2])
+	assert.Equal(t, "Account name, type and balance", email.Lists[0].Title)
 	assert.Equal(t, "You withdrew your consent on 2 December 2026, 9:30 am UTC+11. This ended your collection "+
 		"consent and your use consent.", email.Paragraphs[len(email.Paragraphs)-1],
 		"no statement of a withdrawal, because no consent is current")

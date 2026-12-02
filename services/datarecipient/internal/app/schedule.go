@@ -86,7 +86,7 @@ type MemberRun struct {
 // RequestRun starts a run that the member is present for (DR-1004 to DR-1006). It gives domain.ErrConsentNotFound for
 // a consent that is not a current connection of the member, and ErrNeedsAttention.
 func (c Consents) RequestRun(
-	ctx context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent,
+	ctx context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent, full bool,
 ) (MemberRun, error) {
 	state, _, err := ConsentType.Load(ctx, c.Store, consentID)
 	if err != nil {
@@ -112,7 +112,7 @@ func (c Consents) RequestRun(
 
 	// The insert does not stop when the browser cancels the request, so that the member sees the run that started.
 	started, err := c.Runs.StartRun(context.WithoutCancel(ctx), CollectionRequest{
-		ConsentID: consentID, Trigger: domain.TriggerMember, Customer: &customer,
+		ConsentID: consentID, Trigger: domain.TriggerMember, Full: full, Customer: &customer,
 	})
 	if err != nil {
 		return MemberRun{}, fmt.Errorf("start the run: %w", err)

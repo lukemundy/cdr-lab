@@ -235,18 +235,18 @@ func TestAScheduledRunInTheHourThatDaylightSavingTimeSkipsIsDueAfterTheChange(t 
 }
 
 // Verifies: DR-1005
-func TestAMemberCanStartARun15MinutesAfterTheStartOfTheLastRunThatTheMemberWasPresentFor(t *testing.T) {
+func TestAMemberCanStartARun15SecondsAfterTheStartOfTheLastRunThatTheMemberWasPresentFor(t *testing.T) {
 	state := authorised(t, consentExpiry)
 	assert.True(t, state.MemberRunAvailableAt().IsZero())
 
 	state = apply(state, []domain.ConsentEvent{succeeded(runStart)})
-	assert.Equal(t, runStart.Add(15*time.Minute), state.MemberRunAvailableAt())
+	assert.Equal(t, runStart.Add(15*time.Second), state.MemberRunAvailableAt())
 
-	scheduled := runStart.Add(10 * time.Minute)
+	scheduled := runStart.Add(10 * time.Second)
 	state = apply(state, []domain.ConsentEvent{domain.CollectionFailed{
 		StartedAt: scheduled, EndedAt: scheduled, Trigger: domain.TriggerScheduled, Reason: domain.BankUnavailable,
 	}})
-	assert.Equal(t, runStart.Add(15*time.Minute), state.MemberRunAvailableAt(), "a scheduled run is not counted")
+	assert.Equal(t, runStart.Add(15*time.Second), state.MemberRunAvailableAt(), "a scheduled run is not counted")
 	assert.Equal(t, scheduled, state.Collection.LastScheduledStarted)
 	assert.True(t, state.Collection.LastRunFailed)
 }

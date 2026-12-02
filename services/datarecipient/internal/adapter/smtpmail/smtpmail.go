@@ -68,12 +68,31 @@ func (m Mailer) footer() []string {
 }
 
 func (m Mailer) text(message domain.Email) string {
-	paragraphs := append([]string{message.Heading}, message.Paragraphs...)
+	paragraphs := []string{message.Heading}
+	for i, paragraph := range message.Paragraphs {
+		paragraphs = append(paragraphs, paragraph)
+		for _, list := range listsAfter(message.Lists, i) {
+			paragraphs = append(paragraphs, list.Title+":\n- "+strings.Join(list.Items, "\n- "))
+		}
+	}
+
 	for _, link := range append([]domain.Link{message.Button}, message.Links...) {
 		paragraphs = append(paragraphs, link.Text+": "+link.URL)
 	}
 
 	return strings.Join(append(paragraphs, m.footer()...), "\n\n") + "\n"
+}
+
+func listsAfter(lists []domain.List, paragraph int) []domain.List {
+	var after []domain.List
+
+	for _, list := range lists {
+		if list.After == paragraph {
+			after = append(after, list)
+		}
+	}
+
+	return after
 }
 
 type view struct {
@@ -99,4 +118,8 @@ func (m Mailer) view(message domain.Email) view {
 		LogoID:    logo.ID,
 		LogoWidth: logo.Width,
 	}
+}
+
+func (v view) ListsAfter(paragraph int) []domain.List {
+	return listsAfter(v.Lists, paragraph)
 }
