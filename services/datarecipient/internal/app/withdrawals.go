@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/lukemundy/cdr-lab/pkg/cdrclient"
-	"github.com/lukemundy/cdr-lab/pkg/eventsourcing"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
@@ -72,20 +71,12 @@ func (e ConsentEnds) WithdrawReplaced(
 }
 
 // withdraw records the withdrawal, and ends the arrangement of an authorised consent in the same request (DR-1198).
-// A second request that records first gives domain.ErrConsentEnded.
+// A second request that records first gives domain.ErrConsentEnded. A different append at the same time does not
+// refuse the withdrawal (DR-1344).
 func (e ConsentEnds) withdraw(
 	ctx context.Context, consentID string, withdrawal domain.WithdrawConsent,
 ) (WithdrawalResult, error) {
-	state, version, err := ConsentType.Load(ctx, e.Store, consentID)
-	if err != nil {
-		return WithdrawalResult{}, fmt.Errorf("load the consent: %w", err)
-	}
-
-	err = ConsentType.ExecuteAt(ctx, e.Store, consentID, version, withdrawal)
-	if errors.Is(err, eventsourcing.ErrVersionConflict) {
-		return WithdrawalResult{}, domain.ErrConsentEnded
-	}
-
+	state, err := ConsentType.ExecuteLatest(ctx, e.Store, consentID, withdrawal)
 	if err != nil {
 		return WithdrawalResult{}, fmt.Errorf("record the withdrawal: %w", err)
 	}

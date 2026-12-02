@@ -159,14 +159,11 @@ func (c Collections) recordFailure(
 	return CollectionResult{Outcome: CollectionFailed, Failure: failure}, nil
 }
 
-// record tries again one time after an append of a different request, for example a withdrawal, so that the run
-// sees the new state. The data of the run is in the transaction of the append, so a refused append stores no data
+// record tries again after an append of a different request, for example a withdrawal, so that the run sees the
+// new state. The data of the run is in the transaction of the append, so a refused append stores no data
 // (services/datarecipient/design/consent.md, DR-1197).
 func (c Collections) record(ctx context.Context, consentID string, command domain.ConsentCommand) error {
-	err := ConsentType.Execute(ctx, c.Store, consentID, command)
-	if errors.Is(err, eventsourcing.ErrVersionConflict) {
-		return ConsentType.Execute(ctx, c.Store, consentID, command)
-	}
+	_, err := ConsentType.ExecuteLatest(ctx, c.Store, consentID, command)
 
 	return err
 }

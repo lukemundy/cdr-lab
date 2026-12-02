@@ -71,6 +71,7 @@ The consent page gives the information of [CDR Rules][cdr-rules], rule 4.11(3), 
   - the member withdrew the consent, and [the method of the withdrawal](#dr-1196)
   - the data recipient deleted the collected data and the tokens of the consent
   - the data recipient sent [a CDR receipt or a notification](notifications.md#dr-1288): its kind
+- <a id="dr-1344"></a>**DR-1344** When a different event of the consent records while the data recipient records an event for a request, for example a collection run during a notice or a withdrawal, the data recipient reads the stream again and checks the request against the new state. Only the state of the consent refuses the request. ([CDR Rules][cdr-rules], rule 4.13(1)(a), rule 4.14(3) and rule 9.3(2); [two notices at the same time](arrangement-revocation.md#dr-1233))
 - <a id="dr-0840"></a>**DR-0840** The error code of an authorisation flow with no authorisation is the OAuth error code of the bank, for example `access_denied`. When the bank gives no error code, the code is one of these values. ([JARM, section 2.1][jarm-response]; [Judgement: one business fact for each event type (ADR 0021)][adr-0021])
   - `registration_failed`: [the registration at the bank failed](participation.md#dr-0729)
   - `par_failed`: [the pushed authorisation request failed](authorisation.md#dr-0905)

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/lukemundy/cdr-lab/pkg/eventsourcing"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
@@ -160,4 +161,73 @@ func TestTheEndOfConsentsDeletesTheTokensOfTheEndedCollections(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 1, count)
 	assert.Equal(t, 1, notices.tokensDeleted)
+}
+
+// appendAfterRead appends a different command to the consent after read number after, or after each read from
+// that read when each is true, as a collection run does when it records its run while the request runs.
+type appendAfterRead struct {
+	eventsourcing.Store
+	t       *testing.T
+	command domain.ConsentCommand
+	after   int
+	each    bool
+	reads   int
+}
+
+func (a *appendAfterRead) Read(
+	ctx context.Context, streamType, streamID string,
+) ([]eventsourcing.RecordedEvent, error) {
+	recorded, err := a.Store.Read(ctx, streamType, streamID)
+
+	a.reads++
+	if a.reads == a.after || (a.each && a.reads > a.after) {
+		require.NoError(a.t, app.ConsentType.Execute(ctx, a.Store, streamID, a.command))
+	}
+
+	return recorded, err
+}
+
+// Verifies: DR-1344
+func TestANoticeAtTheSameTimeAsACollectionRunRecordsTheNotice(t *testing.T) {
+	c := connected(t)
+	e := newNoticeEnds(c, &memoryEnds{}, &revoker{})
+	e.Store = &appendAfterRead{Store: c.events, t: t, after: 1, command: domain.RecordCollection{
+		StartedAt: c.now, EndedAt: c.now, Trigger: domain.TriggerFirst,
+	}}
+
+	err := e.ReceiveNotice(t.Context(), consentBank.BrandID, "arrangement-1")
+
+	require.NoError(t, err)
+	assert.Equal(t, 1, countOf[domain.CollectionEndedByBank](t, c))
+}
+
+// Verifies: DR-1344
+func TestAWithdrawalAtTheSameTimeAsACollectionRunRecordsTheWithdrawal(t *testing.T) {
+	c := connected(t)
+	e := newNoticeEnds(c, &memoryEnds{deleteOK: true}, &revoker{})
+	e.Store = &appendAfterRead{Store: c.events, t: t, after: 2, command: domain.RecordCollection{
+		StartedAt: c.now, EndedAt: c.now, Trigger: domain.TriggerFirst,
+	}}
+
+	_, err := e.Withdraw(t.Context(), member, consentID)
+
+	require.NoError(t, err)
+	assert.Equal(t, 1, countOf[domain.ConsentWithdrawn](t, c))
+}
+
+// A notice that cannot record is not an invalid arrangement, because the bank does not send a notice again after a
+// 422.
+// Verifies: DR-1344
+func TestANoticeThatAlwaysMeetsADifferentAppendIsNotAnInvalidArrangement(t *testing.T) {
+	c := connected(t)
+	e := newNoticeEnds(c, &memoryEnds{}, &revoker{})
+	e.Store = &appendAfterRead{Store: c.events, t: t, after: 1, each: true, command: domain.RecordCollection{
+		StartedAt: c.now, EndedAt: c.now, Trigger: domain.TriggerFirst,
+	}}
+
+	err := e.ReceiveNotice(t.Context(), consentBank.BrandID, "arrangement-1")
+
+	require.ErrorIs(t, err, eventsourcing.ErrVersionConflict)
+	require.NotErrorIs(t, err, app.ErrInvalidArrangement)
+	assert.Zero(t, countOf[domain.CollectionEndedByBank](t, c))
 }

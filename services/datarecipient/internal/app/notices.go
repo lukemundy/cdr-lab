@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/lukemundy/cdr-lab/pkg/eventsourcing"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
@@ -20,8 +19,8 @@ type NoticeStore interface {
 	DeleteTokensOfEndedCollections(ctx context.Context) (int, error)
 }
 
-// ReceiveNotice records the notice of the bank before it returns, and deletes nothing (DR-1232, DR-1242). A notice
-// at the same time as a different append gives ErrInvalidArrangement, so that one of two notices records (DR-1233).
+// ReceiveNotice records the notice of the bank before it returns, and deletes nothing (DR-1232, DR-1242). Only the
+// state of the consent refuses a notice (DR-1344), so the second of two notices gives ErrInvalidArrangement (DR-1233).
 func (e ConsentEnds) ReceiveNotice(ctx context.Context, bankBrandID, arrangementID string) error {
 	consentID, ok, err := e.Notices.ConsentOfArrangement(ctx, bankBrandID, arrangementID)
 	if err != nil {
@@ -32,15 +31,10 @@ func (e ConsentEnds) ReceiveNotice(ctx context.Context, bankBrandID, arrangement
 		return ErrInvalidArrangement
 	}
 
-	_, version, err := ConsentType.Load(ctx, e.Store, consentID)
-	if err != nil {
-		return fmt.Errorf("load the consent: %w", err)
-	}
-
-	err = ConsentType.ExecuteAt(ctx, e.Store, consentID, version, domain.RecordNotice{
+	_, err = ConsentType.ExecuteLatest(ctx, e.Store, consentID, domain.RecordNotice{
 		BankBrandID: bankBrandID, At: e.Now(),
 	})
-	if errors.Is(err, domain.ErrArrangementNotCurrent) || errors.Is(err, eventsourcing.ErrVersionConflict) {
+	if errors.Is(err, domain.ErrArrangementNotCurrent) {
 		return ErrInvalidArrangement
 	}
 

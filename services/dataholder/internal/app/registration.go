@@ -117,9 +117,6 @@ type JTIStore interface {
 	ConsumeSSA(ctx context.Context, jti string, expiresAt time.Time) error
 }
 
-// maxAttempts is the number of times that an update or a deletion reads the stream again after a version conflict.
-const maxAttempts = 3
-
 type Registrar struct {
 	// Issuer is the issuer of the data holder, which a request JWT has as its audience.
 	Issuer string
@@ -157,20 +154,12 @@ func (r Registrar) Register(ctx context.Context, requestJWT string) (domain.Regi
 	registration.ClientID = r.NewID()
 	registration.ClientIDIssuedAt = now.Unix()
 
-	err = ClientRegistrationType.Execute(
+	_, err = ClientRegistrationType.ExecuteLatest(
 		ctx,
 		r.Store,
 		registration.SoftwareID,
 		domain.RegisterClient{Registration: registration},
 	)
-	// A different request registered the software product after this request read the stream.
-	if errors.Is(err, eventsourcing.ErrVersionConflict) {
-		return domain.Registration{}, refused(
-			domain.InvalidSoftwareStatement,
-			"the software_id of the SSA has a registration",
-		)
-	}
-
 	if err != nil {
 		return domain.Registration{}, fmt.Errorf("save the registration: %w", err)
 	}
@@ -231,14 +220,7 @@ func (r Registrar) Delete(ctx context.Context, clientID string) error {
 // execute reads the stream again after a version conflict, because the command applies to each state of a
 // registration that has the client ID.
 func (r Registrar) execute(ctx context.Context, softwareID string, command domain.ClientRegistrationCommand) error {
-	var err error
-	for range maxAttempts {
-		err = ClientRegistrationType.Execute(ctx, r.Store, softwareID, command)
-		if !errors.Is(err, eventsourcing.ErrVersionConflict) {
-			break
-		}
-	}
-
+	_, err := ClientRegistrationType.ExecuteLatest(ctx, r.Store, softwareID, command)
 	if errors.Is(err, domain.ErrNoRegistration) {
 		return ErrRegistrationNotFound
 	}
