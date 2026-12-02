@@ -22,8 +22,8 @@ test("a member gets a CDR receipt of the connection and of the withdrawal", asyn
   expect(consentReceipt?.subject).toMatch(/^Your CDR receipt from /);
   expect(consentReceipt?.text).toContain(`You connected ${bank}`);
   expect(consentReceipt?.text).toContain(`Bank: ${bank}`);
-  expect(consentReceipt?.text).toContain(
-    "Transaction details: Incoming and outgoing transactions, Amounts, Dates",
+  expect(consentReceipt?.text).toMatch(
+    /Transaction details:\r?\n- Incoming and outgoing transactions\r?\n- Amounts\r?\n- Dates/,
   );
   expect(consentReceipt?.text).toContain("You chose to share your data for 3 months (90 days).");
   expect(consentReceipt?.text).toMatch(
