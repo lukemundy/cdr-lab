@@ -25,7 +25,7 @@
     "@terrazzo/cli": "2.10.0",
     "@terrazzo/parser": "2.10.0",
     "@terrazzo/plugin-css": "2.10.0",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "colorjs.io": "0.7.1",
     "tailwindcss": "4.3.5"
   }
