@@ -19,10 +19,20 @@ type Email struct {
 	Subject    string
 	Heading    string
 	Paragraphs []string
+	// Lists come after the paragraph at their index in Paragraphs.
+	Lists []List
 	// Button is the main link of the email.
 	Button Link
 	// Links come after the button.
 	Links []Link
+}
+
+// List is a titled list of items, for example a data cluster and its permissions.
+type List struct {
+	Title string
+	Items []string
+	// After is the index of the paragraph that comes before the list.
+	After int
 }
 
 // EmailContext gives the brand name and the base URI of the links of an email. The notifications also need the

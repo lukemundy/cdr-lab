@@ -270,7 +270,7 @@ export interface paths {
         put?: never;
         /**
          * Start a collection run of a connection, to get new data from the bank
-         * @description The run is in the background. The member can start one run each 15 minutes. A connection has one run at a time.
+         * @description The run is in the background. The member can start one run each 15 seconds. A connection has one run at a time.
          */
         post: operations["requestCollectionRun"];
         delete?: never;
@@ -1349,7 +1349,10 @@ export interface operations {
     };
     requestCollectionRun: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description full gets the transactions of the default window of the bank and replaces the stored transactions. With no value, the run gets the transactions from 7 days before the last successful run. */
+                window?: "full";
+            };
             header?: never;
             path: {
                 consentId: string;
@@ -1358,7 +1361,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description No run started, because a run is in progress, or because a run that the member started began less than 15 minutes before. The second case has availableAt. */
+            /** @description No run started, because a run is in progress, or because a run that the member started began less than 15 seconds before. The second case has availableAt. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1483,6 +1486,7 @@ type ReadonlyArray<T> = [
 ] extends [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
+export const pathsApiConnectionsConsentIdCollectionRunsPostParametersQueryWindowValues: ReadonlyArray<FlattenedDeepRequired<paths>["/api/connections/{consentId}/collection-runs"]["post"]["parameters"]["query"]["window"]> = ["full"];
 export const callbackResultOutcomeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CallbackResult"]["outcome"]> = ["connected", "cancelled", "notAuthorised", "failed"];
 export const consentSummaryStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ConsentSummary"]["status"]> = ["waiting", "active", "needs_attention", "ended_by_bank", "expired", "withdrawn", "not_connected"];
 export const dataClusterScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DataCluster"]["scope"]> = ["bank:accounts.basic:read", "bank:transactions:read"];

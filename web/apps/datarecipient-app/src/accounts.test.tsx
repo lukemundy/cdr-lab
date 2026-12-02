@@ -303,7 +303,10 @@ test("get new data soon after a run says the time from which the member can ask 
   serveTransactions([]);
   worker.use(
     http.post("/api/connections/{consentId}/collection-runs", ({ response }) =>
-      response(200).json({ started: false, availableAt: "2026-11-29T00:15:05Z" }),
+      response(200).json({
+        started: false,
+        availableAt: new Date(Date.now() + 11_500).toISOString(),
+      }),
     ),
   );
 
@@ -311,8 +314,27 @@ test("get new data soon after a run says the time from which the member can ask 
   await main().getByRole("button", { name: "Get new data" }).click();
 
   await expect
-    .element(main().getByText("You can ask again from 29 November 2026, 8:15 am", { exact: false }))
+    .element(main().getByText("You can ask again in 12 seconds.", { exact: false }))
     .toBeVisible();
+});
+
+// Verifies: DR-1345
+test("get all transactions asks for a run of the full window of the bank", async () => {
+  serveSession();
+  serveAccount({ account: everyday, connection: wattle });
+  serveTransactions([]);
+  let window: string | null = null;
+  worker.use(
+    http.post("/api/connections/{consentId}/collection-runs", ({ request, response }) => {
+      window = new URL(request.url).searchParams.get("window");
+      return response(202).json({ started: true });
+    }),
+  );
+
+  renderApp(`/accounts/${accountId}`);
+  await main().getByRole("button", { name: "Get all transactions" }).click();
+
+  await expect.poll(() => window).toBe("full");
 });
 
 // Verifies: DR-1021

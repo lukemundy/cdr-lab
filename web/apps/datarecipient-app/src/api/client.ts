@@ -173,9 +173,12 @@ export async function listTransactions(
 
 export type CollectionRun = components["schemas"]["CollectionRun"];
 
-export async function requestCollectionRun(consentId: string): Promise<CollectionRun> {
+export async function requestCollectionRun(
+  consentId: string,
+  full = false,
+): Promise<CollectionRun> {
   const { data, error, response } = await api.POST("/api/connections/{consentId}/collection-runs", {
-    params: { path: { consentId } },
+    params: { path: { consentId }, query: full ? { window: "full" } : {} },
   });
   if (error) throw new ProblemError(error, response.status);
   return data;

@@ -446,8 +446,8 @@
 
   .bank-logo {
     flex: none;
-    inline-size: 6rem;
-    block-size: 2.5rem;
+    inline-size: 9rem;
+    block-size: 3.5rem;
     object-fit: contain;
   }
 

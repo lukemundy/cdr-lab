@@ -304,6 +304,25 @@ func TestALaterRunRefreshesFirstAndGetsTheTransactionsFrom7DaysBeforeTheLastSucc
 		"the run keeps no transaction before its window")
 }
 
+// Verifies: DR-1345
+func TestARunThatGetsAllTransactionsGetsTheDefaultWindowAndReplacesTheStoredTransactions(t *testing.T) {
+	c := newCollectionsTest(t)
+	c.run(t, domain.TriggerFirst, &customer)
+
+	c.clock.now = startTime.Add(24 * time.Hour)
+	result, err := c.runs.Run(t.Context(), app.CollectionRequest{
+		ConsentID: consentID, Trigger: domain.TriggerMember, Full: true, Customer: &customer,
+	})
+	require.NoError(t, err)
+
+	assert.Equal(t, app.CollectionSucceeded, result.Outcome)
+	assert.True(t, c.bank.oldest[1].IsZero(), "no oldest-time, as for the first run")
+
+	collected := c.events.collected[consentID]
+	assert.True(t, collected.WindowStart.IsZero(), "the run replaces all the stored transactions")
+	assert.Equal(t, c.bank.transactions["acc-1"], collected.Transactions)
+}
+
 // Verifies: DR-1013
 func TestARunMakesAtMost5CallsEachSecondAnd100CallsWithEachAccessToken(t *testing.T) {
 	c := newCollectionsTest(t, domain.ScopeAccountsBasic)

@@ -21,8 +21,9 @@ import (
 // Args has the consent ID as the only unique field, so that a connection has one run at a time
 // (services/datarecipient/design/data-collection.md, DR-1008).
 type Args struct {
-	ConsentID string                   `json:"consentId" river:"unique"`
+	ConsentID string                   `json:"consentId"      river:"unique"`
 	Trigger   domain.CollectionTrigger `json:"trigger"`
+	Full      bool                     `json:"full,omitempty"`
 	// Customer is nil for an unattended run. The job row keeps it, and the telemetry does not.
 	Customer *cdrclient.CustomerPresent `json:"customer,omitempty"`
 }
@@ -53,8 +54,9 @@ func (i Inserter) InsertFirstRunTx(
 var _ app.RunStarter = Inserter{}
 
 func (i Inserter) StartRun(ctx context.Context, req app.CollectionRequest) (bool, error) {
-	result, err := i.Client.Insert(ctx, Args{ConsentID: req.ConsentID, Trigger: req.Trigger, Customer: req.Customer},
-		nil)
+	result, err := i.Client.Insert(ctx, Args{
+		ConsentID: req.ConsentID, Trigger: req.Trigger, Full: req.Full, Customer: req.Customer,
+	}, nil)
 	if err != nil {
 		return false, err
 	}
@@ -78,7 +80,7 @@ func (w Worker) Work(ctx context.Context, job *river.Job[Args]) error {
 	span.SetAttributes(attribute.String("app.collection.trigger", string(job.Args.Trigger)))
 
 	result, err := w.Runs.Run(ctx, app.CollectionRequest{
-		ConsentID: job.Args.ConsentID, Trigger: job.Args.Trigger, Customer: job.Args.Customer,
+		ConsentID: job.Args.ConsentID, Trigger: job.Args.Trigger, Full: job.Args.Full, Customer: job.Args.Customer,
 	})
 	if err != nil {
 		// River keeps the text in the job and in telemetry, and a database error can contain query arguments.

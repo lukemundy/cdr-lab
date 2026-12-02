@@ -31,6 +31,7 @@ type fakeConsents struct {
 	connections  []app.Connection
 	run          app.MemberRun
 	runConsent   string
+	fullRun      bool
 	account      app.AccountView
 	accountID    string
 	page         app.PageRequest
@@ -80,9 +81,9 @@ func (f *fakeConsents) Complete(_ context.Context, session app.Session, response
 }
 
 func (f *fakeConsents) RequestRun(
-	_ context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent,
+	_ context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent, full bool,
 ) (app.MemberRun, error) {
-	f.memberID, f.runConsent, f.customer = memberID, consentID, customer
+	f.memberID, f.runConsent, f.customer, f.fullRun = memberID, consentID, customer, full
 
 	return f.run, f.err
 }
@@ -266,6 +267,19 @@ func TestAMemberStartsARunOfAConnectionOrGetsTheReasonForNoRun(t *testing.T) {
 			assert.Equal(t, browserAgent, consents.customer.UserAgent)
 			assert.NotEmpty(t, consents.customer.IPAddress)
 		})
+	}
+}
+
+// Verifies: DR-1345
+func TestAMemberAsksForARunThatGetsAllTransactions(t *testing.T) {
+	for query, full := range map[string]bool{"": false, "?window=full": true, "?window=other": false} {
+		consents := &fakeConsents{run: app.MemberRun{Started: true}}
+		s, cookie := consentsSite(t, consents)
+
+		r := s.do(t, http.MethodPost, "/api/connections/c-1/collection-runs"+query, "", cookie)
+
+		require.Equal(t, http.StatusAccepted, r.rec.Code, r.rec.Body.String())
+		assert.Equal(t, full, consents.fullRun, query)
 	}
 }
 

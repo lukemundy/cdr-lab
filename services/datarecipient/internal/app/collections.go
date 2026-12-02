@@ -40,6 +40,9 @@ const (
 type CollectionRequest struct {
 	ConsentID string
 	Trigger   domain.CollectionTrigger
+	// Full gets the default window of the bank, as the first run does, so that the run replaces all the stored
+	// transactions (DR-1345).
+	Full bool
 	// Customer is nil for an unattended run.
 	Customer *cdrclient.CustomerPresent
 }
@@ -207,11 +210,16 @@ func (c Collections) collect(
 		AccessToken: budget.accessToken,
 	}
 
-	return c.get(ctx, state, call)
+	return c.get(ctx, state, call, req.Full)
 }
 
-func (c Collections) get(ctx context.Context, state domain.ConsentState, call BankCall) (domain.CollectedData, error) {
-	data := domain.CollectedData{WindowStart: state.TransactionWindowStart()}
+func (c Collections) get(
+	ctx context.Context, state domain.ConsentState, call BankCall, full bool,
+) (domain.CollectedData, error) {
+	data := domain.CollectedData{}
+	if !full {
+		data.WindowStart = state.TransactionWindowStart()
+	}
 
 	var err error
 

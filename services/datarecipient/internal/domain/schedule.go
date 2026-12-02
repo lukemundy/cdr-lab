@@ -11,7 +11,7 @@ const (
 	// (services/datarecipient/design/data-collection.md, DR-1000).
 	lowTrafficEnd = 6 * time.Hour
 	// MemberRunInterval is the shortest time between two runs that the member is present for (DR-1005).
-	MemberRunInterval = 15 * time.Minute
+	MemberRunInterval = 15 * time.Second
 )
 
 // ScheduledOffset is the time of the scheduled run of a connection after midnight. The hash of the random consent ID

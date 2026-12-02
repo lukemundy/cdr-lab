@@ -196,8 +196,11 @@ func (c EmailContext) ReceiptEmail(r Receipt) Email {
 		"Bank: " + r.BankName,
 	}
 
-	for _, cluster := range r.Choices.DataClusters() {
-		paragraphs = append(paragraphs, cluster.Title+": "+strings.Join(cluster.Permissions, ", "))
+	clusters := r.Choices.DataClusters()
+	lists := make([]List, 0, len(clusters))
+
+	for _, cluster := range clusters {
+		lists = append(lists, List{Title: cluster.Title, Items: cluster.Permissions, After: len(paragraphs) - 1})
 	}
 
 	paragraphs = append(paragraphs, UseStatement(brand), strings.Join(dates, " "))
@@ -212,6 +215,7 @@ func (c EmailContext) ReceiptEmail(r Receipt) Email {
 		Subject:    "Your CDR receipt from " + brand,
 		Heading:    heading,
 		Paragraphs: paragraphs,
+		Lists:      lists,
 		Button:     Link{Text: "Review your data sharing", URL: c.BaseURI + DashboardPath},
 		Links:      []Link{{Text: "CDR policy", URL: c.BaseURI + CDRPolicyPath}},
 	}

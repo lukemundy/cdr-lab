@@ -1,5 +1,4 @@
 import { ConsumerButton } from "@cdr-lab/ui/consumer-page";
-import { LocalTime } from "@cdr-lab/ui/local-time";
 import { Pagination } from "@cdr-lab/ui/pagination";
 import { ErrorState, LoadingState } from "@cdr-lab/ui/states";
 import { formatSignedAmount } from "@cdr-lab/web-platform/cds-format";
@@ -32,7 +31,7 @@ type Refresh =
   | { state: "idle" }
   | { state: "starting" }
   | { state: "waiting"; lastRunAt: string | undefined }
-  | { state: "tooSoon"; availableAt: string }
+  | { state: "tooSoon"; seconds: number }
   | { state: "failed" }
   | { state: "error" };
 
@@ -115,8 +114,8 @@ type GetNewDataProps = {
   onRefresh: (refresh: Refresh) => void;
 };
 
-// The action to get new data (DR-1004), the time from which the member can ask again (DR-1005), and the message when
-// the run that the member started fails (DR-1024).
+// The actions to get new data (DR-1004) and all transactions (DR-1345), the wait before the member can ask again
+// (DR-1005), and the message when the run that the member started fails (DR-1024).
 function GetNewData({ connection, refresh, onRefresh }: GetNewDataProps) {
   const { name } = useBrand();
   const queryClient = useQueryClient();
@@ -135,13 +134,13 @@ function GetNewData({ connection, refresh, onRefresh }: GetNewDataProps) {
     return () => clearTimeout(timer);
   }, [waiting, onRefresh]);
 
-  async function start() {
+  async function start(full: boolean) {
     onRefresh({ state: "starting" });
     try {
-      const run = await requestCollectionRun(connection.consentId);
+      const run = await requestCollectionRun(connection.consentId, full);
       onRefresh(
         run.availableAt
-          ? { state: "tooSoon", availableAt: run.availableAt }
+          ? { state: "tooSoon", seconds: secondsUntil(run.availableAt) }
           : { state: "waiting", lastRunAt },
       );
     } catch (error) {
@@ -161,18 +160,28 @@ function GetNewData({ connection, refresh, onRefresh }: GetNewDataProps) {
       <ConsumerButton
         variant="secondary"
         render={(props) => (
-          <button {...props} type="button" onClick={() => void start()} disabled={busy} />
+          <button {...props} type="button" onClick={() => void start(false)} disabled={busy} />
         )}
       >
         Get new data
       </ConsumerButton>
+      {connection.transactionsShared && (
+        <ConsumerButton
+          variant="secondary"
+          render={(props) => (
+            <button {...props} type="button" onClick={() => void start(true)} disabled={busy} />
+          )}
+        >
+          Get all transactions
+        </ConsumerButton>
+      )}
       {waiting && (
         <LoadingState label={`${name} is getting new data from ${connection.brandName}`} />
       )}
       {refresh.state === "tooSoon" && (
         <output className="app-notice">
-          You asked for new data recently. You can ask again from{" "}
-          <LocalTime value={refresh.availableAt} />.
+          You asked for new data recently. You can ask again in {refresh.seconds}{" "}
+          {refresh.seconds === 1 ? "second" : "seconds"}.
         </output>
       )}
       {refresh.state === "failed" && (
@@ -245,4 +254,10 @@ function TransactionItem({ transaction }: { transaction: Transaction }) {
       <span className="transaction-amount">{formatSignedAmount(transaction.amount)}</span>
     </li>
   );
+}
+
+// The wait goes up to the next whole second, so that the page never tells the member to ask before the data recipient
+// permits it.
+function secondsUntil(time: string): number {
+  return Math.max(1, Math.ceil((Date.parse(time) - Date.now()) / 1000));
 }
