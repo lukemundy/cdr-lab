@@ -35,7 +35,8 @@ const (
 	endpoint = "https://sorrel:8581/arrangements/revoke"
 )
 
-var requestTime = time.Date(2026, 12, 4, 10, 0, 0, 0, time.UTC)
+// The JTI store deletes by the database time, thus a fixed date in the past makes each JTI expire immediately.
+var requestTime = time.Now().UTC().Truncate(time.Second)
 
 // bank is a data holder brand with a JWKS server. It signs as the data holder does: PS256, typ JWT, an aud string,
 // iat and an exp after 5 minutes.
