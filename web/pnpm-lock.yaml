@@ -331,8 +331,8 @@ importers:
         specifier: 2.11.0
         version: 2.11.0(yaml-to-momoa@0.1.0)
       '@terrazzo/plugin-css':
-        specifier: 2.10.0
-        version: 2.10.0(@terrazzo/cli@2.11.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0))(@terrazzo/parser@2.11.0(yaml-to-momoa@0.1.0))
+        specifier: 2.11.0
+        version: 2.11.0(@terrazzo/cli@2.11.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0))(@terrazzo/parser@2.11.0(yaml-to-momoa@0.1.0))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -1477,20 +1477,14 @@ packages:
       yaml-to-momoa:
         optional: true
 
-  '@terrazzo/plugin-css@2.10.0':
-    resolution: {integrity: sha512-AP+RfBfb0YmU4Me3xITO+tlJldxWBG7Hamuur/+z+ZIi7yX3tEksevGwsr/+zEBb/pDf1/7m+e86d4uT9xDNjg==}
+  '@terrazzo/plugin-css@2.11.0':
+    resolution: {integrity: sha512-gi9jnSlWofQRZJir+hbt5BARbeBDOilVvkbwdEoW44FdQZNFgnSWFGTcYAEmrGVlO0pFkv726Z6h1gJIFlfJ2w==}
     peerDependencies:
-      '@terrazzo/cli': ^2.10.0
-      '@terrazzo/parser': ^2.10.0
-
-  '@terrazzo/token-tools@2.10.0':
-    resolution: {integrity: sha512-L06Aw59uESXbGnagSajEDBr3E8hQl0jJlsy8opwgQOvJFhxMT4dGCcOsRCh+nTfGA4uipJ8pWyQgVRW0uaUihw==}
+      '@terrazzo/cli': ^2.11.0
+      '@terrazzo/parser': ^2.11.0
 
   '@terrazzo/token-tools@2.11.0':
     resolution: {integrity: sha512-IWb4P6MINxbYHgpP8ZKkCTBE/EUvwL+rll+KpHRsWOqSPndrH7WRZ5F9dmusfitm54fOCX05tvGALfgyE+8rmw==}
-
-  '@terrazzo/token-types@2.10.0':
-    resolution: {integrity: sha512-93HnrQPUFsZv0k9Z2L0zsxwd2IVLmoI78TwfnHhKPDnGrE+hVyzYRlFi/5ihspNFIbfnXMHW1EmxeiF9m6UPiQ==}
 
   '@terrazzo/token-types@2.11.0':
     resolution: {integrity: sha512-WatsL34sDO8GS8GtdhsKjnOKB2fFjF4EbQCHG8xRfSBw0O2f/BzHQtBOo17YDj88Vub8SFAcYWaOYxjFOJZBgQ==}
@@ -3373,18 +3367,11 @@ snapshots:
     optionalDependencies:
       yaml-to-momoa: 0.1.0
 
-  '@terrazzo/plugin-css@2.10.0(@terrazzo/cli@2.11.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0))(@terrazzo/parser@2.11.0(yaml-to-momoa@0.1.0))':
+  '@terrazzo/plugin-css@2.11.0(@terrazzo/cli@2.11.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0))(@terrazzo/parser@2.11.0(yaml-to-momoa@0.1.0))':
     dependencies:
       '@terrazzo/cli': 2.11.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)
       '@terrazzo/parser': 2.11.0(yaml-to-momoa@0.1.0)
-      '@terrazzo/token-tools': 2.10.0
-
-  '@terrazzo/token-tools@2.10.0':
-    dependencies:
-      '@humanwhocodes/momoa': 3.3.13
-      '@terrazzo/token-types': 2.10.0
-      colorjs.io: 0.7.1
-      wildcard-match: 5.1.6
+      '@terrazzo/token-tools': 2.11.0
 
   '@terrazzo/token-tools@2.11.0':
     dependencies:
@@ -3392,8 +3379,6 @@ snapshots:
       '@terrazzo/token-types': 2.11.0
       colorjs.io: 0.7.1
       wildcard-match: 5.1.6
-
-  '@terrazzo/token-types@2.10.0': {}
 
   '@terrazzo/token-types@2.11.0': {}
 
