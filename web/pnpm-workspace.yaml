@@ -17,8 +17,10 @@ trustPolicy: no-downgrade
 blockExoticSubdeps: true
 strictDepBuilds: true
 
-# The dependencies that can run build scripts. Each entry needs a comment with its reason.
-allowBuilds: {}
+# Which dependencies can run build scripts. Each entry needs a comment with its reason.
+allowBuilds:
+  # The optional package @esbuild/<platform> supplies the binary, thus the postinstall script is not necessary.
+  esbuild: false
 
 # openapi-typescript needs the TypeScript compiler API, which TypeScript 7 does not have yet. Its package uses the
 # TypeScript 6 alias, which works but is outside the declared peer range.
