@@ -455,11 +455,12 @@ jobs:
 
       - *install-mise
 
-      # The pki and up tasks compile cdrlab on the runner. This job does not save the caches of the conformance and web jobs.
+      # The up task compiles cdrlab, so this job restores the conformance cache with its exact paths, as restores need.
       - name: Restore the Go caches
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
+            ~/.cache/conformance-go
             ~/.cache/go-build
             ~/go/pkg/mod
           key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
@@ -756,11 +757,12 @@ jobs:
 
       - *install-mise
 
-      # The pki and up tasks compile cdrlab on the runner. This job does not save the caches of the conformance and web jobs.
+      # The up task compiles cdrlab, so this job restores the conformance cache with its exact paths, as restores need.
       - name: Restore the Go caches
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
+            ~/.cache/conformance-go
             ~/.cache/go-build
             ~/go/pkg/mod
           key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
@@ -854,11 +856,12 @@ jobs:
 
       - *install-mise
 
-      # The pki and up tasks compile cdrlab on the runner. This job does not save the caches of the conformance and web jobs.
+      # The up task compiles cdrlab, so this job restores the conformance cache with its exact paths, as restores need.
       - name: Restore the Go caches
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
+            ~/.cache/conformance-go
             ~/.cache/go-build
             ~/go/pkg/mod
           key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
