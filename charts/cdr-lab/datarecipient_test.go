@@ -43,7 +43,7 @@ func TestTheWebAppBaseURIComesFromItsHostOrTheServiceName(t *testing.T) {
 	assert.Equal(t, "https://sorrel:8085", recipientMain(t, render(t), "sorrel")["WEB_APP_BASE_URI"])
 	assert.Equal(t, "https://sorrel.lab.test", recipientMain(t, renderLint(t), "sorrel")["WEB_APP_BASE_URI"])
 
-	objects := renderLint(t, set("recipientBrands.sorrel.webApp.port=8585")...)
+	objects := renderLintNoRoutes(t, set("recipientBrands.sorrel.webApp.port=8585")...)
 	assert.Equal(t, "https://sorrel.lab.test:8585", recipientMain(t, objects, "sorrel")["WEB_APP_BASE_URI"])
 }
 

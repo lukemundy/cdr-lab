@@ -45,6 +45,13 @@ func renderLint(t *testing.T, args ...string) []object {
 	return render(t, append(slices.Clone(lintArgs), args...)...)
 }
 
+// The route render time of the common library grows with the square of the routes: about 20 s for the lint values.
+func renderLintNoRoutes(t *testing.T, args ...string) []object {
+	t.Helper()
+
+	return renderLint(t, append(set("routes.enabled=false"), args...)...)
+}
+
 func renderErr(t *testing.T, args ...string) error {
 	t.Helper()
 

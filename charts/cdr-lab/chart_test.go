@@ -288,7 +288,7 @@ func TestTheBaseURIsComeFromTheHostsOrTheServiceNames(t *testing.T) {
 	assert.Equal(t, "https://wattle.lab.test", brandMain(t, objects, "wattle-bank")["BROWSER_BASE_URL"])
 	assert.Equal(t, "https://mtls.wattle.lab.test:8443", brandMain(t, objects, "wattle-bank")["SECURE_BASE_URL"])
 
-	objects = renderLint(t, set("brands.wattle-bank.secure.port=443")...)
+	objects = renderLintNoRoutes(t, set("brands.wattle-bank.secure.port=443")...)
 	assert.Equal(t, "https://mtls.wattle.lab.test", brandMain(t, objects, "wattle-bank")["SECURE_BASE_URL"])
 }
 
