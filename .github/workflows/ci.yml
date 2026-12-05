@@ -549,7 +549,7 @@ jobs:
         run: mise run lint:chart
 
       - name: Test
-        run: mise exec -- go test ./charts/...
+        run: mise run test:chart
 
   # The chart waits for the image publish jobs of its commit. A failed or cancelled image publish stops it.
   chart-publish:
