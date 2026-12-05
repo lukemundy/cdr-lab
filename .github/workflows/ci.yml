@@ -137,6 +137,7 @@ jobs:
           version: 2026.12.2
           cache_save: ${{ github.event_name == 'push' }}
 
+      # The Go caches are content-addressed, so a cache of an earlier commit or Go version is safe, without mise.toml.
       - name: Restore the Go and golangci-lint caches
         id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -145,8 +146,10 @@ jobs:
             ~/.cache/go-build
             ~/.cache/golangci-lint
             ~/go/pkg/mod
-          key: go-lint-${{ hashFiles('go.sum', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: go-lint-${{ hashFiles('go.sum', 'mise.toml') }}-
+          key: go-lint-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            go-lint-${{ hashFiles('go.sum') }}-
+            go-lint-
 
       - name: Tidy
         run: mise run tidy && git diff --exit-code
@@ -187,8 +190,10 @@ jobs:
           path: |
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-test-${{ hashFiles('go.sum', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: go-test-${{ hashFiles('go.sum', 'mise.toml') }}-
+          key: go-test-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            go-test-${{ hashFiles('go.sum') }}-
+            go-test-
 
       - name: Start PostgreSQL
         run: docker-compose up --detach --wait postgres
@@ -333,8 +338,10 @@ jobs:
             ~/.cache/conformance-go
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-conformance-${{ hashFiles('go.sum', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: go-conformance-${{ hashFiles('go.sum', 'mise.toml') }}-
+          key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            go-conformance-${{ hashFiles('go.sum') }}-
+            go-conformance-
 
       # No job starts the other preset banks, so this check finds a fault in their services before a lab starts them.
       - name: Check the compose file with the all-banks profile
@@ -393,6 +400,7 @@ jobs:
         id: store
         run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
 
+      # Only the lock file changes the pnpm store and the Playwright browsers, so main saves one cache for each.
       - name: Restore the pnpm store and the browsers
         id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -400,8 +408,8 @@ jobs:
           path: |
             ${{ steps.store.outputs.path }}
             ~/.cache/ms-playwright
-          key: web-${{ hashFiles('web/pnpm-lock.yaml', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: web-${{ hashFiles('web/pnpm-lock.yaml', 'mise.toml') }}-
+          key: web-${{ hashFiles('web/pnpm-lock.yaml') }}
+          restore-keys: web-
 
       # Fails when the lock file is not current, when a dependency has a build script that allowBuilds does not name,
       # or when a version is newer than the minimum release age (web/pnpm-workspace.yaml).
@@ -447,15 +455,18 @@ jobs:
 
       - *install-mise
 
-      # The pki and up tasks compile cdrlab on the runner. This job does not save the caches of the conformance and web jobs.
+      # The up task compiles cdrlab, so this job restores the conformance cache with its exact paths, as restores need.
       - name: Restore the Go caches
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
+            ~/.cache/conformance-go
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-conformance-${{ hashFiles('go.sum', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: go-conformance-${{ hashFiles('go.sum', 'mise.toml') }}-
+          key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            go-conformance-${{ hashFiles('go.sum') }}-
+            go-conformance-
 
       - name: Find the pnpm store
         id: store
@@ -468,8 +479,8 @@ jobs:
           path: |
             ${{ steps.store.outputs.path }}
             ~/.cache/ms-playwright
-          key: web-${{ hashFiles('web/pnpm-lock.yaml', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: web-${{ hashFiles('web/pnpm-lock.yaml', 'mise.toml') }}-
+          key: web-${{ hashFiles('web/pnpm-lock.yaml') }}
+          restore-keys: web-
 
       - *download-images
 
@@ -549,7 +560,7 @@ jobs:
         run: mise run lint:chart
 
       - name: Test
-        run: mise exec -- go test ./charts/...
+        run: mise run test:chart
 
   # The chart waits for the image publish jobs of its commit. A failed or cancelled image publish stops it.
   chart-publish:
@@ -628,8 +639,10 @@ jobs:
             ~/.cache/conformance-go
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-conformance-${{ hashFiles('go.sum', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: go-conformance-${{ hashFiles('go.sum', 'mise.toml') }}-
+          key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            go-conformance-${{ hashFiles('go.sum') }}-
+            go-conformance-
 
       - *download-images
 
@@ -744,15 +757,18 @@ jobs:
 
       - *install-mise
 
-      # The pki and up tasks compile cdrlab on the runner. This job does not save the caches of the conformance and web jobs.
+      # The up task compiles cdrlab, so this job restores the conformance cache with its exact paths, as restores need.
       - name: Restore the Go caches
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
+            ~/.cache/conformance-go
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-conformance-${{ hashFiles('go.sum', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: go-conformance-${{ hashFiles('go.sum', 'mise.toml') }}-
+          key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            go-conformance-${{ hashFiles('go.sum') }}-
+            go-conformance-
 
       - name: Find the pnpm store
         id: store
@@ -765,8 +781,8 @@ jobs:
           path: |
             ${{ steps.store.outputs.path }}
             ~/.cache/ms-playwright
-          key: web-${{ hashFiles('web/pnpm-lock.yaml', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: web-${{ hashFiles('web/pnpm-lock.yaml', 'mise.toml') }}-
+          key: web-${{ hashFiles('web/pnpm-lock.yaml') }}
+          restore-keys: web-
 
       # The data holder is ready only after it gets the statuses from the Register, so compose also starts the Register.
       - *download-images
@@ -840,15 +856,18 @@ jobs:
 
       - *install-mise
 
-      # The pki and up tasks compile cdrlab on the runner. This job does not save the caches of the conformance and web jobs.
+      # The up task compiles cdrlab, so this job restores the conformance cache with its exact paths, as restores need.
       - name: Restore the Go caches
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
+            ~/.cache/conformance-go
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-conformance-${{ hashFiles('go.sum', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: go-conformance-${{ hashFiles('go.sum', 'mise.toml') }}-
+          key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            go-conformance-${{ hashFiles('go.sum') }}-
+            go-conformance-
 
       - name: Find the pnpm store
         id: store
@@ -861,8 +880,8 @@ jobs:
           path: |
             ${{ steps.store.outputs.path }}
             ~/.cache/ms-playwright
-          key: web-${{ hashFiles('web/pnpm-lock.yaml', 'mise.toml') }}-${{ github.sha }}
-          restore-keys: web-${{ hashFiles('web/pnpm-lock.yaml', 'mise.toml') }}-
+          key: web-${{ hashFiles('web/pnpm-lock.yaml') }}
+          restore-keys: web-
 
       - *download-images
 

@@ -151,15 +151,20 @@ run = "pnpm run lint"
 
 [tasks.test]
 description = "Run all tests"
-depends = ["test:go", "test:web"]
+depends = ["test:go", "test:chart", "test:web"]
 
+# The chart tests only run helm, so they are in test:chart, without the race detector.
 [tasks."test:go"]
-description = "Run the Go tests with the race detector. Database tests need the lab PostgreSQL."
-depends = ["chart:deps"]
+description = "Run the Go tests, except the chart tests, with the race detector. Database tests need PostgreSQL."
 run = """
 {{ vars.pg_env }}
-go test -race github.com/lukemundy/cdr-lab/...
+go test -race $(go list github.com/lukemundy/cdr-lab/... | grep -v '^github.com/lukemundy/cdr-lab/charts/')
 """
+
+[tasks."test:chart"]
+description = "Run the chart tests"
+depends = ["chart:deps"]
+run = "go test github.com/lukemundy/cdr-lab/charts/..."
 
 [tasks."test:web"]
 description = "Run the web tests in a real browser"

@@ -734,6 +734,8 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+    # No durable writes: the lab data has no value, and the disk writes take most of the time of the database tests.
+    command: [postgres, -c, fsync=off, -c, synchronous_commit=off, -c, full_page_writes=off]
     healthcheck:
       # TCP, because the temporary server that initialises the database listens on the socket only.
       test: [CMD, pg_isready, --host=127.0.0.1, --username=postgres, --dbname=postgres]
