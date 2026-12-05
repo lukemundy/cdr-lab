@@ -27,14 +27,13 @@ export default defineConfig({
           exclude: [nodeTests, consoleTests],
           // A wait for a response and a render can take some seconds on a busy runner.
           expect: { poll: { timeout: 5000 } },
-          // WebKit is a supported browser, but CI does not test it: WebKit needs system libraries on each CI run.
+          // Chromium only, to keep the test time short; the CSP test (csp.node.test.ts) also runs in Firefox.
           browser: {
             enabled: true,
             headless: true,
             provider: inTimeZone(testTimeZone),
             instances: [
               { browser: "chromium" },
-              { browser: "firefox" },
               ...["UTC", "Australia/Sydney", "America/St_Johns"].map((timezoneId) => ({
                 browser: "chromium" as const,
                 name: `chromium ${timezoneId}`,

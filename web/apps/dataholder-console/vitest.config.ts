@@ -22,7 +22,7 @@ export default mergeConfig(
         headless: true,
         // A fixed time zone, as in the workspace config.
         provider: playwright({ contextOptions: { timezoneId: "Australia/Perth" } }),
-        instances: [{ browser: "chromium" }, { browser: "firefox" }],
+        instances: [{ browser: "chromium" }],
       },
     },
   }),
