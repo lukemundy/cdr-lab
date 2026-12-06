@@ -24,10 +24,7 @@ func serve(t *testing.T, target string) (tracetest.SpanStub, metricdata.Resource
 	t.Helper()
 
 	spans := tracetest.NewInMemoryExporter()
-	tp := sdktrace.NewTracerProvider(
-		sdktrace.WithSpanProcessor(urlRedactor{}),
-		sdktrace.WithSyncer(spans),
-	)
+	tp := NewTracerProvider(sdktrace.WithSyncer(spans))
 	reader := sdkmetric.NewManualReader()
 	mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
 
@@ -75,6 +72,7 @@ func TestHTTPHandlerRecordsRouteNotRawPath(t *testing.T) {
 	assert.Equal(t, "GET "+route, span.Name)
 	assert.Equal(t, route, attrs(span)[string(semconv.HTTPRouteKey)])
 	assert.Equal(t, route, attrs(span)[string(semconv.URLPathKey)])
+	assert.Equal(t, redacted, attrs(span)[string(semconv.URLQueryKey)], "otelhttp records the query string")
 	assertNoSecret(t, span)
 }
 
@@ -87,11 +85,11 @@ func TestHTTPHandlerRedactsPathWithNoRoute(t *testing.T) {
 	assertNoSecret(t, span)
 }
 
-// otelhttp v0.72.0 does not record url.query, so the test gives the span the attribute itself.
+// The test gives the span the attribute itself, so that the result does not change with the version of otelhttp.
 // Verifies: TELE-0007
 func TestTheRedactorReplacesTheQueryString(t *testing.T) {
 	spans := tracetest.NewInMemoryExporter()
-	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(urlRedactor{}), sdktrace.WithSyncer(spans))
+	tp := NewTracerProvider(sdktrace.WithSyncer(spans))
 
 	_, span := tp.Tracer("test").Start(t.Context(), "GET", trace.WithAttributes(semconv.URLQuery("q="+secret)))
 	span.End()

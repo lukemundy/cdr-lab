@@ -41,7 +41,7 @@ func newHTTPHandler(mux *http.ServeMux, tp trace.TracerProvider, mp metric.Meter
 	})
 }
 
-// urlRedactor also replaces a query string, which can contain personal data, because a later otelhttp can record it.
+// urlRedactor also replaces the query string, which can contain personal data, because otelhttp records it.
 type urlRedactor struct{}
 
 func (urlRedactor) OnStart(_ context.Context, s sdktrace.ReadWriteSpan) {

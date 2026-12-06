@@ -87,7 +87,6 @@ const (
 	consoleRevocations     = "/api/cdr-certificates/revocations"
 )
 
-// The test does not check url.path, because recordTelemetry has no URL redactor to set it to the route.
 func TestACertificateRequestPutsNoPEMTextNoSubjectAndNoThumbprintInTheSpansOrLogs(t *testing.T) {
 	const (
 		recipientID, productID  = "zebracorn-recipient", "zebracorn-product"
@@ -252,7 +251,6 @@ func TestACertificateRequestPutsNoPEMTextNoSubjectAndNoThumbprintInTheSpansOrLog
 
 		for _, a := range span.Attributes() {
 			switch a.Key {
-			case semconv.URLPathKey:
 			case semconv.HTTPRouteKey:
 				routes[a.Value.AsString()]++
 			default:

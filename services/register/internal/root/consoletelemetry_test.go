@@ -22,6 +22,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/eventsourcing/eventstore"
 	"github.com/lukemundy/cdr-lab/pkg/platform/database"
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
+	"github.com/lukemundy/cdr-lab/pkg/platform/telemetry"
 	"github.com/lukemundy/cdr-lab/services/register/internal/adapter/console"
 	"github.com/lukemundy/cdr-lab/services/register/internal/adapter/idp"
 	"github.com/lukemundy/cdr-lab/services/register/internal/adapter/readmodel"
@@ -32,14 +33,14 @@ import (
 
 const searchText = "zebracorn"
 
-// recordTelemetry has no URL redactor, so the test is stricter than the telemetry of the Register.
+// recordTelemetry has the span processors of the Register, so that the test checks the spans that the Register sends.
 func recordTelemetry(t *testing.T) (*tracetest.SpanRecorder, *bytes.Buffer) {
 	t.Helper()
 
 	spans := tracetest.NewSpanRecorder()
 	previousTracer := otel.GetTracerProvider()
 
-	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
+	otel.SetTracerProvider(telemetry.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
 
 	var logs bytes.Buffer
 
@@ -235,7 +236,6 @@ func TestTheKeySetsOfTheConsolePutNoKeyMaterialInTheSpansOrLogs(t *testing.T) {
 	}
 }
 
-// The test does not check url.path, because recordTelemetry has no URL redactor to set it to the route.
 func TestADetailOfTheConsolePutsNoLegalEntityIDInTheSpansOrLogs(t *testing.T) {
 	const recipientID, holderID, unknownID = "zebracorn-recipient", "zebracorn-holder", "zebracorn-unknown"
 
@@ -277,7 +277,6 @@ func TestADetailOfTheConsolePutsNoLegalEntityIDInTheSpansOrLogs(t *testing.T) {
 
 		for _, a := range span.Attributes() {
 			switch a.Key {
-			case semconv.URLPathKey:
 			case semconv.HTTPRouteKey:
 				routes[a.Value.AsString()]++
 			default:
@@ -363,7 +362,6 @@ func TestAHistoryOfTheConsolePutsNoLegalEntityIDAndNoPayloadInTheSpansOrLogs(t *
 
 		for _, a := range span.Attributes() {
 			switch a.Key {
-			case semconv.URLPathKey:
 			case semconv.HTTPRouteKey:
 				routes[a.Value.AsString()]++
 			default:
@@ -394,7 +392,6 @@ func TestAHistoryOfTheConsolePutsNoLegalEntityIDAndNoPayloadInTheSpansOrLogs(t *
 	assert.NotContains(t, strings.ToLower(logs.String()), "zebracorn")
 }
 
-// The test does not check url.path, because recordTelemetry has no URL redactor to set it to the route.
 func TestAStatusActionOfTheConsolePutsNoIdentifierAndNoRequestBodyInTheSpansOrLogs(t *testing.T) {
 	const recipientID, productID = "zebracorn-recipient", "zebracorn-product"
 
@@ -463,7 +460,6 @@ func TestAStatusActionOfTheConsolePutsNoIdentifierAndNoRequestBodyInTheSpansOrLo
 
 		for _, a := range span.Attributes() {
 			switch a.Key {
-			case semconv.URLPathKey:
 			case semconv.HTTPRouteKey:
 				routes[a.Value.AsString()]++
 			default:
@@ -598,7 +594,6 @@ func TestAChangeACreateOrAnAddOfTheConsolePutsNoRequestBodyInTheSpansOrLogs(t *t
 
 	for _, span := range spans.Ended()[seedSpans:] {
 		text := strings.ToLower(spanText(span))
-		// The test has no URL redactor, so only the values of the body are checked.
 		for _, value := range []string{
 			"zebracorn group", "adr-zebracorn", "zebracorn.example", "zebracorn-created",
 			"zebracorn-brand", "zebracorn-product",

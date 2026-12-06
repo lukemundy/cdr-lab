@@ -22,6 +22,7 @@ import (
 
 	"github.com/lukemundy/cdr-lab/pkg/eventsourcing/eventstore"
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
+	"github.com/lukemundy/cdr-lab/pkg/platform/telemetry"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/arrangementstore"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/console"
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/customerstore"
@@ -171,7 +172,7 @@ type noGrants struct{}
 
 func (noGrants) RevokeArrangement(context.Context, string) error { return nil }
 
-// recordTelemetry has no URL redactor, so the test is stricter than the telemetry of the data holder.
+// recordTelemetry has the span processors of the data holder, so that the test checks the spans that it sends.
 func recordTelemetry(t *testing.T) (*tracetest.SpanRecorder, *sdkmetric.ManualReader, *bytes.Buffer) {
 	t.Helper()
 
@@ -179,7 +180,7 @@ func recordTelemetry(t *testing.T) (*tracetest.SpanRecorder, *sdkmetric.ManualRe
 	metrics := sdkmetric.NewManualReader()
 	previousTracer, previousMeter := otel.GetTracerProvider(), otel.GetMeterProvider()
 
-	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
+	otel.SetTracerProvider(telemetry.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
 	otel.SetMeterProvider(sdkmetric.NewMeterProvider(sdkmetric.WithReader(metrics)))
 
 	var logs bytes.Buffer
@@ -197,14 +198,11 @@ func recordTelemetry(t *testing.T) (*tracetest.SpanRecorder, *sdkmetric.ManualRe
 	return spans, metrics, &logs
 }
 
-// spanText has no url.path, because recordTelemetry has no URL redactor to set it to the route.
 func spanText(span sdktrace.ReadOnlySpan) string {
 	parts := []string{span.Name(), span.Status().Description}
 
 	for _, a := range span.Attributes() {
-		if a.Key != semconv.URLPathKey {
-			parts = append(parts, a.Value.String())
-		}
+		parts = append(parts, a.Value.String())
 	}
 
 	for _, e := range span.Events() {
