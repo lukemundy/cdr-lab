@@ -134,7 +134,7 @@ jobs:
         name: Install Mise
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          version: 2026.12.3
+          version: 2026.12.4
           cache_save: ${{ github.event_name == 'push' }}
 
       # The Go caches are content-addressed, so a cache of an earlier commit or Go version is safe, without mise.toml.
