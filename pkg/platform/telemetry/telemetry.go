@@ -122,10 +122,16 @@ func Setup(
 	return shutdown, nil
 }
 
+// NewTracerProvider adds the span processors that remove sensitive data before opts, so each processor in opts gets the
+// redacted span.
+func NewTracerProvider(opts ...sdktrace.TracerProviderOption) *sdktrace.TracerProvider {
+	return sdktrace.NewTracerProvider(append([]sdktrace.TracerProviderOption{sdktrace.WithSpanProcessor(urlRedactor{})},
+		opts...)...)
+}
+
 func newTracerProvider(ctx context.Context, res *resource.Resource) (*sdktrace.TracerProvider, error) {
-	opts := []sdktrace.TracerProviderOption{sdktrace.WithResource(res), sdktrace.WithSpanProcessor(urlRedactor{})}
 	if !exportConfigured(traces) {
-		return sdktrace.NewTracerProvider(opts...), nil
+		return NewTracerProvider(sdktrace.WithResource(res)), nil
 	}
 
 	exporter, err := autoexport.NewSpanExporter(ctx)
@@ -133,7 +139,7 @@ func newTracerProvider(ctx context.Context, res *resource.Resource) (*sdktrace.T
 		return nil, err
 	}
 
-	return sdktrace.NewTracerProvider(append(opts, sdktrace.WithBatcher(exporter))...), nil
+	return NewTracerProvider(sdktrace.WithResource(res), sdktrace.WithBatcher(exporter)), nil
 }
 
 func newMeterProvider(ctx context.Context, res *resource.Resource) (*sdkmetric.MeterProvider, error) {

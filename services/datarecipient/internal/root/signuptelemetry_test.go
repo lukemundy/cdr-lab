@@ -20,6 +20,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
 	"github.com/lukemundy/cdr-lab/pkg/platform/email/emailtest"
 	"github.com/lukemundy/cdr-lab/pkg/platform/httpserver"
+	"github.com/lukemundy/cdr-lab/pkg/platform/telemetry"
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
@@ -30,7 +31,7 @@ func recordTelemetry(t *testing.T) (*tracetest.SpanRecorder, *sdkmetric.ManualRe
 	metrics := sdkmetric.NewManualReader()
 	previousTracer, previousMeter, previousLogger := otel.GetTracerProvider(), otel.GetMeterProvider(), slog.Default()
 
-	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
+	otel.SetTracerProvider(telemetry.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
 	otel.SetMeterProvider(sdkmetric.NewMeterProvider(sdkmetric.WithReader(metrics)))
 
 	var logs bytes.Buffer
