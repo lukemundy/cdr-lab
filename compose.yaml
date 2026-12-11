@@ -729,7 +729,7 @@ services:
 
   postgres:
     <<: *lab-dns
-    image: &postgres-image docker.io/library/postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    image: &postgres-image docker.io/library/postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     # Lab-only credentials. The tests connect as this superuser (mise.toml).
     environment:
       POSTGRES_USER: postgres
