@@ -52,9 +52,9 @@ func (w ScheduleWorker) Work(ctx context.Context, _ *river.Job[ScheduleArgs]) er
 
 	if err != nil {
 		// River stores the text in the job and in telemetry, and a database error can contain query arguments.
-		slog.ErrorContext(ctx, "the scheduled runs did not start", "error.type", fmt.Sprintf("%T", err))
+		slog.ErrorContext(ctx, "could not start scheduled runs", "error.type", fmt.Sprintf("%T", err))
 
-		return errors.New("the scheduled runs did not start")
+		return errors.New("could not start scheduled runs")
 	}
 
 	return nil

@@ -34,19 +34,19 @@ func NewServerCertificate(ctx context.Context, name string, cert tls.Certificate
 func (c *ServerCertificate) Replace(ctx context.Context, cert tls.Certificate) error {
 	if cert.Leaf == nil {
 		if len(cert.Certificate) == 0 {
-			return fmt.Errorf("replace the %s TLS certificate: the replacement has no certificate", c.name)
+			return fmt.Errorf("replace %s TLS certificate: replacement has no certificate", c.name)
 		}
 
 		leaf, err := x509.ParseCertificate(cert.Certificate[0])
 		if err != nil {
-			return fmt.Errorf("replace the %s TLS certificate: %w", c.name, err)
+			return fmt.Errorf("replace %s TLS certificate: %w", c.name, err)
 		}
 
 		cert.Leaf = leaf
 	}
 
 	c.current.Store(&cert)
-	slog.InfoContext(ctx, "the TLS listeners use a new certificate",
+	slog.InfoContext(ctx, "TLS listeners now use a new certificate",
 		slog.String("app.tls.certificate.name", c.name),
 		slog.String("app.tls.server.serial_number", strings.ToUpper(cert.Leaf.SerialNumber.Text(16))),
 		slog.String("tls.server.not_after", cert.Leaf.NotAfter.UTC().Format(time.RFC3339)),
@@ -70,12 +70,12 @@ func watchCertificateFiles(
 ) (*ServerCertificate, error) {
 	files, err := readCertificateFiles(certFile, keyFile)
 	if err != nil {
-		return nil, fmt.Errorf("load the %s TLS certificate: %w", name, err)
+		return nil, fmt.Errorf("load %s TLS certificate: %w", name, err)
 	}
 
 	cert, err := files.keyPair()
 	if err != nil {
-		return nil, fmt.Errorf("load the %s TLS certificate: %w", name, err)
+		return nil, fmt.Errorf("load %s TLS certificate: %w", name, err)
 	}
 
 	c, err := NewServerCertificate(ctx, name, cert)
@@ -134,7 +134,7 @@ func (w *certificateWatch) check(ctx context.Context) {
 }
 
 func (w *certificateWatch) warn(ctx context.Context, err error) {
-	slog.WarnContext(ctx, "the TLS certificate files are not valid; the last valid certificate stays in use",
+	slog.WarnContext(ctx, "TLS certificate files are not valid; the last valid certificate stays in use",
 		slog.String("app.tls.certificate.name", w.cert.name), slog.Any("error", err))
 }
 

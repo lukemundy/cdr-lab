@@ -40,8 +40,7 @@ func withdrawConsent(consents ConsentWithdrawer, s sessions) http.Handler {
 			problem.Write(
 				w,
 				http.StatusConflict,
-				"This consent changed after you opened this confirmation: it already ended. "+
-					"We changed nothing.",
+				"This consent ended after you opened this confirmation, so we changed nothing.",
 			)
 		case errors.Is(err, domain.ErrArrangementNotFound):
 			problem.Write(w, http.StatusNotFound, "You have no consent with this ID.")

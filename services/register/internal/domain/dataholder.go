@@ -225,7 +225,7 @@ func (dh DataHolder) validate() error {
 		if p.status(brand, b.Status) && dh.Status == DataHolderRemoved && b.Status != Removed {
 			p.statusRuleBroken(
 				brand,
-				"is %s, but %s is REMOVED: a brand of a REMOVED data holder must be REMOVED",
+				"is %s, but %s is REMOVED: a REMOVED data holder's brands must be REMOVED",
 				b.Status,
 				holder,
 			)

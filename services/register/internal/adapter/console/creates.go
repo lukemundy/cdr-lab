@@ -14,10 +14,10 @@ import (
 )
 
 const (
-	badCreateBody = "The request body must be a JSON object with only the fields of the record, " +
+	badCreateBody = "The request body must be a JSON object with only the record's fields, " +
 		"with no child records."
-	badAddBody = "The request body must be a JSON object with only the version of the participant, " +
-		"an integer of 1 or more, and the fields of the record, with no child records and no client certificates."
+	badAddBody = "The request body must be a JSON object with only the participant's version, " +
+		"an integer of 1 or more, and the record's fields, with no child records and no client certificates."
 )
 
 type newID struct{ field, value string }
@@ -227,7 +227,7 @@ func writeCreation(w http.ResponseWriter, r *http.Request, c creation, notFound 
 	case errors.Is(err, domain.ErrExists), errors.As(err, &notUnique):
 		field := c.fieldOf(notUnique)
 		problem.WriteFieldErrors(w, http.StatusConflict, "", []problem.FieldError{{
-			Pointer: problem.FieldPointer(field), Detail: field + " is not unique: a different record has it",
+			Pointer: problem.FieldPointer(field), Detail: field + " is not unique: a different record uses it",
 		}})
 	case errors.Is(err, domain.ErrNotValid):
 		writeRefusedValues(w, http.StatusBadRequest, c.recordID(), err)

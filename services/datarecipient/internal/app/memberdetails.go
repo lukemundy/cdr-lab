@@ -23,7 +23,7 @@ type MemberDetails struct {
 func (m MemberDetails) Read(ctx context.Context, memberID int64) (domain.MemberDetails, bool, error) {
 	details, found, err := m.Store.MemberDetails(ctx, memberID)
 	if err != nil {
-		return domain.MemberDetails{}, false, fmt.Errorf("read the member details: %w", err)
+		return domain.MemberDetails{}, false, fmt.Errorf("read member details: %w", err)
 	}
 
 	return details, found, nil
@@ -39,7 +39,7 @@ func (m MemberDetails) Save(ctx context.Context, memberID int64, form domain.Mem
 	}
 
 	if err := m.Store.SaveMemberDetails(ctx, memberID, details, now); err != nil {
-		return fmt.Errorf("save the member details: %w", err)
+		return fmt.Errorf("save member details: %w", err)
 	}
 
 	return nil

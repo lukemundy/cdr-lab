@@ -334,7 +334,7 @@ func TestAddSoftwareProductAppliesTheStatusRules(t *testing.T) {
 	var ruleErr domain.StatusRuleError
 	require.ErrorAs(t, err, &ruleErr)
 	assert.EqualError(t, err, `software product "sp-2" is ACTIVE, but data recipient brand "drb-1" is INACTIVE: `+
-		`a software product of an INACTIVE data recipient brand must be INACTIVE or REMOVED`)
+		`an INACTIVE data recipient brand's software products must be INACTIVE or REMOVED`)
 }
 
 func TestChangeSoftwareProductDetailsReplacesTheMetadataAndKeepsTheStatusAndCertificates(t *testing.T) {

@@ -64,8 +64,8 @@ func Run(ctx context.Context, secrets *kube.Client, cfg Config) (created bool, e
 }
 
 func absent(missing, present string) error {
-	return fmt.Errorf("the Secret %q is absent, but the Secret %q exists: "+
-		"give both Secrets of the same CA, or delete the Secret %q to make a new CA", missing, present, present)
+	return fmt.Errorf("the Secret %q is missing, but the Secret %q exists: "+
+		"provide both Secrets of the same CA, or delete the Secret %q to create a new CA", missing, present, present)
 }
 
 // newCA keeps the root key only in memory, because no component needs it after the set-up.

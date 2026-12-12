@@ -26,11 +26,11 @@ type Spec struct {
 func Load(specJSON []byte, basePath string) (*Spec, error) {
 	doc, err := openapi3.NewLoader().LoadFromData(specJSON)
 	if err != nil {
-		return nil, fmt.Errorf("load the OpenAPI specification: %w", err)
+		return nil, fmt.Errorf("load OpenAPI specification: %w", err)
 	}
 
 	if err := doc.Validate(openapi3.NewLoader().Context); err != nil {
-		return nil, fmt.Errorf("validate the OpenAPI specification: %w", err)
+		return nil, fmt.Errorf("validate OpenAPI specification: %w", err)
 	}
 
 	doc.Servers = nil
@@ -47,7 +47,7 @@ func Load(specJSON []byte, basePath string) (*Spec, error) {
 
 	router, err := gorillamux.NewRouter(doc)
 	if err != nil {
-		return nil, fmt.Errorf("make the OpenAPI router: %w", err)
+		return nil, fmt.Errorf("build OpenAPI router: %w", err)
 	}
 
 	return &Spec{doc: doc, router: router}, nil
@@ -107,7 +107,7 @@ func (s *Spec) CheckClosed() error {
 	if len(open) > 0 {
 		slices.Sort(open)
 
-		return fmt.Errorf("these object schemas permit properties that they do not name: %s", strings.Join(open, ", "))
+		return fmt.Errorf("these object schemas allow properties that they do not name: %s", strings.Join(open, ", "))
 	}
 
 	return nil
@@ -137,7 +137,7 @@ func (s *Spec) validate(resp *http.Response, refuseUndocumentedStatus bool) erro
 	_ = resp.Body.Close()
 
 	if err != nil {
-		return fmt.Errorf("read the response body: %w", err)
+		return fmt.Errorf("read response body: %w", err)
 	}
 
 	resp.Body = io.NopCloser(bytes.NewReader(body))

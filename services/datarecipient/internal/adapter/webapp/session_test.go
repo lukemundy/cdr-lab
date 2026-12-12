@@ -183,7 +183,7 @@ func TestAnUnknownAddressAndAnIncorrectPasswordGiveTheSameRefusal(t *testing.T) 
 	r := s.signIn(t, "incorrect")
 
 	require.Equal(t, http.StatusBadRequest, r.rec.Code)
-	assert.JSONEq(t, `{"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "We could not sign `+
+	assert.JSONEq(t, `{"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "We couldn't sign `+
 		`you in. Check your email address and password. If you signed up, confirm your email address first."}`,
 		r.rec.Body.String())
 	assert.Empty(t, r.rec.Header().Values("Set-Cookie"))
@@ -343,7 +343,7 @@ func TestAResetLinkThatDoesNotWorkGives410AndSaysToAskForANewLink(t *testing.T) 
 		"/api/password-resets/confirmation", `{"token": "abc", "password": "a long password"}`)
 
 	assert.Equal(t, http.StatusGone, r.rec.Code)
-	assert.Contains(t, r.rec.Body.String(), "This link does not work.")
+	assert.Contains(t, r.rec.Body.String(), "This link doesn't work.")
 	assert.Contains(t, r.rec.Body.String(), "Ask for a new link.")
 	assert.Equal(t, "link_not_valid", r.span["app.outcome"])
 }

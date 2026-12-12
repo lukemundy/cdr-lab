@@ -16,7 +16,7 @@ import (
 // Parse returns the values in lower case. A client sends a host without a port for its scheme's default port.
 func Parse(value string) ([]string, error) {
 	if strings.TrimSpace(value) == "" {
-		return nil, errors.New("the value is empty")
+		return nil, errors.New("value is empty")
 	}
 
 	var hosts []string
@@ -49,7 +49,7 @@ func validate(entry string) error {
 	}
 
 	if _, err := strconv.ParseUint(port, 10, 16); err != nil {
-		return fmt.Errorf("%q does not have a valid port", entry)
+		return fmt.Errorf("%q has no valid port", entry)
 	}
 
 	return nil
@@ -67,7 +67,7 @@ func Middleware(hosts []string) httproute.Middleware {
 				problem.Write(
 					w,
 					http.StatusForbidden,
-					"The server refuses a request for a host name that it does not serve.",
+					"The server does not serve the requested host name.",
 				)
 
 				return

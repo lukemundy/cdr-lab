@@ -18,8 +18,8 @@ const (
 		"or the data recipient has no brand with this ID."
 	noDataHolderBrand = "The Register has no data holder with this legal entity ID, " +
 		"or the data holder has no brand with this ID."
-	badChangeBody = "The request body must be a JSON object with only the version of the participant, " +
-		"an integer of 1 or more, and the fields of the change."
+	badChangeBody = "The request body must be a JSON object with only the participant's version, " +
+		"an integer of 1 or more, and the change's fields."
 )
 
 // A change request embeds versioned alongside the change's fields.

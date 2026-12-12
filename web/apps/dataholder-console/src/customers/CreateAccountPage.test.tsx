@@ -42,7 +42,7 @@ const fieldErrorsType =
   "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0002";
 const displayNameError = "displayName must have 1 to 100 characters";
 const categoryError = "productCategory must be a value of BankingProductCategoryV2";
-const pairError = "An account has this bsb and accountNumber.";
+const pairError = "An account with this bsb and accountNumber already exists.";
 
 const refusal = {
   type: fieldErrorsType,

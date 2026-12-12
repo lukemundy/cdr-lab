@@ -349,7 +349,7 @@ func TestATokenWithoutTheScopeOfTheAPIGets403(t *testing.T) {
 
 	requireCDSError(
 		t, rec, http.StatusForbidden, cds.InvalidConsent,
-		"The consent does not have the scope common:customer.basic:read.",
+		"The consent lacks the scope common:customer.basic:read.",
 	)
 	assert.Equal(
 		t,
@@ -467,7 +467,7 @@ func TestUserInfoOmitsTheGivenNameOfACustomerWhoHasNoFirstName(t *testing.T) {
 func TestUserInfoNeedsTheScopeOpenIDAndGives403WithTheCDSError(t *testing.T) {
 	rec := userInfo(t, http.MethodGet, "no-openid")
 
-	requireCDSError(t, rec, http.StatusForbidden, cds.InvalidConsent, "The consent does not have the scope openid.")
+	requireCDSError(t, rec, http.StatusForbidden, cds.InvalidConsent, "The consent lacks the scope openid.")
 	assert.Equal(t, `Bearer error="insufficient_scope", scope="openid"`, rec.Header().Get("WWW-Authenticate"))
 }
 

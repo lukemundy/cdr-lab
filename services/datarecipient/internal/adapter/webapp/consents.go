@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	bankNotAvailable = "We cannot connect this bank now. Try again later."
-	callbackNotValid = "This link does not work. It is not valid, it was used, or it is older than 30 minutes. " +
+	bankNotAvailable = "We can't connect this bank now. Try again later."
+	callbackNotValid = "This link doesn't work. It's not valid, was already used or is older than 30 minutes. " +
 		"Connect your bank again."
 	// unknownBankName names a connection's bank when the Register no longer offers it.
 	unknownBankName = "Your bank"
@@ -116,13 +116,13 @@ func giveConsent(consents Consents, details MemberDetails, s sessions) http.Hand
 		case writeValidation(w, r, err):
 		case errors.Is(err, app.ErrBankNotOffered):
 			setOutcome(r, outcomeRefused)
-			problem.Write(w, http.StatusNotFound, "We cannot connect this bank.")
+			problem.Write(w, http.StatusNotFound, "We can't connect this bank.")
 		case errors.Is(err, app.ErrNotReplaceable):
 			setOutcome(r, outcomeRefused)
-			problem.Write(w, http.StatusNotFound, "We cannot find the connection to replace. Go back to your banks.")
+			problem.Write(w, http.StatusNotFound, "We can't find the connection to replace. Go back to your banks.")
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not record your consent. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't record your consent. Try again in a few minutes.")
 		}
 	}
 }
@@ -143,7 +143,7 @@ func startAuthorisation(consents Consents, details MemberDetails, s sessions) ht
 			jsonhttp.Write(w, http.StatusOK, authorisationBody{AuthorisationURL: url})
 		case errors.Is(err, domain.ErrConsentNotFound):
 			setOutcome(r, outcomeRefused)
-			problem.Write(w, http.StatusNotFound, "We cannot find this consent. Connect your bank again.")
+			problem.Write(w, http.StatusNotFound, "We can't find this consent. Connect your bank again.")
 		case errors.Is(err, app.ErrBankNotAvailable):
 			failed(r, err)
 			problem.Write(w, http.StatusServiceUnavailable, bankNotAvailable)
@@ -190,7 +190,7 @@ func completeAuthorisation(consents Consents, s sessions) http.HandlerFunc {
 			problem.Write(w, http.StatusBadRequest, callbackNotValid)
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not connect your bank. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't connect your bank. Try again in a few minutes.")
 		}
 	}
 }
@@ -205,7 +205,7 @@ func listConnections(consents Consents, banks Banks, details MemberDetails, s se
 		connections, err := consents.ConnectionsOf(r.Context(), memberID)
 		if err != nil {
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not get your banks. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't get your banks. Try again in a few minutes.")
 
 			return
 		}
@@ -246,13 +246,13 @@ func requestCollectionRun(consents Consents, details MemberDetails, s sessions) 
 			jsonhttp.Write(w, http.StatusOK, body)
 		case errors.Is(err, domain.ErrConsentNotFound):
 			setOutcome(r, outcomeRefused)
-			problem.Write(w, http.StatusNotFound, "We cannot find this bank. Go back to your banks.")
+			problem.Write(w, http.StatusNotFound, "We can't find this bank. Go back to your banks.")
 		case errors.Is(err, app.ErrNeedsAttention):
 			setOutcome(r, outcomeRefused)
-			problem.Write(w, http.StatusConflict, "The bank stopped the sharing. Connect the bank again.")
+			problem.Write(w, http.StatusConflict, "The bank stopped the sharing. Connect it again.")
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not get new data. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't get new data. Try again in a few minutes.")
 		}
 	}
 }

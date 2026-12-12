@@ -116,7 +116,7 @@ test("a sign-up that the bank refuses shows each error at its field and in the e
 // Verifies: DH-2010
 test("a sign-up with an email address in use shows the error at the email address", async () => {
   const inUse =
-    "A customer of the bank has this email address. Sign in, or enter a different email address.";
+    "A customer with this email address already exists. Sign in, or enter a different email address.";
   worker.use(
     http.post("/api/customers", ({ response }) =>
       response(409).json(fieldErrors([{ pointer: "#/emailAddress", detail: inUse }], 409)),
@@ -132,7 +132,7 @@ test("a sign-up with an email address in use shows the error at the email addres
   await expect
     .element(page.getByLabelText("Email address"))
     .toHaveAccessibleDescription(
-      /A customer of the bank has this email address\. Sign in, or enter a different email address\.$/,
+      /A customer with this email address already exists\. Sign in, or enter a different email address\.$/,
     );
 });
 

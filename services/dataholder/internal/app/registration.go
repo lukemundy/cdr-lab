@@ -12,13 +12,13 @@ import (
 
 var (
 	// ErrInvalidJWT means that the JWT is not a JWT, or that its signature does not verify with the keys of its signer.
-	ErrInvalidJWT = errors.New("the JWT is not valid")
+	ErrInvalidJWT = errors.New("invalid JWT")
 	// ErrKeysNotAvailable means that the data holder cannot get the keys of a software product.
-	ErrKeysNotAvailable = errors.New("the keys of the software product are not available")
+	ErrKeysNotAvailable = errors.New("software product keys not available")
 	// ErrSectorDocumentNotAvailable means that the data holder cannot get the document, or cannot read it.
-	ErrSectorDocumentNotAvailable = errors.New("the sector identifier document is not available")
-	ErrJTIUsed                    = errors.New("the JWT ID is used again")
-	ErrRegistrationNotFound       = errors.New("the data holder has no registration with this client ID")
+	ErrSectorDocumentNotAvailable = errors.New("sector identifier document not available")
+	ErrJTIUsed                    = errors.New("JWT ID already used")
+	ErrRegistrationNotFound       = errors.New("registration not found")
 )
 
 var ClientRegistrationType = eventsourcing.AggregateType[
@@ -162,7 +162,7 @@ func (r Registrar) Register(ctx context.Context, requestJWT string) (domain.Regi
 		domain.RegisterClient{Registration: registration},
 	)
 	if err != nil {
-		return domain.Registration{}, fmt.Errorf("save the registration: %w", err)
+		return domain.Registration{}, fmt.Errorf("save registration: %w", err)
 	}
 
 	return registration, nil
@@ -212,7 +212,7 @@ func (r Registrar) Delete(ctx context.Context, clientID string) error {
 	}
 
 	if err := r.Arrangements.EndForDeletedRegistration(ctx, existing.SoftwareID, clientID, r.Now()); err != nil {
-		return fmt.Errorf("end the arrangements of the registration: %w", err)
+		return fmt.Errorf("end registration arrangements: %w", err)
 	}
 
 	return r.execute(ctx, existing.SoftwareID, domain.DeleteClient{ClientID: clientID})
@@ -227,7 +227,7 @@ func (r Registrar) execute(ctx context.Context, softwareID string, command domai
 	}
 
 	if err != nil {
-		return fmt.Errorf("change the registration: %w", err)
+		return fmt.Errorf("change registration: %w", err)
 	}
 
 	return nil
@@ -263,7 +263,7 @@ func (r Registrar) verifiedRegistration(
 			"the data holder cannot get the keys at the jwks_uri of the SSA",
 		)
 	case err != nil:
-		return domain.Registration{}, requestJTIs{}, fmt.Errorf("verify the request JWT: %w", err)
+		return domain.Registration{}, requestJTIs{}, fmt.Errorf("verify request JWT: %w", err)
 	}
 
 	registration, err := domain.NewRegistration(ssa, request, r.Issuer, now, r.ClockLeeway)
@@ -298,7 +298,7 @@ func (r Registrar) checkSectorIdentifier(ctx context.Context, registration domai
 	}
 
 	if err != nil {
-		return fmt.Errorf("get the sector identifier document: %w", err)
+		return fmt.Errorf("get sector identifier document: %w", err)
 	}
 
 	return registration.CheckSectorIdentifierDocument(published)
@@ -308,7 +308,7 @@ func (r Registrar) checkSectorIdentifier(ctx context.Context, registration domai
 func (r Registrar) refuseRemoved(ctx context.Context, softwareID string) error {
 	status, _, err := r.Statuses.Status(ctx, softwareID)
 	if err != nil {
-		return fmt.Errorf("read the status of the software product: %w", err)
+		return fmt.Errorf("read software product status: %w", err)
 	}
 
 	if status == domain.SoftwareProductRemoved {
@@ -333,7 +333,7 @@ func (r Registrar) consume(ctx context.Context, jtis requestJTIs) error {
 	}
 
 	if err != nil {
-		return fmt.Errorf("consume the jti of the request JWT: %w", err)
+		return fmt.Errorf("consume request JWT jti: %w", err)
 	}
 
 	err = r.JTIs.ConsumeSSA(ctx, jtis.ssa, jtis.ssaKeptUntil)
@@ -342,7 +342,7 @@ func (r Registrar) consume(ctx context.Context, jtis requestJTIs) error {
 	}
 
 	if err != nil {
-		return fmt.Errorf("consume the jti of the SSA: %w", err)
+		return fmt.Errorf("consume SSA jti: %w", err)
 	}
 
 	return nil
@@ -355,7 +355,7 @@ func (r Registrar) verifiedSSA(ctx context.Context, requestJWT string, now time.
 	}
 
 	if err != nil {
-		return domain.SSA{}, fmt.Errorf("read the request JWT: %w", err)
+		return domain.SSA{}, fmt.Errorf("read request JWT: %w", err)
 	}
 
 	if statement == "" {
@@ -371,7 +371,7 @@ func (r Registrar) verifiedSSA(ctx context.Context, requestJWT string, now time.
 	}
 
 	if err != nil {
-		return domain.SSA{}, fmt.Errorf("verify the SSA: %w", err)
+		return domain.SSA{}, fmt.Errorf("verify SSA: %w", err)
 	}
 
 	return ssa, ssa.Validate(now, r.ClockLeeway)

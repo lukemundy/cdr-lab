@@ -157,7 +157,7 @@ func TestTheCheckFailsWhenTheRevocationStatusIsNotKnown(t *testing.T) {
 
 			return a.issue(2, a.url)
 		},
-		"the CRL is after its next update": func(a *authority) *x509.Certificate {
+		"CRL is past its next update": func(a *authority) *x509.Certificate {
 			der := a.signCRL(a, time.Now().Add(-time.Minute))
 			a.crl.Store(&der)
 
@@ -231,7 +231,7 @@ func TestTheLastCRLIsUsedWhenAReloadFails(t *testing.T) {
 			der := a.signCRL(other, time.Now().Add(time.Hour), 2)
 			a.crl.Store(&der)
 		},
-		"the CRL is after its next update": func(a *authority) {
+		"CRL is past its next update": func(a *authority) {
 			der := a.signCRL(a, time.Now().Add(-time.Minute), 2)
 			a.crl.Store(&der)
 		},

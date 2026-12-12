@@ -42,7 +42,7 @@ type verificationRequest struct {
 	Password string `json:"password"`
 }
 
-const badBody = "The request body is not valid. Reload the page and try again."
+const badBody = "The request isn't valid. Reload the page and try again."
 
 func signUp(signUps SignUps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -64,10 +64,10 @@ func signUp(signUps SignUps) http.HandlerFunc {
 		case errors.Is(err, app.ErrMailNotSent):
 			failed(r, err)
 			problem.Write(w, http.StatusServiceUnavailable,
-				"We could not send the email. Try again in a few minutes.")
+				"We couldn't send the email. Try again in a few minutes.")
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not sign you up. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't sign you up. Try again in a few minutes.")
 		}
 	}
 }
@@ -92,10 +92,10 @@ func verify(signUps SignUps) http.HandlerFunc {
 		case errors.Is(err, app.ErrLinkNotValid):
 			setOutcome(r, outcomeLinkNotValid)
 			problem.Write(w, http.StatusGone,
-				"This link does not work. It is not valid, it has expired or it was used. Sign up again, or sign in.")
+				"This link doesn't work. It's not valid, has expired or was already used. Sign up again, or sign in.")
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not confirm your email address. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't confirm your email address. Try again in a few minutes.")
 		}
 	}
 }

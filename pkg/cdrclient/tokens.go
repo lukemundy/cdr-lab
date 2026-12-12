@@ -12,9 +12,9 @@ import (
 )
 
 var (
-	ErrInvalidIDToken = errors.New("cdrclient: the ID token is not valid")
+	ErrInvalidIDToken = errors.New("cdrclient: ID token is not valid")
 	// ErrGrantEnded is an invalid_grant from the token endpoint: the code or the refresh token is no longer valid.
-	ErrGrantEnded = errors.New("cdrclient: the grant ended")
+	ErrGrantEnded = errors.New("cdrclient: grant ended")
 )
 
 var acceptedACRs = []string{acrCDR2, "urn:cds.au:cdr:3"}
@@ -70,7 +70,7 @@ func (c *Client) ExchangeCode(ctx context.Context, exchange CodeExchange) (Token
 	}
 
 	if claims.Nonce == "" || claims.Nonce != exchange.Nonce {
-		return Tokens{}, fmt.Errorf("%w: the nonce is not the nonce of the flow", ErrInvalidIDToken)
+		return Tokens{}, fmt.Errorf("%w: nonce does not match the flow's nonce", ErrInvalidIDToken)
 	}
 
 	return body.tokens(requested), nil
@@ -118,7 +118,7 @@ func (c *Client) requestTokens(ctx context.Context, issuer string, form url.Valu
 
 	if provider.TokenEndpoint == "" {
 		return tokenResponse{}, time.Time{},
-			errors.New("cdrclient: the OpenID Provider configuration has no token_endpoint")
+			errors.New("cdrclient: OpenID Provider configuration has no token_endpoint")
 	}
 
 	requested := c.now()
@@ -137,7 +137,7 @@ func (c *Client) requestTokens(ctx context.Context, issuer string, form url.Valu
 
 	var body tokenResponse
 	if err := json.Unmarshal(resp.body, &body); err != nil {
-		return tokenResponse{}, time.Time{}, fmt.Errorf("cdrclient: the token response: %w", err)
+		return tokenResponse{}, time.Time{}, fmt.Errorf("cdrclient: token response: %w", err)
 	}
 
 	return body, requested, nil
@@ -185,7 +185,7 @@ func (r tokenResponse) missing(required requiredTokens) error {
 	}
 
 	if len(missing) > 0 {
-		return fmt.Errorf("cdrclient: the token response has no %v", missing)
+		return fmt.Errorf("cdrclient: token response has no %v", missing)
 	}
 
 	return nil
@@ -205,7 +205,7 @@ func (c *Client) verifyIDToken(ctx context.Context, idToken string, expected exp
 	}
 
 	if !slices.Contains(acceptedACRs, claims.ACR) {
-		return idTokenClaims{}, fmt.Errorf("%w: the acr is not %v", ErrInvalidIDToken, acceptedACRs)
+		return idTokenClaims{}, fmt.Errorf("%w: acr is not %v", ErrInvalidIDToken, acceptedACRs)
 	}
 
 	return claims, nil

@@ -91,7 +91,7 @@ func (n Notices) recipientBaseURI(ctx context.Context, arrangement domain.Arrang
 	}
 
 	if err != nil {
-		return "", fmt.Errorf("read the registration: %w", err)
+		return "", fmt.Errorf("read registration: %w", err)
 	}
 
 	return registration.RecipientBaseURI, nil
@@ -115,7 +115,7 @@ func (n Notices) internalError(ctx context.Context, attempt int, err error) Noti
 func (n Notices) RecordAttempt(ctx context.Context, arrangementID string, attempt domain.NoticeAttempt) error {
 	err := ArrangementType.Execute(ctx, n.Store, arrangementID, domain.RecordNoticeAttempt{Attempt: attempt})
 	if err != nil {
-		return fmt.Errorf("record the notice attempt: %w", err)
+		return fmt.Errorf("record notice attempt: %w", err)
 	}
 
 	return nil
@@ -131,7 +131,7 @@ func (n Notices) Record(
 		RecordedAt: n.Now(), Status: status, Attempt: last,
 	})
 	if err != nil {
-		return fmt.Errorf("record the notice: %w", err)
+		return fmt.Errorf("record notice: %w", err)
 	}
 
 	return nil

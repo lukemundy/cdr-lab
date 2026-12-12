@@ -164,7 +164,7 @@ func invalidField(w http.ResponseWriter, r *http.Request, e cds.Error, field str
 
 // failed logs only the error types, because the error text can contain a JWT ID or an arrangement ID (DR-1235).
 func failed(w http.ResponseWriter, r *http.Request, err error) {
-	slog.ErrorContext(r.Context(), "the notice failed", "error.type", problem.ErrorTypes(err))
+	slog.ErrorContext(r.Context(), "notice failed", "error.type", problem.ErrorTypes(err))
 	cds.WriteError(w, http.StatusInternalServerError, cds.Unexpected, "The data recipient could not record the notice.")
 }
 

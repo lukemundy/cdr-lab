@@ -153,7 +153,7 @@ func consentToken(s Secure, scope string, notActive notActiveRefusal) httproute.
 			}
 
 			if err != nil {
-				cds.WriteUnexpected(w, r, err, "The data holder cannot read the arrangement of the access token.")
+				cds.WriteUnexpected(w, r, err, "The data holder cannot read the access token's arrangement.")
 				return
 			}
 
@@ -186,7 +186,7 @@ func writeNotActive(w http.ResponseWriter, status domain.SoftwareProductStatus) 
 
 func writeInvalidConsent(w http.ResponseWriter, scope string) {
 	cds.WriteError(
-		w, http.StatusForbidden, cds.InvalidConsent, "The consent does not have the scope "+scope+".",
+		w, http.StatusForbidden, cds.InvalidConsent, "The consent lacks the scope "+scope+".",
 	)
 }
 
@@ -247,7 +247,7 @@ func logInteraction(next http.Handler) http.Handler {
 		next.ServeHTTP(recorder, r)
 
 		slog.InfoContext(
-			r.Context(), "data of a consent requested",
+			r.Context(), "consent data requested",
 			"http.route", r.Pattern,
 			"http.response.status_code", max(recorder.status, http.StatusOK),
 			"http.response.header.x-fapi-interaction-id", w.Header().Values("x-fapi-interaction-id"),

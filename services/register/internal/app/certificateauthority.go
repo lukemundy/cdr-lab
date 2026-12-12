@@ -18,8 +18,8 @@ const CRLRenewalAge = 23 * time.Hour
 
 var (
 	ErrNotIssuedByTheIntermediate = errors.New("the mock CDR intermediate did not sign the certificate")
-	ErrNoCurrentCRL               = errors.New("the Register has no current CRL of the mock CDR intermediate")
-	ErrCertificateRevoked         = errors.New("the certificate is revoked")
+	ErrNoCurrentCRL               = errors.New("the Register has no current CRL from the mock CDR intermediate")
+	ErrCertificateRevoked         = errors.New("certificate is revoked")
 )
 
 type AlreadyRevokedError struct{ Reason ca.Reason }
@@ -193,7 +193,7 @@ func (a CertificateAuthority) CheckRevocation(ctx context.Context, cert *x509.Ce
 
 	list, err := x509.ParseRevocationList(crl.DER)
 	if err != nil {
-		return fmt.Errorf("parse the CRL: %w", err)
+		return fmt.Errorf("parse CRL: %w", err)
 	}
 
 	for _, entry := range list.RevokedCertificateEntries {

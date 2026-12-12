@@ -9,7 +9,7 @@ import (
 	"github.com/luikyv/go-oidc/pkg/goidc"
 )
 
-var errSessionStoreFull = errors.New("authserver: the session store has no place for a new authorisation session")
+var errSessionStoreFull = errors.New("authserver: session store is full")
 
 // sessionStore keeps authorisation sessions in memory, so it suits one instance and loses them on restart. A full store
 // refuses a new session, so that a client with many requests cannot remove another client's session.

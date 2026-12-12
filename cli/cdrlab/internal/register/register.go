@@ -23,7 +23,7 @@ func New(baseURL, token string, httpClient *http.Client) *Client {
 func (c *Client) CABundle(ctx context.Context) ([]*x509.Certificate, error) {
 	certs, err := c.certificates(ctx, http.MethodGet, "/v1/cdr-ca-bundle", nil)
 	if err != nil {
-		return nil, fmt.Errorf("get the CDR CA bundle from the Register: %w", err)
+		return nil, fmt.Errorf("get CDR CA bundle from the Register: %w", err)
 	}
 
 	return certs, nil
@@ -63,7 +63,7 @@ type ParticipantLoad struct {
 func (c *Client) LoadParticipants(ctx context.Context, file []byte) (ParticipantLoad, error) {
 	var load ParticipantLoad
 	if err := c.operator.PostJSON(ctx, "/v1/participant-loads", file, &load); err != nil {
-		return ParticipantLoad{}, fmt.Errorf("load the participants into the Register: %w", err)
+		return ParticipantLoad{}, fmt.Errorf("load participants into the Register: %w", err)
 	}
 
 	return load, nil
@@ -72,7 +72,7 @@ func (c *Client) LoadParticipants(ctx context.Context, file []byte) (Participant
 func (c *Client) issue(ctx context.Context, owner string, csr []byte) ([]*x509.Certificate, error) {
 	certs, err := c.certificates(ctx, http.MethodPost, owner+"/certificates/issue", csr)
 	if err != nil {
-		return nil, fmt.Errorf("issue the certificate through the Register: %w", err)
+		return nil, fmt.Errorf("issue certificate through the Register: %w", err)
 	}
 
 	return certs, nil

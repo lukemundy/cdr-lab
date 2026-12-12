@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-var ErrNoNoticePending = errors.New("the arrangement has no notice that is pending")
+var ErrNoNoticePending = errors.New("no notice pending for the arrangement")
 
 type NoticeStatus string
 

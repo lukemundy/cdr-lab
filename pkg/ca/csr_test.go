@@ -42,8 +42,8 @@ func TestASingleLabelServerNameIsValid(t *testing.T) {
 	assert.NoError(t, ca.ValidateCSR(csr(t, tmpl), ca.Server))
 }
 
-const notAHostName = "is not a host name: use only letters, digits and hyphens in labels of 1 to 63 characters, " +
-	"with a dot between two labels and no hyphen at the start or end of a label"
+const notAHostName = "is not a host name: labels must be 1 to 63 letters, digits or hyphens, separated by dots, " +
+	"and must not start or end with a hyphen"
 
 // longHostName returns a valid host name of n characters, with labels of 63 characters or fewer.
 func longHostName(n int) string {
@@ -140,7 +140,7 @@ func TestACSRThatBreaksTheCDSProfileIsRefused(t *testing.T) {
 		},
 		"SHA-384 signature": {
 			ca.Client, func(r *x509.CertificateRequest) { r.SignatureAlgorithm = x509.SHA384WithRSA },
-			"the signature algorithm must be SHA256-RSA, not SHA384-RSA",
+			"signature algorithm must be SHA256-RSA, not SHA384-RSA",
 		},
 	}
 	for name, tt := range tests {
@@ -167,12 +167,12 @@ func TestACSRWithAKeyThatIsNotRSA2048IsRefused(t *testing.T) {
 	require.ErrorContains(
 		t,
 		ca.ValidateCSR(csrSignedBy(t, rsa3072, clientCSR()), ca.Client),
-		"the key must be RSA 2048, not RSA 3072",
+		"key must be RSA 2048, not RSA 3072",
 	)
 	assert.ErrorContains(
 		t,
 		ca.ValidateCSR(csrSignedBy(t, ec, clientCSR()), ca.Client),
-		"the key must be RSA 2048, not ECDSA",
+		"key must be RSA 2048, not ECDSA",
 	)
 }
 
@@ -181,7 +181,7 @@ func TestACSRWithASignatureThatIsNotValidIsRefused(t *testing.T) {
 	r := csr(t, clientCSR())
 	r.Signature[0] ^= 0xff
 
-	assert.ErrorContains(t, ca.ValidateCSR(r, ca.Client), "the CSR signature is not valid")
+	assert.ErrorContains(t, ca.ValidateCSR(r, ca.Client), "CSR signature is not valid")
 }
 
 // Verifies: CA-0011

@@ -31,7 +31,7 @@ func Names() []string {
 // Preset returns the preset's brand directory.
 func Preset(name string) (fs.FS, error) {
 	if !slices.Contains(Names(), name) {
-		return nil, fmt.Errorf("%q is not a preset brand: give one of %s", name, strings.Join(Names(), ", "))
+		return nil, fmt.Errorf("%q is not a preset brand: use one of %s", name, strings.Join(Names(), ", "))
 	}
 
 	return fs.Sub(presets, name)

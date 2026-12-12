@@ -84,9 +84,9 @@ func (w Worker) Work(ctx context.Context, job *river.Job[Args]) error {
 	})
 	if err != nil {
 		// River stores the text in the job and in telemetry, and a database error can contain query arguments.
-		slog.ErrorContext(ctx, "the collection run recorded no outcome", "error.type", fmt.Sprintf("%T", err))
+		slog.ErrorContext(ctx, "collection run recorded no outcome", "error.type", fmt.Sprintf("%T", err))
 
-		return errors.New("the collection run recorded no outcome")
+		return errors.New("collection run recorded no outcome")
 	}
 
 	span.SetAttributes(attribute.String("app.collection.outcome", string(result.Outcome)))

@@ -61,18 +61,18 @@ func InCluster(dir string) (*Client, error) {
 	//nolint:gosec // G304: dir is the directory of the ServiceAccount files
 	namespace, err := os.ReadFile(filepath.Join(dir, "namespace"))
 	if err != nil {
-		return nil, fmt.Errorf("read the namespace of the pod: %w", err)
+		return nil, fmt.Errorf("read pod namespace: %w", err)
 	}
 
 	//nolint:gosec // G304: dir is the directory of the ServiceAccount files
 	caPEM, err := os.ReadFile(filepath.Join(dir, "ca.crt"))
 	if err != nil {
-		return nil, fmt.Errorf("read the CA certificate of the Kubernetes API: %w", err)
+		return nil, fmt.Errorf("read Kubernetes API CA certificate: %w", err)
 	}
 
 	roots := x509.NewCertPool()
 	if !roots.AppendCertsFromPEM(caPEM) {
-		return nil, errors.New("the CA certificate of the Kubernetes API is not PEM")
+		return nil, errors.New("CA certificate of the Kubernetes API is not PEM")
 	}
 
 	httpClient := &http.Client{
@@ -114,7 +114,7 @@ func (c *Client) Get(ctx context.Context, name string) (s Secret, found bool, er
 	case status == http.StatusNotFound:
 		return Secret{}, false, nil
 	case err != nil:
-		return Secret{}, false, fmt.Errorf("get the Secret %q: %w", name, err)
+		return Secret{}, false, fmt.Errorf("get Secret %q: %w", name, err)
 	}
 
 	return Secret{
@@ -127,7 +127,7 @@ func (c *Client) Get(ctx context.Context, name string) (s Secret, found bool, er
 
 func (c *Client) Create(ctx context.Context, s Secret) error {
 	if _, err := c.do(ctx, http.MethodPost, "", c.object(s), nil); err != nil {
-		return fmt.Errorf("create the Secret %q: %w", s.Name, err)
+		return fmt.Errorf("create Secret %q: %w", s.Name, err)
 	}
 
 	return nil
@@ -135,7 +135,7 @@ func (c *Client) Create(ctx context.Context, s Secret) error {
 
 func (c *Client) Update(ctx context.Context, s Secret) error {
 	if _, err := c.do(ctx, http.MethodPut, s.Name, c.object(s), nil); err != nil {
-		return fmt.Errorf("update the Secret %q: %w", s.Name, err)
+		return fmt.Errorf("update Secret %q: %w", s.Name, err)
 	}
 
 	return nil
@@ -143,7 +143,7 @@ func (c *Client) Update(ctx context.Context, s Secret) error {
 
 func (c *Client) Delete(ctx context.Context, name string) error {
 	if _, err := c.do(ctx, http.MethodDelete, name, nil, nil); err != nil {
-		return fmt.Errorf("delete the Secret %q: %w", name, err)
+		return fmt.Errorf("delete Secret %q: %w", name, err)
 	}
 
 	return nil
@@ -179,7 +179,7 @@ func (c *Client) do(ctx context.Context, method, name string, body, out any) (in
 
 	token, err := os.ReadFile(c.tokenFile)
 	if err != nil {
-		return 0, fmt.Errorf("read the ServiceAccount token: %w", err)
+		return 0, fmt.Errorf("read ServiceAccount token: %w", err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, method, target, reader)
@@ -223,8 +223,8 @@ func statusError(resp *http.Response, data []byte) error {
 	}
 
 	if json.Unmarshal(data, &status) != nil || status.Message == "" {
-		return fmt.Errorf("the Kubernetes API gave %s", resp.Status)
+		return fmt.Errorf("the Kubernetes API returned %s", resp.Status)
 	}
 
-	return fmt.Errorf("the Kubernetes API gave %s: %s", resp.Status, status.Message)
+	return fmt.Errorf("the Kubernetes API returned %s: %s", resp.Status, status.Message)
 }

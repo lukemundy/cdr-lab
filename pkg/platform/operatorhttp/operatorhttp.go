@@ -28,13 +28,13 @@ type Config struct {
 func LoadConfig() (Config, error) {
 	token := os.Getenv(TokenEnv)
 	if token == "" {
-		return Config{}, fmt.Errorf("set %s to the bearer token of the operator interface", TokenEnv)
+		return Config{}, fmt.Errorf("set %s to the operator interface bearer token", TokenEnv)
 	}
 
 	hosts, err := hostallowlist.Parse(os.Getenv(AllowedHostsEnv))
 	if err != nil {
 		return Config{}, fmt.Errorf(
-			"set %s to the Host header values that clients send to the operator interface, separated by commas, "+
+			"set %s to the comma-separated Host header values that clients send to the operator interface, "+
 				"for example 127.0.0.1:8080, or a host with no port behind a TLS proxy: %w",
 			AllowedHostsEnv,
 			err,
@@ -62,7 +62,11 @@ func requireToken(token string) httproute.Middleware {
 			scheme, credentials, _ := strings.Cut(r.Header.Get("Authorization"), " ")
 			if !strings.EqualFold(scheme, "Bearer") {
 				w.Header().Set("WWW-Authenticate", "Bearer")
-				problem.Write(w, http.StatusUnauthorized, "The request must have the operator token as a bearer token.")
+				problem.Write(
+					w,
+					http.StatusUnauthorized,
+					"The request must carry the operator token as a bearer token.",
+				)
 
 				return
 			}

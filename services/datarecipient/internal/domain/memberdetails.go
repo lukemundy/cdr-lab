@@ -230,7 +230,7 @@ func (c *checker) postcode(value string) string {
 	case value == "":
 		c.refuse("postcode", "Enter your postcode")
 	case !postcode.MatchString(value):
-		c.refuse("postcode", "Enter a postcode of 4 digits")
+		c.refuse("postcode", "Enter a postcode with 4 digits")
 	}
 
 	return value

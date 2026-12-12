@@ -34,7 +34,7 @@ func LoadAuthority(certFile, keyFile, crlURL string) (Authority, error) {
 	}
 
 	if !publicKeysEqual(cert.PublicKey, key.Public()) {
-		return Authority{}, fmt.Errorf("%s is not the key of the CA certificate %s", keyFile, certFile)
+		return Authority{}, fmt.Errorf("%s is not the key for CA certificate %s", keyFile, certFile)
 	}
 
 	return Authority{Certificate: cert, Key: key, CRLURL: crlURL}, nil
@@ -48,7 +48,7 @@ func publicKeysEqual(a, b crypto.PublicKey) bool {
 func CheckCRLURL(value string) error {
 	u, err := url.Parse(value)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return fmt.Errorf("the CRL URL %q is not an absolute http or https URL", value)
+		return fmt.Errorf("CRL URL %q is not an absolute http or https URL", value)
 	}
 
 	return nil
@@ -101,12 +101,12 @@ func ParseKey(data []byte) (crypto.Signer, error) {
 
 	key, err := x509.ParsePKCS8PrivateKey(blocks[0].Bytes)
 	if err != nil {
-		return nil, errors.New("the PEM PRIVATE KEY is not a PKCS #8 key")
+		return nil, errors.New("PEM PRIVATE KEY is not a PKCS #8 key")
 	}
 
 	signer, ok := key.(crypto.Signer)
 	if !ok {
-		return nil, errors.New("the key cannot sign")
+		return nil, errors.New("key cannot sign")
 	}
 
 	return signer, nil
@@ -124,7 +124,7 @@ func EncodeKey(key crypto.Signer) ([]byte, error) {
 
 // ParseCSR refuses a second PEM block or other text, and its error does not contain the text.
 func ParseCSR(data []byte) (*x509.CertificateRequest, error) {
-	notCSR := errors.New("the text is not one PEM CSR")
+	notCSR := errors.New("text is not one PEM CSR")
 
 	block, rest := pem.Decode(data)
 	if block == nil || block.Type != "CERTIFICATE REQUEST" || len(bytes.TrimSpace(rest)) != 0 {
@@ -141,7 +141,7 @@ func ParseCSR(data []byte) (*x509.CertificateRequest, error) {
 
 // ParseCertificates refuses a PEM block that is not a certificate, and other text. Its error does not contain the text.
 func ParseCertificates(data []byte) ([]*x509.Certificate, error) {
-	notCertificates := errors.New("the text is not PEM certificates")
+	notCertificates := errors.New("text is not PEM certificates")
 
 	var certs []*x509.Certificate
 

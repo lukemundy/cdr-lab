@@ -59,7 +59,7 @@ func middleware() []rivertype.Middleware {
 // Run gives client the context of serve, so that the two stop at the same time and their stop times do not add up.
 func Run(ctx context.Context, client *river.Client[pgx.Tx], serve func(context.Context) error) error {
 	if err := client.Start(ctx); err != nil {
-		return fmt.Errorf("start the job client: %w", err)
+		return fmt.Errorf("start job client: %w", err)
 	}
 
 	err := serve(ctx)
@@ -68,7 +68,7 @@ func Run(ctx context.Context, client *river.Client[pgx.Tx], serve func(context.C
 	defer cancel()
 
 	if stopErr := client.StopAndCancel(stopCtx); stopErr != nil {
-		err = errors.Join(err, fmt.Errorf("stop the job client: %w", stopErr))
+		err = errors.Join(err, fmt.Errorf("stop job client: %w", stopErr))
 	}
 
 	return err

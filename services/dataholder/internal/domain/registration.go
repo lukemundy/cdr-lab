@@ -397,7 +397,7 @@ type ClientRegistrationState struct {
 }
 
 // ErrNoRegistration means that the software product has no registration with the client ID of the command.
-var ErrNoRegistration = errors.New("the software product has no registration with this client ID")
+var ErrNoRegistration = errors.New("registration not found")
 
 type ClientRegistrationCommand interface{ isClientRegistrationCommand() }
 
@@ -474,7 +474,7 @@ func HandleClientRegistration(
 
 		return []ClientRegistrationEvent{ClientDeleted(c)}, nil
 	default:
-		return nil, fmt.Errorf("the command %T is not a client registration command", command)
+		return nil, fmt.Errorf("command %T is not a client registration command", command)
 	}
 }
 

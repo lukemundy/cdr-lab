@@ -390,7 +390,7 @@ func TestASignUpWithAnEmailAddressInUseGives409WithAFieldErrorInPlainLanguage(t 
 	assert.Empty(t, resp.header.Values("Set-Cookie"))
 	assert.JSONEq(t, `[{
 		"pointer": "#/emailAddress",
-		"detail": "A customer of the bank has this email address. Sign in, or enter a different email address."
+		"detail": "A customer with this email address already exists. Sign in, or enter a different email address."
 	}]`, errorsOf(t, resp))
 	assert.NotContains(t, resp.body, "QUOLL")
 }

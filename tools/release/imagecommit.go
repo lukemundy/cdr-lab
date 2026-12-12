@@ -11,12 +11,12 @@ import (
 func readInputs(path string) (map[string][]string, error) {
 	data, err := os.ReadFile(path) //nolint:gosec // The path is a flag of a repository tool that a maintainer runs.
 	if err != nil {
-		return nil, fmt.Errorf("read the image inputs: %w", err)
+		return nil, fmt.Errorf("read image inputs: %w", err)
 	}
 
 	var inputs map[string][]string
 	if err := json.Unmarshal(data, &inputs); err != nil {
-		return nil, fmt.Errorf("read the image inputs %s: %w", path, err)
+		return nil, fmt.Errorf("read image inputs %s: %w", path, err)
 	}
 
 	return inputs, nil
@@ -34,7 +34,7 @@ func imageCommit(ctx context.Context, repo gitRepo, published func(commit string
 	}
 
 	if len(lastChange) == 0 {
-		return "", fmt.Errorf("no commit at or before %s changes an input of the image", rev)
+		return "", fmt.Errorf("no commit at or before %s changes an image input", rev)
 	}
 
 	commits, err := repo.run(ctx, "rev-list", "--first-parent", rev, "--")
@@ -57,6 +57,6 @@ func imageCommit(ctx context.Context, repo gitRepo, published func(commit string
 		}
 	}
 
-	return "", fmt.Errorf("the commit %s changes an input of the image, and no image at or after it is published",
+	return "", fmt.Errorf("commit %s changes an image input, and no image is published at or after it",
 		lastChange[0])
 }

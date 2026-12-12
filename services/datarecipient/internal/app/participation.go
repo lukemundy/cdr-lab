@@ -41,7 +41,7 @@ type DataRecipient struct {
 	BrandIDs            []string
 }
 
-var errNotReady = errors.New("the data recipient has no list of banks or no accreditation number from the Register yet")
+var errNotReady = errors.New("no list of banks or accreditation number from the Register yet")
 
 // Participation keeps a copy of the banks, the brand's accreditation number and the recipient base URI, from the
 // Register.
@@ -103,7 +103,7 @@ func (p *Participation) accreditationNumber(ctx context.Context) (string, error)
 		}
 	}
 
-	return "", fmt.Errorf("the Register has no data recipient brand %s", p.brandID)
+	return "", fmt.Errorf("Register has no data recipient brand %s", p.brandID)
 }
 
 func (p *Participation) NextRefresh(ctx context.Context, err error) time.Duration {
@@ -124,7 +124,7 @@ func (p *Participation) Run(ctx context.Context) {
 		if err != nil {
 			slog.WarnContext(
 				ctx,
-				"the data recipient could not refresh its copy of the Register; it keeps the last copy",
+				"could not refresh the Register copy; keeping the last copy",
 				slog.Any("error", err),
 			)
 		}
@@ -144,7 +144,7 @@ func (p *Participation) runSteps(ctx context.Context) {
 
 	for _, step := range p.steps {
 		if err := step.Run(ctx, banks); err != nil {
-			slog.WarnContext(ctx, "the data recipient could not "+step.Name+"; it tries again after the next refresh",
+			slog.WarnContext(ctx, "could not "+step.Name+"; will retry after the next refresh",
 				slog.Any("error", err))
 		}
 	}

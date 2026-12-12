@@ -153,7 +153,7 @@ func decodeUpTo(w http.ResponseWriter, r *http.Request, into any, limit int64) b
 		return true
 	}
 
-	detail := "The request body must be one JSON object with only the fields of this action."
+	detail := "The request body must be one JSON object with only this action's fields."
 
 	var syntaxErr *json.SyntaxError
 	if !errors.As(err, &syntaxErr) && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
@@ -190,9 +190,9 @@ func problemOf(err error) (int, string) {
 	case errors.Is(err, app.ErrCustomerNotFound):
 		return http.StatusNotFound, "The data holder has no customer with this customer number."
 	case errors.Is(err, app.ErrEmailAddressUsed):
-		return http.StatusConflict, "A customer has this emailAddress."
+		return http.StatusConflict, "A customer with this emailAddress already exists."
 	case errors.Is(err, app.ErrAccountExists):
-		return http.StatusConflict, "An account has this bsb and accountNumber."
+		return http.StatusConflict, "An account with this bsb and accountNumber already exists."
 	case errors.Is(err, app.ErrAccountNotFound):
 		return http.StatusNotFound, "The customer has no account with this accountId."
 	case errors.Is(err, domain.ErrAccountClosed):

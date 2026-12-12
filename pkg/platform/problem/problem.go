@@ -80,7 +80,7 @@ func WriteUnexpected(w http.ResponseWriter, r *http.Request, err error, detail s
 
 	// A client that ends the request, for example by loading a new page, also ends each database call of the request.
 	if r.Context().Err() != nil {
-		slog.InfoContext(r.Context(), "the client ended the request before the response", attrs...)
+		slog.InfoContext(r.Context(), "client ended the request before the response", attrs...)
 	} else {
 		slog.ErrorContext(r.Context(), "request failed", attrs...)
 	}

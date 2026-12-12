@@ -5,7 +5,7 @@ import { sessionEndedType } from "./api/client";
 import { http, renderApp, serveSession, worker } from "./test/app";
 
 const notSignedIn =
-  "We could not sign you in. Check your email address and password. If you signed up, confirm your email address first.";
+  "We couldn't sign you in. Check your email address and password. If you signed up, confirm your email address first.";
 
 // Verifies: DR-0400, DR-0401, DR-0402, DR-0408
 test("the sign-in page asks for the email address and the password, with a link to the reset", async () => {

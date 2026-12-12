@@ -70,7 +70,7 @@ func New(address, from string, brand Brand) (Mailer, error) {
 func (m Mailer) Send(ctx context.Context, to string, message domain.Email) error {
 	var html bytes.Buffer
 	if err := page.Execute(&html, m.view(message)); err != nil {
-		return fmt.Errorf("make the HTML part: %w", err)
+		return fmt.Errorf("make HTML part: %w", err)
 	}
 
 	return m.sender.Send(ctx, email.Message{

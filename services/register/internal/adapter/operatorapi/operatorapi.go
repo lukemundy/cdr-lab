@@ -102,7 +102,7 @@ func Register(
 	registerDataHolders(routes, operator)
 	routes.Handle("POST /v1/participant-loads", loadParticipants(operator))
 	routes.Handle("/v1/", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		problem.Write(w, http.StatusNotFound, "The URL and method are not an operator action.")
+		problem.Write(w, http.StatusNotFound, "The URL and method do not match an operator action.")
 	}))
 }
 

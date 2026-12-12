@@ -4,7 +4,7 @@ import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 
 // Mock Holdings Ltd in services/register/seed/example.json. The refused create does not change it.
 const seededID = "a81975c6-1ac9-4fe4-88fc-68f50efd27cb";
-const idNotUnique = "legalEntityId is not unique: a different record has it";
+const idNotUnique = "legalEntityId is not unique: a different record uses it";
 
 // Each run creates a new data holder with the form's UUID, so the test passes again on the same lab. The names sort
 // after the seed data holders that other tests find on the first page, and fit the limit of 36 characters.

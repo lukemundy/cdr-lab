@@ -104,7 +104,7 @@ func balancesOf(ctx context.Context, store TransactionStore, accounts []domain.A
 
 	totals, err := store.Totals(ctx, ids)
 	if err != nil {
-		return nil, fmt.Errorf("sum the transactions: %w", err)
+		return nil, fmt.Errorf("sum transactions: %w", err)
 	}
 
 	balances := make([]domain.Balance, 0, len(accounts))

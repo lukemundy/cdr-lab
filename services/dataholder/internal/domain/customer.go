@@ -57,7 +57,7 @@ type Customer struct {
 	LastUpdated time.Time `json:"-"`
 }
 
-var ErrAccountClosed = errors.New("the account is closed")
+var ErrAccountClosed = errors.New("account closed")
 
 // OpenStatus has the values of openStatus in the CDS BankingAccountV3.
 type OpenStatus string

@@ -399,7 +399,7 @@ func TestAKeyActionRefusesABodyThatIsNotValid(t *testing.T) {
 		resp := post(t, console.Ports{KeyChanger: store}, "/api/key-sets/ssa/publish-next", body)
 
 		assert.Equal(t, http.StatusBadRequest, resp.status, "body %.40s", body)
-		assert.Contains(t, resp.body, "the version of the key set")
+		assert.Contains(t, resp.body, "the key set's version")
 	}
 
 	assert.Equal(t, int64(1), keySetsOf(t, store)[app.SSAKeys].Version)

@@ -19,7 +19,7 @@ const (
 // otpValues is the count of OTPs with otpDigits decimal digits.
 const otpValues = 1_000_000
 
-var ErrTooManyOTPs = errors.New("the authentication issued the maximum number of one-time passwords")
+var ErrTooManyOTPs = errors.New("maximum number of one-time passwords reached")
 
 // NewOTP makes a one-time password from a random value, which the app layer supplies.
 func NewOTP(random uint64) string {

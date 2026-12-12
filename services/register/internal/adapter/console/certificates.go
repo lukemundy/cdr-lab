@@ -15,7 +15,7 @@ import (
 const (
 	maxRegistrationBodyBytes = 32 << 10
 	notOnePEM                = "The certificate must be one PEM certificate, with no other text."
-	badRegistrationBody      = "The request body must be a JSON object with only the version of the data recipient, " +
+	badRegistrationBody      = "The request body must be a JSON object with only the data recipient's version, " +
 		"an integer of 1 or more, and the PEM certificate as a string."
 	thumbprintNotValid = "The thumbprint must be a base64url SHA-256 value (RFC 8705 x5t#S256)."
 )

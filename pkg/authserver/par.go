@@ -18,7 +18,7 @@ var correctableCodes = []goidc.ErrorCode{
 	goidc.ErrorCodeInvalidGrant,
 }
 
-var errJTINotChecked = errors.New("the JWT ID could not be checked")
+var errJTINotChecked = errors.New("JWT ID check failed")
 
 type refusalCauseKey struct{}
 

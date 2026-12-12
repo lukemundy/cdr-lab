@@ -9,7 +9,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-var ErrProductNotFound = errors.New("the data holder has no product with this ID")
+var ErrProductNotFound = errors.New("product not found")
 
 type Effective string
 

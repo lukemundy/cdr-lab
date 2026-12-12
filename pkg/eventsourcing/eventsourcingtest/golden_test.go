@@ -204,7 +204,7 @@ func TestAFieldWithTheZeroValueFails(t *testing.T) {
 			err := verify(goldenPath(t), write, newCodec(), sample, fullClosed())
 
 			require.Error(t, err)
-			assert.Contains(t, err.Error(), "door/Opened: the field "+name+" has the zero value")
+			assert.Contains(t, err.Error(), "door/Opened: field "+name+" has the zero value")
 		})
 	}
 }
@@ -214,7 +214,7 @@ func TestAFieldOfAnEmbeddedStructWithTheZeroValueFails(t *testing.T) {
 	err := verify(goldenPath(t), write, newCodec(), fullOpened(), closed{})
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "door/Closed: the field why has the zero value")
+	assert.Contains(t, err.Error(), "door/Closed: field why has the zero value")
 }
 
 func TestUnexportedAndSkippedFieldsCanHaveTheZeroValue(t *testing.T) {

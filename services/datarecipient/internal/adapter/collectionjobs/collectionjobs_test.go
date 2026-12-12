@@ -107,7 +107,7 @@ func TestARunWithNoOutcomeGivesRiverNoTextOfTheError(t *testing.T) {
 		JobRow: &rivertype.JobRow{Attempt: 1}, Args: collectionjobs.Args{ConsentID: consentID},
 	})
 
-	require.EqualError(t, err, "the collection run recorded no outcome")
+	require.EqualError(t, err, "collection run recorded no outcome")
 }
 
 // Verifies: DR-1008
@@ -153,5 +153,5 @@ func TestTheScheduleRunsEach5MinutesWithNoRetry(t *testing.T) {
 	err := collectionjobs.ScheduleWorker{
 		Schedule: schedule{err: errors.New(`insert where consent_id = '` + consentID + `'`)},
 	}.Work(t.Context(), job)
-	require.EqualError(t, err, "the scheduled runs did not start")
+	require.EqualError(t, err, "could not start scheduled runs")
 }

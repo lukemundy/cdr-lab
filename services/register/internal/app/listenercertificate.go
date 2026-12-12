@@ -42,7 +42,7 @@ func NewListenerCertificates(intermediate ca.Authority, dnsNames []string, now f
 // Issue creates a new key, which exists only in the process's memory.
 func (c ListenerCertificates) Issue() (tls.Certificate, error) {
 	if len(c.dnsNames) == 0 {
-		return tls.Certificate{}, errors.New("the certificate of the mTLS listener needs at least one DNS name")
+		return tls.Certificate{}, errors.New("the mTLS listener certificate needs at least one DNS name")
 	}
 
 	key, err := rsa.GenerateKey(rand.Reader, ca.LeafKeyBits)
@@ -70,7 +70,7 @@ func (c ListenerCertificates) Issue() (tls.Certificate, error) {
 
 	leaf, err := c.intermediate.Issue(csr, ca.Server, c.now())
 	if err != nil {
-		return tls.Certificate{}, fmt.Errorf("issue the certificate of the mTLS listener: %w", err)
+		return tls.Certificate{}, fmt.Errorf("issue mTLS listener certificate: %w", err)
 	}
 
 	return tls.Certificate{Certificate: [][]byte{leaf.Raw}, PrivateKey: key, Leaf: leaf}, nil
@@ -105,7 +105,7 @@ func (c ListenerCertificates) KeepRenewed(ctx context.Context, listener Listener
 			return
 		case <-ticker.C:
 			if err := c.Renew(ctx, listener); err != nil {
-				slog.ErrorContext(ctx, "the certificate of the mTLS listener was not renewed", slog.Any("error", err))
+				slog.ErrorContext(ctx, "mTLS listener certificate not renewed", slog.Any("error", err))
 			}
 		}
 	}

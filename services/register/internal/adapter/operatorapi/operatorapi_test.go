@@ -178,7 +178,7 @@ func TestTheProblemDetailSaysWhetherTheTokenIsMissingOrNotValid(t *testing.T) {
 	invalid := requireProblem(t, serve(t, &fakeOperator{}, http.MethodPost, "/v1/unknown",
 		http.Header{"Authorization": {"Bearer not-the-token"}}), http.StatusUnauthorized)
 
-	assert.Equal(t, "The request must have the operator token as a bearer token.", missing.Detail)
+	assert.Equal(t, "The request must carry the operator token as a bearer token.", missing.Detail)
 	assert.Equal(t, "The bearer token is not the operator token.", invalid.Detail)
 }
 

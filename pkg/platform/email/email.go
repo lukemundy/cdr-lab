@@ -44,18 +44,18 @@ func LoadSettings(recipients, exampleFrom string) (Settings, error) {
 
 	if settings.SMTPAddress == "" {
 		return Settings{}, errors.New(
-			"set SMTP_ADDRESS to the host and port of the SMTP server that takes the emails to " + recipients,
+			"set SMTP_ADDRESS to the host and port of the SMTP server that delivers emails to " + recipients,
 		)
 	}
 
 	if settings.From == "" {
-		return Settings{}, errors.New("set MAIL_FROM to the sender address of the emails to " + recipients)
+		return Settings{}, errors.New("set MAIL_FROM to the sender address for emails to " + recipients)
 	}
 
 	// The brand name is the sender's display name, and the brand directory is its only source.
 	if from, err := mail.ParseAddress(settings.From); err != nil || from.Name != "" || from.Address != settings.From {
 		return Settings{}, errors.New(
-			"MAIL_FROM: give only the sender address, with no display name, for example " + exampleFrom,
+			"MAIL_FROM: must be only the sender address, with no display name, for example " + exampleFrom,
 		)
 	}
 
@@ -94,7 +94,7 @@ type Message struct {
 func NewSender(settings Settings, brandName string, logoPNG []byte) (Sender, error) {
 	logo, err := png.DecodeConfig(bytes.NewReader(logoPNG))
 	if err != nil {
-		return Sender{}, fmt.Errorf("the logo is not a PNG image: %w", err)
+		return Sender{}, fmt.Errorf("logo is not a PNG image: %w", err)
 	}
 
 	_, domainPart, _ := strings.Cut(settings.From, "@")
@@ -122,7 +122,7 @@ func (s Sender) Send(ctx context.Context, message Message) error {
 
 	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", s.address)
 	if err != nil {
-		return fmt.Errorf("connect to the SMTP server: %w", err)
+		return fmt.Errorf("connect to SMTP server: %w", err)
 	}
 
 	if deadline, ok := ctx.Deadline(); ok {
@@ -135,7 +135,7 @@ func (s Sender) Send(ctx context.Context, message Message) error {
 	if err != nil {
 		_ = conn.Close()
 
-		return fmt.Errorf("start the SMTP session: %w", err)
+		return fmt.Errorf("start SMTP session: %w", err)
 	}
 
 	defer func() { _ = client.Close() }()
@@ -149,24 +149,24 @@ func (s Sender) Send(ctx context.Context, message Message) error {
 
 func (s Sender) transfer(client *smtp.Client, to string, data []byte) error {
 	if err := client.Mail(s.envelope); err != nil {
-		return fmt.Errorf("give the sender to the SMTP server: %w", err)
+		return fmt.Errorf("set sender on SMTP server: %w", err)
 	}
 
 	if err := client.Rcpt(to); err != nil {
-		return fmt.Errorf("give the recipient to the SMTP server: %w", err)
+		return fmt.Errorf("set recipient on SMTP server: %w", err)
 	}
 
 	body, err := client.Data()
 	if err != nil {
-		return fmt.Errorf("start the message: %w", err)
+		return fmt.Errorf("start message: %w", err)
 	}
 
 	if _, err := body.Write(data); err != nil {
-		return fmt.Errorf("write the message: %w", err)
+		return fmt.Errorf("write message: %w", err)
 	}
 
 	if err := body.Close(); err != nil {
-		return fmt.Errorf("end the message: %w", err)
+		return fmt.Errorf("end message: %w", err)
 	}
 
 	return nil
@@ -192,15 +192,15 @@ func (s Sender) message(message Message) ([]byte, error) {
 
 	text := strings.ReplaceAll(strings.ReplaceAll(message.Text, "\r\n", "\n"), "\n", "\r\n")
 	if err := writeQuotedPrintable(alternative, "text/plain; charset=utf-8", []byte(text)); err != nil {
-		return nil, fmt.Errorf("make the text part: %w", err)
+		return nil, fmt.Errorf("build text part: %w", err)
 	}
 
 	if err := s.writeRelated(alternative, message.HTML); err != nil {
-		return nil, fmt.Errorf("make the HTML part: %w", err)
+		return nil, fmt.Errorf("build HTML part: %w", err)
 	}
 
 	if err := alternative.Close(); err != nil {
-		return nil, fmt.Errorf("make the message: %w", err)
+		return nil, fmt.Errorf("build message: %w", err)
 	}
 
 	return append([]byte(strings.Join(headers, "\r\n")+"\r\n\r\n"), body.Bytes()...), nil

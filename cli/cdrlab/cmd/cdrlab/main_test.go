@@ -153,7 +153,7 @@ func TestCAInitFailsWithTheCauseOnTheErrorOutput(t *testing.T) {
 	)
 
 	assert.Equal(t, 1, code)
-	assert.Contains(t, stderr, `"cdr-ca-bundle" is absent`)
+	assert.Contains(t, stderr, `"cdr-ca-bundle" is missing`)
 }
 
 func TestCAInitNeedsTheNamesOfTheSecrets(t *testing.T) {

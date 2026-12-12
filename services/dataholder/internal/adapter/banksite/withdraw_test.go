@@ -92,8 +92,7 @@ func TestAWithdrawalOfAConsentThatEndedSaysThatTheConsentChanged(t *testing.T) {
 	resp := signedInWithdraw(t, &withdrawer{err: domain.ErrArrangementEnded}, "arrangement-1")
 
 	require.Equal(t, http.StatusConflict, resp.status)
-	assert.Contains(t, resp.body, "This consent changed after you opened this confirmation: it already ended.")
-	assert.Contains(t, resp.body, "We changed nothing.")
+	assert.Contains(t, resp.body, "This consent ended after you opened this confirmation, so we changed nothing.")
 }
 
 // Verifies: DH-1743

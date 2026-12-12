@@ -107,7 +107,7 @@ func NewDataHolder(cfg DataHolderConfig) (*DataHolder, error) {
 		cfg.Grants == nil || cfg.RevokedTokens == nil ||
 		cfg.Arrangements == nil || cfg.ClientStatuses == nil {
 		return nil, errors.New(
-			"authserver: all fields of DataHolderConfig except JWKSTransport and BrowserBaseURL are required",
+			"authserver: DataHolderConfig requires all fields except JWKSTransport and BrowserBaseURL",
 		)
 	}
 
@@ -325,7 +325,7 @@ func (d *DataHolder) VerifyConsentToken(
 	// The library does not store a client credentials grant, so a client credentials token has no grant.
 	grant, err := d.cfg.Grants.Grant(ctx, claims.GrantID)
 	if errors.Is(err, ErrGrantNotFound) {
-		return ConsentToken{}, fmt.Errorf("%w: it is not a token of a consent", ErrInvalidToken)
+		return ConsentToken{}, fmt.Errorf("%w: it is not a consent token", ErrInvalidToken)
 	}
 
 	if err != nil {
@@ -337,7 +337,7 @@ func (d *DataHolder) VerifyConsentToken(
 	}
 
 	if grant.ClientID != claims.ClientID {
-		return ConsentToken{}, fmt.Errorf("%w: its grant is of a different client", ErrInvalidToken)
+		return ConsentToken{}, fmt.Errorf("%w: its grant belongs to a different client", ErrInvalidToken)
 	}
 
 	return ConsentToken{
@@ -414,11 +414,11 @@ func (r registeredClients) Client(ctx context.Context, id string) (*goidc.Client
 }
 
 func (registeredClients) SaveClient(context.Context, *goidc.Client) error {
-	return errors.New("authserver: the library does not register clients")
+	return errors.New("authserver: library does not register clients")
 }
 
 func (registeredClients) DeleteClient(context.Context, string) error {
-	return errors.New("authserver: the library does not register clients")
+	return errors.New("authserver: library does not register clients")
 }
 
 func (d *DataHolder) RegisterPublic(mux *http.ServeMux) {

@@ -146,12 +146,12 @@ func targetPrefix(cfg planConfig) (string, error) {
 		return cfg.imagePrefix, nil
 	case modeRehearse:
 		if _, err := strconv.ParseUint(cfg.runID, 10, 64); err != nil {
-			return "", fmt.Errorf("a rehearsal needs the number of the workflow run as its run ID, not %q", cfg.runID)
+			return "", fmt.Errorf("a rehearsal needs the workflow run number as its run ID, not %q", cfg.runID)
 		}
 
 		return cfg.imagePrefix + "/rehearsal", nil
 	default:
-		return "", fmt.Errorf("the mode %q is not %s, %s or %s", cfg.mode, modeCheck, modeRehearse, modeRelease)
+		return "", fmt.Errorf("mode %q must be %s, %s or %s", cfg.mode, modeCheck, modeRehearse, modeRelease)
 	}
 }
 
@@ -182,7 +182,7 @@ func checkFirstParent(ctx context.Context, repo gitRepo, mainRef, commit string)
 	}
 
 	if !slices.Contains(history, commit) {
-		return fmt.Errorf("the commit %s is not in the first-parent history of %s", commit, mainRef)
+		return fmt.Errorf("commit %s is not in the first-parent history of %s", commit, mainRef)
 	}
 
 	return nil
@@ -329,7 +329,7 @@ func changedEntries(ctx context.Context, repo gitRepo, previous, commit, file st
 	return changed, nil
 }
 
-var errNoFile = errors.New("the commit does not have the file")
+var errNoFile = errors.New("commit does not contain the file")
 
 func readGolden(ctx context.Context, repo gitRepo, commit, file string) (map[string]any, error) {
 	data, ok, err := repo.file(ctx, commit, file)

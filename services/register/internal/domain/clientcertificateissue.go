@@ -62,7 +62,7 @@ func ClientCertificateSubjectRules(
 	switch {
 	case utf8.RuneCountInString(sp.SoftwareProductName) > maxCertificateNameLength:
 		rules = append(rules, fmt.Sprintf(
-			"the software product name has more than %d characters, and a certificate CN can have %[1]d or fewer",
+			"the software product name has more than %d characters, and a certificate CN allows at most %[1]d",
 			maxCertificateNameLength,
 		))
 	case subject.CommonName != sp.SoftwareProductName:
@@ -72,7 +72,7 @@ func ClientCertificateSubjectRules(
 	switch {
 	case utf8.RuneCountInString(brand.BrandName) > maxCertificateNameLength:
 		rules = append(rules, fmt.Sprintf(
-			"the brand name has more than %d characters, and a certificate O can have %[1]d or fewer",
+			"the brand name has more than %d characters, and a certificate O allows at most %[1]d",
 			maxCertificateNameLength,
 		))
 	case len(subject.Organization) != 1 || subject.Organization[0] != brand.BrandName:

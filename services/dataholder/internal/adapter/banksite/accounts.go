@@ -279,8 +279,8 @@ func listTransactions(reader AccountReader, s sessions) http.Handler {
 const (
 	// A customer has few arrangements, and each ID is short.
 	maxCloseBodyBytes = 1 << 14
-	badCloseBody      = "The request body must be a JSON object with only ends, the list of the IDs of the " +
-		"arrangements that the confirmation of the close named."
+	badCloseBody      = "The request body must be a JSON object with only ends, the list of IDs of the " +
+		"arrangements that the close confirmation named."
 	endsChanged = "Your accounts or your consents changed after you opened this confirmation. We closed nothing. " +
 		"Check the account and try again."
 )
@@ -314,7 +314,7 @@ func closeAccount(customers Customers, s sessions) http.Handler {
 	})
 }
 
-var errNoEnds = errors.New("the body has no ends")
+var errNoEnds = errors.New("body has no ends")
 
 func decodeEnds(body io.Reader) ([]string, error) {
 	var request *struct {
@@ -335,7 +335,7 @@ func decodeEnds(body io.Reader) ([]string, error) {
 const badOpenBody = "The request body must be a JSON object with productId, and optionally creditLimit or " +
 	"loanAmount as strings."
 
-var errOpenedNotListed = errors.New("the accounts of the customer do not have the opened account")
+var errOpenedNotListed = errors.New("opened account missing from the customer's accounts")
 
 type openRequest struct {
 	ProductID string `json:"productId"`

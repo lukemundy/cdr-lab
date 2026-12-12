@@ -274,7 +274,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "409":
-          description: The account is closed. The data holder changed nothing.
+          description: The account is closed, so the data holder changed nothing.
           content:
             application/problem+json:
               schema:
@@ -308,7 +308,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "409":
-          description: The arrangement ended. The data holder changed nothing.
+          description: The arrangement ended, so the data holder changed nothing.
           content:
             application/problem+json:
               schema:
@@ -858,8 +858,8 @@ components:
         ends:
           type: array
           description: >-
-            The arrangement that the action ends: a withdrawal ends only its own arrangement. The data holder sends a
-            notice to the data recipient.
+            The arrangement that the action ends: a withdrawal ends only its own arrangement. The data holder notifies
+            the data recipient.
           items:
             $ref: "#/components/schemas/ArrangementEnd"
     NoticeAttempt:

@@ -58,7 +58,7 @@ func apiListeners(
 		Name: cfg.brand.Name, Logo: cfg.brand.LogoPNG, Colours: smtpmail.RoleColours(cfg.brand.Colours, cfg.brand.Dark),
 	})
 	if err != nil {
-		return nil, fmt.Errorf("create the mailer: %w", err)
+		return nil, fmt.Errorf("create mailer: %w", err)
 	}
 
 	clientStatuses := app.ClientStatuses{Registrations: parts.registrations, Statuses: parts.statuses}
@@ -101,7 +101,7 @@ func apiListeners(
 		ClientStatuses: clientStatuses,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("create the authorisation server: %w", err)
+		return nil, fmt.Errorf("create authorisation server: %w", err)
 	}
 
 	products := productstore.New(pool)

@@ -35,7 +35,7 @@ const conflict = {
   type: "about:blank",
   title: "Conflict",
   status: 409,
-  detail: "The arrangement ended. The data holder changed nothing.",
+  detail: "The arrangement ended, so the data holder changed nothing.",
 } as const;
 
 // The detail depends on the withdraw requests, not on the count of reads, because a read from a previous test can

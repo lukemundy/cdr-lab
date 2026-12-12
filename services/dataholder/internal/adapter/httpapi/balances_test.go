@@ -293,7 +293,7 @@ func TestTheBalanceAPIsNeedTheBasicAccountScopeAndTheirVersion(t *testing.T) {
 		rec, _ := serveBalances(t, req)
 
 		requireCDSError(t, rec, http.StatusForbidden, cds.InvalidConsent,
-			"The consent does not have the scope bank:accounts.basic:read.")
+			"The consent lacks the scope bank:accounts.basic:read.")
 	}
 
 	rec, _ := serveBalances(t, bulkBalancesRequest(t, balancesPath, "bank-only"))

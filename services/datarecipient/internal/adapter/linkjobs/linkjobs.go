@@ -64,10 +64,10 @@ func deleteEnded(ctx context.Context, kind string, remove func(context.Context) 
 	deleted, err := remove(ctx)
 	if err != nil {
 		// River stores the text in the job and in telemetry, and a database error can contain query arguments.
-		slog.ErrorContext(ctx, "the ended links were not deleted", "app.link.kind", kind,
+		slog.ErrorContext(ctx, "could not delete ended links", "app.link.kind", kind,
 			"error.type", fmt.Sprintf("%T", err))
 
-		return fmt.Errorf("the ended %s links were not deleted", kind)
+		return fmt.Errorf("could not delete ended %s links", kind)
 	}
 
 	trace.SpanFromContext(ctx).SetAttributes(attribute.Int64("app."+kind+".deleted.count", deleted))

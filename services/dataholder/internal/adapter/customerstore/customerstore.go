@@ -110,7 +110,7 @@ func (s *Store) AddAccount(ctx context.Context, customerNumber string, account d
 	return addAccount(ctx, s.db, customerNumber, account)
 }
 
-var errNoTransactionInserter = errors.New("the customer store has no transaction inserter")
+var errNoTransactionInserter = errors.New("customer store has no transaction inserter")
 
 func (s *Store) AddAccountWithTransaction(
 	ctx context.Context,

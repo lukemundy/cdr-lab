@@ -65,7 +65,7 @@ export function serveNoMemberDetails() {
         type: "about:blank",
         title: "Not Found",
         status: 404,
-        detail: "You have not given your details.",
+        detail: "You haven't entered your details.",
       }),
     ),
   );

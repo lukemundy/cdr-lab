@@ -99,7 +99,7 @@ func TestACreateWithALegalEntityIDThatADifferentRecordHasGivesAnErrorAtTheLegalE
 			"status": 409,
 			"detail": "One or more values in the request are not valid.",
 			"errors": [
-				{"pointer": "#/legalEntityId", "detail": "legalEntityId is not unique: a different record has it"}
+				{"pointer": "#/legalEntityId", "detail": "legalEntityId is not unique: a different record uses it"}
 			]
 		}`, resp.body, id)
 		assert.Equal(t, 1, dataRecipientCount(t, ports), id)
@@ -244,7 +244,7 @@ func TestACreateOfADataHolderWithALegalEntityIDThatADifferentRecordHasGivesAnErr
 			"status": 409,
 			"detail": "One or more values in the request are not valid.",
 			"errors": [
-				{"pointer": "#/legalEntityId", "detail": "legalEntityId is not unique: a different record has it"}
+				{"pointer": "#/legalEntityId", "detail": "legalEntityId is not unique: a different record uses it"}
 			]
 		}`, resp.body, id)
 		assert.Equal(t, 1, dataHolderCount(t, ports), id)

@@ -29,7 +29,7 @@ const (
 const TransactionOverlap = 7 * day
 
 // ErrNotCollectable is a run of a consent that is not a current connection, or that needs attention.
-var ErrNotCollectable = errors.New("the consent has no collection")
+var ErrNotCollectable = errors.New("consent has no collection")
 
 type Account struct {
 	BankAccountID   string

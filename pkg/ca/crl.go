@@ -49,7 +49,7 @@ func ParseReason(name string) (Reason, error) {
 	r, ok := reasons[name]
 	if !ok {
 		return 0, fmt.Errorf(
-			"reason %q is not unspecified, keyCompromise, affiliationChanged, superseded, cessationOfOperation "+
+			"reason %q must be unspecified, keyCompromise, affiliationChanged, superseded, cessationOfOperation "+
 				"or privilegeWithdrawn",
 			name,
 		)

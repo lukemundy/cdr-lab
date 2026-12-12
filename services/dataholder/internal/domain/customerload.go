@@ -123,7 +123,7 @@ func (t LoadTransaction) Transaction(loadedAt time.Time) (Transaction, error) {
 }
 
 var (
-	ErrAgeNotValid = errors.New("the age is not a duration with days, hours and minutes only")
+	ErrAgeNotValid = errors.New("age must be a duration with days, hours and minutes only")
 	ageParts       = regexp.MustCompile(`^P(?:([0-9]+)D)?(?:T(?:([0-9]+)H)?(?:([0-9]+)M)?)?$`)
 )
 

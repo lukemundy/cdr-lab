@@ -17,7 +17,7 @@ const (
 	maxPageSize     = 100
 )
 
-const accountNotFound = "We cannot find this account. Go back to your banks."
+const accountNotFound = "We can't find this account. Go back to your banks."
 
 type accountBody struct {
 	AccountID        string  `json:"accountId"`
@@ -104,7 +104,7 @@ func readAccount(consents Consents, banks Banks, details MemberDetails, s sessio
 			problem.Write(w, http.StatusNotFound, accountNotFound)
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not get this account. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't get this account. Try again in a few minutes.")
 		}
 	}
 }
@@ -134,7 +134,7 @@ func listTransactions(consents Consents, details MemberDetails, s sessions) http
 			problem.Write(w, http.StatusNotFound, accountNotFound)
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not get the transactions. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't get the transactions. Try again in a few minutes.")
 		}
 	}
 }
@@ -152,7 +152,7 @@ func transactionsOf(page app.TransactionPage, request app.PageRequest) transacti
 	return body
 }
 
-var pageNotValid = "The page must be a whole number of 1 or more, and the page size a whole number from 1 to " +
+var pageNotValid = "The page must be a whole number of 1 or more, and the page size must be a whole number from 1 to " +
 	strconv.Itoa(maxPageSize) + "."
 
 func pageOf(r *http.Request) (app.PageRequest, bool) {

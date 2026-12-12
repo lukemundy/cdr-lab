@@ -140,7 +140,7 @@ func TestALinkThatDoesNotWorkGives410(t *testing.T) {
 		`{"token": "abc", "password": "a long password"}`)
 
 	assert.Equal(t, http.StatusGone, rec.Code)
-	assert.Contains(t, rec.Body.String(), "This link does not work.")
+	assert.Contains(t, rec.Body.String(), "This link doesn't work.")
 	assert.Equal(t, "link_not_valid", span["app.outcome"])
 }
 

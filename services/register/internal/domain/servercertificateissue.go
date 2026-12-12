@@ -98,7 +98,7 @@ func ServerCertificateSubjectRules(state DataHolderState, brandID string, subjec
 
 		return []string{fmt.Sprintf(
 			"subject O must be the legal entity name %q: the brand name has more than %d characters, and a "+
-				"certificate O can have %[2]d or fewer",
+				"certificate O allows at most %[2]d",
 			legalEntityName, maxCertificateNameLength,
 		)}, nil
 	}

@@ -27,7 +27,7 @@ func currentCRL(crls Source) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		crl, err := crls.CurrentCRL(r.Context())
 		if err != nil {
-			slog.ErrorContext(r.Context(), "the CRL is not available", "error.type", fmt.Sprintf("%T", err))
+			slog.ErrorContext(r.Context(), "CRL not available", "error.type", fmt.Sprintf("%T", err))
 			http.Error(w, "The CRL is not available.", http.StatusServiceUnavailable)
 
 			return

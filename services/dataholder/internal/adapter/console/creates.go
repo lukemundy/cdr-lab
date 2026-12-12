@@ -26,8 +26,8 @@ type Creator interface {
 const (
 	// A customer, an account or a transaction is a few kilobytes at most.
 	maxCreateBodyBytes = 64 << 10
-	badCustomerBody    = "The request body must be a JSON object with only the fields of the customer."
-	badAccountBody     = "The request body must be a JSON object with only the fields of the account."
+	badCustomerBody    = "The request body must be a JSON object with only the customer's fields."
+	badAccountBody     = "The request body must be a JSON object with only the account's fields."
 )
 
 // The data holder creates the customer number, so a request has none.
@@ -97,12 +97,15 @@ func writeCreateError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, app.ErrAccountExists):
 		conflict = problem.FieldError{
-			Pointer: problem.FieldPointer("accountNumber"), Detail: "An account has this bsb and accountNumber.",
+			Pointer: problem.FieldPointer(
+				"accountNumber",
+			),
+			Detail: "An account with this bsb and accountNumber already exists.",
 		}
 	case errors.Is(err, app.ErrEmailAddressUsed):
 		conflict = problem.FieldError{
 			Pointer: problem.FieldPointer("emailAddress"),
-			Detail:  "A customer has this emailAddress.",
+			Detail:  "A customer with this emailAddress already exists.",
 		}
 	}
 

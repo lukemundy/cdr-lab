@@ -58,9 +58,9 @@ func CheckPassword(password string, context PasswordContext) (string, error) {
 	case length == 0:
 		return refuse("Enter a password")
 	case length < minPasswordCharacters:
-		return refuse("Enter a password of 15 characters or more")
+		return refuse("Enter a password with at least 15 characters")
 	case length > maxPasswordCharacters:
-		return refuse("Enter a password of 128 characters or less")
+		return refuse("Enter a password with no more than 128 characters")
 	}
 
 	folded := fold(password)
@@ -71,7 +71,7 @@ func CheckPassword(password string, context PasswordContext) (string, error) {
 	case folded == fold(context.BrandName):
 		return refuse("This password is the name of " + context.BrandName + ". Choose a different password")
 	case slices.Contains([]string{fold(context.Email.Key), fold(context.Email.LocalPart())}, folded):
-		return refuse("This password is your email address or a part of it. Choose a different password")
+		return refuse("This password is your email address or part of it. Choose a different password")
 	}
 
 	if _, common := blocklist[folded]; common {

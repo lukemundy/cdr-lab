@@ -57,7 +57,7 @@ func bankLogo(banks Banks) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		logo, ok := banks.Logo(r.PathValue("bankBrandId"))
 		if !ok {
-			problem.Write(w, http.StatusNotFound, "The bank has no logo.")
+			problem.Write(w, http.StatusNotFound, "This bank has no logo.")
 			return
 		}
 
@@ -77,11 +77,11 @@ func memberWithDetails(w http.ResponseWriter, r *http.Request, s sessions, detai
 	switch {
 	case err != nil:
 		failed(r, err)
-		problem.WriteUnexpected(w, r, err, "We could not get your details. Try again in a few minutes.")
+		problem.WriteUnexpected(w, r, err, "We couldn't get your details. Try again in a few minutes.")
 
 		return 0, false
 	case !found:
-		problem.Write(w, http.StatusForbidden, "Give your details before you connect a bank.")
+		problem.Write(w, http.StatusForbidden, "Enter your details before you connect a bank.")
 
 		return 0, false
 	}

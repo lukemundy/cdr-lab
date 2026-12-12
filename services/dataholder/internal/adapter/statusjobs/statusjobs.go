@@ -45,9 +45,9 @@ type Worker struct {
 func (w Worker) Work(ctx context.Context, _ *river.Job[Args]) error {
 	if err := w.Statuses.Refresh(ctx); err != nil {
 		// River keeps the text in the job and in telemetry, and an error can contain part of the response.
-		slog.ErrorContext(ctx, "the statuses were not refreshed", "error.type", fmt.Sprintf("%T", err))
+		slog.ErrorContext(ctx, "statuses not refreshed", "error.type", fmt.Sprintf("%T", err))
 
-		return errors.New("the statuses were not refreshed")
+		return errors.New("statuses not refreshed")
 	}
 
 	return nil

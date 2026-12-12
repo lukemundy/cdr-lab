@@ -44,9 +44,9 @@ func readMemberDetails(details MemberDetails, s sessions) http.HandlerFunc {
 		switch {
 		case err != nil:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not get your details. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't get your details. Try again in a few minutes.")
 		case !found:
-			problem.Write(w, http.StatusNotFound, "You have not given your details.")
+			problem.Write(w, http.StatusNotFound, "You haven't entered your details.")
 		default:
 			jsonhttp.Write(w, http.StatusOK, memberDetailsBody{
 				GivenNames:   d.GivenNames,
@@ -92,7 +92,7 @@ func saveMemberDetails(details MemberDetails, s sessions) http.HandlerFunc {
 		case writeValidation(w, r, err):
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not save your details. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't save your details. Try again in a few minutes.")
 		}
 	}
 }

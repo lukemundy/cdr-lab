@@ -82,7 +82,7 @@ func (c Customers) addLoadCustomer(ctx context.Context, position string, load lo
 	}
 
 	if !errors.Is(err, ErrCustomerNotFound) {
-		return LoadResult{}, fmt.Errorf("find the customer: %w", err)
+		return LoadResult{}, fmt.Errorf("find customer: %w", err)
 	}
 
 	created, err := c.Create(ctx, load.customer)
@@ -237,7 +237,7 @@ func (l *loadCheck) product(ctx context.Context, productID string) (*domain.Prod
 	case errors.Is(err, ErrProductNotFound):
 		l.products[productID] = nil
 	case err != nil:
-		return nil, fmt.Errorf("read the product: %w", err)
+		return nil, fmt.Errorf("read product: %w", err)
 	default:
 		l.products[productID] = &product
 	}

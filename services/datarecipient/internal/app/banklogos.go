@@ -47,14 +47,14 @@ func (l *BankLogos) Copy(ctx context.Context, banks []domain.Bank) error {
 				logos[bank.BrandID] = last
 			}
 
-			errs = append(errs, fmt.Errorf("get the logo of %s: %w", bank.Name, err))
+			errs = append(errs, fmt.Errorf("get logo of %s: %w", bank.Name, err))
 
 			continue
 		}
 
 		logo, err := NewLogo(mediaType, data)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("copy the logo of %s: %w", bank.Name, err))
+			errs = append(errs, fmt.Errorf("copy logo of %s: %w", bank.Name, err))
 
 			continue
 		}

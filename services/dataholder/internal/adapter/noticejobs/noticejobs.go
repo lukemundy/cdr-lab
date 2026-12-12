@@ -97,7 +97,7 @@ func (w Worker) Work(ctx context.Context, job *river.Job[Args]) error {
 			return internalError(ctx, err)
 		}
 
-		return river.JobCancel(fmt.Errorf("the notice failed: %s", result.Result))
+		return river.JobCancel(fmt.Errorf("notice failed: %s", result.Result))
 	}
 }
 

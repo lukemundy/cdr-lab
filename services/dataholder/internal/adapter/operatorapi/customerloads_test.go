@@ -70,7 +70,7 @@ func TestALoadAccountWithABSBAndAccountNumberInUseGives409AtItsPosition(t *testi
 
 	rec := serve(t, customers, loadCustomers(`{"customers": []}`))
 
-	assert.Equal(t, "customers[2].accounts[1]: An account has this bsb and accountNumber.",
+	assert.Equal(t, "customers[2].accounts[1]: An account with this bsb and accountNumber already exists.",
 		requireProblem(t, rec, http.StatusConflict))
 }
 

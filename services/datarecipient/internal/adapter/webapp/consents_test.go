@@ -196,7 +196,7 @@ func TestAStartThatTheBankRefusesSaysThatTheBankCannotBeConnectedNow(t *testing.
 	r := s.do(t, http.MethodPost, "/api/consents/"+consentID+"/authorisation", "", cookie)
 
 	require.Equal(t, http.StatusServiceUnavailable, r.rec.Code)
-	assert.Contains(t, r.rec.Body.String(), "We cannot connect this bank now")
+	assert.Contains(t, r.rec.Body.String(), "We can't connect this bank now")
 }
 
 // Verifies: DR-0906, DR-0907, DR-0917
@@ -219,7 +219,7 @@ func TestACallbackThatCompletesNoFlowGets400(t *testing.T) {
 	r := s.do(t, http.MethodPost, "/api/authorisation-responses", `{"response": "jwt"}`, cookie)
 
 	require.Equal(t, http.StatusBadRequest, r.rec.Code)
-	assert.Contains(t, r.rec.Body.String(), "This link does not work")
+	assert.Contains(t, r.rec.Body.String(), "This link doesn't work.")
 }
 
 func TestAFailureOfTheCallbackIsAnUnexpectedError(t *testing.T) {

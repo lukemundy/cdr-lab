@@ -40,8 +40,8 @@ const ClockLeeway = 30 * time.Second
 const clockLeewaySeconds = int(ClockLeeway / time.Second)
 
 var (
-	ErrClientNotFound = errors.New("the client does not exist")
-	ErrJTIUsed        = errors.New("the JWT ID is used again")
+	ErrClientNotFound = errors.New("client does not exist")
+	ErrJTIUsed        = errors.New("JWT ID already used")
 )
 
 type Client struct {
@@ -87,7 +87,7 @@ type Register struct {
 func NewRegister(cfg RegisterConfig) (*Register, error) {
 	if cfg.PublicBaseURL == "" || cfg.SecureBaseURL == "" || cfg.Clients == nil || cfg.JTIs == nil ||
 		cfg.SigningKeys == nil {
-		return nil, errors.New("authserver: all fields of RegisterConfig except JWKSTransport are required")
+		return nil, errors.New("authserver: RegisterConfig requires all fields except JWKSTransport")
 	}
 
 	cfg.PublicBaseURL = strings.TrimSuffix(cfg.PublicBaseURL, "/")
@@ -145,7 +145,7 @@ type ctxKeyClientCert struct{}
 func clientCertFromContext(ctx context.Context) (*x509.Certificate, error) {
 	cert, ok := ctx.Value(ctxKeyClientCert{}).(*x509.Certificate)
 	if !ok {
-		return nil, errors.New("the request has no client certificate")
+		return nil, errors.New("request has no client certificate")
 	}
 
 	return cert, nil
@@ -285,11 +285,11 @@ func (s softwareProducts) Client(ctx context.Context, id string) (*goidc.Client,
 }
 
 func (softwareProducts) SaveClient(context.Context, *goidc.Client) error {
-	return errors.New("authserver: the Register does not register clients")
+	return errors.New("authserver: Register does not register clients")
 }
 
 func (softwareProducts) DeleteClient(context.Context, string) error {
-	return errors.New("authserver: the Register does not register clients")
+	return errors.New("authserver: Register does not register clients")
 }
 
 // noGrants stores nothing: the access tokens are JWTs, and the Register has no endpoint that reads a grant.
@@ -310,7 +310,7 @@ func privateJWKS(
 		}
 
 		if len(keys) == 0 {
-			return goidc.JSONWebKeySet{}, errors.New("authserver: the authorisation server has no signing key")
+			return goidc.JSONWebKeySet{}, errors.New("authserver: authorisation server has no signing key")
 		}
 
 		var set goidc.JSONWebKeySet

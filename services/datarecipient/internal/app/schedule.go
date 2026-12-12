@@ -11,7 +11,7 @@ import (
 )
 
 // ErrNeedsAttention is a request to run a connection that needs attention (DR-1021).
-var ErrNeedsAttention = errors.New("the connection needs attention")
+var ErrNeedsAttention = errors.New("connection needs attention")
 
 // ScheduledConnection is a current connection that does not need attention. LastScheduledAt is nil before its first
 // scheduled run.
@@ -44,7 +44,7 @@ func (s CollectionSchedule) StartDue(ctx context.Context) (int, error) {
 
 	connections, err := s.Connections.CurrentConnections(ctx, now)
 	if err != nil {
-		return 0, fmt.Errorf("read the connections: %w", err)
+		return 0, fmt.Errorf("read connections: %w", err)
 	}
 
 	var (
@@ -64,7 +64,7 @@ func (s CollectionSchedule) StartDue(ctx context.Context) (int, error) {
 
 		ok, err := s.Runs.StartRun(ctx, CollectionRequest{ConsentID: c.ConsentID, Trigger: domain.TriggerScheduled})
 		if err != nil {
-			errs = append(errs, fmt.Errorf("start the run: %w", err))
+			errs = append(errs, fmt.Errorf("start run: %w", err))
 			continue
 		}
 
@@ -90,7 +90,7 @@ func (c Consents) RequestRun(
 ) (MemberRun, error) {
 	state, _, err := ConsentType.Load(ctx, c.Store, consentID)
 	if err != nil {
-		return MemberRun{}, fmt.Errorf("load the consent: %w", err)
+		return MemberRun{}, fmt.Errorf("load consent: %w", err)
 	}
 
 	now := c.Now()
@@ -115,7 +115,7 @@ func (c Consents) RequestRun(
 		ConsentID: consentID, Trigger: domain.TriggerMember, Full: full, Customer: &customer,
 	})
 	if err != nil {
-		return MemberRun{}, fmt.Errorf("start the run: %w", err)
+		return MemberRun{}, fmt.Errorf("start run: %w", err)
 	}
 
 	return MemberRun{Started: started}, nil

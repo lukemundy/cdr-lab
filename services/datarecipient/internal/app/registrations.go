@@ -42,7 +42,7 @@ func (r *Registrations) Ensure(ctx context.Context, bank domain.Bank) (string, e
 
 	clientID, found, err := r.store.Registration(ctx, bank.BrandID)
 	if err != nil {
-		return "", fmt.Errorf("read the registration at %s: %w", bank.Name, err)
+		return "", fmt.Errorf("read registration at %s: %w", bank.Name, err)
 	}
 
 	if found {
@@ -54,7 +54,7 @@ func (r *Registrations) Ensure(ctx context.Context, bank domain.Bank) (string, e
 	}
 
 	if err := r.store.SaveRegistration(ctx, bank.BrandID, clientID); err != nil {
-		return "", fmt.Errorf("save the registration at %s: %w", bank.Name, err)
+		return "", fmt.Errorf("save registration at %s: %w", bank.Name, err)
 	}
 
 	return clientID, nil

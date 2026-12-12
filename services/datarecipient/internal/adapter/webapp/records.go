@@ -154,7 +154,7 @@ func copyOfRecords(ports Ports, details MemberDetails, s sessions) http.HandlerF
 		copied, err := ports.Consents.Records(r.Context(), memberID)
 		if err != nil {
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not get your records. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't get your records. Try again in a few minutes.")
 
 			return
 		}

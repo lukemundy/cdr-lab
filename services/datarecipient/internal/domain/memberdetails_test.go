@@ -242,7 +242,7 @@ func TestTheResidentialAddressHasItsLengthsAStateAndAPostcodeOf4Digits(t *testin
 		"streetName":   "Enter a street name of 100 characters or less",
 		"suburb":       "Enter a suburb of 100 characters or less",
 		"state":        "Select your state or territory",
-		"postcode":     "Enter a postcode of 4 digits",
+		"postcode":     "Enter a postcode with 4 digits",
 	}, refusalOf(t, form, detailsNow))
 
 	for _, state := range []string{"ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"} {

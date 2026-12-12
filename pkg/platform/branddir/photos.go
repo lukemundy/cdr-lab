@@ -17,8 +17,8 @@ type PhotoRule struct {
 }
 
 var (
-	errNotWebP  = errors.New("the file is not a WebP image")
-	errAnimated = errors.New("give an image that is not animated")
+	errNotWebP  = errors.New("file is not a WebP image")
+	errAnimated = errors.New("animated images are not allowed")
 )
 
 // CheckPhoto checks that the photo is a WebP image that is not animated, with the rule's width and aspect ratio. It
@@ -31,14 +31,14 @@ func CheckPhoto(data []byte, rule PhotoRule) error {
 
 	if width < rule.MinWidth || width > rule.MaxWidth {
 		return fmt.Errorf(
-			"the image is %d pixels wide: give an image %d to %d pixels wide", width, rule.MinWidth, rule.MaxWidth,
+			"image is %d pixels wide: it must be %d to %d pixels wide", width, rule.MinWidth, rule.MaxWidth,
 		)
 	}
 
 	aspectRatio := float64(width) / float64(height)
 	if rule.AspectRatio != 0 && math.Abs(aspectRatio/rule.AspectRatio-1) > aspectRatioTolerance {
 		return fmt.Errorf(
-			"the aspect ratio of the image is %s, and %s needs %s, with a tolerance of 2 %%",
+			"image aspect ratio is %s, but %s needs %s, with a tolerance of 2 %%",
 			ratio(aspectRatio), rule.RatioOwner, ratio(rule.AspectRatio),
 		)
 	}

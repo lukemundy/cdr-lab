@@ -294,7 +294,7 @@ test("a bank that cannot be connected now gives a page that says so", async () =
   serveBanks();
   worker.use(
     http.post("/api/consents/{consentId}/authorisation", ({ response }) =>
-      response(503).json(problem(503, "We cannot connect this bank now. Try again later.")),
+      response(503).json(problem(503, "We can't connect this bank now. Try again later.")),
     ),
   );
 

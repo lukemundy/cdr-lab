@@ -55,7 +55,7 @@ func MutualTLSConfig(
 func LoadCABundle(file string) ([]*x509.Certificate, error) {
 	data, err := os.ReadFile(file) //nolint:gosec // G304: the operator of the service gives the file name
 	if err != nil {
-		return nil, fmt.Errorf("load the CDR CA bundle: %w", err)
+		return nil, fmt.Errorf("load CDR CA bundle: %w", err)
 	}
 
 	var certs []*x509.Certificate
@@ -63,14 +63,14 @@ func LoadCABundle(file string) ([]*x509.Certificate, error) {
 	for block, rest := pem.Decode(data); block != nil; block, rest = pem.Decode(rest) {
 		cert, err := x509.ParseCertificate(block.Bytes)
 		if err != nil {
-			return nil, fmt.Errorf("load the CDR CA bundle: %w", err)
+			return nil, fmt.Errorf("load CDR CA bundle: %w", err)
 		}
 
 		certs = append(certs, cert)
 	}
 
 	if len(certs) == 0 {
-		return nil, fmt.Errorf("load the CDR CA bundle: %s has no PEM certificate", file)
+		return nil, fmt.Errorf("load CDR CA bundle: %s has no PEM certificate", file)
 	}
 
 	return certs, nil

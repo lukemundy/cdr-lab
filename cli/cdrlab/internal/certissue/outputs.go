@@ -34,7 +34,7 @@ func (s *Secret) Load(ctx context.Context) ([]*x509.Certificate, crypto.PublicKe
 	}
 
 	if found && secret.Type != kube.TLSType {
-		return nil, nil, fmt.Errorf("the Secret %q has the type %q, not %s", s.name, secret.Type, kube.TLSType)
+		return nil, nil, fmt.Errorf("Secret %q has type %q, not %s", s.name, secret.Type, kube.TLSType)
 	}
 
 	s.loaded, s.found = secret, found
@@ -45,7 +45,7 @@ func (s *Secret) Load(ctx context.Context) ([]*x509.Certificate, crypto.PublicKe
 
 func (s *Secret) Save(ctx context.Context, chain []*x509.Certificate, keyPEM []byte, bundle []*x509.Certificate) error {
 	if keyPEM == nil {
-		return errors.New("a TLS Secret needs a key, so it cannot take the certificate of a CSR file")
+		return errors.New("a TLS Secret needs a key, so it cannot hold the certificate for a CSR file")
 	}
 
 	data := map[string][]byte{

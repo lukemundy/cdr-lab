@@ -90,7 +90,7 @@ func withCSRNames(cfg Config) (Config, crypto.PublicKey, error) {
 
 	csr, err := ca.ParseCSR(cfg.CSR)
 	if err != nil {
-		return cfg, nil, fmt.Errorf("the CSR file: %w", err)
+		return cfg, nil, fmt.Errorf("CSR file: %w", err)
 	}
 
 	cfg.CommonName, cfg.DNSNames, cfg.Organisation = csr.Subject.CommonName, csr.DNSNames, ""
@@ -114,7 +114,7 @@ func request(cfg Config) (csr, keyPEM []byte, err error) {
 
 	csr, err = ca.NewCSR(key, cfg.Kind, cfg.CommonName, cfg.Organisation, cfg.DNSNames)
 	if err != nil {
-		return nil, nil, fmt.Errorf("the inputs do not give a CSR with the CDS profile:\n%w", err)
+		return nil, nil, fmt.Errorf("the inputs do not produce a CSR that meets the CDS profile:\n%w", err)
 	}
 
 	keyPEM, err = ca.EncodeKey(key)

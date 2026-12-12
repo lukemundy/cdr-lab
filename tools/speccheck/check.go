@@ -426,13 +426,13 @@ func (c *checker) define(s *spec, n int, anchor, id string, k kind) bool {
 
 		return false
 	case !strings.HasPrefix(id, s.code+"-"):
-		c.errorf(s.path, n, "identifier %s does not have the code %s of component %s", id, s.code, s.component)
+		c.errorf(s.path, n, "identifier %s does not contain the code %s of component %s", id, s.code, s.component)
 
 		return false
 	}
 
 	if first, ok := c.ids[id]; ok {
-		c.errorf(s.path, n, "identifier %s is not unique: %s:%d also has it", id, first.path, first.line)
+		c.errorf(s.path, n, "identifier %s is not unique: %s:%d also uses it", id, first.path, first.line)
 
 		return false
 	}
@@ -497,7 +497,7 @@ func (c *checker) readTableRow(s *spec, n int, line string, inBody *bool) {
 
 	m := tableIDCellRe.FindStringSubmatch(cells[0])
 	if m == nil {
-		c.errorf(s.path, n, "a row of a requirement table has no identifier")
+		c.errorf(s.path, n, "a requirement table row has no identifier")
 
 		return
 	}
@@ -536,7 +536,7 @@ func (c *checker) readLibraryRow(s *spec, n int, line string) {
 
 	m := libraryRowRe.FindStringSubmatch(cells[0])
 	if m == nil {
-		c.errorf(s.path, n, "a row of the library table does not start with a pkg/ path in a code span")
+		c.errorf(s.path, n, "a library table row does not start with a pkg/ path in a code span")
 
 		return
 	}

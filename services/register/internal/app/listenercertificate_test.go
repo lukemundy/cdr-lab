@@ -157,7 +157,7 @@ func TestAFailedRenewalKeepsTheCurrentCertificateAndLogsAnError(t *testing.T) {
 	<-done
 
 	assert.Same(t, first, l.current)
-	assert.Contains(t, logs.String(), "the certificate of the mTLS listener was not renewed")
+	assert.Contains(t, logs.String(), "mTLS listener certificate not renewed")
 }
 
 // Verifies: REG-1516

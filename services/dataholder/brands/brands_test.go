@@ -48,6 +48,6 @@ func TestAnUnknownPresetNamesThePresets(t *testing.T) {
 		_, err := brands.Preset(name)
 
 		require.Error(t, err)
-		assert.ErrorContains(t, err, "is not a preset brand: give one of "+brands.Names()[0])
+		assert.ErrorContains(t, err, "is not a preset brand: use one of "+brands.Names()[0])
 	}
 }

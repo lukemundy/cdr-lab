@@ -131,7 +131,7 @@ func TestAnAddWithAnIdentifierThatADifferentRecordHasGivesAnErrorAtTheIdentifier
 				"status": 409,
 				"detail": "One or more values in the request are not valid.",
 				"errors": [
-					{"pointer": "#/`+add.field+`", "detail": "`+add.field+` is not unique: a different record has it"}
+					{"pointer": "#/`+add.field+`", "detail": "`+add.field+` is not unique: a different record uses it"}
 				]
 			}`, resp.body, "%s %s", add.field, id)
 			assert.Equal(t, int64(1), versionOf(t, ports), "%s %s", add.field, id)

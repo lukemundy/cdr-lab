@@ -121,5 +121,5 @@ func TestTheAPIsDoNotStartWhenTheIssueOfTheMTLSCertificateFails(t *testing.T) {
 
 	_, err = newProcess(t.Context(), pool, cfg, apiMode)
 
-	assert.ErrorContains(t, err, "issue the certificate of the mTLS listener")
+	assert.ErrorContains(t, err, "issue mTLS listener certificate")
 }

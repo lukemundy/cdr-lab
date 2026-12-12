@@ -41,7 +41,7 @@ func NewGolden(path string) *Golden {
 func Add[S, C, E any](g *Golden, aggregate eventsourcing.AggregateType[S, C, E], samples ...E) {
 	lister, ok := aggregate.Codec.(interface{ EventTypes() []string })
 	if !ok {
-		g.errs = append(g.errs, fmt.Errorf("%s: the codec has no EventTypes method", aggregate.StreamType))
+		g.errs = append(g.errs, fmt.Errorf("%s: codec has no EventTypes method", aggregate.StreamType))
 		return
 	}
 
@@ -59,18 +59,18 @@ func Add[S, C, E any](g *Golden, aggregate eventsourcing.AggregateType[S, C, E],
 		}
 
 		for _, field := range zeroFields(reflect.ValueOf(sample), "") {
-			g.errs = append(g.errs, fmt.Errorf("%s: the field %s has the zero value", key, field))
+			g.errs = append(g.errs, fmt.Errorf("%s: field %s has the zero value", key, field))
 		}
 
 		g.entries[key] = entry{SchemaVersion: data.SchemaVersion, Payload: data.Payload}
 		g.checks[key] = func(data eventsourcing.EventData) error {
 			decoded, err := aggregate.Codec.Decode(data)
 			if err != nil {
-				return fmt.Errorf("%s: the codec cannot decode the entry: %w", key, err)
+				return fmt.Errorf("%s: codec cannot decode entry: %w", key, err)
 			}
 
 			if !reflect.DeepEqual(any(decoded), any(sample)) {
-				return fmt.Errorf("%s: the codec does not decode the entry to its sample", key)
+				return fmt.Errorf("%s: codec does not decode entry to its sample", key)
 			}
 
 			return nil
@@ -79,7 +79,7 @@ func Add[S, C, E any](g *Golden, aggregate eventsourcing.AggregateType[S, C, E],
 
 	for _, eventType := range lister.EventTypes() {
 		if key := aggregate.StreamType + "/" + eventType; g.entries[key].Payload == nil {
-			g.errs = append(g.errs, fmt.Errorf("%s: the registered event type has no sample", key))
+			g.errs = append(g.errs, fmt.Errorf("%s: registered event type has no sample", key))
 		}
 	}
 }
@@ -132,9 +132,9 @@ func (g *Golden) Verify(update bool) error {
 	return g.difference(got)
 }
 
-const howToUpdate = "When the change of the stored events is intended, run the test again with the flag -update, " +
-	"and review the diff of the event golden file: " +
-	"a changed or removed entry makes the next release need a fresh deployment"
+const howToUpdate = "When the change to the stored events is intended, run the test again with the flag -update, " +
+	"and review the diff of the event golden file. " +
+	"A changed or removed entry means the next release needs a fresh deployment"
 
 func (g *Golden) difference(got []byte) error {
 	var file map[string]entry
@@ -181,7 +181,7 @@ func (g *Golden) difference(got []byte) error {
 		lines = append(lines, "the format of the file is not the expected format")
 	}
 
-	return fmt.Errorf("%s is not the same as the samples:\n%s\n%s", g.path, strings.Join(lines, "\n"), howToUpdate)
+	return fmt.Errorf("%s does not match the samples:\n%s\n%s", g.path, strings.Join(lines, "\n"), howToUpdate)
 }
 
 func jsonEqual(a, b json.RawMessage) bool {

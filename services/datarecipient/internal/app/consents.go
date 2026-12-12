@@ -42,14 +42,14 @@ func consentCodec() *eventsourcing.JSONCodec[domain.ConsentEvent] {
 }
 
 var (
-	ErrBankNotOffered = errors.New("the web app does not offer the bank")
+	ErrBankNotOffered = errors.New("web app does not offer this bank")
 	// ErrNotReplaceable means the consent to replace is not a connection of the member that needs attention.
-	ErrNotReplaceable = errors.New("the member has no connection to replace with the ID")
+	ErrNotReplaceable = errors.New("member has no connection to replace with this ID")
 	// ErrBankNotAvailable means a registration or a pushed authorisation request failed.
-	ErrBankNotAvailable = errors.New("the bank cannot be connected now")
+	ErrBankNotAvailable = errors.New("bank cannot be connected now")
 	// ErrInvalidCallback means a callback completes no flow: it is not valid, not from the session, already used or too
 	// late.
-	ErrInvalidCallback = errors.New("the callback completes no authorisation flow")
+	ErrInvalidCallback = errors.New("callback completes no authorisation flow")
 )
 
 // FlowRecord is the record of an authorisation flow (services/datarecipient/design/consent.md, DR-0833).
@@ -226,14 +226,14 @@ func (c Consents) Give(
 		ConsentID: consentID, MemberID: memberID, Customer: customer, Scopes: choices.RequestScopes(),
 		SharingDays: choices.SharingDays, StartedAt: c.Now(),
 	}); err != nil {
-		return "", fmt.Errorf("record the flow: %w", err)
+		return "", fmt.Errorf("record flow: %w", err)
 	}
 
 	err = ConsentType.Execute(ctx, c.Store, consentID, domain.GiveConsent{
 		ConsentID: consentID, MemberID: memberID, Choices: choices, Replaces: form.ReplacesConsentID,
 	})
 	if err != nil {
-		return "", fmt.Errorf("record the consent: %w", err)
+		return "", fmt.Errorf("record consent: %w", err)
 	}
 
 	return consentID, nil
@@ -242,7 +242,7 @@ func (c Consents) Give(
 func (c Consents) checkReplaceable(ctx context.Context, memberID int64, form domain.ConsentForm) error {
 	replaced, _, err := ConsentType.Load(ctx, c.Store, form.ReplacesConsentID)
 	if err != nil {
-		return fmt.Errorf("load the consent to replace: %w", err)
+		return fmt.Errorf("load consent to replace: %w", err)
 	}
 
 	if !replaced.ReplaceableBy(memberID, form.BankBrandID) {
@@ -282,7 +282,7 @@ func (c Consents) Start(ctx context.Context, session Session, consentID string) 
 		SessionHash: hash(session.ID), StateHash: hash(flow.State), Nonce: flow.Nonce,
 		CodeVerifier: flow.CodeVerifier, Issuer: bank.Issuer, ClientID: clientID,
 	}); err != nil {
-		return "", fmt.Errorf("save the flow: %w", err)
+		return "", fmt.Errorf("save flow: %w", err)
 	}
 
 	return flow.AuthorisationURL, nil
@@ -291,7 +291,7 @@ func (c Consents) Start(ctx context.Context, session Session, consentID string) 
 func (c Consents) pendingConsent(ctx context.Context, memberID int64, consentID string) (domain.ConsentState, error) {
 	state, _, err := ConsentType.Load(ctx, c.Store, consentID)
 	if err != nil {
-		return domain.ConsentState{}, fmt.Errorf("load the consent: %w", err)
+		return domain.ConsentState{}, fmt.Errorf("load consent: %w", err)
 	}
 
 	if !state.Given || state.MemberID != memberID || state.Outcome != domain.ConsentPending {
@@ -312,7 +312,7 @@ func (c Consents) notAvailable(ctx context.Context, consentID, code string, caus
 
 func (c Consents) refuse(ctx context.Context, consentID, code string) error {
 	if err := ConsentType.Execute(ctx, c.Store, consentID, domain.RefuseAuthorisation{ErrorCode: code}); err != nil {
-		return fmt.Errorf("record the flow with no authorisation: %w", err)
+		return fmt.Errorf("record flow without authorisation: %w", err)
 	}
 
 	return nil
@@ -328,7 +328,7 @@ func (c Consents) Complete(ctx context.Context, session Session, response string
 
 	state, _, err := ConsentType.Load(ctx, c.Store, flow.ConsentID)
 	if err != nil {
-		return CallbackResult{}, fmt.Errorf("load the consent: %w", err)
+		return CallbackResult{}, fmt.Errorf("load consent: %w", err)
 	}
 
 	result, err := c.CDR.ValidateAuthorisationResponse(ctx, response, cdrclient.ResponseCheck{
@@ -339,16 +339,16 @@ func (c Consents) Complete(ctx context.Context, session Session, response string
 	}
 
 	if err != nil {
-		return CallbackResult{}, fmt.Errorf("validate the authorisation response: %w", err)
+		return CallbackResult{}, fmt.Errorf("validate authorisation response: %w", err)
 	}
 
 	ended, err := c.Flows.EndFlow(ctx, flow.ConsentID, c.Now())
 	if err != nil {
-		return CallbackResult{}, fmt.Errorf("end the flow: %w", err)
+		return CallbackResult{}, fmt.Errorf("end flow: %w", err)
 	}
 
 	if !ended {
-		return CallbackResult{}, fmt.Errorf("%w: the flow ended before", ErrInvalidCallback)
+		return CallbackResult{}, fmt.Errorf("%w: flow already ended", ErrInvalidCallback)
 	}
 
 	bank := state.Choices.BankBrandID
@@ -378,16 +378,16 @@ func (c Consents) flowOf(ctx context.Context, session Session, response string) 
 
 	flow, found, err := c.Flows.OpenFlow(ctx, hash(state))
 	if err != nil {
-		return Flow{}, "", fmt.Errorf("read the flow: %w", err)
+		return Flow{}, "", fmt.Errorf("read flow: %w", err)
 	}
 
 	switch {
 	case !found:
-		return Flow{}, "", fmt.Errorf("%w: no open flow has the state", ErrInvalidCallback)
+		return Flow{}, "", fmt.Errorf("%w: no open flow for this state", ErrInvalidCallback)
 	case flow.MemberID != session.MemberID || !bytes.Equal(flow.SessionHash, hash(session.ID)):
-		return Flow{}, "", fmt.Errorf("%w: a different session started the flow", ErrInvalidCallback)
+		return Flow{}, "", fmt.Errorf("%w: flow started in a different session", ErrInvalidCallback)
 	case c.Now().Sub(flow.StartedAt) > FlowLifetime:
-		return Flow{}, "", fmt.Errorf("%w: the flow is older than %s", ErrInvalidCallback, FlowLifetime)
+		return Flow{}, "", fmt.Errorf("%w: flow older than %s", ErrInvalidCallback, FlowLifetime)
 	}
 
 	return flow, state, nil
@@ -405,7 +405,7 @@ func (c Consents) connect(
 		CodeVerifier: flow.CodeVerifier, Nonce: flow.Nonce, SharingDuration: state.Choices.SharingDuration(),
 	})
 	if err == nil && tokens.CDRArrangementID == "" {
-		err = errors.New("the token response has no cdr_arrangement_id")
+		err = errors.New("token response has no cdr_arrangement_id")
 	}
 
 	if err != nil {
@@ -420,7 +420,7 @@ func (c Consents) connect(
 		AccessTokenExpiresAt: tokens.AccessTokenExpiresAt, RefreshToken: tokens.RefreshToken,
 		RefreshTokenExpiresAt: expires,
 	}); err != nil {
-		return failed, errors.Join(fmt.Errorf("save the tokens: %w", err),
+		return failed, errors.Join(fmt.Errorf("save tokens: %w", err),
 			c.refuse(ctx, flow.ConsentID, domain.FlowTokenFailed))
 	}
 
@@ -428,7 +428,7 @@ func (c Consents) connect(
 		CDRArrangementID: tokens.CDRArrangementID, ExpiresAt: expires,
 	})
 	if err != nil {
-		return CallbackResult{}, fmt.Errorf("record the authorisation: %w", err)
+		return CallbackResult{}, fmt.Errorf("record authorisation: %w", err)
 	}
 
 	result := CallbackResult{

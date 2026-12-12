@@ -50,7 +50,7 @@ func RunDir(dir string, keyBits int, now func() time.Time) (created bool, err er
 		return false, nil
 	case len(dirFiles):
 	default:
-		return false, fmt.Errorf("%s is absent, but other files of the lab CAs exist: "+
+		return false, fmt.Errorf("%s is absent, but other lab CA files exist: "+
 			"delete the directory %s to make new CAs", filepath.Join(dir, missing[0]), dir)
 	}
 

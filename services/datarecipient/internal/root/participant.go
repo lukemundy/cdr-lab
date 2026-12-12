@@ -58,12 +58,12 @@ type participant struct {
 func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer smtpmail.Mailer) (participant, error) {
 	keys := signingkeystore.New(pool)
 	if err := keys.EnsureSigningKey(ctx); err != nil {
-		return participant{}, fmt.Errorf("create the signing key: %w", err)
+		return participant{}, fmt.Errorf("create signing key: %w", err)
 	}
 
 	signingKeys, err := keys.SigningKeys(ctx)
 	if err != nil {
-		return participant{}, fmt.Errorf("read the signing keys: %w", err)
+		return participant{}, fmt.Errorf("read signing keys: %w", err)
 	}
 
 	bundle, err := cds.LoadCABundle(cfg.participant.cdrCABundle)
@@ -106,7 +106,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer 
 	// The projections insert each connection's first collection run before the workers exist.
 	inserter, err := jobs.NewInsertOnlyClient(pool)
 	if err != nil {
-		return participant{}, fmt.Errorf("create the job client of the projections: %w", err)
+		return participant{}, fmt.Errorf("create projections job client: %w", err)
 	}
 
 	runs := collectionjobs.Inserter{Client: inserter}

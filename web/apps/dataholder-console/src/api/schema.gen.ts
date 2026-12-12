@@ -1013,7 +1013,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The account is closed. The data holder changed nothing. */
+            /** @description The account is closed, so the data holder changed nothing. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1053,7 +1053,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The arrangement ended. The data holder changed nothing. */
+            /** @description The arrangement ended, so the data holder changed nothing. */
             409: {
                 headers: {
                     [name: string]: unknown;

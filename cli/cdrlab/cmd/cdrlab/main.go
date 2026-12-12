@@ -379,7 +379,7 @@ func certIssue(ctx context.Context, args []string, stdout io.Writer, d deps) err
 func operatorToken(d deps, variable string) (string, error) {
 	token := d.getenv(variable)
 	if token == "" {
-		return "", fmt.Errorf("%w: the variable %s is not set", errUsage, variable)
+		return "", fmt.Errorf("%w: variable %s is not set", errUsage, variable)
 	}
 
 	return token, nil
@@ -455,7 +455,7 @@ func loadInputs(d deps, tokenVariable, file string) (token string, data []byte, 
 
 	data, err = os.ReadFile(filepath.Clean(file))
 	if err != nil {
-		return "", nil, fmt.Errorf("read the load file: %w", err)
+		return "", nil, fmt.Errorf("read load file: %w", err)
 	}
 
 	return token, data, nil
@@ -464,11 +464,11 @@ func loadInputs(d deps, tokenVariable, file string) (token string, data []byte, 
 func readCSR(path string) ([]byte, error) {
 	csr, found, err := pemfile.Read(path)
 	if err != nil {
-		return nil, fmt.Errorf("read the CSR file: %w", err)
+		return nil, fmt.Errorf("read CSR file: %w", err)
 	}
 
 	if !found {
-		return nil, fmt.Errorf("the CSR file %s is absent", path)
+		return nil, fmt.Errorf("CSR file %s not found", path)
 	}
 
 	return csr, nil
@@ -537,7 +537,7 @@ func parseCertIssue(args []string, now func() time.Time) (certissue.Config, cert
 
 func checkCertOutput(fs *flag.FlagSet, output certOutput, cn, org *string) error {
 	if (output.secret == "") == (output.cert == "") {
-		return fmt.Errorf("%w: give -secret or -cert, not both", errUsage)
+		return fmt.Errorf("%w: use -secret or -cert, not both", errUsage)
 	}
 
 	if output.secret != "" {
@@ -570,7 +570,7 @@ func publicCertIssue(_ context.Context, args []string, stdout io.Writer, d deps)
 	}
 
 	if fs.NArg() == 0 {
-		return fmt.Errorf("%w: give at least one DNS name", errUsage)
+		return fmt.Errorf("%w: at least one DNS name is required", errUsage)
 	}
 
 	if *renewBefore <= 0 {

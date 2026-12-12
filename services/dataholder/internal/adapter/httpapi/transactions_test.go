@@ -210,7 +210,7 @@ func TestTheTransactionAPIsGiveTheNotFoundErrorsOfTheCDS(t *testing.T) {
 
 func TestTheTransactionAPIsNeedTheirScopeAndVersion(t *testing.T) {
 	requireCDSError(t, serve(transactionsRequest(t, transactionsPath, "bank-only")), http.StatusForbidden,
-		cds.InvalidConsent, "The consent does not have the scope bank:transactions:read.")
+		cds.InvalidConsent, "The consent lacks the scope bank:transactions:read.")
 
 	detail := transactionDetailRequest(t, transactionsPath+"/"+transactionID)
 	detail.Header.Set("x-v", "2")

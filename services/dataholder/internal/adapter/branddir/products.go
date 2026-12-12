@@ -23,7 +23,7 @@ func ReadProducts(r io.Reader) ([][]byte, error) {
 	}
 
 	if decoder.More() {
-		return nil, errors.New("the file has data after the products")
+		return nil, errors.New("file has data after the products")
 	}
 
 	products := make([][]byte, 0, len(f.Products))

@@ -28,7 +28,7 @@ type NinetyDayStore interface {
 func (n Notifications) SendNinetyDay(ctx context.Context) (int, error) {
 	members, err := n.NinetyDay.NinetyDayMembers(ctx, n.Now())
 	if err != nil {
-		return 0, fmt.Errorf("read the members with due consents: %w", err)
+		return 0, fmt.Errorf("read members with due consents: %w", err)
 	}
 
 	var errs []error
@@ -64,7 +64,7 @@ func (n Notifications) sendNinetyDay(ctx context.Context, memberID int64) error 
 
 	address, err := n.Members.MemberEmail(ctx, memberID)
 	if err != nil {
-		return fmt.Errorf("read the address of the member: %w", err)
+		return fmt.Errorf("read member address: %w", err)
 	}
 
 	emails := n.Emails
@@ -87,7 +87,7 @@ func (n Notifications) sendNinetyDay(ctx context.Context, memberID int64) error 
 
 	for _, d := range due {
 		if err := n.recordNinetyDay(ctx, d.consentID, sentAt); err != nil {
-			errs = append(errs, fmt.Errorf("record the notification: %w", err))
+			errs = append(errs, fmt.Errorf("record notification: %w", err))
 		}
 	}
 
@@ -98,12 +98,12 @@ func (n Notifications) sendNinetyDay(ctx context.Context, memberID int64) error 
 func (n Notifications) dueConsents(ctx context.Context, memberID int64) ([]dueConsent, error) {
 	consentIDs, err := n.NinetyDay.NinetyDayConsents(ctx, memberID)
 	if err != nil {
-		return nil, fmt.Errorf("read the consents of the member: %w", err)
+		return nil, fmt.Errorf("read member consents: %w", err)
 	}
 
 	usedAt, err := n.NinetyDay.DashboardUsedAt(ctx, memberID)
 	if err != nil {
-		return nil, fmt.Errorf("read the use of the dashboard: %w", err)
+		return nil, fmt.Errorf("read dashboard use: %w", err)
 	}
 
 	now := n.Now()
@@ -113,12 +113,12 @@ func (n Notifications) dueConsents(ctx context.Context, memberID int64) ([]dueCo
 	for _, consentID := range consentIDs {
 		recorded, err := n.Store.Read(ctx, ConsentType.StreamType, consentID)
 		if err != nil {
-			return nil, fmt.Errorf("read the consent: %w", err)
+			return nil, fmt.Errorf("read consent: %w", err)
 		}
 
 		state, _, err := ConsentType.Fold(consentID, recorded)
 		if err != nil {
-			return nil, fmt.Errorf("fold the consent: %w", err)
+			return nil, fmt.Errorf("fold consent: %w", err)
 		}
 
 		agreedAt := recorded[0].RecordedAt
@@ -128,7 +128,7 @@ func (n Notifications) dueConsents(ctx context.Context, memberID int64) ([]dueCo
 
 		bank, ok := n.Brands.Brand(state.Choices.BankBrandID)
 		if !ok {
-			return nil, errors.New("the data recipient has no data holder brand with the brand ID of the consent")
+			return nil, errors.New("no data holder brand for the consent's brand ID")
 		}
 
 		due = append(due, dueConsent{

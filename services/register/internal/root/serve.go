@@ -36,7 +36,7 @@ func serve(ctx context.Context, pool *pgxpool.Pool, m mode) error {
 	}
 
 	if err := migrateOnStart(ctx, pool); err != nil {
-		return fmt.Errorf("apply the database migrations: %w", err)
+		return fmt.Errorf("apply database migrations: %w", err)
 	}
 
 	proc, err := newProcess(ctx, pool, cfg, m)
@@ -71,7 +71,7 @@ func newProcess(ctx context.Context, pool *pgxpool.Pool, cfg config, m mode) (pr
 	if m.api {
 		// A new CRL at each start carries the signature of the intermediate key that this process read.
 		if err := authority.SignCRL(ctx); err != nil {
-			return process{}, fmt.Errorf("sign the CRL: %w", err)
+			return process{}, fmt.Errorf("sign CRL: %w", err)
 		}
 
 		listeners, err := apiListeners(ctx, pool, cfg, authority, internal)
@@ -90,7 +90,7 @@ func newProcess(ctx context.Context, pool *pgxpool.Pool, cfg config, m mode) (pr
 
 		proc.jobs, err = jobs.NewWorkerClient(pool, workers, crljobs.PeriodicJob(crlRenewalInterval))
 		if err != nil {
-			return process{}, fmt.Errorf("create the job client: %w", err)
+			return process{}, fmt.Errorf("create job client: %w", err)
 		}
 	}
 
@@ -126,7 +126,7 @@ func apiListeners(
 	idpStore := idp.NewStore(pool)
 	for _, set := range []app.KeySet{app.AccessTokenKeys, app.SSAKeys} {
 		if err := idpStore.EnsureSigningKey(ctx, set); err != nil {
-			return nil, fmt.Errorf("create the signing key of the key set %s: %w", set, err)
+			return nil, fmt.Errorf("create signing key for key set %s: %w", set, err)
 		}
 	}
 
@@ -141,7 +141,7 @@ func apiListeners(
 		SigningKeys:   idpStore.SigningKeys(app.AccessTokenKeys),
 	})
 	if err != nil {
-		return nil, fmt.Errorf("create the authorisation server: %w", err)
+		return nil, fmt.Errorf("create authorisation server: %w", err)
 	}
 
 	api := http.NewServeMux()

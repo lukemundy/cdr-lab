@@ -130,7 +130,7 @@ func (d *DataHolder) activeRefreshGrant(ctx context.Context, token string) (*Gra
 	return &grant, nil
 }
 
-var errOtherClient = errors.New("the access token is of a different client")
+var errOtherClient = errors.New("access token belongs to a different client")
 
 // revokeAccessToken changes nothing for a value that is not an access token of the data holder.
 func (d *DataHolder) revokeAccessToken(ctx context.Context, token, clientID string) error {

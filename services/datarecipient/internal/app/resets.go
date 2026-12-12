@@ -48,7 +48,7 @@ func (r PasswordResets) Request(ctx context.Context, address string) error {
 
 	member, found, err := r.Members.Member(ctx, email.Key)
 	if err != nil {
-		return fmt.Errorf("find the member of the address: %w", err)
+		return fmt.Errorf("find member by address: %w", err)
 	}
 
 	if !found {
@@ -61,7 +61,7 @@ func (r PasswordResets) Request(ctx context.Context, address string) error {
 
 	// The reset goes first, so that the link in each email that the member receives works.
 	if err := r.Members.ReplacePasswordReset(ctx, domain.NewPasswordReset(member.ID, token, r.Now())); err != nil {
-		return fmt.Errorf("keep the password reset: %w", err)
+		return fmt.Errorf("save password reset: %w", err)
 	}
 
 	return send(ctx, r.Mail, member.Email, r.emails().ResetEmail(token))
@@ -78,7 +78,7 @@ func (r PasswordResets) Reset(ctx context.Context, verification Verification) er
 
 	member, ok, err := r.Members.PasswordReset(ctx, hash, r.Now())
 	if err != nil {
-		return fmt.Errorf("find the password reset: %w", err)
+		return fmt.Errorf("find password reset: %w", err)
 	}
 
 	if !ok {
@@ -94,11 +94,11 @@ func (r PasswordResets) Reset(ctx context.Context, verification Verification) er
 
 	passwordHash, err := r.Hasher.Hash(password)
 	if err != nil {
-		return fmt.Errorf("hash the password: %w", err)
+		return fmt.Errorf("hash password: %w", err)
 	}
 
 	if err := r.Members.ResetPassword(ctx, hash, passwordHash, r.Now()); err != nil {
-		return fmt.Errorf("reset the password: %w", err)
+		return fmt.Errorf("reset password: %w", err)
 	}
 
 	r.Sessions.EndAllOf(member.ID)

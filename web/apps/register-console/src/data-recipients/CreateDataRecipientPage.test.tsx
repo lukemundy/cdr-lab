@@ -55,7 +55,7 @@ const refusal = (pointer: string, detail: string, status: 400 | 409) => ({
   errors: [{ pointer, detail }],
 });
 
-const idNotUnique = "legalEntityId is not unique: a different record has it";
+const idNotUnique = "legalEntityId is not unique: a different record uses it";
 const noLevel = 'accreditationLevel "" is not UNRESTRICTED or SPONSORED';
 
 const field = (name: string) => page.getByRole("textbox", { name, exact: true });

@@ -114,7 +114,7 @@ func (s *Store) StatusList(ctx context.Context, query app.StatusListQuery) (app.
 
 	compare, ok := statusSorts[query.Sort]
 	if !ok {
-		return list, fmt.Errorf("unknown sort %q for the statuses", query.Sort)
+		return list, fmt.Errorf("unknown status sort %q", query.Sort)
 	}
 
 	err := s.pool.QueryRow(ctx, "SELECT saved_at FROM software_product_statuses_response").Scan(&list.ReceivedAt)

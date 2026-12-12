@@ -355,7 +355,7 @@ func TestACustomerWithTheEmailAddressOfADifferentCustomerInADifferentCaseGivesCo
 		LastName: "Sample", EmailAddress: strings.ToUpper(first.EmailAddress),
 	})
 
-	assert.Equal(t, "A customer has this emailAddress.", reply.problemDetail(t, http.StatusConflict))
+	assert.Equal(t, "A customer with this emailAddress already exists.", reply.problemDetail(t, http.StatusConflict))
 	assert.NotContains(t, string(reply.body), first.EmailAddress)
 	assert.NotContains(t, string(reply.body), strings.ToUpper(first.EmailAddress))
 }

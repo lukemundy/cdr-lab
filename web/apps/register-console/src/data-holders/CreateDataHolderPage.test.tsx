@@ -45,7 +45,7 @@ function serveCreate(...results: Result[]) {
   return bodies;
 }
 
-const idNotUnique = "legalEntityId is not unique: a different record has it";
+const idNotUnique = "legalEntityId is not unique: a different record uses it";
 
 const refusal = {
   type: "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0002",

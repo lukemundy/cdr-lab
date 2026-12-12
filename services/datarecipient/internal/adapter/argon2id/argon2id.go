@@ -21,7 +21,7 @@ const (
 	keyBytes    = 32
 )
 
-var errNotAHash = errors.New("the value is not an Argon2id PHC string")
+var errNotAHash = errors.New("value is not an Argon2id PHC string")
 
 type Hasher struct{}
 
@@ -29,7 +29,7 @@ type Hasher struct{}
 func (Hasher) Hash(password string) (string, error) {
 	salt := make([]byte, saltBytes)
 	if _, err := rand.Read(salt); err != nil {
-		return "", fmt.Errorf("make the salt: %w", err)
+		return "", fmt.Errorf("generate salt: %w", err)
 	}
 
 	key := argon2.IDKey([]byte(password), salt, iterations, memoryKiB, parallelism, keyBytes)

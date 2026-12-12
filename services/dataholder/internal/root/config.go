@@ -97,20 +97,20 @@ func loadWorkerConfig() (workerConfig, error) {
 	}
 	if cfg.brandID == "" {
 		return workerConfig{}, errors.New(
-			"set DATA_HOLDER_BRAND_ID to the dataHolderBrandId of the brand on the Register",
+			"set DATA_HOLDER_BRAND_ID to the brand's dataHolderBrandId on the Register",
 		)
 	}
 
 	if cfg.registerPublicBaseURL == "" {
 		return workerConfig{}, errors.New(
-			"set REGISTER_PUBLIC_BASE_URL to the base URI of the public APIs of the Register, which give the statuses",
+			"set REGISTER_PUBLIC_BASE_URL to the base URI of the Register's public APIs, which serve the statuses",
 		)
 	}
 
 	interval, err := time.ParseDuration(os.Getenv("REGISTER_STATUS_INTERVAL"))
 	if err != nil || interval <= 0 || interval > maxStatusInterval {
 		return workerConfig{}, fmt.Errorf(
-			"set REGISTER_STATUS_INTERVAL to the interval at which the data holder gets the statuses, "+
+			"set REGISTER_STATUS_INTERVAL to the interval at which the data holder fetches the statuses, "+
 				"more than 0 and at most %s, for example 1m", maxStatusInterval,
 		)
 	}
@@ -143,7 +143,7 @@ func loadAPIConfig() (apiConfig, error) {
 
 	if cfg.browserBaseURL == "" {
 		return apiConfig{}, errors.New(
-			"set BROWSER_BASE_URL to the base URL of the public APIs that the browser of a consumer uses",
+			"set BROWSER_BASE_URL to the base URL of the public APIs that the consumer's browser uses",
 		)
 	}
 
@@ -166,21 +166,21 @@ func loadAPIConfig() (apiConfig, error) {
 	cfg.publicCert = certificatePaths{cert: os.Getenv("PUBLIC_TLS_CERT_FILE"), key: os.Getenv("PUBLIC_TLS_KEY_FILE")}
 	if cfg.publicCert.cert == "" || cfg.publicCert.key == "" {
 		return apiConfig{}, errors.New(
-			"set PUBLIC_TLS_CERT_FILE and PUBLIC_TLS_KEY_FILE to the TLS certificate and key of the public APIs",
+			"set PUBLIC_TLS_CERT_FILE and PUBLIC_TLS_KEY_FILE to the public APIs' TLS certificate and key",
 		)
 	}
 
 	cfg.secureCert = certificatePaths{cert: os.Getenv("SECURE_TLS_CERT_FILE"), key: os.Getenv("SECURE_TLS_KEY_FILE")}
 	if cfg.secureCert.cert == "" || cfg.secureCert.key == "" {
 		return apiConfig{}, errors.New(
-			"set SECURE_TLS_CERT_FILE and SECURE_TLS_KEY_FILE to the TLS certificate and key of the secure APIs",
+			"set SECURE_TLS_CERT_FILE and SECURE_TLS_KEY_FILE to the secure APIs' TLS certificate and key",
 		)
 	}
 
 	caBundleFile := os.Getenv("CDR_CA_BUNDLE_FILE")
 	if caBundleFile == "" {
 		return apiConfig{}, errors.New(
-			"set CDR_CA_BUNDLE_FILE to the CDR CA bundle that client certificates of the secure APIs must chain to",
+			"set CDR_CA_BUNDLE_FILE to the CDR CA bundle that the secure APIs' client certificates must chain to",
 		)
 	}
 
@@ -205,8 +205,9 @@ func loadAPIConfig() (apiConfig, error) {
 	if cfg.bankSite.Enabled {
 		if cfg.brandID = os.Getenv("DATA_HOLDER_BRAND_ID"); !websession.ValidName(cfg.brandID) {
 			return apiConfig{}, errors.New(
-				"set DATA_HOLDER_BRAND_ID to the dataHolderBrandId of the brand on the Register, " +
-					"which names the session cookie of the online bank site, with only the characters of a cookie name",
+				"set DATA_HOLDER_BRAND_ID to the brand's dataHolderBrandId on the Register, " +
+					"which names the online bank site's session cookie, " +
+					"so it must use only characters valid in a cookie name",
 			)
 		}
 	}
@@ -240,7 +241,7 @@ func loadBrand() (branddir.Brand, error) {
 		// volume.
 		root, err := os.OpenRoot(dir)
 		if err != nil {
-			return branddir.Brand{}, fmt.Errorf("%s: open the brand directory: %w", source, err)
+			return branddir.Brand{}, fmt.Errorf("%s: open brand directory: %w", source, err)
 		}
 		defer func() { _ = root.Close() }()
 
@@ -255,7 +256,7 @@ func loadBrand() (branddir.Brand, error) {
 
 	brand, err := branddir.Load(brandFS, checkProducts)
 	if err != nil {
-		return branddir.Brand{}, fmt.Errorf("%s: the brand is not valid:\n%w", source, err)
+		return branddir.Brand{}, fmt.Errorf("%s: invalid brand:\n%w", source, err)
 	}
 
 	return brand, nil
@@ -275,7 +276,7 @@ func loadCRLMaxAge() (time.Duration, error) {
 	maxAge, err := time.ParseDuration(value)
 	if err != nil || maxAge < 0 {
 		return 0, errors.New(
-			"set CRL_MAX_AGE to the time that the data holder keeps a CRL, 0 or more, for example 1m, or leave it out",
+			"set CRL_MAX_AGE to how long the data holder caches a CRL, 0 or more, for example 1m, or leave it out",
 		)
 	}
 

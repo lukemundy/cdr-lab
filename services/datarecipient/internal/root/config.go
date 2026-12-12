@@ -66,7 +66,7 @@ func loadConfig() (config, error) {
 	if cfg.brandID = os.Getenv("DATA_RECIPIENT_BRAND_ID"); !websession.ValidName(cfg.brandID) {
 		return config{}, errors.New(
 			"set DATA_RECIPIENT_BRAND_ID to the dataRecipientBrandId of the brand on the Register, " +
-				"which names the session cookie of the web app, with only the characters of a cookie name",
+				"which names the web app's session cookie and may use only cookie-name characters",
 		)
 	}
 
@@ -77,13 +77,13 @@ func loadConfig() (config, error) {
 	cfg.webAppCert = certificatePaths{cert: os.Getenv("WEB_APP_TLS_CERT_FILE"), key: os.Getenv("WEB_APP_TLS_KEY_FILE")}
 	if cfg.webAppCert.cert == "" || cfg.webAppCert.key == "" {
 		return config{}, errors.New(
-			"set WEB_APP_TLS_CERT_FILE and WEB_APP_TLS_KEY_FILE to the TLS certificate and key of the web app, " +
+			"set WEB_APP_TLS_CERT_FILE and WEB_APP_TLS_KEY_FILE to the web app's TLS certificate and key, " +
 				"from the public CA of the deployment",
 		)
 	}
 
 	if cfg.webAppBaseURI, err = loadBaseURI(os.Getenv("WEB_APP_BASE_URI")); err != nil {
-		return config{}, errors.New("set WEB_APP_BASE_URI to the base URI that browsers use for the web app, " +
+		return config{}, errors.New("set WEB_APP_BASE_URI to the base URI that browsers use to reach the web app, " +
 			"for example https://localhost:8585")
 	}
 
@@ -95,7 +95,7 @@ func loadConfig() (config, error) {
 	if contact, parseErr := mail.ParseAddress(cfg.contactEmail); parseErr != nil || contact.Name != "" ||
 		contact.Address != cfg.contactEmail {
 		return config{}, errors.New(
-			"set CDR_CONTACT_EMAIL to the contact address of the brand, with no display name, " +
+			"set CDR_CONTACT_EMAIL to the brand's contact address, without a display name, " +
 				"for example cdr@sorrel.test",
 		)
 	}
@@ -107,7 +107,7 @@ func loadConfig() (config, error) {
 	return cfg, nil
 }
 
-var errNotABaseURI = errors.New("not an absolute URI with no path, no query and no fragment")
+var errNotABaseURI = errors.New("not an absolute URI without a path, query or fragment")
 
 // loadBaseURI rejects a URI that is not an absolute HTTP or HTTPS URI with no path, no query and no fragment.
 func loadBaseURI(value string) (string, error) {
@@ -130,7 +130,7 @@ func loadParticipant() (participantConfig, error) {
 	if uuid.Validate(p.softwareProductID) != nil {
 		errs = append(
 			errs,
-			errors.New("set SOFTWARE_PRODUCT_ID to the software product ID of the instance on the Register"),
+			errors.New("set SOFTWARE_PRODUCT_ID to the instance's software product ID on the Register"),
 		)
 	}
 
@@ -141,7 +141,7 @@ func loadParticipant() (participantConfig, error) {
 		if err != nil || !strings.HasPrefix(uri, "https://") {
 			errs = append(
 				errs,
-				fmt.Errorf("set %s to an https base URI of the Register, for example https://register:8081", name),
+				fmt.Errorf("set %s to an https base URI for the Register, for example https://register:8081", name),
 			)
 		}
 
@@ -150,7 +150,7 @@ func loadParticipant() (participantConfig, error) {
 
 	interval, err := time.ParseDuration(os.Getenv("REGISTER_CACHE_INTERVAL"))
 	if err != nil || interval <= 0 {
-		errs = append(errs, errors.New("set REGISTER_CACHE_INTERVAL to the interval of the copy of the Register, "+
+		errs = append(errs, errors.New("set REGISTER_CACHE_INTERVAL to how often to refresh the Register copy, "+
 			"for example 6h"))
 	}
 
@@ -163,13 +163,13 @@ func loadParticipant() (participantConfig, error) {
 	}
 
 	if p.cdrCABundle = os.Getenv("CDR_CA_BUNDLE_FILE"); p.cdrCABundle == "" {
-		errs = append(errs, errors.New("set CDR_CA_BUNDLE_FILE to the CA bundle of the CDR CA"))
+		errs = append(errs, errors.New("set CDR_CA_BUNDLE_FILE to the CDR CA bundle"))
 	}
 
 	p.publicCert = certificatePaths{cert: os.Getenv("PUBLIC_TLS_CERT_FILE"), key: os.Getenv("PUBLIC_TLS_KEY_FILE")}
 	if p.publicCert.cert == "" || p.publicCert.key == "" {
 		errs = append(errs, errors.New("set PUBLIC_TLS_CERT_FILE and PUBLIC_TLS_KEY_FILE to the TLS certificate and "+
-			"key of the public listener, from the public CA of the deployment"))
+			"key for the public listener, from the deployment's public CA"))
 	}
 
 	return p, errors.Join(errs...)
@@ -200,22 +200,22 @@ func loadBrand() (branddir.Brand, error) {
 		// A root rejects a symbolic link out of the directory, and permits the relative links of a ConfigMap volume.
 		root, err := os.OpenRoot(dir)
 		if err != nil {
-			return branddir.Brand{}, fmt.Errorf("%s: open the brand directory: %w", source, err)
+			return branddir.Brand{}, fmt.Errorf("%s: open brand directory: %w", source, err)
 		}
 		defer func() { _ = root.Close() }()
 
 		brandFS = root.FS()
 	default:
 		return branddir.Brand{}, fmt.Errorf(
-			"set DATA_RECIPIENT_BRAND to the name of a preset brand (%s), "+
-				"or DATA_RECIPIENT_BRAND_DIR to the path of a brand directory",
+			"set DATA_RECIPIENT_BRAND to a preset brand name (%s), "+
+				"or DATA_RECIPIENT_BRAND_DIR to a brand directory path",
 			strings.Join(brands.Names(), ", "),
 		)
 	}
 
 	brand, err := branddir.Load(brandFS)
 	if err != nil {
-		return branddir.Brand{}, fmt.Errorf("%s: the brand is not valid:\n%w", source, err)
+		return branddir.Brand{}, fmt.Errorf("%s: brand not valid:\n%w", source, err)
 	}
 
 	return brand, nil

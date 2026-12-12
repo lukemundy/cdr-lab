@@ -9,7 +9,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-var ErrNoFreeAccountNumber = errors.New("the data holder found no account number that is not in use")
+var ErrNoFreeAccountNumber = errors.New("no unused account number found")
 
 // maxAccountNumbers is the number of account numbers that OpenAccount tries, as for a customer number.
 const maxAccountNumbers = 3
@@ -33,7 +33,7 @@ func (c Customers) OpenAccount(
 
 	found, _, err := c.Products.Products(ctx, query)
 	if err != nil {
-		return domain.Account{}, fmt.Errorf("read the product: %w", err)
+		return domain.Account{}, fmt.Errorf("read product: %w", err)
 	}
 
 	if len(found) != 1 {
@@ -88,7 +88,7 @@ func (c Customers) addOpenedAccount(
 	drawdown.TransactionID = c.NewID()
 
 	if err := c.Store.AddAccountWithTransaction(ctx, customerNumber, account, drawdown); err != nil {
-		return domain.Account{}, fmt.Errorf("add the account and its drawdown: %w", err)
+		return domain.Account{}, fmt.Errorf("add account and its drawdown: %w", err)
 	}
 
 	return account, nil

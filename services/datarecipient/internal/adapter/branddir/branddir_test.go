@@ -66,13 +66,13 @@ func TestLoadRefusesAFileOfTheDataHolderAndAMissingFile(t *testing.T) {
 	_, err := branddir.Load(dir)
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "products.json: the brand directory contract has no file of this name")
+	assert.Contains(t, err.Error(), "products.json: not a file in the brand directory contract")
 	assert.Contains(
 		t,
 		err.Error(),
-		"category-term-deposits.webp: the brand directory contract has no file of this name",
+		"category-term-deposits.webp: not a file in the brand directory contract",
 	)
-	assert.Contains(t, err.Error(), "logo.png: the file is missing")
+	assert.Contains(t, err.Error(), "logo.png: file is missing")
 }
 
 // Verifies: DR-0114
@@ -81,7 +81,7 @@ func TestTheBrandFileHasOnlyTheBrandName(t *testing.T) {
 		"a field of the data holder": {
 			`{"brandName": "Fernleaf", "layout": "meadow"}`, `brand.json: json: unknown field "layout"`,
 		},
-		"no brand name": {`{}`, "brand.json: brandName: give 1 to 200 characters"},
+		"no brand name": {`{}`, "brand.json: brandName: must be 1 to 200 characters"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := validDir(t)
@@ -102,17 +102,17 @@ func TestTheHeroPhotoIsAWebPImageOf4By3(t *testing.T) {
 	}{
 		"too narrow": {
 			lossyWebP(1000, 750, 100),
-			"hero.webp: the image is 1000 pixels wide: give an image 1200 to 2400 pixels wide",
+			"hero.webp: image is 1000 pixels wide: it must be 1200 to 2400 pixels wide",
 		},
 		"too wide": {
 			lossyWebP(2800, 2100, 100),
-			"hero.webp: the image is 2800 pixels wide: give an image 1200 to 2400 pixels wide",
+			"hero.webp: image is 2800 pixels wide: it must be 1200 to 2400 pixels wide",
 		},
 		"aspect ratio": {
 			lossyWebP(1600, 900, 100),
-			"hero.webp: the aspect ratio of the image is 1.78, and the hero photo needs 1.33, with a tolerance of 2 %",
+			"hero.webp: image aspect ratio is 1.78, but the hero photo needs 1.33, with a tolerance of 2 %",
 		},
-		"size": {lossyWebP(1600, 1200, 256<<10+1), "hero.webp: the file is more than 256 KiB"},
+		"size": {lossyWebP(1600, 1200, 256<<10+1), "hero.webp: file is larger than 256 KiB"},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -153,18 +153,18 @@ func TestTheAccessPhotoIsAWebPImageOf4By5(t *testing.T) {
 	}{
 		"too narrow": {
 			lossyWebP(640, 800, 100),
-			"access.webp: the image is 640 pixels wide: give an image 800 to 1600 pixels wide",
+			"access.webp: image is 640 pixels wide: it must be 800 to 1600 pixels wide",
 		},
 		"too wide": {
 			lossyWebP(2000, 2500, 100),
-			"access.webp: the image is 2000 pixels wide: give an image 800 to 1600 pixels wide",
+			"access.webp: image is 2000 pixels wide: it must be 800 to 1600 pixels wide",
 		},
 		"aspect ratio": {
 			lossyWebP(1200, 900, 100),
-			"access.webp: the aspect ratio of the image is 1.33, and the access photo needs 0.8, " +
+			"access.webp: image aspect ratio is 1.33, but the access photo needs 0.8, " +
 				"with a tolerance of 2 %",
 		},
-		"size": {lossyWebP(1000, 1250, 160<<10+1), "access.webp: the file is more than 160 KiB"},
+		"size": {lossyWebP(1000, 1250, 160<<10+1), "access.webp: file is larger than 160 KiB"},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {

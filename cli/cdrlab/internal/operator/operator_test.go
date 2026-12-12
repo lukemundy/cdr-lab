@@ -93,7 +93,7 @@ func TestARefusalGivesTheNameTheStatusAndTheDetailOfTheProblem(t *testing.T) {
 	_, err := operator.New("the data holder", srv.URL, token, srv.Client()).
 		Do(t.Context(), operator.Request{Method: http.MethodGet, Path: "/"})
 
-	require.EqualError(t, err, "the data holder gave 400 Bad Request: O must be Wattle Bank.")
+	require.EqualError(t, err, "the data holder returned 400 Bad Request: O must be Wattle Bank.")
 }
 
 func TestARefusalWithNoProblemGivesTheStatus(t *testing.T) {
@@ -102,7 +102,7 @@ func TestARefusalWithNoProblemGivesTheStatus(t *testing.T) {
 	_, err := operator.New("the Register", srv.URL, token, srv.Client()).
 		Do(t.Context(), operator.Request{Method: http.MethodGet, Path: "/"})
 
-	require.EqualError(t, err, "the Register gave 503 Service Unavailable")
+	require.EqualError(t, err, "the Register returned 503 Service Unavailable")
 }
 
 // Verifies: CLI-0060

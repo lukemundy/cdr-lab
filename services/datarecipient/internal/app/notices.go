@@ -10,7 +10,7 @@ import (
 
 // ErrInvalidArrangement is a notice for an arrangement that the bank cannot end
 // (services/datarecipient/design/arrangement-revocation.md, DR-1231).
-var ErrInvalidArrangement = errors.New("the bank has no current arrangement with the ID")
+var ErrInvalidArrangement = errors.New("bank has no current arrangement with this ID")
 
 type NoticeStore interface {
 	// ConsentOfArrangement finds the consent even after its tokens are deleted (DR-1230).
@@ -24,7 +24,7 @@ type NoticeStore interface {
 func (e ConsentEnds) ReceiveNotice(ctx context.Context, bankBrandID, arrangementID string) error {
 	consentID, ok, err := e.Notices.ConsentOfArrangement(ctx, bankBrandID, arrangementID)
 	if err != nil {
-		return fmt.Errorf("find the consent of the arrangement: %w", err)
+		return fmt.Errorf("find consent for arrangement: %w", err)
 	}
 
 	if !ok {
@@ -39,7 +39,7 @@ func (e ConsentEnds) ReceiveNotice(ctx context.Context, bankBrandID, arrangement
 	}
 
 	if err != nil {
-		return fmt.Errorf("record the notice: %w", err)
+		return fmt.Errorf("record notice: %w", err)
 	}
 
 	return nil
@@ -49,7 +49,7 @@ func (e ConsentEnds) ReceiveNotice(ctx context.Context, bankBrandID, arrangement
 func (e ConsentEnds) EndNoticedCollections(ctx context.Context) (int, error) {
 	count, err := e.Notices.DeleteTokensOfEndedCollections(ctx)
 	if err != nil {
-		return count, fmt.Errorf("delete the tokens of the ended collections: %w", err)
+		return count, fmt.Errorf("delete tokens of ended collections: %w", err)
 	}
 
 	return count, nil

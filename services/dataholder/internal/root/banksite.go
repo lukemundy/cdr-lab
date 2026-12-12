@@ -25,7 +25,7 @@ func bankSiteListeners(
 
 	mux := http.NewServeMux()
 	if err := banksite.Register(mux, ui, cfg.AllowedHosts, ports); err != nil {
-		return nil, fmt.Errorf("serve the online bank site: %w", err)
+		return nil, fmt.Errorf("serve online bank site: %w", err)
 	}
 
 	return []httpserver.Listener{

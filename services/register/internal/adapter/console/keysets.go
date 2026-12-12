@@ -20,7 +20,7 @@ type KeyChanger interface {
 const (
 	noKeySet      = "The key set does not exist. The key sets are access-token and ssa."
 	staleKeySet   = "The key set changed after the version in the request. The Register changed nothing."
-	badKeySetBody = "The request body must be a JSON object with only the version of the key set, " +
+	badKeySetBody = "The request body must be a JSON object with only the key set's version, " +
 		"an integer of 1 or more."
 	keyChangeActive = "The key set has a next key that is not active. Activate it before you publish a new key."
 	noNextKey       = "The key set has no next key. Publish a key before you activate it."

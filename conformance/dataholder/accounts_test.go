@@ -184,7 +184,7 @@ func TestASoftwareProductReadsTheAccountsInAConsent(t *testing.T) {
 		resp := getAccountDetail(t, client, secondIDs["Everyday"], second["access_token"].(string))
 
 		requireResourceError(t, resp, http.StatusForbidden, "urn:au-cds:error:cds-all:Authorisation/InvalidConsent",
-			"The consent does not have the scope bank:accounts.detail:read.")
+			"The consent lacks the scope bank:accounts.detail:read.")
 		assert.Equal(t, `Bearer error="insufficient_scope", scope="bank:accounts.detail:read"`,
 			resp.Header.Get("WWW-Authenticate"))
 	})

@@ -13,12 +13,12 @@ import (
 
 var (
 	// ErrMailNotSent is the error for an email that the mail server did not accept. A sign-up then stored nothing.
-	ErrMailNotSent = errors.New("the email was not sent")
+	ErrMailNotSent = errors.New("email not sent")
 	// ErrLinkNotValid is one error for a link that is not valid, has expired or was used, and for an address that
 	// became a member after the sign-up.
-	ErrLinkNotValid = errors.New("the link does not work")
+	ErrLinkNotValid = errors.New("link not valid")
 	// ErrMemberExists is the error that MemberStore.AddMember returns for an address that has a member.
-	ErrMemberExists = errors.New("the email address has a member")
+	ErrMemberExists = errors.New("email address already registered")
 )
 
 type MemberStore interface {
@@ -67,7 +67,7 @@ func (s SignUps) SignUp(ctx context.Context, address string) error {
 
 	member, err := s.Members.HasMember(ctx, email.Key)
 	if err != nil {
-		return fmt.Errorf("find the member of the address: %w", err)
+		return fmt.Errorf("find member by address: %w", err)
 	}
 
 	links := domain.EmailContext{BrandName: s.BrandName, BaseURI: s.BaseURI}
@@ -82,13 +82,13 @@ func (s SignUps) SignUp(ctx context.Context, address string) error {
 	// The pending sign-up goes first, so that the link works as soon as the email arrives (DR-0346).
 	pending := domain.NewPendingSignUp(email, token, s.Now())
 	if err := s.Members.AddPendingSignUp(ctx, pending); err != nil {
-		return fmt.Errorf("keep the pending sign-up: %w", err)
+		return fmt.Errorf("save pending sign-up: %w", err)
 	}
 
 	if err := s.send(ctx, email, links.VerificationEmail(token)); err != nil {
 		// The deletion runs even when the consumer leaves, so that a failed send leaves no pending sign-up (DR-0502).
 		if deleteErr := s.Members.DeletePendingSignUp(context.WithoutCancel(ctx), pending.TokenHash); deleteErr != nil {
-			return errors.Join(err, fmt.Errorf("delete the pending sign-up: %w", deleteErr))
+			return errors.Join(err, fmt.Errorf("delete pending sign-up: %w", deleteErr))
 		}
 
 		return err
@@ -125,7 +125,7 @@ func (s SignUps) Verify(ctx context.Context, verification Verification) error {
 
 	pending, ok, err := s.Members.PendingSignUp(ctx, hash, s.Now())
 	if err != nil {
-		return fmt.Errorf("find the pending sign-up: %w", err)
+		return fmt.Errorf("find pending sign-up: %w", err)
 	}
 
 	if !ok {
@@ -141,7 +141,7 @@ func (s SignUps) Verify(ctx context.Context, verification Verification) error {
 
 	passwordHash, err := s.Hasher.Hash(password)
 	if err != nil {
-		return fmt.Errorf("hash the password: %w", err)
+		return fmt.Errorf("hash password: %w", err)
 	}
 
 	err = s.Members.AddMember(ctx, domain.Member{Email: pending.Email, PasswordHash: passwordHash}, hash, s.Now())
@@ -150,7 +150,7 @@ func (s SignUps) Verify(ctx context.Context, verification Verification) error {
 	}
 
 	if err != nil {
-		return fmt.Errorf("add the member: %w", err)
+		return fmt.Errorf("add member: %w", err)
 	}
 
 	return nil

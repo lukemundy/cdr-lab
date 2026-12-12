@@ -117,7 +117,7 @@ func (c *Client) registerAccessToken(ctx context.Context) (string, error) {
 		ExpiresIn   int64  `json:"expires_in"`
 	}
 	if err := json.Unmarshal(resp.body, &token); err != nil || token.AccessToken == "" || token.ExpiresIn <= 0 {
-		return "", errors.New("cdrclient: the Register token response has no access_token or no expires_in")
+		return "", errors.New("cdrclient: Register token response has no access_token or no expires_in")
 	}
 
 	c.token = registerToken{
@@ -159,14 +159,14 @@ func (c *Client) RecipientBaseURI(ctx context.Context) (string, error) {
 
 	parsed, err := jwt.ParseSigned(ssa, []jose.SignatureAlgorithm{jose.PS256})
 	if err != nil {
-		return "", fmt.Errorf("cdrclient: the SSA is not a signed JWT: %w", err)
+		return "", fmt.Errorf("cdrclient: SSA is not a signed JWT: %w", err)
 	}
 
 	var claims struct {
 		RecipientBaseURI string `json:"recipient_base_uri"`
 	}
 	if err := parsed.UnsafeClaimsWithoutVerification(&claims); err != nil || claims.RecipientBaseURI == "" {
-		return "", errors.New("cdrclient: the SSA has no recipient_base_uri")
+		return "", errors.New("cdrclient: SSA has no recipient_base_uri")
 	}
 
 	return claims.RecipientBaseURI, nil
@@ -221,7 +221,7 @@ func nextPage(base, next string) (string, error) {
 
 	u, err := url.Parse(next)
 	if err != nil || u.Scheme+"://"+u.Host+u.Path != base {
-		return "", errors.New("cdrclient: the next link is not on the base URI of the first request")
+		return "", errors.New("cdrclient: next link is not on the base URI of the first request")
 	}
 
 	return next, nil

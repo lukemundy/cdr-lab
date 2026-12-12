@@ -244,7 +244,7 @@ describe("the create of a transaction", () => {
   });
 
   test("shows the refusal of a closed account in the summary", async () => {
-    const detail = "The account is closed. The data holder changed nothing.";
+    const detail = "The account is closed, so the data holder changed nothing.";
     serve([{ status: 409, body: { type: "about:blank", title: "Conflict", status: 409, detail } }]);
     renderApp(createUrl);
 

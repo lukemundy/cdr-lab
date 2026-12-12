@@ -20,7 +20,7 @@ const (
 	maxJWKSBytes = 1 << 20
 )
 
-var errUnknownKey = errors.New("the JWKS of the bank has no key with the key ID of the signature")
+var errUnknownKey = errors.New("bank JWKS has no key for the signature's key ID")
 
 // keyCache keeps a copy of each bank's JWKS, keyed by the URL of its jwksEndpoint.
 type keyCache struct {
@@ -114,12 +114,12 @@ func (c *keyCache) fetch(ctx context.Context, url string) (*jose.JSONWebKeySet, 
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("the JWKS of the bank gave status %d", resp.StatusCode)
+		return nil, fmt.Errorf("bank JWKS returned status %d", resp.StatusCode)
 	}
 
 	var keys jose.JSONWebKeySet
 	if err := json.NewDecoder(io.LimitReader(resp.Body, maxJWKSBytes)).Decode(&keys); err != nil {
-		return nil, fmt.Errorf("read the JWKS of the bank: %w", err)
+		return nil, fmt.Errorf("read bank JWKS: %w", err)
 	}
 
 	return &keys, nil

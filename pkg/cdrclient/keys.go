@@ -31,7 +31,7 @@ func checkSigningKeys(keys []authserver.SigningKey) error {
 	for _, k := range keys {
 		switch {
 		case k.Key == nil || k.Key.N.BitLen() < minKeyBits:
-			return fmt.Errorf("cdrclient: signing key %s is not an RSA key of %d bits or longer", k.ID, minKeyBits)
+			return fmt.Errorf("cdrclient: signing key %s is not an RSA key with at least %d bits", k.ID, minKeyBits)
 		case k.ID == "":
 			return errors.New("cdrclient: a signing key has no key ID")
 		case ids[k.ID]:

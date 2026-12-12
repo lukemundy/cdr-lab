@@ -43,7 +43,7 @@ type issueFunc func(
 // maxIssueBodyBytes is twice the operator interface's CSR limit, because JSON escapes each line break.
 const (
 	maxIssueBodyBytes = 32 << 10
-	badIssueBody      = "The request body must be a JSON object with only the version of the participant, " +
+	badIssueBody      = "The request body must be a JSON object with only the participant's version, " +
 		"an integer of 1 or more, and the PEM CSR as a string."
 	notOneCSR = "The CSR must be one PEM CSR, with no other text."
 )

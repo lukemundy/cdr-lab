@@ -24,7 +24,7 @@ const (
 )
 
 // ErrNotificationNotDue is a record of a notification that the consent does not need, or a second record of one.
-var ErrNotificationNotDue = errors.New("the consent does not need the notification")
+var ErrNotificationNotDue = errors.New("consent needs no notification")
 
 // RecordNotification holds the send time in At.
 type RecordNotification struct {

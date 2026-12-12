@@ -13,13 +13,13 @@ import (
 )
 
 var (
-	ErrCustomerNotFound     = errors.New("the data holder has no customer with this customer number")
-	ErrCustomerNumberUsed   = errors.New("a customer has this customer number")
-	ErrEmailAddressUsed     = errors.New("a customer has this email address")
-	ErrNoFreeCustomerNumber = errors.New("the data holder found no customer number that is not in use")
-	ErrAccountExists        = errors.New("an account has this BSB and account number")
-	ErrAccountNotFound      = errors.New("the customer has no account with this identifier")
-	ErrEndsChanged          = errors.New("the close ends different arrangements from the arrangements of the request")
+	ErrCustomerNotFound     = errors.New("customer not found")
+	ErrCustomerNumberUsed   = errors.New("customer number already in use")
+	ErrEmailAddressUsed     = errors.New("email address already in use")
+	ErrNoFreeCustomerNumber = errors.New("no unused customer number found")
+	ErrAccountExists        = errors.New("BSB and account number already in use")
+	ErrAccountNotFound      = errors.New("account not found")
+	ErrEndsChanged          = errors.New("close would end different arrangements than the request named")
 )
 
 // CloseCheck runs in the close, after the change and before the commit. An error undoes the close.
@@ -104,7 +104,7 @@ func (c Customers) Create(ctx context.Context, customer domain.Customer) (domain
 		}
 
 		if !errors.Is(err, ErrCustomerNumberUsed) {
-			return domain.Customer{}, fmt.Errorf("add the customer: %w", err)
+			return domain.Customer{}, fmt.Errorf("add customer: %w", err)
 		}
 	}
 
@@ -144,7 +144,7 @@ func (c Customers) AddAccount(
 	}
 
 	if err := c.Store.AddAccount(ctx, customerNumber, account); err != nil {
-		return domain.Account{}, fmt.Errorf("add the account: %w", err)
+		return domain.Account{}, fmt.Errorf("add account: %w", err)
 	}
 
 	return account, nil
@@ -225,7 +225,7 @@ func (c Customers) closeAccount(
 
 	noOpenAccount, err := c.Store.CloseAccount(ctx, closed, closedAt, checkAt(closedAt))
 	if err != nil {
-		return domain.Account{}, fmt.Errorf("close the account: %w", err)
+		return domain.Account{}, fmt.Errorf("close account: %w", err)
 	}
 
 	if !noOpenAccount {
@@ -234,7 +234,7 @@ func (c Customers) closeAccount(
 
 	// The close stays: the job that the store inserted with the close ends the arrangements later.
 	if err := c.Arrangements.EndForIneligibleCustomer(ctx, customerNumber, closedAt); err != nil {
-		slog.ErrorContext(ctx, "the arrangements of a customer who is not eligible did not end",
+		slog.ErrorContext(ctx, "arrangements of ineligible customer not ended",
 			"error.type", fmt.Sprintf("%T", err))
 	}
 
@@ -265,7 +265,7 @@ func (c Customers) AddTransaction(
 	transaction.TransactionID = c.NewID()
 
 	if err := c.Transactions.AddTransaction(ctx, accountID, transaction); err != nil {
-		return domain.Transaction{}, fmt.Errorf("add the transaction: %w", err)
+		return domain.Transaction{}, fmt.Errorf("add transaction: %w", err)
 	}
 
 	return transaction, nil
@@ -282,7 +282,7 @@ func (c Customers) AccountTransactions(
 
 	transactions, err := c.Transactions.Transactions(ctx, accountID)
 	if err != nil {
-		return nil, fmt.Errorf("read the transactions: %w", err)
+		return nil, fmt.Errorf("read transactions: %w", err)
 	}
 
 	return transactions, nil
@@ -291,7 +291,7 @@ func (c Customers) AccountTransactions(
 func (c Customers) account(ctx context.Context, customerNumber, accountID string) (domain.Account, error) {
 	record, err := c.Store.Customer(ctx, customerNumber)
 	if err != nil {
-		return domain.Account{}, fmt.Errorf("read the customer: %w", err)
+		return domain.Account{}, fmt.Errorf("read customer: %w", err)
 	}
 
 	return accountOf(record, accountID)

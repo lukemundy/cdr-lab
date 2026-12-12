@@ -8,13 +8,13 @@ import (
 )
 
 var (
-	ErrNoAccountSelected       = errors.New("the consent has no account")
-	ErrConsumerNotEligible     = errors.New("the customer has no open account")
-	ErrAccountNotOfCustomer    = errors.New("the customer does not have a selected account")
-	ErrArrangementExists       = errors.New("an arrangement has this identifier")
-	ErrArrangementNotFound     = errors.New("no arrangement has this identifier")
-	ErrArrangementEnded        = errors.New("the arrangement ended")
-	ErrUnknownWithdrawalMethod = errors.New("the withdrawal has no known method")
+	ErrNoAccountSelected       = errors.New("consent has no account")
+	ErrConsumerNotEligible     = errors.New("customer has no open account")
+	ErrAccountNotOfCustomer    = errors.New("selected account does not belong to the customer")
+	ErrArrangementExists       = errors.New("arrangement ID already exists")
+	ErrArrangementNotFound     = errors.New("arrangement not found")
+	ErrArrangementEnded        = errors.New("arrangement ended")
+	ErrUnknownWithdrawalMethod = errors.New("unknown withdrawal method")
 )
 
 // EndReason is the event that ended an arrangement before its sharing ended.
@@ -276,7 +276,7 @@ func HandleArrangement(state ArrangementState, command ArrangementCommand) ([]Ar
 	case RecordNotice:
 		return handleRecordNotice(state, c)
 	default:
-		return nil, fmt.Errorf("the command %T is not an arrangement command", command)
+		return nil, fmt.Errorf("command %T is not an arrangement command", command)
 	}
 }
 

@@ -33,7 +33,7 @@ const customerPage = `FROM customers
 func (s *Store) CustomerPage(ctx context.Context, query app.CustomerPageQuery) ([]app.CustomerSummary, int, error) {
 	column, ok := customerSortColumns[query.Sort]
 	if !ok {
-		return nil, 0, fmt.Errorf("unknown sort %q for the customers", query.Sort)
+		return nil, 0, fmt.Errorf("unknown customer sort %q", query.Sort)
 	}
 
 	direction := "ASC"

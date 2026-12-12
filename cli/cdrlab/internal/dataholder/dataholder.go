@@ -31,7 +31,7 @@ func (c *Client) LoadCustomers(ctx context.Context, file []byte) (CustomerLoad, 
 	}
 
 	if err := c.operator.PostJSON(ctx, "/v1/customer-loads", file, &response); err != nil {
-		return CustomerLoad{}, fmt.Errorf("load the customers into the data holder: %w", err)
+		return CustomerLoad{}, fmt.Errorf("load customers into data holder: %w", err)
 	}
 
 	var load CustomerLoad

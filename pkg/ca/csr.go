@@ -46,8 +46,8 @@ func hostNameRules(field, name string, maxLength int) []error {
 	switch {
 	case !hostLabels.MatchString(name):
 		errs = append(errs, fmt.Errorf(
-			"%s %q is not a host name: use only letters, digits and hyphens in labels of 1 to 63 characters, "+
-				"with a dot between two labels and no hyphen at the start or end of a label",
+			"%s %q is not a host name: labels must be 1 to 63 letters, digits or hyphens, separated by dots, "+
+				"and must not start or end with a hyphen",
 			field, name,
 		))
 	case isIPAddress(name):
@@ -74,15 +74,15 @@ func ValidateCSR(csr *x509.CertificateRequest, kind Kind) error {
 	fail := func(format string, args ...any) { errs = append(errs, fmt.Errorf(format, args...)) }
 
 	if k, ok := csr.PublicKey.(*rsa.PublicKey); !ok || k.N.BitLen() != LeafKeyBits {
-		fail("the key must be RSA %d, not %s", LeafKeyBits, keyName(csr.PublicKey))
+		fail("key must be RSA %d, not %s", LeafKeyBits, keyName(csr.PublicKey))
 	}
 
 	if csr.SignatureAlgorithm != x509.SHA256WithRSA {
-		fail("the signature algorithm must be %s, not %s", x509.SHA256WithRSA, csr.SignatureAlgorithm)
+		fail("signature algorithm must be %s, not %s", x509.SHA256WithRSA, csr.SignatureAlgorithm)
 	}
 
 	if err := csr.CheckSignature(); err != nil {
-		fail("the CSR signature is not valid: %w", err)
+		fail("CSR signature is not valid: %w", err)
 	}
 
 	subject := csr.Subject

@@ -385,7 +385,7 @@ func TestTheOperatorChangesStatusesWithTheStatusRules(t *testing.T) {
 				handlers,
 				productAction(statusChangeRecipient, statusChangeLegacy, "activate"),
 				http.StatusConflict,
-				"a software product of an INACTIVE data recipient brand must be INACTIVE or REMOVED",
+				"an INACTIVE data recipient brand's software products must be INACTIVE or REMOVED",
 			)
 		}},
 		{name: "suspend makes active software products inactive", run: func(t *testing.T) {
@@ -401,7 +401,7 @@ func TestTheOperatorChangesStatusesWithTheStatusRules(t *testing.T) {
 		}},
 		{name: "a software product of a suspended data recipient cannot be active", run: func(t *testing.T) {
 			refused(t, handlers, productAction(statusChangeRecipient, statusChangeWeb, "activate"), http.StatusConflict,
-				"a software product of a SUSPENDED data recipient must be INACTIVE or REMOVED")
+				"a SUSPENDED data recipient's software products must be INACTIVE or REMOVED")
 		}},
 		{name: "a suspended data recipient cannot be suspended", run: func(t *testing.T) {
 			refused(t, handlers, recipientAction(statusChangeRecipient, "suspend"), http.StatusConflict,

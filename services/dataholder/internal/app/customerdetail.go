@@ -37,7 +37,7 @@ type CustomerDetails struct {
 func (d CustomerDetails) Detail(ctx context.Context, customerNumber string) (CustomerDetail, error) {
 	record, err := d.Customers.Customer(ctx, customerNumber)
 	if err != nil {
-		return CustomerDetail{}, fmt.Errorf("read the customer: %w", err)
+		return CustomerDetail{}, fmt.Errorf("read customer: %w", err)
 	}
 
 	balances, err := balancesOf(ctx, d.Transactions, record.Accounts)
@@ -47,7 +47,7 @@ func (d CustomerDetails) Detail(ctx context.Context, customerNumber string) (Cus
 
 	arrangements, err := d.Arrangements.ArrangementsOf(ctx, customerNumber)
 	if err != nil {
-		return CustomerDetail{}, fmt.Errorf("read the arrangements: %w", err)
+		return CustomerDetail{}, fmt.Errorf("read arrangements: %w", err)
 	}
 
 	detail := CustomerDetail{
@@ -81,7 +81,7 @@ func (d CustomerDetails) registered(ctx context.Context, clientID string) (bool,
 	}
 
 	if err != nil {
-		return false, fmt.Errorf("read the registration of the client: %w", err)
+		return false, fmt.Errorf("read client registration: %w", err)
 	}
 
 	return true, nil
@@ -96,7 +96,7 @@ func (d CustomerDetails) TransactionPage(
 ) ([]domain.Transaction, int, error) {
 	record, err := d.Customers.Customer(ctx, customerNumber)
 	if err != nil {
-		return nil, 0, fmt.Errorf("read the customer: %w", err)
+		return nil, 0, fmt.Errorf("read customer: %w", err)
 	}
 
 	if _, err := accountOf(record, accountID); err != nil {
@@ -110,7 +110,7 @@ func (d CustomerDetails) TransactionPage(
 		PageSize:  pageSize,
 	})
 	if err != nil {
-		return nil, 0, fmt.Errorf("find the transactions: %w", err)
+		return nil, 0, fmt.Errorf("find transactions: %w", err)
 	}
 
 	return found, total, nil

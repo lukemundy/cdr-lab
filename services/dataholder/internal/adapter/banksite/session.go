@@ -29,7 +29,7 @@ const (
 	// A sign-up, a sign-in or an open is a few hundred bytes.
 	maxBodyBytes = 4 << 10
 	notSignedIn  = "We could not sign you in. Check your email address or customer number."
-	emailInUse   = "A customer of the bank has this email address. Sign in, or enter a different email address."
+	emailInUse   = "A customer with this email address already exists. Sign in, or enter a different email address."
 )
 
 // sessions joins the store to the brand's session cookie. Cookies are not isolated by port, so the name includes the

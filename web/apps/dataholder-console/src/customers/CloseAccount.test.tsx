@@ -52,15 +52,15 @@ const endsChanged = {
   title: "Conflict",
   status: 409,
   detail:
-    "The customer changed after the confirmation, and the close now ends different arrangements. " +
-    "Look at the new state of the customer. The data holder changed nothing.",
+    "The customer changed after the confirmation, and the close would now end different arrangements. " +
+    "Review the customer's new state. The data holder changed nothing.",
 } as const;
 
 const conflict = {
   type: "about:blank",
   title: "Conflict",
   status: 409,
-  detail: "The account is closed. The data holder changed nothing.",
+  detail: "The account is closed, so the data holder changed nothing.",
 } as const;
 
 // The detail depends on the close requests, not on the count of reads, because a read from a previous test can

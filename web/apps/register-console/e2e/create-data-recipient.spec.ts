@@ -5,7 +5,7 @@ import { publicURL } from "./lab";
 
 // Mock Budgeting Pty Ltd in services/register/seed/example.json. The refused create does not change it.
 const seededID = "c7b88455-4a14-479e-b53e-fbc4000716b3";
-const idNotUnique = "legalEntityId is not unique: a different record has it";
+const idNotUnique = "legalEntityId is not unique: a different record uses it";
 
 type DataRecipients = { data: { legalEntityId: string; legalEntityName: string }[] };
 

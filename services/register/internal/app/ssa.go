@@ -8,7 +8,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-var ErrNotBrandOfSoftwareProduct = errors.New("the data recipient brand is not the brand of the software product")
+var ErrNotBrandOfSoftwareProduct = errors.New("the data recipient brand is not the software product's brand")
 
 type SoftwareProductOwnerReader interface {
 	// DataRecipientOfSoftwareProduct returns an error that wraps domain.ErrNotFound when the software product does not

@@ -13,8 +13,8 @@ import (
 )
 
 var (
-	ErrArrangementNotFound = errors.New("the data holder has no arrangement with this identifier")
-	ErrArrangementEnded    = errors.New("the arrangement ended")
+	ErrArrangementNotFound = errors.New("arrangement not found")
+	ErrArrangementEnded    = errors.New("arrangement ended")
 )
 
 type ConsentData struct {
@@ -90,7 +90,7 @@ type ConsentAccount struct {
 func (c ConsentData) RequireCurrent(ctx context.Context, arrangementID string) error {
 	state, _, err := ArrangementType.Load(ctx, c.Arrangements, arrangementID)
 	if err != nil {
-		return fmt.Errorf("load the arrangement: %w", err)
+		return fmt.Errorf("load arrangement: %w", err)
 	}
 
 	if !state.Created {
@@ -113,7 +113,7 @@ func (c ConsentData) Customer(ctx context.Context, arrangementID string) (domain
 
 	record, err := c.Customers.Customer(ctx, arrangement.CustomerNumber)
 	if err != nil {
-		return domain.Customer{}, fmt.Errorf("read the customer: %w", err)
+		return domain.Customer{}, fmt.Errorf("read customer: %w", err)
 	}
 
 	return record.Customer, nil
@@ -182,7 +182,7 @@ func (c ConsentData) Transaction(
 		PageSize:  allTransactions,
 	})
 	if err != nil {
-		return ConsentTransaction{}, fmt.Errorf("find the transactions: %w", err)
+		return ConsentTransaction{}, fmt.Errorf("find transactions: %w", err)
 	}
 
 	for _, transaction := range c.withIDs(arrangement, found) {
@@ -243,7 +243,7 @@ func sharedTransactions(
 		PageSize:  filter.PageSize,
 	})
 	if err != nil {
-		return nil, 0, fmt.Errorf("find the transactions: %w", err)
+		return nil, 0, fmt.Errorf("find transactions: %w", err)
 	}
 
 	return found, total, nil
@@ -277,7 +277,7 @@ func (c ConsentData) consentAccount(
 func (c ConsentData) arrangement(ctx context.Context, arrangementID string) (domain.Arrangement, error) {
 	state, _, err := ArrangementType.Load(ctx, c.Arrangements, arrangementID)
 	if err != nil {
-		return domain.Arrangement{}, fmt.Errorf("load the arrangement: %w", err)
+		return domain.Arrangement{}, fmt.Errorf("load arrangement: %w", err)
 	}
 
 	if !state.Created {
@@ -299,7 +299,7 @@ func (c ConsentData) accounts(
 
 	record, err := c.Customers.Customer(ctx, arrangement.CustomerNumber)
 	if err != nil {
-		return domain.Arrangement{}, nil, fmt.Errorf("read the customer: %w", err)
+		return domain.Arrangement{}, nil, fmt.Errorf("read customer: %w", err)
 	}
 
 	accounts := []ConsentAccount{}

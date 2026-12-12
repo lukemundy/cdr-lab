@@ -124,7 +124,7 @@ func appendError(errs []error, err error) []error {
 
 func checkBrandFields(b brandJSON) error {
 	if !domain.ValidBSB(b.BSB) {
-		return errors.New("bsb: give 6 digits")
+		return errors.New("bsb: must be 6 digits")
 	}
 
 	if !slices.Contains(layoutNames, b.Layout) {
@@ -133,7 +133,7 @@ func checkBrandFields(b brandJSON) error {
 			quoted[i] = strconv.Quote(name)
 		}
 
-		return errors.New("layout: give one of " + strings.Join(quoted, ", "))
+		return errors.New("layout: must be one of " + strings.Join(quoted, ", "))
 	}
 
 	return nil

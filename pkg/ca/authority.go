@@ -136,7 +136,7 @@ func (a Authority) Issue(csr *x509.CertificateRequest, kind Kind, now time.Time)
 func subjectKeyID(pub crypto.PublicKey) ([]byte, error) {
 	der, err := x509.MarshalPKIXPublicKey(pub)
 	if err != nil {
-		return nil, fmt.Errorf("marshal the public key: %w", err)
+		return nil, fmt.Errorf("marshal public key: %w", err)
 	}
 
 	var spki struct {
@@ -144,7 +144,7 @@ func subjectKeyID(pub crypto.PublicKey) ([]byte, error) {
 		PublicKey asn1.BitString
 	}
 	if _, err := asn1.Unmarshal(der, &spki); err != nil {
-		return nil, fmt.Errorf("read the public key: %w", err)
+		return nil, fmt.Errorf("read public key: %w", err)
 	}
 
 	sum := sha1.Sum(spki.PublicKey.Bytes) //nolint:gosec // see the import

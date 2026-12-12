@@ -15,7 +15,7 @@ import (
 	"github.com/go-jose/go-jose/v4/jwt"
 )
 
-var errUnknownKey = errors.New("the JWKS of the data holder has no key with the key ID of the signature")
+var errUnknownKey = errors.New("data holder JWKS has no key that matches the signature key ID")
 
 type jwksCache struct {
 	mu      sync.Mutex
@@ -98,7 +98,7 @@ func (c *Client) fetchJWKS(ctx context.Context, issuer string) (*jose.JSONWebKey
 	}
 
 	if provider.JWKSURI == "" {
-		return nil, errors.New("cdrclient: the OpenID Provider configuration has no jwks_uri")
+		return nil, errors.New("cdrclient: OpenID Provider configuration has no jwks_uri")
 	}
 
 	resp, err := c.do(ctx, call{
@@ -110,7 +110,7 @@ func (c *Client) fetchJWKS(ctx context.Context, issuer string) (*jose.JSONWebKey
 
 	var keys jose.JSONWebKeySet
 	if err := json.Unmarshal(resp.body, &keys); err != nil {
-		return nil, fmt.Errorf("cdrclient: the JWKS of %s: %w", issuer, err)
+		return nil, fmt.Errorf("cdrclient: JWKS of %s: %w", issuer, err)
 	}
 
 	return &keys, nil
@@ -148,9 +148,9 @@ func (c *Client) verifyJWT(ctx context.Context, token string, expected expectedJ
 
 	switch {
 	case registered.Issuer != expected.issuer:
-		return fmt.Errorf("%w: the iss is not the issuer of the data holder", invalid)
+		return fmt.Errorf("%w: iss is not the data holder issuer", invalid)
 	case !slices.Contains(registered.Audience, expected.clientID):
-		return fmt.Errorf("%w: the aud is not the client ID", invalid)
+		return fmt.Errorf("%w: aud is not the client ID", invalid)
 	case registered.Expiry == nil || !registered.Expiry.Time().After(c.now()):
 		return fmt.Errorf("%w: it has expired", invalid)
 	}

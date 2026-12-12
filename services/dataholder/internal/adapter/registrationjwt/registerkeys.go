@@ -20,7 +20,7 @@ const MinRefreshInterval = time.Second
 
 const maxJWKSBytes = 1 << 20
 
-var errKeyNotFound = errors.New("the JWKS has no key with the key ID")
+var errKeyNotFound = errors.New("JWKS has no key with this key ID")
 
 // RegisterKeys keeps a copy of the Register JWKS, and fetches it again when an SSA has a key ID that the copy lacks.
 type RegisterKeys struct {
@@ -49,7 +49,7 @@ func (r *RegisterKeys) key(ctx context.Context, keyID string) (jose.JSONWebKey, 
 	if now := r.Now(); r.loaded.IsZero() || now.Sub(r.loaded) >= MinRefreshInterval {
 		keys, err := getJWKS(ctx, r.client, r.url)
 		if err != nil {
-			return jose.JSONWebKey{}, fmt.Errorf("get the Register JWKS: %w", err)
+			return jose.JSONWebKey{}, fmt.Errorf("get Register JWKS: %w", err)
 		}
 
 		r.keys, r.loaded = keys, now
@@ -76,12 +76,12 @@ func getJWKS(ctx context.Context, client *http.Client, url string) (jose.JSONWeb
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
-		return jose.JSONWebKeySet{}, fmt.Errorf("the JWKS server gave status %d", resp.StatusCode)
+		return jose.JSONWebKeySet{}, fmt.Errorf("unexpected status %d from JWKS server", resp.StatusCode)
 	}
 
 	var keys jose.JSONWebKeySet
 	if err := json.NewDecoder(io.LimitReader(resp.Body, maxJWKSBytes)).Decode(&keys); err != nil {
-		return jose.JSONWebKeySet{}, fmt.Errorf("read the JWKS: %w", err)
+		return jose.JSONWebKeySet{}, fmt.Errorf("read JWKS: %w", err)
 	}
 
 	return keys, nil

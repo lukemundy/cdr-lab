@@ -40,7 +40,7 @@ func (r *registry) has(ctx context.Context, tag string) (bool, error) {
 	return digest != "", err
 }
 
-var errNoManifest = errors.New("the registry has no manifest")
+var errNoManifest = errors.New("registry has no manifest")
 
 func (r *registry) digest(ctx context.Context, tag string) (string, error) {
 	status, header, err := r.head(ctx, tag)
@@ -64,9 +64,9 @@ func (r *registry) digest(ctx context.Context, tag string) (string, error) {
 	case status == http.StatusNotFound:
 		return "", fmt.Errorf("%s: %w", ref, errNoManifest)
 	case status != http.StatusOK:
-		return "", fmt.Errorf("get the manifest %s: HTTP status %d", ref, status)
+		return "", fmt.Errorf("get manifest %s: HTTP status %d", ref, status)
 	case digest == "":
-		return "", fmt.Errorf("get the manifest %s: the registry gives no digest", ref)
+		return "", fmt.Errorf("get manifest %s: registry returned no digest", ref)
 	default:
 		return digest, nil
 	}
@@ -88,7 +88,7 @@ func (r *registry) head(ctx context.Context, tag string) (int, http.Header, erro
 
 	resp, err := r.client.Do(req)
 	if err != nil {
-		return 0, nil, fmt.Errorf("get the manifest %s/%s:%s: %w", r.host, r.name, tag, err)
+		return 0, nil, fmt.Errorf("get manifest %s/%s:%s: %w", r.host, r.name, tag, err)
 	}
 
 	_ = resp.Body.Close()
@@ -99,7 +99,7 @@ func (r *registry) head(ctx context.Context, tag string) (int, http.Header, erro
 func (r *registry) getToken(ctx context.Context, challenge string) error {
 	params, ok := strings.CutPrefix(challenge, "Bearer ")
 	if !ok {
-		return fmt.Errorf("the registry %s gives no Bearer challenge", r.host)
+		return fmt.Errorf("registry %s returned no Bearer challenge", r.host)
 	}
 
 	values := map[string]string{}
@@ -111,7 +111,7 @@ func (r *registry) getToken(ctx context.Context, challenge string) error {
 
 	realm, err := url.Parse(values["realm"])
 	if err != nil || realm.Scheme != "https" {
-		return fmt.Errorf("the registry %s gives a token realm that is not an HTTPS URL", r.host)
+		return fmt.Errorf("registry %s returned a token realm that is not an HTTPS URL", r.host)
 	}
 
 	query := realm.Query()
@@ -139,7 +139,7 @@ func (r *registry) getToken(ctx context.Context, challenge string) error {
 	}
 
 	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil || body.Token == "" {
-		return errors.Join(fmt.Errorf("the registry %s gives no pull token", r.host), err)
+		return errors.Join(fmt.Errorf("registry %s returned no pull token", r.host), err)
 	}
 
 	r.token = body.Token

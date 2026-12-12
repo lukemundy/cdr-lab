@@ -9,7 +9,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/cds"
 )
 
-var ErrInvalidArrangement = errors.New("the arrangement does not exist, is of a different client or ended")
+var ErrInvalidArrangement = errors.New("arrangement does not exist, belongs to a different client or has ended")
 
 type ArrangementRevoker interface {
 	// RevokeArrangement ends the arrangement and revokes its tokens before it returns, or returns

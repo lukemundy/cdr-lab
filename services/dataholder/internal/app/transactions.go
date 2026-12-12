@@ -8,7 +8,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-var ErrTransactionNotFound = errors.New("the account has no transaction with this identifier")
+var ErrTransactionNotFound = errors.New("transaction not found")
 
 // TransactionQuery has inclusive time limits, and an absent amount limit matches each amount.
 type TransactionQuery struct {

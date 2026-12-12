@@ -201,7 +201,7 @@ describe("the add of a data holder brand", () => {
 
   // Verifies: REG-1436
   test("shows an interim ID in use at its field", async () => {
-    const notUnique = "interimId is not unique: a different record has it";
+    const notUnique = "interimId is not unique: a different record uses it";
     serve({
       status: 409,
       body: {

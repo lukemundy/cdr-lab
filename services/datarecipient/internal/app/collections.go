@@ -26,7 +26,7 @@ const (
 )
 
 // ErrResponseNotValid is a bank response with data that the data recipient cannot store.
-var ErrResponseNotValid = errors.New("the response of the bank is not valid")
+var ErrResponseNotValid = errors.New("bank response not valid")
 
 type CollectionOutcome string
 
@@ -108,7 +108,7 @@ func (c Collections) Run(ctx context.Context, req CollectionRequest) (Collection
 
 	state, _, err := ConsentType.Load(ctx, c.Store, req.ConsentID)
 	if err != nil {
-		return CollectionResult{}, fmt.Errorf("load the consent: %w", err)
+		return CollectionResult{}, fmt.Errorf("load consent: %w", err)
 	}
 
 	if !state.Collectable(started) {
@@ -134,7 +134,7 @@ func (c Collections) Run(ctx context.Context, req CollectionRequest) (Collection
 	}
 
 	if err != nil {
-		return CollectionResult{}, fmt.Errorf("record the run: %w", err)
+		return CollectionResult{}, fmt.Errorf("record run: %w", err)
 	}
 
 	return CollectionResult{Outcome: CollectionSucceeded}, nil
@@ -156,7 +156,7 @@ func (c Collections) recordFailure(
 	}
 
 	if err != nil {
-		return CollectionResult{}, fmt.Errorf("record the failed run: %w", err)
+		return CollectionResult{}, fmt.Errorf("record failed run: %w", err)
 	}
 
 	return CollectionResult{Outcome: CollectionFailed, Failure: failure}, nil
@@ -186,12 +186,12 @@ func (c Collections) collect(
 
 	tokens, err := c.Tokens.Tokens(ctx, req.ConsentID)
 	if err != nil {
-		return domain.CollectedData{}, fmt.Errorf("read the tokens: %w", err)
+		return domain.CollectedData{}, fmt.Errorf("read tokens: %w", err)
 	}
 
 	authDate, err := c.SignIns.LastSignIn(ctx, state.MemberID)
 	if err != nil {
-		return domain.CollectedData{}, fmt.Errorf("read the time of the last sign-in: %w", err)
+		return domain.CollectedData{}, fmt.Errorf("read last sign-in time: %w", err)
 	}
 
 	budget := &callBudget{
@@ -298,7 +298,7 @@ func (b *callBudget) refreshToken(ctx context.Context) error {
 	b.calls = 0
 
 	if err := b.collections.Tokens.UpdateAccessToken(ctx, b.consentID, b.tokens); err != nil {
-		return storeError{err: fmt.Errorf("save the refreshed tokens: %w", err)}
+		return storeError{err: fmt.Errorf("save refreshed tokens: %w", err)}
 	}
 
 	return nil

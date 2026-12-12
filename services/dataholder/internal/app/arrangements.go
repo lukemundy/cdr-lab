@@ -10,7 +10,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-var ErrInvalidArrangement = errors.New("the arrangement does not exist, is of a different client or ended")
+var ErrInvalidArrangement = errors.New("arrangement does not exist, belongs to another client or ended")
 
 type GrantRevoker interface {
 	RevokeArrangement(ctx context.Context, arrangementID string) error
@@ -84,7 +84,7 @@ func (a Arrangements) WithdrawByConsumer(
 	now := a.Now()
 
 	if _, err := a.Customers.Customer(ctx, customerNumber); err != nil {
-		return domain.ArrangementState{}, fmt.Errorf("read the customer: %w", err)
+		return domain.ArrangementState{}, fmt.Errorf("read customer: %w", err)
 	}
 
 	state, err := a.load(ctx, arrangementID)
@@ -110,7 +110,7 @@ func (a Arrangements) IneligibilityEnds(
 ) ([]domain.ArrangementState, error) {
 	states, err := a.Reader.ArrangementsOf(ctx, customerNumber)
 	if err != nil {
-		return nil, fmt.Errorf("read the arrangements: %w", err)
+		return nil, fmt.Errorf("read arrangements: %w", err)
 	}
 
 	return domain.IneligibilityEnds(states, at), nil
@@ -144,7 +144,7 @@ func (a Arrangements) EndForIneligibleCustomer(ctx context.Context, customerNumb
 func (a Arrangements) RemoveSoftwareProduct(ctx context.Context, softwareID string, removedAt time.Time) error {
 	states, err := a.Reader.ArrangementsOfSoftwareProduct(ctx, softwareID)
 	if err != nil {
-		return fmt.Errorf("read the arrangements: %w", err)
+		return fmt.Errorf("read arrangements: %w", err)
 	}
 
 	for _, state := range states {
@@ -164,7 +164,7 @@ func (a Arrangements) RemoveSoftwareProduct(ctx context.Context, softwareID stri
 
 	registration, _, err := ClientRegistrationType.Load(ctx, a.Store, softwareID)
 	if err != nil {
-		return fmt.Errorf("read the registration: %w", err)
+		return fmt.Errorf("read registration: %w", err)
 	}
 
 	if !registration.Registered {
@@ -175,7 +175,7 @@ func (a Arrangements) RemoveSoftwareProduct(ctx context.Context, softwareID stri
 		ctx, a.Store, softwareID, domain.DeleteClient{ClientID: registration.Registration.ClientID},
 	)
 	if err != nil && !errors.Is(err, domain.ErrNoRegistration) {
-		return fmt.Errorf("delete the registration: %w", err)
+		return fmt.Errorf("delete registration: %w", err)
 	}
 
 	return nil
@@ -190,7 +190,7 @@ func (a Arrangements) EndForDeletedRegistration(
 ) error {
 	states, err := a.Reader.ArrangementsOfSoftwareProduct(ctx, softwareID)
 	if err != nil {
-		return fmt.Errorf("read the arrangements: %w", err)
+		return fmt.Errorf("read arrangements: %w", err)
 	}
 
 	for _, state := range states {
@@ -214,12 +214,12 @@ func (a Arrangements) EndForDeletedRegistration(
 // OfCustomer returns ErrCustomerNotFound.
 func (a Arrangements) OfCustomer(ctx context.Context, customerNumber string) ([]domain.ArrangementState, error) {
 	if _, err := a.Customers.Customer(ctx, customerNumber); err != nil {
-		return nil, fmt.Errorf("read the customer: %w", err)
+		return nil, fmt.Errorf("read customer: %w", err)
 	}
 
 	arrangements, err := a.Reader.ArrangementsOf(ctx, customerNumber)
 	if err != nil {
-		return nil, fmt.Errorf("read the arrangements: %w", err)
+		return nil, fmt.Errorf("read arrangements: %w", err)
 	}
 
 	return arrangements, nil
@@ -228,7 +228,7 @@ func (a Arrangements) OfCustomer(ctx context.Context, customerNumber string) ([]
 func (a Arrangements) load(ctx context.Context, arrangementID string) (domain.ArrangementState, error) {
 	state, _, err := ArrangementType.Load(ctx, a.Store, arrangementID)
 	if err != nil {
-		return domain.ArrangementState{}, fmt.Errorf("read the arrangement: %w", err)
+		return domain.ArrangementState{}, fmt.Errorf("read arrangement: %w", err)
 	}
 
 	return state, nil
@@ -243,11 +243,11 @@ func (a Arrangements) end(
 ) (domain.ArrangementState, error) {
 	arrangementID := state.Arrangement.ArrangementID
 	if err := a.Grants.RevokeArrangement(ctx, arrangementID); err != nil {
-		return domain.ArrangementState{}, fmt.Errorf("revoke the grant: %w", err)
+		return domain.ArrangementState{}, fmt.Errorf("revoke grant: %w", err)
 	}
 
 	if err := ArrangementType.Execute(ctx, a.Store, arrangementID, command); err != nil {
-		return domain.ArrangementState{}, fmt.Errorf("end the arrangement: %w", err)
+		return domain.ArrangementState{}, fmt.Errorf("end arrangement: %w", err)
 	}
 
 	return a.load(ctx, arrangementID)

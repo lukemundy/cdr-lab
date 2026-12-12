@@ -167,7 +167,7 @@ func TestAVersionThatHasATagIsRefused(t *testing.T) {
 	_, err := f.plan(modeCheck)
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "already has the git tag")
+	assert.Contains(t, err.Error(), "already has git tag")
 }
 
 // Verifies: RLS-0002, RLS-0024

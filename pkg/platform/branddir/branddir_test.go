@@ -126,9 +126,9 @@ func TestLoadRefusesAFileThatTheContractDoesNotNameAndAMissingFile(t *testing.T)
 	require.Error(t, err)
 
 	message := err.Error()
-	assert.Contains(t, message, "favicon.ico: the brand directory contract has no file of this name")
-	assert.Contains(t, message, "extra: the brand directory contract has no file of this name")
-	assert.Contains(t, message, "mark.svg: the file is missing")
+	assert.Contains(t, message, "favicon.ico: not a file in the brand directory contract")
+	assert.Contains(t, message, "extra: not a file in the brand directory contract")
+	assert.Contains(t, message, "mark.svg: file is missing")
 }
 
 // Verifies: BRAND-0005
@@ -144,7 +144,7 @@ func TestLoadAcceptsAnAttributionFileOf16KiBOrLess(t *testing.T) {
 
 	_, err = load(t, dir)
 
-	require.ErrorContains(t, err, "ATTRIBUTION.md: the file is more than 16 KiB")
+	require.ErrorContains(t, err, "ATTRIBUTION.md: file is larger than 16 KiB")
 }
 
 // A Kubernetes ConfigMap volume adds ..data and a ..<timestamp> directory, and each file is a symbolic link.
@@ -198,7 +198,7 @@ func TestLoadRefusesAFileOfTheContractThatIsADirectory(t *testing.T) {
 
 	_, err := load(t, dir)
 
-	require.ErrorContains(t, err, "logo.svg: the entry is not a file")
+	require.ErrorContains(t, err, "logo.svg: entry is not a file")
 }
 
 func TestLoadRefusesASymbolicLinkToAnEntryThatIsNotAFile(t *testing.T) {
@@ -208,7 +208,7 @@ func TestLoadRefusesASymbolicLinkToAnEntryThatIsNotAFile(t *testing.T) {
 
 	_, err := load(t, openRoot(t, dir))
 
-	require.ErrorContains(t, err, "mark.svg: the entry is not a file")
+	require.ErrorContains(t, err, "mark.svg: entry is not a file")
 }
 
 type readRecorder struct {
@@ -235,9 +235,9 @@ func TestLoadRefusesAFileAboveItsSizeLimitBeforeItReadsTheFile(t *testing.T) {
 	require.Error(t, err)
 
 	message := err.Error()
-	assert.Contains(t, message, "tokens.json: the file is more than 1 MiB")
-	assert.Contains(t, message, "brand.json: the file is more than 1 MiB")
-	assert.Contains(t, message, "logo.svg: the file is more than 100 KiB")
+	assert.Contains(t, message, "tokens.json: file is larger than 1 MiB")
+	assert.Contains(t, message, "brand.json: file is larger than 1 MiB")
+	assert.Contains(t, message, "logo.svg: file is larger than 100 KiB")
 	assert.ElementsMatch(t, []string{"logo.png", "mark.svg"}, recorder.read)
 }
 
@@ -273,8 +273,8 @@ func TestLoadNamesEachFileAndRuleThatFailsInOneError(t *testing.T) {
 	require.Error(t, err)
 
 	message := err.Error()
-	assert.Contains(t, message, "brand.json: brandName: give 1 to 200 characters, and not only white space")
-	assert.Contains(t, message, "mark.svg: the svg element has no viewBox")
+	assert.Contains(t, message, "brand.json: brandName: must be 1 to 200 characters and not only white space")
+	assert.Contains(t, message, "mark.svg: svg element has no viewBox")
 }
 
 // Verifies: BRAND-0006
@@ -321,7 +321,7 @@ func TestLoadRefusesTokensThatAreNotTheTokensOfTheContract(t *testing.T) {
 	}{
 		"missing role": {
 			func(tokens map[string]map[string]any) { delete(tokens["color"], "primary") },
-			"tokens.json: color.primary: the token is missing",
+			"tokens.json: color.primary: token is missing",
 		},
 		"unknown role": {
 			func(tokens map[string]map[string]any) {
@@ -332,15 +332,15 @@ func TestLoadRefusesTokensThatAreNotTheTokensOfTheContract(t *testing.T) {
 					map[string]any{"colorSpace": "oklch", "components": []any{0.5, 0.1, 10}},
 				)
 			},
-			"tokens.json: color.highlight: the contract has no token of this name",
+			"tokens.json: color.highlight: not a token in the contract",
 		},
 		"unknown group": {
 			func(tokens map[string]map[string]any) { tokens["space"] = map[string]any{"$type": "dimension"} },
-			"tokens.json: space: the contract has no group of this name",
+			"tokens.json: space: not a group in the contract",
 		},
 		"missing group": {
 			func(tokens map[string]map[string]any) { delete(tokens, "radius") },
-			"tokens.json: radius: the group is missing",
+			"tokens.json: radius: group is missing",
 		},
 		"wrong type": {
 			func(tokens map[string]map[string]any) { tokens["radius"]["$type"] = "number" },
@@ -397,7 +397,7 @@ func TestEachColourIsAnOKLCHColourInTheSRGBGamut(t *testing.T) {
 	}{
 		"other colour space": {
 			map[string]any{"colorSpace": "srgb", "components": []any{1, 1, 1}},
-			"the colour space is not oklch",
+			"colour space is not oklch",
 		},
 		"hex": {
 			map[string]any{"colorSpace": "oklch", "components": []any{1, 0, 0}, "hex": "#ffffff"},
@@ -409,27 +409,27 @@ func TestEachColourIsAnOKLCHColourInTheSRGBGamut(t *testing.T) {
 		},
 		"two components": {
 			map[string]any{"colorSpace": "oklch", "components": []any{0.5, 0}},
-			"give 3 components",
+			"components must be 3 numbers",
 		},
 		"lightness above 1": {
 			map[string]any{"colorSpace": "oklch", "components": []any{1.2, 0, 0}},
-			"the lightness is not from 0 to 1",
+			"lightness must be from 0 to 1",
 		},
 		"negative chroma": {
 			map[string]any{"colorSpace": "oklch", "components": []any{0.5, -0.1, 0}},
-			"the chroma is less than 0",
+			"chroma must be 0 or more",
 		},
 		"hue of 360": {
 			map[string]any{"colorSpace": "oklch", "components": []any{0.5, 0.1, 360}},
-			"the hue is not from 0 to less than 360",
+			"hue must be from 0 to less than 360",
 		},
 		"alpha above 1": {
 			map[string]any{"colorSpace": "oklch", "components": []any{0.5, 0.1, 10}, "alpha": 1.5},
-			"the alpha is not from 0 to 1",
+			"alpha must be from 0 to 1",
 		},
 		"outside sRGB": {
 			map[string]any{"colorSpace": "oklch", "components": []any{0.7, 0.4, 150}},
-			"the colour is not in the sRGB gamut",
+			"colour is outside the sRGB gamut",
 		},
 	}
 	for name, tc := range tests {
@@ -476,11 +476,11 @@ func TestEachFontIsAFontOfTheDesignSystemWithOnlyGenericFallbacks(t *testing.T) 
 	}{
 		"font that is not there": {
 			[]any{"Comic Sans MS", "sans-serif"},
-			`"Comic Sans MS" is not a font of the design system`,
+			`"Comic Sans MS" is not a design system font`,
 		},
 		"named fallback": {[]any{"Inter Variable", "Arial"}, `"Arial" is not a generic font family`},
-		"generic only":   {[]any{"sans-serif"}, `"sans-serif" is not a font of the design system`},
-		"empty list":     {[]any{}, "give one font or more"},
+		"generic only":   {[]any{"sans-serif"}, `"sans-serif" is not a design system font`},
+		"empty list":     {[]any{}, "at least one font is required"},
 		"number":         {12, "$value is not a font family"},
 	}
 	for name, tc := range tests {
@@ -517,7 +517,7 @@ func TestTheFontsOfTheLibraryAreTheFontsOfTheDesignSystem(t *testing.T) {
 	_, err = load(t, dir)
 
 	require.Error(t, err)
-	assert.Regexp(t, `(?m)give one of `+regexp.QuoteMeta(strings.Join(families, ", "))+`$`, err.Error())
+	assert.Regexp(t, `(?m)use one of `+regexp.QuoteMeta(strings.Join(families, ", "))+`$`, err.Error())
 }
 
 func TestAFontIsOneFontOrAFontWithGenericFallbacks(t *testing.T) {
@@ -541,8 +541,8 @@ func TestEachRadiusIsAPixelOrRemDimensionOfZeroOrMore(t *testing.T) {
 		value any
 		want  string
 	}{
-		"negative":      {map[string]any{"value": -1, "unit": "px"}, "the value is less than 0"},
-		"other unit":    {map[string]any{"value": 1, "unit": "em"}, `the unit is not "px" or "rem"`},
+		"negative":      {map[string]any{"value": -1, "unit": "px"}, "value must be 0 or more"},
+		"other unit":    {map[string]any{"value": 1, "unit": "em"}, `unit must be "px" or "rem"`},
 		"no value":      {map[string]any{"unit": "px"}, "$value is not a dimension"},
 		"unknown field": {map[string]any{"value": 1, "unit": "px", "scale": 2}, "$value is not a dimension"},
 		"string":        {"4px", "$value is not a dimension"},
@@ -583,29 +583,29 @@ func TestEachSVGFileIsAWellFormedSVGWithAViewBoxAnd100KiBOrLess(t *testing.T) {
 		svg  string
 		want string
 	}{
-		"not well-formed": {`<svg ` + ns + ` viewBox="0 0 10 2"><g></svg>`, "the file is not well-formed XML"},
+		"not well-formed": {`<svg ` + ns + ` viewBox="0 0 10 2"><g></svg>`, "file is not well-formed XML"},
 		"other root": {
 			`<html ` + ns + ` viewBox="0 0 10 2"/>`,
-			"the root element is not svg in the SVG namespace",
+			"root element is not svg in the SVG namespace",
 		},
-		"no namespace": {`<svg viewBox="0 0 10 2"/>`, "the root element is not svg in the SVG namespace"},
-		"no viewBox":   {`<svg ` + ns + `/>`, "the svg element has no viewBox"},
-		"viewBox of 3": {`<svg ` + ns + ` viewBox="0 0 10"/>`, "the viewBox is not 4 finite numbers"},
+		"no namespace": {`<svg viewBox="0 0 10 2"/>`, "root element is not svg in the SVG namespace"},
+		"no viewBox":   {`<svg ` + ns + `/>`, "svg element has no viewBox"},
+		"viewBox of 3": {`<svg ` + ns + ` viewBox="0 0 10"/>`, "viewBox is not 4 finite numbers"},
 		"infinite width": {
 			`<svg ` + ns + ` viewBox="0 0 Inf 2"/>`,
-			"the viewBox is not 4 finite numbers",
+			"viewBox is not 4 finite numbers",
 		},
-		"NaN height": {`<svg ` + ns + ` viewBox="0 0 10 NaN"/>`, "the viewBox is not 4 finite numbers"},
+		"NaN height": {`<svg ` + ns + ` viewBox="0 0 10 NaN"/>`, "viewBox is not 4 finite numbers"},
 		"zero width": {
 			`<svg ` + ns + ` viewBox="0 0 0 2"/>`,
-			"the viewBox has a width or a height of 0 or less",
+			"viewBox width or height is 0 or less",
 		},
 		"two roots": {
 			`<svg ` + ns + ` viewBox="0 0 10 2"/><svg ` + ns + ` viewBox="0 0 10 2"/>`,
-			"the file has more than one root element",
+			"file has more than one root element",
 		},
-		"text after root": {`<svg ` + ns + ` viewBox="0 0 10 2"/>text`, "the file has text outside the root element"},
-		"empty":           {``, "the file has no root element"},
+		"text after root": {`<svg ` + ns + ` viewBox="0 0 10 2"/>text`, "file has text outside the root element"},
+		"empty":           {``, "file has no root element"},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -651,7 +651,7 @@ func TestTheMarkIsSquare(t *testing.T) {
 
 	_, err := load(t, dir)
 
-	require.ErrorContains(t, err, "mark.svg: the viewBox is not square")
+	require.ErrorContains(t, err, "mark.svg: viewBox is not square")
 }
 
 func TestTheDirectoryCanBeTheRootOfAnEmbeddedFileSystem(t *testing.T) {
@@ -688,7 +688,7 @@ func TestTheBrandNameHasNoControlCharacters(t *testing.T) {
 
 			_, err := load(t, dir)
 
-			require.ErrorContains(t, err, "brand.json: brandName: give no control characters")
+			require.ErrorContains(t, err, "brand.json: brandName: must not contain control characters")
 		})
 	}
 }
@@ -722,20 +722,20 @@ func TestTheLogoPNGIsAValidPNG96PixelsHighWithTheAspectRatioOfTheSVGLogo(t *test
 		data []byte
 		want string
 	}{
-		"not a PNG":      {[]byte("GIF89a"), "the file is not a valid PNG image"},
-		"truncated":      {valid[:len(valid)/2], "the file is not a valid PNG image"},
-		"48 pixels high": {pngOf(t, 240, 48), "the image is 48 pixels high: give an image exactly 96 pixels high"},
+		"not a PNG":      {[]byte("GIF89a"), "file is not a valid PNG image"},
+		"truncated":      {valid[:len(valid)/2], "file is not a valid PNG image"},
+		"48 pixels high": {pngOf(t, 240, 48), "image is 48 pixels high: it must be exactly 96 pixels high"},
 		"too narrow": {
 			pngOf(t, 460, 96),
-			"the aspect ratio of the image is 4.79, and the aspect ratio of logo.svg is 5",
+			"image aspect ratio is 4.79, but the aspect ratio of logo.svg is 5",
 		},
 		"too wide": {
 			pngOf(t, 500, 96),
-			"the aspect ratio of the image is 5.21, and the aspect ratio of logo.svg is 5",
+			"image aspect ratio is 5.21, but the aspect ratio of logo.svg is 5",
 		},
 		"square, as mark": {
 			pngOf(t, 96, 96),
-			"the aspect ratio of the image is 1, and the aspect ratio of logo.svg is 5",
+			"image aspect ratio is 1, but the aspect ratio of logo.svg is 5",
 		},
 	}
 	for name, tc := range tests {
@@ -770,7 +770,7 @@ func TestTheLogoPNGIs100KiBOrLess(t *testing.T) {
 
 	_, err := load(t, dir)
 
-	require.ErrorContains(t, err, "logo.png: the file is more than 100 KiB")
+	require.ErrorContains(t, err, "logo.png: file is larger than 100 KiB")
 }
 
 // An invalid SVG logo has no aspect ratio, so its error is the only error.
@@ -780,7 +780,7 @@ func TestTheLogoPNGHasNoAspectRatioErrorWhenTheSVGLogoIsNotValid(t *testing.T) {
 
 	_, err := load(t, dir)
 
-	require.ErrorContains(t, err, "logo.svg: the svg element has no viewBox")
+	require.ErrorContains(t, err, "logo.svg: svg element has no viewBox")
 	assert.NotContains(t, err.Error(), "logo.png")
 }
 
@@ -836,11 +836,11 @@ func TestTheLogoPNGIsRefusedFromTheSizeInItsHeaderBeforeItIsDecoded(t *testing.T
 	}{
 		"huge height": {
 			declaredSize(t, logo, 100_000, 100_000),
-			"the image is 100000 pixels high: give an image exactly 96 pixels high",
+			"image is 100000 pixels high: it must be exactly 96 pixels high",
 		},
 		"huge width": {
 			declaredSize(t, logo, 1_000_000_000, 96),
-			"the image is 1000000000 pixels wide: give an image 768 pixels wide or less",
+			"image is 1000000000 pixels wide: it must be 768 pixels wide or less",
 		},
 	}
 	for name, tc := range tests {
@@ -932,8 +932,8 @@ func TestLoadRefusesAMissingFileOfTheServiceAndAFileAboveTheLimitOfTheService(t 
 	_, err := branddir.Load(dir, serviceSpec(&file, nil))
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "catalogue.json: the file is missing")
-	assert.Contains(t, err.Error(), "photo.webp: the file is more than 10 bytes")
+	assert.Contains(t, err.Error(), "catalogue.json: file is missing")
+	assert.Contains(t, err.Error(), "photo.webp: file is larger than 10 bytes")
 }
 
 // Verifies: BRAND-0009, BRAND-0026
@@ -949,7 +949,7 @@ func TestTheBrandFileHasOnlyTheBrandNameWhenTheServiceAddsNoField(t *testing.T) 
 func TestTheRulesOfTheServiceForItsBrandFileApplyAfterTheSharedRules(t *testing.T) {
 	for name, tc := range map[string]struct{ file, want string }{
 		"service rule": {`{"brandName": "Coastal"}`, "brand.json: code: give a code"},
-		"shared rule":  {`{"brandName": ""}`, "brand.json: brandName: give 1 to 200 characters"},
+		"shared rule":  {`{"brandName": ""}`, "brand.json: brandName: must be 1 to 200 characters"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := serviceDir(t)
@@ -978,7 +978,7 @@ func TestTheErrorsOfTheServiceAreInTheOneErrorOfLoad(t *testing.T) {
 
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "catalogue.json: the catalogue is empty")
-	assert.Contains(t, err.Error(), "mark.svg: the svg element has no viewBox")
+	assert.Contains(t, err.Error(), "mark.svg: svg element has no viewBox")
 }
 
 func TestFileErrorIsNilForNoError(t *testing.T) {
@@ -995,5 +995,5 @@ func TestTheBrandDirectoryIs1MiBOrLessInAll(t *testing.T) {
 
 	_, err := branddir.Load(dir, serviceSpec(&file, nil))
 
-	require.ErrorContains(t, err, "the files of the brand directory are more than 1 MiB in all: give 1 MiB or less")
+	require.ErrorContains(t, err, "brand directory files total more than 1 MiB: the limit is 1 MiB")
 }

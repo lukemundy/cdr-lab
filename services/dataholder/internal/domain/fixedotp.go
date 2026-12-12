@@ -30,7 +30,7 @@ func ParseFixedOTPs(text string) (FixedOTPs, error) {
 
 		key := strings.ToLower(address)
 		if _, ok := fixed[key]; ok {
-			return nil, fmt.Errorf("entry %d has the email address of an earlier entry", i+1)
+			return nil, fmt.Errorf("entry %d repeats the email address of an earlier entry", i+1)
 		}
 
 		fixed[key] = otp

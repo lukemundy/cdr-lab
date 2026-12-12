@@ -271,11 +271,11 @@ func TestGetAccountDetailOfAnAccountThatTheTokenDoesNotGiveIsAnInvalidBankingAcc
 func TestTheAccountAPIsNeedTheirScopeAndVersion(t *testing.T) {
 	requireCDSError(
 		t, serve(accountsRequest(t, accountsPath, "account-detail")), http.StatusForbidden, cds.InvalidConsent,
-		"The consent does not have the scope bank:accounts.basic:read.",
+		"The consent lacks the scope bank:accounts.basic:read.",
 	)
 	requireCDSError(
 		t, serve(detailRequest(t, accountID, "bank-only")), http.StatusForbidden, cds.InvalidConsent,
-		"The consent does not have the scope bank:accounts.detail:read.",
+		"The consent lacks the scope bank:accounts.detail:read.",
 	)
 
 	list := accountsRequest(t, accountsPath, "bank-only")

@@ -65,5 +65,5 @@ func TestAFailedRenewalGivesRiverNoTextOfTheError(t *testing.T) {
 		t.Context(), &river.Job[crljobs.Args]{JobRow: &rivertype.JobRow{Attempt: 1}},
 	)
 
-	require.EqualError(t, err, "the CRL was not renewed")
+	require.EqualError(t, err, "CRL not renewed")
 }

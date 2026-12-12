@@ -48,7 +48,7 @@ func Run(ctx context.Context, args []string) error {
 
 	pool, err := database.Open(ctx, "")
 	if err != nil {
-		return fmt.Errorf("open the database: %w", err)
+		return fmt.Errorf("open database: %w", err)
 	}
 	defer pool.Close()
 
@@ -101,7 +101,7 @@ func serve(ctx context.Context, pool *pgxpool.Pool, m mode) error {
 	}
 
 	if err := migrateOnStart(ctx, pool); err != nil {
-		return fmt.Errorf("apply the database migrations: %w", err)
+		return fmt.Errorf("apply database migrations: %w", err)
 	}
 
 	proc, err := newProcess(ctx, pool, cfg, m)

@@ -11,7 +11,7 @@ import (
 
 // ErrNotSignedIn is one error for an unknown address and an incorrect password, so that sign-in does not reveal who is
 // a member.
-var ErrNotSignedIn = errors.New("the email address or the password is not correct")
+var ErrNotSignedIn = errors.New("incorrect email address or password")
 
 type MemberFinder interface {
 	Member(ctx context.Context, emailKey string) (domain.Member, bool, error)
@@ -42,7 +42,7 @@ func (s SignIns) SignIn(ctx context.Context, address, password string) (int64, e
 
 	ok, err := s.Hasher.Verify(hash, domain.NormalisePassword(password))
 	if err != nil {
-		return 0, fmt.Errorf("verify the password: %w", err)
+		return 0, fmt.Errorf("verify password: %w", err)
 	}
 
 	if !found || !ok {
@@ -51,7 +51,7 @@ func (s SignIns) SignIn(ctx context.Context, address, password string) (int64, e
 
 	// The record does not stop when the browser cancels the request, because the session starts after it.
 	if err := s.Members.RecordSignIn(context.WithoutCancel(ctx), member.ID, s.Now()); err != nil {
-		return 0, fmt.Errorf("record the sign-in: %w", err)
+		return 0, fmt.Errorf("record sign-in: %w", err)
 	}
 
 	return member.ID, nil
@@ -65,7 +65,7 @@ func (s SignIns) member(ctx context.Context, address string) (domain.Member, boo
 
 	member, found, err := s.Members.Member(ctx, email.Key)
 	if err != nil {
-		return domain.Member{}, false, fmt.Errorf("find the member of the address: %w", err)
+		return domain.Member{}, false, fmt.Errorf("find member by address: %w", err)
 	}
 
 	return member, found, nil

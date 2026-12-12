@@ -49,12 +49,12 @@ func (d *Documents) get(ctx context.Context, uri string) ([]string, error) {
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("the server gave status %d", resp.StatusCode)
+		return nil, fmt.Errorf("unexpected status %d from server", resp.StatusCode)
 	}
 
 	var uris []string
 	if err := json.NewDecoder(io.LimitReader(resp.Body, maxDocumentBytes)).Decode(&uris); err != nil {
-		return nil, fmt.Errorf("read the document: %w", err)
+		return nil, fmt.Errorf("read document: %w", err)
 	}
 
 	return uris, nil

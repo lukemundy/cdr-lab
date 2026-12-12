@@ -41,12 +41,12 @@ type process struct {
 func newProcess(ctx context.Context, pool *pgxpool.Pool, cfg config, m mode) (process, error) {
 	signingKeys := signingkeystore.New(pool)
 	if err := signingKeys.EnsureSigningKey(ctx); err != nil {
-		return process{}, fmt.Errorf("create the signing key: %w", err)
+		return process{}, fmt.Errorf("create signing key: %w", err)
 	}
 
 	inserter, err := jobs.NewInsertOnlyClient(pool)
 	if err != nil {
-		return process{}, fmt.Errorf("create the job inserter: %w", err)
+		return process{}, fmt.Errorf("create job inserter: %w", err)
 	}
 
 	events := newEventStore(pool, inserter)
@@ -106,7 +106,7 @@ func newProcess(ctx context.Context, pool *pgxpool.Pool, cfg config, m mode) (pr
 
 		proc.jobs, err = jobs.NewWorkerClient(pool, workers, statusjobs.PeriodicJob(cfg.workers.statusInterval))
 		if err != nil {
-			return process{}, fmt.Errorf("create the job client: %w", err)
+			return process{}, fmt.Errorf("create job client: %w", err)
 		}
 	}
 
@@ -129,7 +129,7 @@ func readiness(pool *pgxpool.Pool, statuses *statusstore.Store, m mode) func(con
 		}
 
 		if !found {
-			return errors.New("the data holder has not got the statuses of the software products")
+			return errors.New("software product statuses not loaded")
 		}
 
 		return nil

@@ -21,9 +21,9 @@ const (
 	MaxSessions     = 10_000
 	SessionLifetime = 24 * time.Hour
 
-	notSignedIn = "We could not sign you in. Check your email address and password. " +
+	notSignedIn = "We couldn't sign you in. Check your email address and password. " +
 		"If you signed up, confirm your email address first."
-	resetLinkNotValid = "This link does not work. It is not valid, it has expired or it was used. Ask for a new link."
+	resetLinkNotValid = "This link doesn't work. It's not valid, has expired or was already used. Ask for a new link."
 )
 
 // SignIns returns app.ErrNotSignedIn for an unknown address and for an incorrect password.
@@ -84,7 +84,7 @@ func signIn(signIns SignIns, s sessions) http.HandlerFunc {
 		place, err := s.Reserve(r)
 		if err != nil {
 			failed(r, err)
-			problem.Write(w, http.StatusServiceUnavailable, "We cannot sign you in now. Try again in a few minutes.")
+			problem.Write(w, http.StatusServiceUnavailable, "We can't sign you in now. Try again in a few minutes.")
 
 			return
 		}
@@ -102,7 +102,7 @@ func signIn(signIns SignIns, s sessions) http.HandlerFunc {
 			problem.Write(w, http.StatusBadRequest, notSignedIn)
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not sign you in. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't sign you in. Try again in a few minutes.")
 		}
 	}
 }
@@ -149,7 +149,7 @@ func requestReset(resets Resets) http.HandlerFunc {
 			w.WriteHeader(http.StatusAccepted)
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not send the email. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't send the email. Try again in a few minutes.")
 		}
 	}
 }
@@ -179,7 +179,7 @@ func reset(resets Resets) http.HandlerFunc {
 			w.WriteHeader(http.StatusNoContent)
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not change your password. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't change your password. Try again in a few minutes.")
 		}
 	}
 }
@@ -190,6 +190,6 @@ func mailFailed(r *http.Request, err error) {
 	setOutcome(r, outcomeSucceeded)
 
 	span := trace.SpanFromContext(r.Context())
-	span.SetStatus(codes.Error, "the email was not sent")
+	span.SetStatus(codes.Error, "email not sent")
 	span.SetAttributes(attribute.String("error.type", problem.ErrorTypes(err)))
 }

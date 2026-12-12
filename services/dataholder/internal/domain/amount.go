@@ -16,7 +16,7 @@ type Amount int64
 var centsString = regexp.MustCompile(`^-?[0-9]{1,16}\.[0-9]{2}$`)
 
 // errAmount omits request values, because the text can go to telemetry.
-var errAmount = errors.New("an amount must be a string with 1 to 16 digits, a full stop and 2 digits")
+var errAmount = errors.New("amount must be a string with 1 to 16 digits, a full stop and 2 digits")
 
 func (a Amount) String() string {
 	sign := ""

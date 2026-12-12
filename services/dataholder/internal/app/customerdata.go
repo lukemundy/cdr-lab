@@ -30,7 +30,7 @@ type CustomerAccounts struct {
 func (d CustomerData) Accounts(ctx context.Context, customerNumber string) (CustomerAccounts, error) {
 	record, err := d.Customers.Customer(ctx, customerNumber)
 	if err != nil {
-		return CustomerAccounts{}, fmt.Errorf("read the customer: %w", err)
+		return CustomerAccounts{}, fmt.Errorf("read customer: %w", err)
 	}
 
 	balances, err := balancesOf(ctx, d.TransactionStore, record.Accounts)
@@ -40,7 +40,7 @@ func (d CustomerData) Accounts(ctx context.Context, customerNumber string) (Cust
 
 	arrangements, err := d.Arrangements.ArrangementsOf(ctx, customerNumber)
 	if err != nil {
-		return CustomerAccounts{}, fmt.Errorf("read the arrangements: %w", err)
+		return CustomerAccounts{}, fmt.Errorf("read arrangements: %w", err)
 	}
 
 	accounts := make([]AccountDetail, 0, len(record.Accounts))
@@ -86,7 +86,7 @@ func (d CustomerData) Transactions(
 func (d CustomerData) account(ctx context.Context, customerNumber, accountID string) (domain.Account, error) {
 	record, err := d.Customers.Customer(ctx, customerNumber)
 	if err != nil {
-		return domain.Account{}, fmt.Errorf("read the customer: %w", err)
+		return domain.Account{}, fmt.Errorf("read customer: %w", err)
 	}
 
 	return accountOf(record, accountID)
@@ -109,12 +109,12 @@ type ClusterDisclosures struct {
 func (d CustomerData) Consents(ctx context.Context, customerNumber string) ([]Consent, error) {
 	record, err := d.Customers.Customer(ctx, customerNumber)
 	if err != nil {
-		return nil, fmt.Errorf("read the customer: %w", err)
+		return nil, fmt.Errorf("read customer: %w", err)
 	}
 
 	arrangements, err := d.Arrangements.ArrangementsOf(ctx, customerNumber)
 	if err != nil {
-		return nil, fmt.Errorf("read the arrangements: %w", err)
+		return nil, fmt.Errorf("read arrangements: %w", err)
 	}
 
 	ids := make([]string, 0, len(arrangements))
@@ -124,7 +124,7 @@ func (d CustomerData) Consents(ctx context.Context, customerNumber string) ([]Co
 
 	disclosed, err := d.Disclosures.FirstAndLastDisclosures(ctx, ids)
 	if err != nil {
-		return nil, fmt.Errorf("read the disclosures: %w", err)
+		return nil, fmt.Errorf("read disclosures: %w", err)
 	}
 
 	consents := make([]Consent, 0, len(arrangements))

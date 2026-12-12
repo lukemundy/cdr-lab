@@ -249,7 +249,7 @@ func TestTheSenderAddressOfTheDataRecipientIsAnAddressOnly(t *testing.T) {
 
 	_, err := loadConfig()
 
-	require.ErrorContains(t, err, "MAIL_FROM: give only the sender address, with no display name")
+	require.ErrorContains(t, err, "MAIL_FROM: must be only the sender address, with no display name")
 }
 
 // Verifies: DR-1206

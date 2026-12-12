@@ -32,7 +32,7 @@ const (
 	noSoftwareProduct  = "The Register has no data recipient with this legal entity ID, " +
 		"or the data recipient has no software product with this ID."
 	staleVersion = "The participant changed after the version in the request. The Register changed nothing."
-	badBody      = "The request body must be a JSON object with only the version of the participant, " +
+	badBody      = "The request body must be a JSON object with only the participant's version, " +
 		"an integer of 1 or more."
 )
 
@@ -105,7 +105,7 @@ func writeResult(w http.ResponseWriter, r *http.Request, notFound string, err er
 	}
 }
 
-var errFieldsNotValid = errors.New("the body does not have the fields of the action")
+var errFieldsNotValid = errors.New("the body lacks the action's fields")
 
 func decodeVersion(body io.Reader) (int64, error) {
 	var request struct {

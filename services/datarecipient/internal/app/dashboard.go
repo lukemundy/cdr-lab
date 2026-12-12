@@ -90,7 +90,7 @@ type DashboardView struct {
 func (c Consents) Dashboard(ctx context.Context, memberID int64) (DashboardView, error) {
 	records, err := c.Connections.ConsentRecords(ctx, memberID)
 	if err != nil {
-		return DashboardView{}, fmt.Errorf("read the consents: %w", err)
+		return DashboardView{}, fmt.Errorf("read consents: %w", err)
 	}
 
 	now := c.Now()
@@ -102,7 +102,7 @@ func (c Consents) Dashboard(ctx context.Context, memberID int64) (DashboardView,
 	}
 
 	if err := c.DashboardUses.RecordDashboardUse(ctx, memberID, now); err != nil {
-		view.UseError = fmt.Errorf("record the use of the dashboard: %w", err)
+		view.UseError = fmt.Errorf("record dashboard use: %w", err)
 	}
 
 	return view, nil

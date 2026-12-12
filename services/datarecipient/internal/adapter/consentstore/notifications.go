@@ -38,14 +38,14 @@ func (s Store) WithMemberLock(ctx context.Context, memberID int64, send func(ctx
 func (s Store) withLock(ctx context.Context, key string, send func(ctx context.Context) error) (bool, error) {
 	conn, err := s.pool.Acquire(ctx)
 	if err != nil {
-		return false, fmt.Errorf("get a connection for the lock: %w", err)
+		return false, fmt.Errorf("get connection for lock: %w", err)
 	}
 	defer conn.Release()
 
 	var locked bool
 	if err := conn.QueryRow(ctx, "SELECT pg_try_advisory_lock(hashtextextended($1, 0))", key).
 		Scan(&locked); err != nil {
-		return false, fmt.Errorf("take the lock: %w", err)
+		return false, fmt.Errorf("take lock: %w", err)
 	}
 
 	if !locked {
@@ -61,7 +61,7 @@ func (s Store) withLock(ctx context.Context, key string, send func(ctx context.C
 		// A closed connection drops its locks, and the pool does not reuse it.
 		_ = conn.Conn().Close(context.WithoutCancel(ctx))
 
-		return true, fmt.Errorf("release the lock: %w", err)
+		return true, fmt.Errorf("release lock: %w", err)
 	}
 
 	return true, sendErr

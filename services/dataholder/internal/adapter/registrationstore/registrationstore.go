@@ -149,7 +149,7 @@ func (q Queries) RegistrationList(
 ) ([]app.RegistrationRecord, error) {
 	compare, ok := registrationSorts[query.Sort]
 	if !ok {
-		return nil, fmt.Errorf("unknown sort %q for the registrations", query.Sort)
+		return nil, fmt.Errorf("unknown registration sort %q", query.Sort)
 	}
 
 	rows, err := q.pool.Query(ctx, records, query.At)

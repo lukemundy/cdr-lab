@@ -61,7 +61,7 @@ func newUseCases(pool *pgxpool.Pool, cfg config) (useCases, error) {
 		Name: cfg.brand.Name, Logo: cfg.brand.LogoPNG, Header: header, HeaderText: headerText,
 	})
 	if err != nil {
-		return useCases{}, fmt.Errorf("create the mailer: %w", err)
+		return useCases{}, fmt.Errorf("create mailer: %w", err)
 	}
 
 	hasher := argon2id.Hasher{}
@@ -71,7 +71,7 @@ func newUseCases(pool *pgxpool.Pool, cfg config) (useCases, error) {
 
 	dummyHash, err := hasher.Hash(hex.EncodeToString(dummy))
 	if err != nil {
-		return useCases{}, fmt.Errorf("hash the dummy password: %w", err)
+		return useCases{}, fmt.Errorf("hash dummy password: %w", err)
 	}
 
 	members := memberstore.New(pool)
@@ -130,7 +130,7 @@ func listeners(
 		Consents:      p.Consents,
 		Withdrawals:   p.Withdrawals,
 	}); err != nil {
-		return nil, fmt.Errorf("serve the web app: %w", err)
+		return nil, fmt.Errorf("serve web app: %w", err)
 	}
 
 	return []httpserver.Listener{

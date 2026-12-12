@@ -65,5 +65,5 @@ func TestAFailedRefreshGivesRiverNoTextOfTheError(t *testing.T) {
 		t.Context(), &river.Job[statusjobs.Args]{JobRow: &rivertype.JobRow{Attempt: 1}},
 	)
 
-	require.EqualError(t, err, "the statuses were not refreshed")
+	require.EqualError(t, err, "statuses not refreshed")
 }

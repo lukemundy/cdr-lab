@@ -81,9 +81,9 @@ func end(ctx context.Context, kind, items string, endItems func(context.Context)
 
 	if err != nil {
 		// River stores the text in the job and in telemetry, and a database error can contain query arguments.
-		slog.ErrorContext(ctx, "the items failed", "app.end.kind", kind, "error.type", fmt.Sprintf("%T", err))
+		slog.ErrorContext(ctx, "items failed", "app.end.kind", kind, "error.type", fmt.Sprintf("%T", err))
 
-		return fmt.Errorf("the %s items failed", items)
+		return fmt.Errorf("%s items failed", items)
 	}
 
 	return nil

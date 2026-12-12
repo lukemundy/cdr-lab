@@ -141,7 +141,7 @@ func releaseImageEnv(version, prefix, tag string) ([]string, error) {
 
 	if tag == "" {
 		if !buildinfo.IsReleaseVersion(version) {
-			return nil, fmt.Errorf("%w: this cdrlab has the version %s, which is not a release version, so it has "+
+			return nil, fmt.Errorf("%w: this cdrlab is version %s, which is not a release version, so it has "+
 				"no release images: in a checkout of the repository, use -source, or use a release binary",
 				errUsage, version)
 		}

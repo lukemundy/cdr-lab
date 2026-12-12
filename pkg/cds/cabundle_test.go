@@ -46,13 +46,13 @@ func TestLoadCABundleRefusesAFileThatIsNotACABundle(t *testing.T) {
 
 			_, err := cds.LoadCABundle(file)
 
-			assert.ErrorContains(t, err, "load the CDR CA bundle")
+			assert.ErrorContains(t, err, "load CDR CA bundle")
 		})
 	}
 
 	t.Run("no file", func(t *testing.T) {
 		_, err := cds.LoadCABundle(filepath.Join(dir, "absent.pem"))
 
-		assert.ErrorContains(t, err, "load the CDR CA bundle")
+		assert.ErrorContains(t, err, "load CDR CA bundle")
 	})
 }

@@ -190,7 +190,7 @@ func (s Store) SaveFlowSecrets(ctx context.Context, consentID string, f app.Flow
 		consentID, f.SessionHash, f.StateHash, f.Nonce, f.CodeVerifier, f.Issuer, f.ClientID,
 	)
 	if err == nil && tag.RowsAffected() != 1 {
-		return errors.New("the consent has no open flow")
+		return errors.New("consent has no open flow")
 	}
 
 	return err
@@ -312,7 +312,7 @@ func (s Store) UpdateAccessToken(ctx context.Context, consentID string, t app.Co
 		WHERE consent_id = $1`, consentID, t.AccessToken, t.AccessTokenExpiresAt, t.RefreshToken,
 	)
 	if err == nil && tag.RowsAffected() != 1 {
-		return errors.New("the consent has no tokens")
+		return errors.New("consent has no tokens")
 	}
 
 	return err

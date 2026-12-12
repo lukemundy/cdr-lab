@@ -64,7 +64,7 @@ func runImageCommit(ctx context.Context, args []string, stdout io.Writer) error 
 
 	pathspecs, ok := inputs[*service]
 	if !ok {
-		return fmt.Errorf("%s gives no image inputs for the service %q", *inputsFile, *service)
+		return fmt.Errorf("%s has no image inputs for service %q", *inputsFile, *service)
 	}
 
 	reg, err := newRegistry(http.DefaultClient, *image)
@@ -156,12 +156,12 @@ func runNotes(args []string, stdout io.Writer) error {
 
 	data, err := os.ReadFile(*planFile)
 	if err != nil {
-		return fmt.Errorf("read the plan: %w", err)
+		return fmt.Errorf("read plan: %w", err)
 	}
 
 	var p releasePlan
 	if err := json.Unmarshal(data, &p); err != nil {
-		return fmt.Errorf("read the plan %s: %w", *planFile, err)
+		return fmt.Errorf("read plan %s: %w", *planFile, err)
 	}
 
 	digests := map[string]string{}
@@ -171,12 +171,12 @@ func runNotes(args []string, stdout io.Writer) error {
 			//nolint:gosec // The directory is a flag of a repository tool that a maintainer runs.
 			digest, err := os.ReadFile(filepath.Join(*digestDir, chart))
 			if err != nil {
-				return fmt.Errorf("read the digest of the chart %s: %w", chart, err)
+				return fmt.Errorf("read digest of chart %s: %w", chart, err)
 			}
 
 			digests[chart] = strings.TrimSpace(string(digest))
 			if digests[chart] == "" {
-				return fmt.Errorf("the digest file of the chart %s is empty", chart)
+				return fmt.Errorf("digest file of chart %s is empty", chart)
 			}
 		}
 	}

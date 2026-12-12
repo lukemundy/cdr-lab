@@ -283,7 +283,7 @@ func consumeOnce() goidc.ConsumeJTIFunc {
 		defer mu.Unlock()
 
 		if seen[jti] {
-			return errors.New("the JWT ID is used again")
+			return errors.New("JWT ID already used")
 		}
 
 		seen[jti] = true
@@ -305,7 +305,7 @@ func clientCertMiddleware(next http.Handler) http.Handler {
 func clientCertFromContext(ctx context.Context) (*x509.Certificate, error) {
 	cert, ok := ctx.Value(ctxKeyClientCert{}).(*x509.Certificate)
 	if !ok {
-		return nil, errors.New("the request has no client certificate")
+		return nil, errors.New("request has no client certificate")
 	}
 
 	return cert, nil

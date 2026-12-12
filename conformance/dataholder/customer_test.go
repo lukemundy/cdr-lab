@@ -348,7 +348,7 @@ func TestATokenWithoutTheScopeOfGetCustomerIsRefusedWith403(t *testing.T) {
 
 			requireResourceError(
 				t, resp, http.StatusForbidden, "urn:au-cds:error:cds-all:Authorisation/InvalidConsent",
-				"The consent does not have the scope common:customer.basic:read.",
+				"The consent lacks the scope common:customer.basic:read.",
 			)
 			assert.Equal(
 				t, `Bearer error="insufficient_scope", scope="common:customer.basic:read"`,

@@ -32,7 +32,7 @@ type WithdrawalResult struct {
 func (e ConsentEnds) Withdraw(ctx context.Context, memberID int64, consentID string) (WithdrawalResult, error) {
 	state, _, err := ConsentType.Load(ctx, e.Store, consentID)
 	if err != nil {
-		return WithdrawalResult{}, fmt.Errorf("load the consent: %w", err)
+		return WithdrawalResult{}, fmt.Errorf("load consent: %w", err)
 	}
 
 	if !state.Given || state.MemberID != memberID {
@@ -45,7 +45,7 @@ func (e ConsentEnds) Withdraw(ctx context.Context, memberID int64, consentID str
 	if state.Outcome == domain.ConsentPending && !state.Withdrawn {
 		ended, err := e.Flows.EndFlow(ctx, consentID, now)
 		if err != nil {
-			return WithdrawalResult{}, fmt.Errorf("end the flow: %w", err)
+			return WithdrawalResult{}, fmt.Errorf("end flow: %w", err)
 		}
 
 		if !ended {
@@ -78,7 +78,7 @@ func (e ConsentEnds) withdraw(
 ) (WithdrawalResult, error) {
 	state, err := ConsentType.ExecuteLatest(ctx, e.Store, consentID, withdrawal)
 	if err != nil {
-		return WithdrawalResult{}, fmt.Errorf("record the withdrawal: %w", err)
+		return WithdrawalResult{}, fmt.Errorf("record withdrawal: %w", err)
 	}
 
 	if state.Outcome != domain.ConsentAuthorised {
@@ -106,7 +106,7 @@ func (e ConsentEnds) withdraw(
 func (e ConsentEnds) EndWithdrawals(ctx context.Context) (int, error) {
 	withdrawals, err := e.Ends.Withdrawals(ctx)
 	if err != nil {
-		return 0, fmt.Errorf("read the withdrawals: %w", err)
+		return 0, fmt.Errorf("read withdrawals: %w", err)
 	}
 
 	var errs []error
@@ -123,7 +123,7 @@ func (e ConsentEnds) EndWithdrawals(ctx context.Context) (int, error) {
 func (e ConsentEnds) endWithdrawal(ctx context.Context, w Withdrawal) error {
 	state, _, err := ConsentType.Load(ctx, e.Store, w.ConsentID)
 	if err != nil {
-		return fmt.Errorf("load the consent: %w", err)
+		return fmt.Errorf("load consent: %w", err)
 	}
 
 	if !state.Withdrawn {
@@ -131,7 +131,7 @@ func (e ConsentEnds) endWithdrawal(ctx context.Context, w Withdrawal) error {
 			Method: domain.WithdrawnByReplacement, ReplacedBy: w.ReplacedBy, At: w.WithdrawnAt,
 		})
 		if err != nil {
-			return fmt.Errorf("record the replacement: %w", err)
+			return fmt.Errorf("record replacement: %w", err)
 		}
 	}
 
@@ -151,7 +151,7 @@ func (e ConsentEnds) endArrangement(
 ) (RevocationOutcome, error) {
 	revokeErr := e.revoke(ctx, state)
 	if revokeErr != nil && e.Now().Before(withdrawnAt.Add(RevocationRetry)) {
-		return RevocationFailed, fmt.Errorf("revoke the arrangement: %w", revokeErr)
+		return RevocationFailed, fmt.Errorf("revoke arrangement: %w", revokeErr)
 	}
 
 	outcome := RevocationAccepted
@@ -164,7 +164,7 @@ func (e ConsentEnds) endArrangement(
 	}
 
 	if revokeErr != nil {
-		return outcome, fmt.Errorf("delete the data with no revocation after %s: %w", RevocationRetry, revokeErr)
+		return outcome, fmt.Errorf("delete data without revocation after %s: %w", RevocationRetry, revokeErr)
 	}
 
 	return outcome, nil
@@ -172,11 +172,11 @@ func (e ConsentEnds) endArrangement(
 
 func (e ConsentEnds) deleteData(ctx context.Context, consentID string) error {
 	if err := e.Ends.DeleteConnectionData(ctx, consentID); err != nil {
-		return fmt.Errorf("delete the collected data and the tokens: %w", err)
+		return fmt.Errorf("delete collected data and tokens: %w", err)
 	}
 
 	if err := ConsentType.Execute(ctx, e.Store, consentID, domain.RecordDataDeletion{}); err != nil {
-		return fmt.Errorf("record the deletion: %w", err)
+		return fmt.Errorf("record deletion: %w", err)
 	}
 
 	return nil
@@ -191,7 +191,7 @@ func (e ConsentEnds) revoke(ctx context.Context, state domain.ConsentState) erro
 
 	clientID, err := e.Registrations.Ensure(ctx, bank)
 	if err != nil {
-		return fmt.Errorf("get the registration: %w", err)
+		return fmt.Errorf("get registration: %w", err)
 	}
 
 	err = e.CDR.RevokeArrangement(ctx, cdrclient.Revocation{

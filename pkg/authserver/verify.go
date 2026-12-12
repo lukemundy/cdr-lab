@@ -16,7 +16,7 @@ import (
 )
 
 // ErrInvalidToken wraps each cause that is the caller's fault, and other errors are server failures.
-var ErrInvalidToken = errors.New("the access token is not valid")
+var ErrInvalidToken = errors.New("access token is not valid")
 
 type AccessToken struct {
 	ClientID string
@@ -66,7 +66,7 @@ func verifyAccessToken(
 	}
 
 	if clientCert == nil {
-		return accessTokenClaims{}, fmt.Errorf("%w: the request has no client certificate", ErrInvalidToken)
+		return accessTokenClaims{}, fmt.Errorf("%w: request has no client certificate", ErrInvalidToken)
 	}
 
 	if subtle.ConstantTimeCompare([]byte(thumbprint(clientCert)), []byte(claims.Confirmation.Thumbprint)) != 1 {
@@ -110,7 +110,7 @@ func parseAccessToken(
 
 	if !verified {
 		return accessTokenClaims{}, fmt.Errorf(
-			"%w: no signing key of the authorisation server signed it",
+			"%w: no authorisation server signing key signed it",
 			ErrInvalidToken,
 		)
 	}

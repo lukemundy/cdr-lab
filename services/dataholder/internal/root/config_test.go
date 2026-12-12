@@ -167,7 +167,7 @@ func TestEachModeNeedsEachSettingThatItUses(t *testing.T) {
 
 func TestTheConfigurationRefusesFilesThatDoNotExist(t *testing.T) {
 	tests := map[string]string{
-		"CDR_CA_BUNDLE_FILE": "load the CDR CA bundle",
+		"CDR_CA_BUNDLE_FILE": "load CDR CA bundle",
 	}
 	for setting, wantError := range tests {
 		t.Run(setting, func(t *testing.T) {
@@ -305,11 +305,11 @@ func TestTheBrandIsAPresetBrandOrABrandDirectoryAndNotBoth(t *testing.T) {
 		"neither": {want: "set DATA_HOLDER_BRAND to the name of a preset brand"},
 		"unknown preset": {
 			preset: "nope",
-			want:   `DATA_HOLDER_BRAND: "nope" is not a preset brand: give one of ` + preset,
+			want:   `DATA_HOLDER_BRAND: "nope" is not a preset brand: use one of ` + preset,
 		},
 		"no directory": {
 			dir:  "testdata/nothing-here",
-			want: "DATA_HOLDER_BRAND_DIR testdata/nothing-here: open the brand directory",
+			want: "DATA_HOLDER_BRAND_DIR testdata/nothing-here: open brand directory",
 		},
 	}
 	for name, tc := range tests {
@@ -370,8 +370,8 @@ func TestADirectoryThatBreaksTheContractStopsTheStartAndTheErrorNamesTheFileAndT
 	require.Error(t, err)
 
 	message := err.Error()
-	assert.Contains(t, message, "DATA_HOLDER_BRAND_DIR "+dir+": the brand is not valid:\n")
-	assert.Contains(t, message, "notes.txt: the brand directory contract has no file of this name")
+	assert.Contains(t, message, "DATA_HOLDER_BRAND_DIR "+dir+": invalid brand:\n")
+	assert.Contains(t, message, "notes.txt: not a file in the brand directory contract")
 	assert.Contains(t, message, `products.json: products are not valid:`)
 	assert.Contains(t, message, `brand is mandatory`)
 }
@@ -393,7 +393,7 @@ func TestTheSenderAddressIsAnAddressOnly(t *testing.T) {
 
 			_, err := loadConfig(apiMode)
 
-			require.ErrorContains(t, err, "MAIL_FROM: give only the sender address, with no display name")
+			require.ErrorContains(t, err, "MAIL_FROM: must be only the sender address, with no display name")
 		})
 	}
 }
@@ -408,5 +408,5 @@ func TestALogoPNGThatIsNotValidStopsTheStart(t *testing.T) {
 
 	_, err := loadConfig(apiMode)
 
-	require.ErrorContains(t, err, "logo.png: the file is not a valid PNG image")
+	require.ErrorContains(t, err, "logo.png: file is not a valid PNG image")
 }

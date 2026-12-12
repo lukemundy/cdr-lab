@@ -79,7 +79,7 @@ func TestAFailedDeletionGivesRiverNoTextOfTheError(t *testing.T) {
 	require.EqualError(
 		t,
 		err,
-		"the ended sign_up links were not deleted\nthe ended password_reset links were not deleted",
+		"could not delete ended sign_up links\ncould not delete ended password_reset links",
 	)
 	assert.Equal(t, 1, signUps.resets, "a failed deletion of the sign-ups does not stop the deletion of the resets")
 }

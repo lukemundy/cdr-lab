@@ -131,7 +131,7 @@ func TestAnAddOfADataHolderBrandWithAnIdentifierThatADifferentRecordHasGivesAnEr
 				"status": 409,
 				"detail": "One or more values in the request are not valid.",
 				"errors": [
-					{"pointer": "#/`+add.field+`", "detail": "`+add.field+` is not unique: a different record has it"}
+					{"pointer": "#/`+add.field+`", "detail": "`+add.field+` is not unique: a different record uses it"}
 				]
 			}`, resp.body, "%s %s", add.field, id)
 			assert.Equal(t, int64(1), holderBrandsOf(t, ports, "dh-1").Version, "%s %s", add.field, id)
@@ -195,7 +195,7 @@ func TestAnActiveBrandOfARemovedDataHolderGivesAConflictAtTheStatus(t *testing.T
 	assert.Equal(t, fieldErrorsType, body.Type)
 	require.Len(t, body.Errors, 1)
 	assert.Equal(t, "#/status", body.Errors[0].Pointer)
-	assert.Contains(t, body.Errors[0].Detail, "a brand of a REMOVED data holder must be REMOVED")
+	assert.Contains(t, body.Errors[0].Detail, "a REMOVED data holder's brands must be REMOVED")
 	assert.Equal(t, int64(1), holderBrandsOf(t, ports, "dh-2").Version)
 }
 

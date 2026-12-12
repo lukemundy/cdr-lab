@@ -177,7 +177,7 @@ func TestAStoreErrorOfAConfirmationHasItsOperation(t *testing.T) {
 	_, err := consents.Confirm(t.Context(), consentRequest(), []string{"account-1"})
 
 	require.ErrorIs(t, err, failure)
-	require.ErrorContains(t, err, "create the arrangement")
+	require.ErrorContains(t, err, "create arrangement")
 }
 
 // Verifies: DH-0509
@@ -226,7 +226,7 @@ func TestAConfirmationWithNoSubjectCreatesNoArrangement(t *testing.T) {
 	_, err := consents.Confirm(t.Context(), consentRequest(), []string{"account-1"})
 
 	require.ErrorIs(t, err, failure)
-	require.ErrorContains(t, err, "get the subject identifier")
+	require.ErrorContains(t, err, "get subject identifier")
 	assert.Empty(t, store.streams)
 }
 

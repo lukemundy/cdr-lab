@@ -193,7 +193,7 @@ test("a withdrawal of a consent that ended keeps the dialog, says that the conse
   const consents = [consent("c-1")];
   const requests = serveWithdrawals(consents, (consentId) => {
     withdraw(consents, consentId);
-    return problem(409, "This consent changed. Look at your data sharing again.");
+    return problem(409, "This consent has changed. Check your data sharing again.");
   });
 
   renderApp("/data-sharing");
@@ -201,7 +201,7 @@ test("a withdrawal of a consent that ended keeps the dialog, says that the conse
   await userEvent.click(dialog().getByRole("button", { name: "Stop sharing" }));
 
   await expect
-    .element(dialog().getByText("This consent changed. Look at your data sharing again."))
+    .element(dialog().getByText("This consent has changed. Check your data sharing again."))
     .toBeVisible();
   await userEvent.click(dialog().getByRole("button", { name: "Cancel" }));
 
@@ -213,7 +213,7 @@ test("a withdrawal of a consent that ended keeps the dialog, says that the conse
 // Verifies: DR-1185
 test("a withdrawal that fails keeps the dialog open with the error, and the app does not send it again", async () => {
   const requests = serveWithdrawals([consent("c-1")], () =>
-    problem(500, "We could not stop the sharing. Try again in a few minutes."),
+    problem(500, "We couldn't stop the sharing. Try again in a few minutes."),
   );
 
   renderApp("/data-sharing");
@@ -221,7 +221,7 @@ test("a withdrawal that fails keeps the dialog open with the error, and the app 
   await userEvent.click(dialog().getByRole("button", { name: "Stop sharing" }));
 
   await expect
-    .element(dialog().getByText("We could not stop the sharing. Try again in a few minutes."))
+    .element(dialog().getByText("We couldn't stop the sharing. Try again in a few minutes."))
     .toBeVisible();
   await expect.element(dialog().getByRole("button", { name: "Stop sharing" })).toBeEnabled();
   expect(requests).toEqual(["c-1"]);

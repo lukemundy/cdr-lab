@@ -10,7 +10,7 @@ import (
 )
 
 // ErrOTPNotSent means that the data holder could not pass the OTP to its mail server.
-var ErrOTPNotSent = errors.New("the data holder could not send the one-time password")
+var ErrOTPNotSent = errors.New("could not send one-time password")
 
 type Mailer interface {
 	Send(ctx context.Context, to string, email domain.Email) error
@@ -40,7 +40,7 @@ func (a Authenticator) SendOTP(
 	}
 
 	if err != nil {
-		return auth, fmt.Errorf("read the customer: %w", err)
+		return auth, fmt.Errorf("read customer: %w", err)
 	}
 
 	otp := a.FixedOTPs.NewOTP(record.Customer.EmailAddress, a.Random())

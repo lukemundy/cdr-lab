@@ -68,7 +68,7 @@ type Confirmation struct {
 func (c Consents) Accounts(ctx context.Context, customerNumber string) ([]domain.Account, error) {
 	record, err := c.Customers.Customer(ctx, customerNumber)
 	if err != nil {
-		return nil, fmt.Errorf("read the customer: %w", err)
+		return nil, fmt.Errorf("read customer: %w", err)
 	}
 
 	return record.Accounts, nil
@@ -94,14 +94,14 @@ func (c Consents) Confirm(
 
 	subject, err := c.Subjects.Subject(ctx, request.CustomerNumber, request.SectorIdentifier, c.NewID())
 	if err != nil {
-		return Confirmation{}, fmt.Errorf("get the subject identifier: %w", err)
+		return Confirmation{}, fmt.Errorf("get subject identifier: %w", err)
 	}
 
 	err = ArrangementType.Execute(
 		ctx, c.Store, arrangement.ArrangementID, domain.CreateArrangement{Arrangement: arrangement},
 	)
 	if err != nil {
-		return Confirmation{}, fmt.Errorf("create the arrangement: %w", err)
+		return Confirmation{}, fmt.Errorf("create arrangement: %w", err)
 	}
 
 	return Confirmation{Arrangement: arrangement, Subject: subject}, nil

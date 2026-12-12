@@ -48,7 +48,7 @@ func Run(ctx context.Context, args []string) error {
 
 	pool, err := database.Open(ctx, "")
 	if err != nil {
-		return fmt.Errorf("open the database: %w", err)
+		return fmt.Errorf("open database: %w", err)
 	}
 	defer pool.Close()
 

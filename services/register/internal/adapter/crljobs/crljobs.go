@@ -45,9 +45,9 @@ type Worker struct {
 func (w Worker) Work(ctx context.Context, _ *river.Job[Args]) error {
 	if err := w.CRLs.RenewCRL(ctx); err != nil {
 		// River keeps the text in the job and in telemetry, and a database error can contain connection details.
-		slog.ErrorContext(ctx, "the CRL was not renewed", "error.type", fmt.Sprintf("%T", err))
+		slog.ErrorContext(ctx, "CRL not renewed", "error.type", fmt.Sprintf("%T", err))
 
-		return errors.New("the CRL was not renewed")
+		return errors.New("CRL not renewed")
 	}
 
 	return nil

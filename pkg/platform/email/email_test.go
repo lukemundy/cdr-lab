@@ -107,7 +107,7 @@ func TestTheSenderAddressIsAnAddressOnly(t *testing.T) {
 			_, err := email.LoadSettings("customers", "no-reply@bank.test")
 
 			require.EqualError(t, err,
-				"MAIL_FROM: give only the sender address, with no display name, for example no-reply@bank.test")
+				"MAIL_FROM: must be only the sender address, with no display name, for example no-reply@bank.test")
 		})
 	}
 }
@@ -119,13 +119,13 @@ func TestTheSettingsAreRequired(t *testing.T) {
 
 	_, err := email.LoadSettings("customers", "no-reply@bank.test")
 	require.EqualError(t, err,
-		"set SMTP_ADDRESS to the host and port of the SMTP server that takes the emails to customers")
+		"set SMTP_ADDRESS to the host and port of the SMTP server that delivers emails to customers")
 
 	t.Setenv("SMTP_ADDRESS", "mail:25")
 	t.Setenv("MAIL_FROM", "")
 
 	_, err = email.LoadSettings("customers", "no-reply@bank.test")
-	require.EqualError(t, err, "set MAIL_FROM to the sender address of the emails to customers")
+	require.EqualError(t, err, "set MAIL_FROM to the sender address for emails to customers")
 
 	t.Setenv("MAIL_FROM", "no-reply@bank.test")
 
@@ -195,7 +195,7 @@ func TestALogoThatIsNotAPNGIsAnError(t *testing.T) {
 	_, err := email.NewSender(email.Settings{SMTPAddress: "127.0.0.1:25", From: "no-reply@bank.test"}, "Coastal Bank",
 		[]byte("GIF89a"))
 
-	require.ErrorContains(t, err, "the logo is not a PNG image")
+	require.ErrorContains(t, err, "logo is not a PNG image")
 }
 
 func TestARecipientThatTheServerRefusesIsAnError(t *testing.T) {
@@ -204,7 +204,7 @@ func TestARecipientThatTheServerRefusesIsAnError(t *testing.T) {
 
 	err := newSender(t, server.Address, "Coastal Bank").Send(t.Context(), message)
 
-	require.ErrorContains(t, err, "give the recipient to the SMTP server")
+	require.ErrorContains(t, err, "set recipient on SMTP server")
 	assert.Empty(t, server.Messages)
 }
 
@@ -217,5 +217,5 @@ func TestAServerThatDoesNotListenIsAnError(t *testing.T) {
 
 	err = newSender(t, address, "Coastal Bank").Send(t.Context(), message)
 
-	require.ErrorContains(t, err, "connect to the SMTP server")
+	require.ErrorContains(t, err, "connect to SMTP server")
 }

@@ -170,7 +170,7 @@ func TestDataHolderErrors(t *testing.T) {
 		"ID not unique": {
 			fmt.Errorf("project data-holder dh-1: %w", domain.IDNotUniqueError{ID: "dhb-1"}),
 			http.StatusConflict,
-			`the ID "dhb-1" is not unique: a different record has it`,
+			`the ID "dhb-1" is not unique: a different record uses it`,
 		},
 		"not found": {
 			fmt.Errorf("data holder %w", domain.ErrNotFound), http.StatusNotFound, "data holder does not exist",

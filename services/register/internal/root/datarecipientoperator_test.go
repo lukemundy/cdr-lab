@@ -169,7 +169,7 @@ func TestTheOperatorCannotMakeADataRecipientChangeThatTheRulesDoNotAllow(t *test
 			name: "an active software product of an inactive brand", method: http.MethodPost,
 			path:   budget + "/brands/" + mockBudgetInactive + "/software-products",
 			body:   newProductJSON(newProduct, "New"),
-			status: http.StatusConflict, detail: "a software product of an INACTIVE data recipient brand",
+			status: http.StatusConflict, detail: "an INACTIVE data recipient brand's software products",
 		},
 		{
 			name: "details that are not complete", method: http.MethodPut, path: budget,

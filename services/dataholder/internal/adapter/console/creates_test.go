@@ -84,7 +84,7 @@ func TestACustomerWithTheEmailAddressOfADifferentCustomerGivesAConflictAtTheEmai
 		"title": "Values in the request are not valid",
 		"status": 409,
 		"detail": "One or more values in the request are not valid.",
-		"errors": [{"pointer": "#/emailAddress", "detail": "A customer has this emailAddress."}]
+		"errors": [{"pointer": "#/emailAddress", "detail": "A customer with this emailAddress already exists."}]
 	}`, resp.body)
 	assert.Contains(t, get(t, r.ports, "/api/customers").body, `"totalRecords":1`)
 }
@@ -124,7 +124,7 @@ func TestACreateOfACustomerWithABodyThatIsNotValidIsABadRequestWithNoValue(t *te
 		require.Equal(t, http.StatusBadRequest, resp.status, body)
 		assert.JSONEq(t, `{
 			"type": "about:blank", "title": "Bad Request", "status": 400,
-			"detail": "The request body must be a JSON object with only the fields of the customer."
+			"detail": "The request body must be a JSON object with only the customer's fields."
 		}`, resp.body, body)
 	}
 
@@ -266,7 +266,10 @@ func TestAnAccountWithTheBSBAndAccountNumberOfADifferentAccountGivesAConflictAtT
 		"title": "Values in the request are not valid",
 		"status": 409,
 		"detail": "One or more values in the request are not valid.",
-		"errors": [{"pointer": "#/accountNumber", "detail": "An account has this bsb and accountNumber."}]
+		"errors": [{
+			"pointer": "#/accountNumber",
+			"detail": "An account with this bsb and accountNumber already exists."
+		}]
 	}`, resp.body)
 	assert.Empty(t, accountsOf(t, r.ports, "00000001").Accounts)
 }
@@ -297,7 +300,7 @@ func TestACreateOfAnAccountWithABodyThatIsNotValidIsABadRequestWithNoValue(t *te
 		require.Equal(t, http.StatusBadRequest, resp.status, body)
 		assert.JSONEq(t, `{
 			"type": "about:blank", "title": "Bad Request", "status": 400,
-			"detail": "The request body must be a JSON object with only the fields of the account."
+			"detail": "The request body must be a JSON object with only the account's fields."
 		}`, resp.body, body)
 	}
 

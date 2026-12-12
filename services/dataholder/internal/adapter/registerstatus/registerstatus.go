@@ -72,12 +72,12 @@ func (c Client) SoftwareProductStatuses(ctx context.Context, etag string) (app.S
 		return app.StatusResponse{NotModified: true}, nil
 	case http.StatusOK:
 	default:
-		return app.StatusResponse{}, fmt.Errorf("the Register gave the status %d", resp.StatusCode)
+		return app.StatusResponse{}, fmt.Errorf("unexpected status %d from the Register", resp.StatusCode)
 	}
 
 	var body statusesJSON
 	if err := json.NewDecoder(io.LimitReader(resp.Body, maxBody)).Decode(&body); err != nil {
-		return app.StatusResponse{}, fmt.Errorf("decode the statuses: %w", err)
+		return app.StatusResponse{}, fmt.Errorf("decode statuses: %w", err)
 	}
 
 	statuses := make(map[string]string, len(body.Data))

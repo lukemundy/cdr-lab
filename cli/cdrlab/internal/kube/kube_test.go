@@ -85,7 +85,7 @@ func TestAnErrorGivesTheVerbTheSecretAndTheMessageOfTheAPI(t *testing.T) {
 	_, _, err := c.Get(t.Context(), "tls")
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), `get the Secret "tls"`)
+	assert.Contains(t, err.Error(), `get Secret "tls"`)
 	assert.Contains(t, err.Error(), "403")
 	assert.Contains(t, err.Error(), `refused GET of secrets "tls"`)
 }

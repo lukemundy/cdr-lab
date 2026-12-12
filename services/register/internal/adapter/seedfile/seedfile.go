@@ -20,7 +20,7 @@ func Read(r io.Reader) (domain.Participants, error) {
 	}
 
 	if decoder.More() {
-		return domain.Participants{}, errors.New("the file has data after the participants")
+		return domain.Participants{}, errors.New("unexpected data after the participants")
 	}
 
 	return p, nil

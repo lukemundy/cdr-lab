@@ -79,7 +79,7 @@ func (c *Client) PostJSON(ctx context.Context, path string, body []byte, into an
 	}
 
 	if err := json.Unmarshal(data, into); err != nil {
-		return fmt.Errorf("%s gave a response that is not valid JSON: %w", c.name, err)
+		return fmt.Errorf("%s returned a response that is not valid JSON: %w", c.name, err)
 	}
 
 	return nil
@@ -92,8 +92,8 @@ func (c *Client) refusal(resp *http.Response, data []byte) error {
 	}
 
 	if json.Unmarshal(data, &p) != nil || p.Detail == "" {
-		return fmt.Errorf("%s gave %s", c.name, resp.Status)
+		return fmt.Errorf("%s returned %s", c.name, resp.Status)
 	}
 
-	return fmt.Errorf("%s gave %s: %s", c.name, resp.Status, p.Detail)
+	return fmt.Errorf("%s returned %s: %s", c.name, resp.Status, p.Detail)
 }

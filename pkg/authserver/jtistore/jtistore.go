@@ -38,14 +38,14 @@ func (s *Store) Consume(ctx context.Context, jti string) error {
 // ConsumeUntil deletes the JWT IDs that the store no longer needs before the insert, so that the table stays small.
 func (s *Store) ConsumeUntil(ctx context.Context, jti string, keepUntil time.Time) error {
 	if _, err := s.pool.Exec(ctx, "DELETE FROM "+s.table+" WHERE keep_until < now()"); err != nil {
-		return fmt.Errorf("jtistore: delete the old JWT IDs: %w", err)
+		return fmt.Errorf("jtistore: delete old JWT IDs: %w", err)
 	}
 
 	tag, err := s.pool.Exec(
 		ctx, "INSERT INTO "+s.table+" (jti, keep_until) VALUES ($1, $2) ON CONFLICT DO NOTHING", jti, keepUntil,
 	)
 	if err != nil {
-		return fmt.Errorf("jtistore: insert the JWT ID: %w", err)
+		return fmt.Errorf("jtistore: insert JWT ID: %w", err)
 	}
 
 	if tag.RowsAffected() == 0 {

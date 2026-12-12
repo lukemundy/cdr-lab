@@ -43,7 +43,7 @@ func (e *ResponseError) Error() string {
 	return text
 }
 
-var errBodyTooLarge = errors.New("cdrclient: the response body is larger than 10 MiB")
+var errBodyTooLarge = errors.New("cdrclient: response body is larger than 10 MiB")
 
 type call struct {
 	method string

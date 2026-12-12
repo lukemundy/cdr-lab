@@ -62,7 +62,7 @@ func (e ConsentEnds) ExpireFlows(ctx context.Context) (int, error) {
 
 	flows, err := e.Ends.OpenFlowsStartedBefore(ctx, now.Add(-FlowLifetime))
 	if err != nil {
-		return 0, fmt.Errorf("read the open flows: %w", err)
+		return 0, fmt.Errorf("read open flows: %w", err)
 	}
 
 	var errs []error
@@ -72,12 +72,12 @@ func (e ConsentEnds) ExpireFlows(ctx context.Context) (int, error) {
 			ErrorCode: domain.FlowExpired, EndedAt: flow.StartedAt.Add(FlowLifetime),
 		})
 		if err != nil && !errors.Is(err, domain.ErrFlowEnded) {
-			errs = append(errs, fmt.Errorf("record the expiry of the flow: %w", err))
+			errs = append(errs, fmt.Errorf("record flow expiry: %w", err))
 			continue
 		}
 
 		if _, err := e.Flows.EndFlow(ctx, flow.ConsentID, now); err != nil {
-			errs = append(errs, fmt.Errorf("end the flow: %w", err))
+			errs = append(errs, fmt.Errorf("end flow: %w", err))
 		}
 	}
 
@@ -90,7 +90,7 @@ func (e ConsentEnds) ExpireConsents(ctx context.Context) (int, error) {
 
 	consents, err := e.Ends.ConsentsToEnd(ctx, now)
 	if err != nil {
-		return 0, fmt.Errorf("read the consents to end: %w", err)
+		return 0, fmt.Errorf("read consents to end: %w", err)
 	}
 
 	var errs []error
@@ -108,21 +108,21 @@ func (e ConsentEnds) ExpireConsents(ctx context.Context) (int, error) {
 func (e ConsentEnds) end(ctx context.Context, consentID string, now time.Time) error {
 	state, _, err := ConsentType.Load(ctx, e.Store, consentID)
 	if err != nil {
-		return fmt.Errorf("load the consent: %w", err)
+		return fmt.Errorf("load consent: %w", err)
 	}
 
 	if !state.Expired {
 		if err := ConsentType.Execute(ctx, e.Store, consentID, domain.ExpireConsent{At: now}); err != nil {
-			return fmt.Errorf("record the end of the consent: %w", err)
+			return fmt.Errorf("record consent end: %w", err)
 		}
 	}
 
 	if err := e.Ends.DeleteConnectionData(ctx, consentID); err != nil {
-		return fmt.Errorf("delete the collected data and the tokens: %w", err)
+		return fmt.Errorf("delete collected data and tokens: %w", err)
 	}
 
 	if err := ConsentType.Execute(ctx, e.Store, consentID, domain.RecordDataDeletion{}); err != nil {
-		return fmt.Errorf("record the deletion: %w", err)
+		return fmt.Errorf("record deletion: %w", err)
 	}
 
 	return nil

@@ -179,7 +179,7 @@ func appendFileError(errs []error, file string, err error) []error {
 func readFiles(dir fs.FS, spec Spec) (map[string][]byte, []error) {
 	entries, err := fs.ReadDir(dir, ".")
 	if err != nil {
-		return nil, []error{fmt.Errorf("read the brand directory: %w", err)}
+		return nil, []error{fmt.Errorf("read brand directory: %w", err)}
 	}
 
 	required := maps.Clone(sharedFiles)
@@ -205,7 +205,7 @@ func readFiles(dir fs.FS, spec Spec) (map[string][]byte, []error) {
 		}
 
 		if !found {
-			errs = append(errs, fmt.Errorf("%s: the brand directory contract has no file of this name", name))
+			errs = append(errs, fmt.Errorf("%s: not a file in the brand directory contract", name))
 			continue
 		}
 
@@ -223,14 +223,13 @@ func readFiles(dir fs.FS, spec Spec) (map[string][]byte, []error) {
 
 	for _, name := range slices.Sorted(maps.Keys(required)) {
 		if !present[name] {
-			errs = append(errs, fmt.Errorf("%s: the file is missing", name))
+			errs = append(errs, fmt.Errorf("%s: file is missing", name))
 		}
 	}
 
 	if total > directoryLimit.Bytes {
 		errs = append(errs, errors.New(
-			"the files of the brand directory are more than "+directoryLimit.Text+" in all: give "+
-				directoryLimit.Text+" or less",
+			"brand directory files total more than "+directoryLimit.Text+": the limit is "+directoryLimit.Text,
 		))
 	}
 
@@ -257,11 +256,11 @@ func readFile(dir fs.FS, name string, limit Limit) ([]byte, error) {
 	}
 
 	if !info.Mode().IsRegular() {
-		return nil, errors.New("the entry is not a file")
+		return nil, errors.New("entry is not a file")
 	}
 
 	if info.Size() > limit.Bytes {
-		return nil, errors.New("the file is more than " + limit.Text)
+		return nil, errors.New("file is larger than " + limit.Text)
 	}
 
 	return fs.ReadFile(dir, name)
@@ -294,12 +293,12 @@ func parseBrandFile(data []byte, spec Spec) (string, error) {
 
 func checkBrandName(name string) error {
 	if utf8.RuneCountInString(name) > maxBrandNameLength || strings.TrimFunc(name, unicode.IsSpace) == "" {
-		return fmt.Errorf("brandName: give 1 to %d characters, and not only white space", maxBrandNameLength)
+		return fmt.Errorf("brandName: must be 1 to %d characters and not only white space", maxBrandNameLength)
 	}
 
 	// The name goes into an email's From header, where a line break can start a new header field.
 	if strings.ContainsFunc(name, unicode.IsControl) {
-		return errors.New("brandName: give no control characters")
+		return errors.New("brandName: must not contain control characters")
 	}
 
 	return nil
@@ -315,7 +314,7 @@ func decodeStrict(data []byte, v any) error {
 	}
 
 	if decoder.More() {
-		return errors.New("the file has data after the JSON value")
+		return errors.New("file has data after the JSON value")
 	}
 
 	return nil

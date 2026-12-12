@@ -93,7 +93,7 @@ for (const { value, reason } of [
     value: "123456789987654321",
     reason: "This password is too common. Choose a different password",
   },
-  { value: "Sorrel", reason: "Enter a password of 15 characters or more" },
+  { value: "Sorrel", reason: "Enter a password with at least 15 characters" },
   {
     value: "aaaaaaaaaaaaaaaa",
     reason: "This password repeats one character. Choose a different password",

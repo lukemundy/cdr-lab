@@ -39,12 +39,12 @@ type Source struct {
 
 func (s Source) Logo(ctx context.Context, uri string) (string, []byte, error) {
 	if u, err := url.Parse(uri); err != nil || u.Scheme != "https" || u.Host == "" {
-		return "", nil, errors.New("the logoUri is not an https URL")
+		return "", nil, errors.New("logoUri is not an https URL")
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, uri, nil)
 	if err != nil {
-		return "", nil, fmt.Errorf("create the request: %w", err)
+		return "", nil, fmt.Errorf("create request: %w", err)
 	}
 
 	resp, err := s.Client.Do(req)
@@ -54,12 +54,12 @@ func (s Source) Logo(ctx context.Context, uri string) (string, []byte, error) {
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
-		return "", nil, fmt.Errorf("the bank gave the status %d", resp.StatusCode)
+		return "", nil, fmt.Errorf("bank returned status %d", resp.StatusCode)
 	}
 
 	data, err := io.ReadAll(io.LimitReader(resp.Body, app.MaxLogoBytes+1))
 	if err != nil {
-		return "", nil, fmt.Errorf("read the logo: %w", err)
+		return "", nil, fmt.Errorf("read logo: %w", err)
 	}
 
 	return resp.Header.Get("Content-Type"), data, nil

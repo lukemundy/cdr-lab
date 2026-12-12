@@ -127,7 +127,7 @@ test("a withdrawal of a consent that ended keeps the dialog, says that the conse
     end(consents)(arrangementId);
     return problem(
       409,
-      "This consent changed after you opened this confirmation: it already ended. We changed nothing.",
+      "This consent ended after you opened this confirmation, so we changed nothing.",
     );
   });
 
@@ -137,7 +137,7 @@ test("a withdrawal of a consent that ended keeps the dialog, says that the conse
 
   await expect
     .element(
-      dialog().getByText("This consent changed after you opened this confirmation", {
+      dialog().getByText("This consent ended after you opened this confirmation", {
         exact: false,
       }),
     )

@@ -75,7 +75,7 @@ type RecordsCopy struct {
 func (c Consents) Records(ctx context.Context, memberID int64) (RecordsCopy, error) {
 	records, err := c.Connections.ConsentRecords(ctx, memberID)
 	if err != nil {
-		return RecordsCopy{}, fmt.Errorf("read the consents: %w", err)
+		return RecordsCopy{}, fmt.Errorf("read consents: %w", err)
 	}
 
 	now := c.Now()
@@ -97,7 +97,7 @@ func (c Consents) Records(ctx context.Context, memberID int64) (RecordsCopy, err
 func (c Consents) copyConsent(ctx context.Context, consentID string) (CopyConsent, error) {
 	recorded, err := c.Store.Read(ctx, ConsentType.StreamType, consentID)
 	if err != nil {
-		return CopyConsent{}, fmt.Errorf("read the stream of consent %s: %w", consentID, err)
+		return CopyConsent{}, fmt.Errorf("read stream of consent %s: %w", consentID, err)
 	}
 
 	state := ConsentType.Initial
@@ -174,7 +174,7 @@ func recordOf(state domain.ConsentState, event domain.ConsentEvent) (CopyRecord,
 
 		return CopyRecord{Kind: RecordNotificationSent, OccurredAt: e.SentAt, NotificationKind: kind}, err
 	default:
-		return CopyRecord{}, fmt.Errorf("the copy of the records has no record for the event %T", event)
+		return CopyRecord{}, fmt.Errorf("records copy has no record for event %T", event)
 	}
 }
 
@@ -186,6 +186,6 @@ func copyNotificationKind(kind domain.NotificationKind) (domain.NotificationKind
 		domain.NinetyDayNotification:
 		return kind, nil
 	default:
-		return "", fmt.Errorf("the copy of the records has no notification kind %q", kind)
+		return "", fmt.Errorf("records copy has no notification kind %q", kind)
 	}
 }

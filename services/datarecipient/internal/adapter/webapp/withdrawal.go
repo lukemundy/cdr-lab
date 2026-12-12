@@ -36,13 +36,13 @@ func withdrawConsent(withdrawals Withdrawals, details MemberDetails, s sessions)
 			w.WriteHeader(http.StatusNoContent)
 		case errors.Is(err, domain.ErrConsentNotFound):
 			setOutcome(r, outcomeRefused)
-			problem.Write(w, http.StatusNotFound, "We cannot find this consent. Go back to your data sharing.")
+			problem.Write(w, http.StatusNotFound, "We can't find this consent. Go back to your data sharing.")
 		case errors.Is(err, domain.ErrConsentEnded):
 			setOutcome(r, outcomeRefused)
-			problem.Write(w, http.StatusConflict, "This consent changed. Look at your data sharing again.")
+			problem.Write(w, http.StatusConflict, "This consent has changed. Check your data sharing again.")
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not stop the sharing. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't stop the sharing. Try again in a few minutes.")
 		}
 	}
 }
@@ -57,7 +57,7 @@ func recordWithdrawal(r *http.Request, method domain.WithdrawalMethod, result ap
 	}
 
 	if result.EndError != nil {
-		slog.WarnContext(r.Context(), "the end of the arrangement failed; the end of consents tries again",
+		slog.WarnContext(r.Context(), "arrangement end failed; the consent end job will retry",
 			"error.type", problem.ErrorTypes(result.EndError))
 	}
 
@@ -72,6 +72,6 @@ func recordReceipt(r *http.Request, err error) {
 	}
 
 	trace.SpanFromContext(r.Context()).SetAttributes(attribute.String("app.receipt.outcome", "failed"))
-	slog.WarnContext(r.Context(), "the CDR receipt did not go; the job sends it later",
+	slog.WarnContext(r.Context(), "CDR receipt not sent; the job will send it later",
 		"error.type", problem.ErrorTypes(err))
 }

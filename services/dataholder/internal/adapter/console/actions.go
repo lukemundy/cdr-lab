@@ -30,10 +30,10 @@ type ArrangementWithdrawer interface {
 const (
 	// A customer has few arrangements, and each ID is short.
 	maxActionBodyBytes = 1 << 14
-	badCloseBody       = "The request body must be a JSON object with only ends, the list of the IDs of the " +
-		"arrangements that the confirmation of the close named."
-	endsChanged = "The customer changed after the confirmation, and the close now ends different arrangements. " +
-		"Look at the new state of the customer. The data holder changed nothing."
+	badCloseBody       = "The request body must be a JSON object with only ends, the list of IDs of the " +
+		"arrangements that the close confirmation named."
+	endsChanged = "The customer changed after the confirmation, and the close would now end different arrangements. " +
+		"Review the customer's new state. The data holder changed nothing."
 )
 
 func closeAccount(accounts AccountCloser) http.Handler {
@@ -54,14 +54,14 @@ func closeAccount(accounts AccountCloser) http.Handler {
 		case errors.Is(err, app.ErrEndsChanged):
 			problem.Write(w, http.StatusConflict, endsChanged)
 		case errors.Is(err, domain.ErrAccountClosed):
-			problem.Write(w, http.StatusConflict, "The account is closed. The data holder changed nothing.")
+			problem.Write(w, http.StatusConflict, "The account is closed, so the data holder changed nothing.")
 		default:
 			writeDetailError(w, r, err)
 		}
 	})
 }
 
-var errNoEnds = errors.New("the body has no ends")
+var errNoEnds = errors.New("body has no ends")
 
 func decodeEnds(body io.Reader) ([]string, error) {
 	var request struct {
@@ -91,7 +91,7 @@ func withdrawArrangement(arrangements ArrangementWithdrawer) http.Handler {
 		case err == nil:
 			w.WriteHeader(http.StatusNoContent)
 		case errors.Is(err, domain.ErrArrangementEnded):
-			problem.Write(w, http.StatusConflict, "The arrangement ended. The data holder changed nothing.")
+			problem.Write(w, http.StatusConflict, "The arrangement ended, so the data holder changed nothing.")
 		case errors.Is(err, domain.ErrArrangementNotFound):
 			problem.Write(w, http.StatusNotFound, "The customer has no arrangement with this arrangement ID.")
 		default:

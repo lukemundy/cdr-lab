@@ -55,7 +55,7 @@ type arrangementClaims struct {
 }
 
 // errNotValid is a JWT that breaks a rule. It is not a data recipient failure.
-var errNotValid = errors.New("the JWT is not valid")
+var errNotValid = errors.New("JWT not valid")
 
 func (v *Verifier) VerifyBearer(ctx context.Context, token string) (string, bool, error) {
 	brandID, err := v.verify(ctx, "", token, nil)
@@ -109,7 +109,7 @@ func (v *Verifier) verify(ctx context.Context, issuer, token string, into any) (
 
 	key, err := v.keys.key(ctx, brand.JWKSEndpoint, parsed.Headers[0].KeyID)
 	if err != nil {
-		slog.WarnContext(ctx, "the data recipient has no key of the bank for the notice",
+		slog.WarnContext(ctx, "no bank key for the notice",
 			"error.type", problem.ErrorTypes(err))
 
 		return "", errNotValid
@@ -126,7 +126,7 @@ func (v *Verifier) verify(ctx context.Context, issuer, token string, into any) (
 	}
 
 	if err != nil {
-		return "", fmt.Errorf("use the JWT ID: %w", err)
+		return "", fmt.Errorf("record JWT ID: %w", err)
 	}
 
 	return brand.BrandID, nil

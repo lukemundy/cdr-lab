@@ -210,5 +210,5 @@ func TestMemberEmailGivesTheAddressOfTheMember(t *testing.T) {
 	assert.Equal(t, address(t, "Name@Example.test"), email)
 
 	_, err = store.MemberEmail(t.Context(), member.ID+1)
-	require.Error(t, err, "no member has the ID")
+	require.Error(t, err, "no member with this ID")
 }

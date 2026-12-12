@@ -92,7 +92,7 @@ func nextVersion(ctx context.Context, repo gitRepo, previous, commit string) (st
 	}
 
 	if _, err := repo.commitID(ctx, "refs/tags/"+version); err == nil {
-		return "", fmt.Errorf("the version %s already has the git tag %s", version, version)
+		return "", fmt.Errorf("version %s already has git tag %s", version, version)
 	}
 
 	return version, nil

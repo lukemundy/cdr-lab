@@ -16,7 +16,7 @@ import (
 
 // ErrInvalidResourceResponse is a resource API response that the library refuses: a different x-v, a body that is not
 // JSON or a next link to a different place.
-var ErrInvalidResourceResponse = errors.New("cdrclient: the resource response is not valid")
+var ErrInvalidResourceResponse = errors.New("cdrclient: resource response is not valid")
 
 // CustomerPresent holds the values of the customer's request, for a call made while the customer is present.
 type CustomerPresent struct {
@@ -47,7 +47,7 @@ type ResourceRequest struct {
 
 func (c *Client) GetPages(ctx context.Context, req ResourceRequest, page func(body []byte) error) error {
 	if req.AuthDate.IsZero() {
-		return errors.New("cdrclient: the resource request has no AuthDate")
+		return errors.New("cdrclient: resource request has no AuthDate")
 	}
 
 	header := http.Header{"X-Fapi-Auth-Date": {req.AuthDate.UTC().Format(http.TimeFormat)}}
@@ -94,7 +94,7 @@ func (c *Client) GetPages(ctx context.Context, req ResourceRequest, page func(bo
 			} `json:"links"`
 		}
 		if err := json.Unmarshal(resp.body, &links); err != nil {
-			return fmt.Errorf("%w: %s: the body is not JSON", ErrInvalidResourceResponse, req.Route)
+			return fmt.Errorf("%w: %s: body is not JSON", ErrInvalidResourceResponse, req.Route)
 		}
 
 		if err := page(resp.body); err != nil {

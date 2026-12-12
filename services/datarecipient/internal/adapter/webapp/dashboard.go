@@ -51,7 +51,7 @@ func listConsents(consents Consents, banks Banks, details MemberDetails, s sessi
 		view, err := consents.Dashboard(r.Context(), memberID)
 		if err != nil {
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not get your data sharing. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't get your data sharing. Try again in a few minutes.")
 
 			return
 		}
@@ -77,7 +77,7 @@ func recordDashboardUse(r *http.Request, err error) {
 	}
 
 	trace.SpanFromContext(r.Context()).SetAttributes(attribute.String("app.dashboard_use.outcome", "failed"))
-	slog.WarnContext(r.Context(), "the use of the dashboard was not recorded", "error.type", problem.ErrorTypes(err))
+	slog.WarnContext(r.Context(), "dashboard use not recorded", "error.type", problem.ErrorTypes(err))
 }
 
 // dashboardConsentOf gives each data cluster the same collections, because each successful run collects every data

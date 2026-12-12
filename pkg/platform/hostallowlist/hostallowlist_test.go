@@ -52,7 +52,7 @@ func TestARequestWithAHostThatIsNotAllowedIsRefused(t *testing.T) {
 				}
 				require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &p))
 				assert.Equal(t, http.StatusForbidden, p.Status)
-				assert.Equal(t, "The server refuses a request for a host name that it does not serve.", p.Detail)
+				assert.Equal(t, "The server does not serve the requested host name.", p.Detail)
 			})
 		}
 	}

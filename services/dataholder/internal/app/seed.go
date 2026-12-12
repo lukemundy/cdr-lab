@@ -8,7 +8,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-var ErrNotEmpty = errors.New("the data holder already has products")
+var ErrNotEmpty = errors.New("products already exist")
 
 type ProductStore interface {
 	// ImportProducts adds all the products, or adds none and returns ErrNotEmpty when the store has products.

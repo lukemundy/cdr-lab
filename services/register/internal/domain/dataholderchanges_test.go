@@ -91,7 +91,7 @@ func TestAnInvalidFieldAndABrokenStatusRuleTogetherAreNotValid(t *testing.T) {
 
 	require.ErrorIs(t, err, domain.ErrNotValid)
 	require.ErrorContains(t, err, "logoUri is required")
-	assert.ErrorContains(t, err, "a brand of a REMOVED data holder must be REMOVED")
+	assert.ErrorContains(t, err, "a REMOVED data holder's brands must be REMOVED")
 }
 
 func TestEachDataHolderChangeOfADataHolderThatDoesNotExistIsNotFound(t *testing.T) {
@@ -200,7 +200,7 @@ func TestAddDataHolderBrandRefusesAnIDThatTheDataHolderHas(t *testing.T) {
 
 			var notUnique domain.IDNotUniqueError
 			require.ErrorAs(t, err, &notUnique)
-			assert.EqualError(t, err, `the ID "`+id+`" is not unique: a different record has it`)
+			assert.EqualError(t, err, `the ID "`+id+`" is not unique: a different record uses it`)
 		})
 	}
 }
@@ -228,7 +228,7 @@ func TestAddDataHolderBrandAppliesTheStatusRules(t *testing.T) {
 	var ruleErr domain.StatusRuleError
 	require.ErrorAs(t, err, &ruleErr)
 	assert.EqualError(t, err, `data holder brand "dhb-2" is ACTIVE, but data holder "dh-1" is REMOVED: `+
-		`a brand of a REMOVED data holder must be REMOVED`)
+		`a REMOVED data holder's brands must be REMOVED`)
 }
 
 func TestChangeDataHolderBrandDetailsReplacesTheDetailsOfTheBrand(t *testing.T) {

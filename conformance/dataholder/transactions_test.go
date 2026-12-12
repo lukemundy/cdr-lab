@@ -230,6 +230,6 @@ func TestASoftwareProductReadsTheTransactionsOfAnAccountInAConsent(t *testing.T)
 			basic["access_token"].(string))
 
 		requireResourceError(t, resp, http.StatusForbidden, "urn:au-cds:error:cds-all:Authorisation/InvalidConsent",
-			"The consent does not have the scope bank:transactions:read.")
+			"The consent lacks the scope bank:transactions:read.")
 	})
 }

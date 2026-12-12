@@ -259,7 +259,7 @@ func TestALoadAccountWithTheBSBAndAccountNumberOfADifferentAccountGives409AndCre
 				{"lastName": "Hopper", "emailAddress": "grace@mail.test", "accounts": [
 					{"productId": "everyday", "accountNumber": "`+accountNumber+`"}]}]}`)
 
-			assert.Equal(t, "customers[1].accounts[0]: An account has this bsb and accountNumber.",
+			assert.Equal(t, "customers[1].accounts[0]: An account with this bsb and accountNumber already exists.",
 				reply.problemDetail(t, http.StatusConflict))
 			assert.Equal(t, before, l.rows(t))
 		})

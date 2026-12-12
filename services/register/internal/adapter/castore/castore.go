@@ -159,7 +159,7 @@ func scanRevocation(row pgx.CollectableRow) (app.Revocation, error) {
 
 	var ok bool
 	if r.Serial, ok = new(big.Int).SetString(serial, 16); !ok {
-		return app.Revocation{}, fmt.Errorf("the serial number %q of a revocation is not hexadecimal", serial)
+		return app.Revocation{}, fmt.Errorf("revocation serial number %q is not hexadecimal", serial)
 	}
 
 	r.Time, r.Reason = at.UTC(), ca.Reason(reason)

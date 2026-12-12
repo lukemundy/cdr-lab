@@ -34,17 +34,17 @@ var (
 
 	oauthErrorCode = regexp.MustCompile(`^[a-z_]{1,64}$`)
 
-	ErrConsentNotFound = errors.New("the consent does not exist")
-	ErrConsentExists   = errors.New("the consent exists")
+	ErrConsentNotFound = errors.New("consent not found")
+	ErrConsentExists   = errors.New("consent already exists")
 	// ErrFlowEnded is a second outcome for a consent's flow.
-	ErrFlowEnded = errors.New("the authorisation flow of the consent ended")
+	ErrFlowEnded = errors.New("consent authorisation flow ended")
 	// ErrConsentNotEnded is an end or a deletion that the consent's state does not yet permit, or a second one.
-	ErrConsentNotEnded = errors.New("the consent has not ended, or it ended before")
+	ErrConsentNotEnded = errors.New("consent has not ended, or already ended")
 	// ErrConsentEnded is a withdrawal of a consent that expired, that was withdrawn or that has no authorisation.
-	ErrConsentEnded = errors.New("the consent ended")
+	ErrConsentEnded = errors.New("consent ended")
 	// ErrArrangementNotCurrent is a notice from a different bank, or for a consent whose collection consent is not
 	// current.
-	ErrArrangementNotCurrent = errors.New("the bank cannot end the arrangement of the consent")
+	ErrArrangementNotCurrent = errors.New("bank cannot end the consent's arrangement")
 )
 
 // WithdrawalMethod is how the member withdrew a consent (services/datarecipient/design/consent.md, DR-1196).

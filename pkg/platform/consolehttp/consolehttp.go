@@ -83,7 +83,7 @@ func (s Settings) LoadAllowedHosts() ([]string, error) {
 	hosts, err := hostallowlist.Parse(os.Getenv(s.AllowedHostsEnv))
 	if err != nil {
 		return nil, fmt.Errorf(
-			"set %s to the Host header values that browsers send to the %s, separated by commas, "+
+			"set %s to the comma-separated Host header values that browsers send to the %s, "+
 				"for example %s, or a host with no port behind a TLS proxy: %w",
 			s.AllowedHostsEnv,
 			s.Name,
@@ -98,12 +98,12 @@ func (s Settings) LoadAllowedHosts() ([]string, error) {
 // Register refuses a request whose Host is not in allowedHosts, so that DNS rebinding cannot reach the UI.
 func (s Settings) Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, api func(*httproute.Routes)) error {
 	if len(allowedHosts) == 0 {
-		return fmt.Errorf("the %s has no allowed hosts; set %s", s.Name, s.AllowedHostsEnv)
+		return fmt.Errorf("%s has no allowed hosts; set %s", s.Name, s.AllowedHostsEnv)
 	}
 
 	index, err := fs.ReadFile(ui, indexFile)
 	if err != nil {
-		return fmt.Errorf("the %s UI has no %s; build the UI before the binary: %w", s.Name, indexFile, err)
+		return fmt.Errorf("%s UI has no %s; build the UI before the binary: %w", s.Name, indexFile, err)
 	}
 
 	routes := httproute.New(mux)

@@ -11,7 +11,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/authserver/internal/cdsrules"
 )
 
-var ErrGrantNotFound = errors.New("authserver: the grant does not exist")
+var ErrGrantNotFound = errors.New("authserver: grant does not exist")
 
 // Grant is the record of a consent's authorisation code and tokens; Code and RefreshToken are secrets.
 type Grant struct {

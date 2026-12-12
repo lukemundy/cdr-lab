@@ -38,7 +38,7 @@ func Write(dir string, project fs.FS, version string) error {
 			return errors.Join(err, notOwnError(dir, name))
 		}
 	case recorded != version:
-		return fmt.Errorf("the lab in %s is of cdrlab %s, and this cdrlab is %s: run cdrlab reset, then cdrlab up",
+		return fmt.Errorf("the lab in %s came from cdrlab %s, but this is cdrlab %s: run cdrlab reset, then cdrlab up",
 			dir, recorded, version)
 	}
 
@@ -67,7 +67,7 @@ func notOwnError(dir, name string) error {
 		return nil
 	}
 
-	return fmt.Errorf("%s has %s and no version record of cdrlab, so cdrlab did not write it: "+
+	return fmt.Errorf("%s contains %s but no cdrlab version record, so cdrlab did not create it: "+
 		"run cdrlab up in an empty directory, or use -source in a checkout of the repository", dir, name)
 }
 
