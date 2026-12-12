@@ -1,6 +1,7 @@
 package transactionstore_test
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -245,6 +246,24 @@ func TestFindTransactionsGivesOnePage(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 3, total)
 	assert.Equal(t, []string{"c"}, ids(got))
+}
+
+// The operator console and the online bank site both get their transactions from this store.
+// Verifies: DH-1492, DH-1863
+func TestTheFirstPageOfTheTransactionsOfAnAccountIsOnePageWithTheTotal(t *testing.T) {
+	store, _ := newStore(t)
+	for i := range 30 {
+		require.NoError(t, store.AddTransaction(
+			t.Context(), firstAccount, posted(fmt.Sprintf("t%02d", i), -100, now.Add(-time.Duration(i)*time.Hour)),
+		))
+	}
+
+	got, total, err := store.FindTransactions(t.Context(), query(nil))
+
+	require.NoError(t, err)
+	assert.Equal(t, 30, total)
+	require.Len(t, got, 25)
+	assert.Equal(t, "t00", got[0].TransactionID)
 }
 
 func TestAnInsertInADatabaseTransactionAddsTheTransactionAtItsCommit(t *testing.T) {

@@ -4,7 +4,6 @@ This area gives the non-functional requirements that apply to all of the data ho
 
 ## Performance
 
-- <a id="dh-0001"></a>**DH-0001** Performance: on a development workstation at 50 requests each second, 95 % of API calls complete within 200 ms. ([CDS: Performance Requirements][cds-performance]; [Judgement: a target of 200 ms, below the lowest CDS threshold](#dh-0020))
 - <a id="dh-0002"></a>**DH-0002** Performance: when the traffic is above a CDS traffic threshold, the data holder does not throttle or refuse a request. For example, the data holder gives no 429 response. ([CDS: Traffic Thresholds][cds-traffic-thresholds]; [Judgement: no throttle at the traffic thresholds](#dh-0021))
 
 ## Restart
@@ -85,12 +84,6 @@ The data holder also obeys the [Telemetry library](../../../pkg/platform/telemet
 
 ## Judgements
 
-### <a id="dh-0020"></a>DH-0020 A target of 200 ms, below the lowest CDS threshold
-
-- Kind: choice
-- Basis: Step 3.3. The lowest CDS threshold is 1,000 ms, which 95 % of calls each hour must meet ([CDS: Performance Requirements][cds-performance]). The CDS gives the thresholds for production, not for a lab ([CDS: Non-functional Requirements][cds-nfrs]).
-- Reason: A target below the CDS thresholds shows a slow change before it can go above them. A development workstation can send 50 requests each second.
-
 ### <a id="dh-0021"></a>DH-0021 No throttle at the traffic thresholds
 
 - Kind: choice
@@ -133,8 +126,6 @@ The data holder also obeys the [Telemetry library](../../../pkg/platform/telemet
 - Basis: Step 3.3. The lab deployment and CI are the only environments of the lab.
 - Reason: Docker Compose starts all services and their dependencies on one workstation with one command. This is the least complex deployment for the lab and for CI.
 
-[cds-performance]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#performance-requirements
-[cds-nfrs]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#non-functional-requirements
 [cds-traffic-thresholds]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#traffic-thresholds
 [cds-dh-responsibilities]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#data-holder-responsibilities
 [owasp-logging-exclude]: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude

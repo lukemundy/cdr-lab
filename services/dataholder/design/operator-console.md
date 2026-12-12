@@ -129,8 +129,8 @@ The console is a web UI. The [web UI library](../../../pkg/platform/consolehttp/
 - <a id="dh-1488"></a>**DH-1488** Telemetry: the console API has the same server telemetry as the other routes of the data holder, and [the telemetry rules of the data holder](non-functional-requirements.md#dh-0008) apply to it. ([Judgement: telemetry with OpenTelemetry (ADR 0006)][adr-0006])
 - <a id="dh-1489"></a>**DH-1489** Telemetry: no log of the console contains the query string of a request, and [no span contains it](../../../pkg/platform/telemetry/DESIGN.md#tele-0007). For example, a search for a customer name puts no name in telemetry. ([no personal information in telemetry](non-functional-requirements.md#dh-0008); [Judgement: a search of the customers by customer number, name or email address](#dh-1503))
 - <a id="dh-1490"></a>**DH-1490** Telemetry: the UI sends no telemetry. ([Judgement: web UIs that the service embeds (ADR 0014)][adr-0014])
-- <a id="dh-1491"></a>**DH-1491** Performance: on a development workstation, a search of 1,000 customers shows within 1 second. ([Judgement: limits of 1 second, as for the Register console](#dh-1529))
-- <a id="dh-1492"></a>**DH-1492** Performance: on a development workstation, the first page of 10,000 transactions of an account shows within 1 second. ([Judgement: limits of 1 second, as for the Register console](#dh-1529))
+- <a id="dh-1491"></a>**DH-1491** Performance: a search of the customers gives one page of 25 customers and the number of all matches. The data holder reads only that page from the database. For example, a search that matches 1,000 customers gives 25 customers and the number 1,000. ([Judgement: one page from the database, as for the Register console](#dh-1529))
+- <a id="dh-1492"></a>**DH-1492** Performance: the transactions of an account give one page of 25 transactions and the number of all transactions. The data holder reads only that page from the database. For example, the first page of 10,000 transactions has 25 transactions and the number 10,000. ([Judgement: one page from the database, as for the Register console](#dh-1529))
 
 ## Judgements
 
@@ -260,11 +260,11 @@ The console is a web UI. The [web UI library](../../../pkg/platform/consolehttp/
 - Basis: Step 3.3. The Content Security Policy of the console permits images and styles from the same origin only ([a strict CSP](../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0020)).
 - Reason: The brand files of the public listener are on a different origin. The console has the same paths for the same files, and a different name for a stylesheet with different content.
 
-### <a id="dh-1529"></a>DH-1529 Limits of 1 second, as for the Register console
+### <a id="dh-1529"></a>DH-1529 One page from the database, as for the Register console
 
 - Kind: choice
-- Basis: Step 3.3. The CDS performance requirements are for the CDR APIs, not for a tool of the lab operator.
-- Reason: The limits are the same as for the Register console. They find a page that loads all records at once.
+- Basis: Step 3.3. The CDS performance requirements are for the CDR APIs, not for a tool of the lab operator. The Register console has the same rule ([Judgement: a list or a history reads one page from the database](../../register/design/operator-console.md#reg-1095)).
+- Reason: The rule finds a page that loads all records at once, with no time limit. A time limit fails on a slow shared runner.
 
 [cdr-rules]: https://www.legislation.gov.au/F2020L00094/latest/text
 [support-copies-of-records]: https://cdr-support.zendesk.com/hc/en-us/articles/900004438886

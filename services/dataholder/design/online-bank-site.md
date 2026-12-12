@@ -106,8 +106,7 @@ The site API also obeys [route patterns in place of raw paths](../../../pkg/plat
 - <a id="dh-1859"></a>**DH-1859** Telemetry: no log of the site API contains a query string or a path value. ([no personal information in telemetry](non-functional-requirements.md#dh-0008); [Judgement: OpenTelemetry for traces, metrics and logs (ADR 0006)][adr-0006])
 - <a id="dh-1860"></a>**DH-1860** Telemetry: no log of an open or a close of an account contains the product ID or an arrangement ID. ([no personal information in telemetry](non-functional-requirements.md#dh-0008); [Judgement: no product ID and no data recipient name in the telemetry of the site](#dh-1894))
 - <a id="dh-1861"></a>**DH-1861** Telemetry: the web UI of the site sends no telemetry. ([Judgement: web UIs as single-page applications that the service embeds (ADR 0014)][adr-0014])
-- <a id="dh-1862"></a>**DH-1862** Performance: on a development workstation, the landing page and the product list of the largest preset catalogue show within 1 second. ([Judgement: limits of 1 second, as for the operator consoles](#dh-1895))
-- <a id="dh-1863"></a>**DH-1863** Performance: on a development workstation, the first page of 10,000 transactions of an account shows within 1 second. ([Judgement: limits of 1 second, as for the operator consoles](#dh-1895))
+- <a id="dh-1863"></a>**DH-1863** Performance: the transactions of an account give one page and the number of all transactions. The data holder reads only that page from the database. For example, the first page of 10,000 transactions has 25 transactions and the number 10,000. ([Judgement: one page from the database, as for the operator consoles](#dh-1895))
 
 ## Judgements
 
@@ -201,11 +200,11 @@ The site API also obeys [route patterns in place of raw paths](../../../pkg/plat
 - Basis: Step 3.1. The telemetry contains no personal information ([ADR 0006][adr-0006]).
 - Reason: With the session, a product ID tells which product a consumer has. The name of a data recipient tells with which app a consumer shares data.
 
-### <a id="dh-1895"></a>DH-1895 Limits of 1 second, as for the operator consoles
+### <a id="dh-1895"></a>DH-1895 One page from the database, as for the operator consoles
 
 - Kind: choice
-- Basis: Step 3.3. The CDS performance requirements are for the CDR APIs, not for a web site ([the response time target of the APIs](non-functional-requirements.md#dh-0001)).
-- Reason: The site uses the same limits as the operator consoles.
+- Basis: Step 3.3. The CDS performance requirements are for the CDR APIs, not for a web site ([CDS: Non-functional Requirements][cds-nfrs]). The operator console has the same rule ([Judgement: one page from the database, as for the Register console](operator-console.md#dh-1529)).
+- Reason: The site uses the same rule as the operator consoles.
 
 ### <a id="dh-2641"></a>DH-2641 A read failure text for a customer
 
@@ -230,3 +229,4 @@ The site API also obeys [route patterns in place of raw paths](../../../pkg/plat
 [wcag-1-4-3]: https://www.w3.org/TR/WCAG22/#contrast-minimum
 [wcag-1-4-10]: https://www.w3.org/TR/WCAG22/#reflow
 [wcag-1-4-11]: https://www.w3.org/TR/WCAG22/#non-text-contrast
+[cds-nfrs]: https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.36.0/#non-functional-requirements
