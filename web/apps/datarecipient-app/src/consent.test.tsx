@@ -1,5 +1,5 @@
 import { expectNoAxeViolations } from "@cdr-lab/ui/test/checks";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import type { Bank, ConsentRequest, Connection } from "./api/client";
@@ -146,13 +146,16 @@ test("the consent page gives each item of rule 4.11(3), and selects no sharing p
 test("a sharing period shows the date on which the consent expires", async () => {
   serveSession();
   serveBanks();
+  // Only Date is fake. The actions and expect.element move it by some milliseconds, which do not change the date.
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-29T08:00:00Z") });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
 
   renderApp("/connect/wattle");
   await main().getByText("12 months (365 days)").click();
 
   await expect.element(main().getByText("Your consent expires on 29 November 2027.")).toBeVisible();
-  vi.useRealTimers();
 });
 
 // Verifies: DR-0820, DR-0823, DR-0824
