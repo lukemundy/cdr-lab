@@ -303,7 +303,7 @@ describe("the status actions of a data recipient", () => {
         "Console Test Pty Ltd changes from ACTIVE to REVOKED. " +
           "Console Test Web changes from ACTIVE to REMOVED. " +
           "Console Test Mobile changes from INACTIVE to REMOVED. " +
-          "You cannot reverse this action.",
+          "You can't undo this action.",
       );
   });
 
@@ -429,7 +429,7 @@ describe("the status actions of a data recipient", () => {
         "Console Test changes from ACTIVE to REMOVED. " +
           "Console Test Web changes from ACTIVE to REMOVED. " +
           "Console Test Mobile changes from INACTIVE to REMOVED. " +
-          "You cannot reverse this action.",
+          "You can't undo this action.",
       );
   });
 });

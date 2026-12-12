@@ -21,7 +21,7 @@ import {
 const terms = termsOf;
 
 const noSharing =
-  "You cannot share your data under the Consumer Data Right until you have an open account.";
+  "You can't share your data under the Consumer Data Right until you have an open account.";
 
 // Verifies: DH-2200, DH-2201
 test("the accounts page shows the open accounts, then the closed accounts in a group", async () => {
@@ -81,7 +81,7 @@ test("a customer with no account sees that they cannot share data", async () => 
 
   renderApp("/accounts");
 
-  await expect.element(page.getByText("You have no account with us yet.")).toBeVisible();
+  await expect.element(page.getByText("You don't have an account with us yet.")).toBeVisible();
   await expect.element(page.getByText(noSharing)).toBeVisible();
   await expect
     .element(page.getByRole("main").getByRole("link", { name: "Open an account" }))
@@ -95,7 +95,7 @@ test("a customer with only closed accounts sees that they cannot share data", as
 
   renderApp("/accounts");
 
-  await expect.element(page.getByText("You have no open account.")).toBeVisible();
+  await expect.element(page.getByText("You don't have an open account.")).toBeVisible();
   await expect.element(page.getByText(noSharing)).toBeVisible();
   await expect
     .element(page.getByRole("main").getByRole("link", { name: "Open an account" }))

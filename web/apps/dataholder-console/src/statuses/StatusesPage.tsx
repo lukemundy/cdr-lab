@@ -86,22 +86,22 @@ export function StatusesPage() {
   if (receivedAt && search.registration) {
     empty = { title: "No software products match", description: "Change the registration filter." };
   } else if (receivedAt) {
-    empty = { title: "No statuses", description: "The Register gave no software products." };
+    empty = { title: "No statuses", description: "The Register returned no software products." };
   }
 
   return (
     <>
       <PageHeader
         title="Register statuses"
-        description="The status of each software product on the Register, as the data holder has it. The data holder gets the statuses at an interval, so a change on the Register shows here up to 5 minutes later."
+        description="The status of each software product on the Register, as the data holder last saw it. The data holder fetches statuses periodically, so a change on the Register can take up to 5 minutes to show here."
       />
       {list.data && (
         <DescriptionList>
-          <DescriptionItem term="Last got from the Register">
+          <DescriptionItem term="Last fetched from the Register">
             {receivedAt ? (
               <LocalTime value={receivedAt} seconds />
             ) : (
-              "The data holder has not got the statuses from the Register."
+              "The data holder has not yet fetched the statuses from the Register."
             )}
           </DescriptionItem>
         </DescriptionList>

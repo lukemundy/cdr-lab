@@ -45,7 +45,7 @@ async function closeInConsole(page: Page, displayName: string) {
 
   const dialog = page.getByRole("alertdialog", { name: `Close ${displayName}?` });
   await expect(dialog).toContainText(`${displayName} changes from OPEN to CLOSED.`);
-  await expect(dialog).toContainText("You cannot reverse this action.");
+  await expect(dialog).toContainText("You can't undo this action.");
   await expectNoAxeViolations(page);
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
 

@@ -126,7 +126,7 @@ test("the home page says that the member has no connected bank", async () => {
   serveSession();
   renderApp("/home");
 
-  await expect.element(page.getByText("You have no connected bank.")).toBeVisible();
+  await expect.element(page.getByText("You haven't connected a bank yet.")).toBeVisible();
 });
 
 // Verifies: DR-0440, DR-0441
@@ -144,12 +144,12 @@ test("a reset request asks only for the address and shows the same page for each
   await expect.element(form).toBeVisible();
   expect(form.element().querySelectorAll("input")).toHaveLength(1);
   await userEvent.fill(page.getByRole("textbox", { name: "Email address" }), "name@example.test");
-  await userEvent.click(page.getByRole("button", { name: "Send the link" }));
+  await userEvent.click(page.getByRole("button", { name: "Send link" }));
 
   await expect
     .element(page.getByRole("heading", { level: 1, name: "Check your email" }))
     .toBeVisible();
-  await expect.element(page.getByText(/^If a member has this email address/)).toBeVisible();
+  await expect.element(page.getByText(/^If this email address belongs to a member/)).toBeVisible();
   expect(body).toEqual({ email: "name@example.test" });
 });
 

@@ -39,7 +39,7 @@ export function MemberDetailsPage() {
       <div className="app-page">
         <ErrorState
           problem={{
-            title: "We could not get your details",
+            title: "We couldn't load your details",
             detail: "Try again in a few minutes.",
           }}
         />
@@ -99,10 +99,10 @@ function MemberDetailsForm({ saved }: { saved: MemberDetails | null }) {
           or older to connect a bank.
         </p>
         <p>
-          If you do not give your details, you cannot use {name}. You can correct them on this page
-          at any time. Our{" "}
-          <TextLink render={<Link to="/privacy-policy" />}>privacy policy</TextLink> tells you how
-          we manage them and how to make a complaint.
+          If you don&apos;t give your details, you can&apos;t use {name}. You can correct them on
+          this page at any time. Our{" "}
+          <TextLink render={<Link to="/privacy-policy" />}>privacy policy</TextLink> explains how we
+          manage them and how to make a complaint.
         </p>
       </section>
       <Form
@@ -146,7 +146,7 @@ function MemberDetailsForm({ saved }: { saved: MemberDetails | null }) {
           defaultValue={saved?.mobileNumber}
         />
         <Fieldset legend="Residential address">
-          <p>The address where you live. A PO Box is not a residential address.</p>
+          <p>The address where you live. A PO Box isn&apos;t a residential address.</p>
           <TextField
             label="Unit (optional)"
             name="unit"

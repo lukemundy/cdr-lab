@@ -130,7 +130,7 @@ function HistoryView({
     <>
       <PageHeader
         title={name ? `History of ${name}` : "History"}
-        description="Each event of the legal entity, newest first. The events of one action have the same time."
+        description="The legal entity's events, newest first. Events from one action share the same time."
         actions={detailLink}
       />
       <Timeline

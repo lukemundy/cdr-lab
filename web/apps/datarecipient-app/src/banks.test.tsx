@@ -115,7 +115,9 @@ test("the bank selection page says when no bank is available", async () => {
 
   renderApp("/connect");
 
-  await expect.element(page.getByText("No bank is available now. Try again later.")).toBeVisible();
+  await expect
+    .element(page.getByText("No banks are available right now. Try again later."))
+    .toBeVisible();
 });
 
 // Verifies: DR-0412

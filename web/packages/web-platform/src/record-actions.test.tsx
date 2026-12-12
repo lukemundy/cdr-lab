@@ -64,7 +64,7 @@ describe("the actions of a record", () => {
     await expect
       .element(dialog())
       .toHaveAccessibleDescription(
-        "Everyday changes from OPEN to CLOSED (1). You cannot reverse this action.",
+        "Everyday changes from OPEN to CLOSED (1). You can't undo this action.",
       );
     await dialog().getByRole("button", { name: "Close", exact: true }).click();
 
@@ -91,7 +91,7 @@ describe("the actions of a record", () => {
     await expect
       .element(dialog())
       .toHaveAccessibleDescription(
-        "Everyday changes from OPEN to CLOSED (1). You cannot reverse this action.",
+        "Everyday changes from OPEN to CLOSED (1). You can't undo this action.",
       );
     expect(page.getByRole("dialog", { name: /is now/ }).query()).toBeNull();
     expect(requests).toHaveLength(1);

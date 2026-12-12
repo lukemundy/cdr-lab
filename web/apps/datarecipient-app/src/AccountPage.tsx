@@ -56,7 +56,7 @@ export function AccountPage({ accountId, page }: AccountPageProps) {
       {account.isError && (
         <ErrorState
           problem={{
-            title: "We could not get this account",
+            title: "We couldn't load this account",
             detail: "Try again in a few minutes.",
           }}
         />
@@ -97,12 +97,12 @@ function Detail({ detail: { account, connection }, page, refresh, onRefresh }: D
           <Transactions accountId={account.accountId} page={page} bank={connection.brandName} />
         ) : (
           <p>
-            You did not share the transactions of {connection.brandName} with {name}.
+            You didn&apos;t share your {connection.brandName} transactions with {name}.
           </p>
         )}
       </section>
       <ConsumerButton variant="secondary" render={<Link to="/home" />}>
-        Go to your banks
+        View your banks
       </ConsumerButton>
     </>
   );
@@ -194,7 +194,7 @@ function GetNewData({ connection, refresh, onRefresh }: GetNewDataProps) {
       )}
       {refresh.state === "error" && (
         <ErrorState
-          problem={{ title: "We could not get new data", detail: "Try again in a few minutes." }}
+          problem={{ title: "We couldn't get new data", detail: "Try again in a few minutes." }}
         />
       )}
     </div>
@@ -217,14 +217,14 @@ function Transactions({ accountId, page, bank }: TransactionsProps) {
     return (
       <ErrorState
         problem={{
-          title: "We could not get the transactions",
+          title: "We couldn't load the transactions",
           detail: "Try again in a few minutes.",
         }}
       />
     );
   }
   if (list.data.totalRecords === 0) {
-    return <p>{bank} gave no transactions of this account for the period that we collect.</p>;
+    return <p>{bank} sent no transactions for this account in the period that we collect.</p>;
   }
 
   return (

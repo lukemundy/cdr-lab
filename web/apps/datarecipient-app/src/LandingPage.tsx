@@ -34,13 +34,12 @@ export function LandingPage() {
         <li>
           <h2>Your data, your choice</h2>
           <p>
-            {name} gets your bank data only with your consent, and only for the time that you
-            choose.
+            {name} only gets your bank data with your consent, and only for as long as you choose.
           </p>
         </li>
         <li>
           <h2>Stop sharing at any time</h2>
-          <p>Your bank shows each consent that you give, and you can stop the sharing there.</p>
+          <p>Your bank lists every consent you give, and you can stop sharing there.</p>
         </li>
       </ul>
     </div>

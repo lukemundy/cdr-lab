@@ -118,12 +118,12 @@ func OTPEmail(otp, recipient string) Email {
 		Heading: "Your one-time password is " + otp + ".",
 		Paragraphs: []string{
 			fmt.Sprintf(
-				"Use it to share your data with %s. It is valid for %d minutes.", recipient, int(OTPLifetime.Minutes()),
+				"Use it to share your data with %s. It's valid for %d minutes.", recipient, int(OTPLifetime.Minutes()),
 			),
-			"This one-time password is only for the sharing of your data under the Consumer Data Right. " +
-				"You cannot use it for a different purpose. Do not give it to a different person.",
-			recipient + " does not need your password to get your data. " +
-				"Do not give your password to " + recipient + " or to a different person.",
+			"This one-time password is only for sharing your data under the Consumer Data Right. " +
+				"Don't use it for anything else, and don't give it to anyone.",
+			recipient + " doesn't need your password to get your data. " +
+				"Don't give your password to " + recipient + " or anyone else.",
 		},
 	}
 }

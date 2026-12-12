@@ -193,7 +193,7 @@ export function DataHolderPage() {
       <PageHeader
         title={detail.data?.legalEntityName ?? "Data holder"}
         focusTitle={focusTitle}
-        description="A data holder legal entity of the Register, with its brands."
+        description="A data holder legal entity in the Register, with its brands."
         actions={
           <Link
             icon={History}

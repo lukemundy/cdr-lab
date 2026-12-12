@@ -106,19 +106,19 @@ function ConsentForm({ bank, accreditationNumber, replaces }: ConsentFormProps) 
       >
         {replaces && (
           <section aria-labelledby="consent-replacement">
-            <h2 id="consent-replacement">Your connection that needs attention</h2>
+            <h2 id="consent-replacement">A connection needs attention</h2>
             <text.Replacement brand={name} bank={bank.brandName} />
           </section>
         )}
         <section aria-labelledby="consent-data">
-          <h2 id="consent-data">The data that we collect</h2>
+          <h2 id="consent-data">The data we collect</h2>
           <h3>{text.accountCluster.title}</h3>
           <ul>
             {text.accountCluster.permissions.map((p) => (
               <li key={p}>{p}</li>
             ))}
           </ul>
-          <p>{text.accountCluster.why} We cannot connect your bank without this data.</p>
+          <p>{text.accountCluster.why} We can&apos;t connect your bank without this data.</p>
           <Checkbox
             label={text.transactionCluster.title}
             name="transactions"
@@ -149,7 +149,7 @@ function ConsentForm({ bank, accreditationNumber, replaces }: ConsentFormProps) 
           {expires && <p>Your consent expires on {expires}.</p>}
         </section>
         <section aria-labelledby="consent-end">
-          <h2 id="consent-end">How to stop the sharing</h2>
+          <h2 id="consent-end">How to stop sharing</h2>
           <text.End brand={name} bank={bank.brandName} contactEmail={contactEmail} />
         </section>
       </Form>

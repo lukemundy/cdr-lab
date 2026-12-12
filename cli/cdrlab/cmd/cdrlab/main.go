@@ -34,44 +34,45 @@ import (
 
 const usage = `usage: cdrlab <command> [flags]
 
-With Secrets as the output, the commands read and write the Secrets of the namespace of the pod, as its
-ServiceAccount. With files as the output, they make no call to Kubernetes.
+With Secrets as the output, the commands read and write the Secrets in the pod's namespace, as its ServiceAccount.
+With files as the output, they make no calls to Kubernetes.
 
 commands:
-  cdrlab version            give the version, the commit and the build time
-  cdrlab ca init            make the mock CDR CA, if its output is absent:
+  cdrlab version            print the version, the commit and the build time
+  cdrlab ca init            create the mock CDR CA, unless its output exists:
                             cdrlab ca init -intermediate-secret NAME -ca-bundle-secret NAME
-                            cdrlab ca init -dir DIR    (also makes the mock public CA)
-  cdrlab cert issue         get a CDR certificate from the Register and write it to the output, if the output has no
-                            current certificate. The operator token is in the variable REGISTER_OPERATOR_TOKEN.
+                            cdrlab ca init -dir DIR    (also creates the mock public CA)
+  cdrlab cert issue         get a CDR certificate from the Register and write it to the output, unless the output
+                            already has a current certificate. The operator token comes from the variable
+                            REGISTER_OPERATOR_TOKEN.
                             cdrlab cert issue -register-url URL -kind server -legal-entity-id ID -brand-id ID
                               -cn NAME -o NAME [-dns NAME]... OUTPUT [-renew-before DURATION]
                             cdrlab cert issue -register-url URL -kind client -legal-entity-id ID -software-product-id ID
                               -cn NAME -o NAME OUTPUT [-renew-before DURATION]
                             OUTPUT is -secret NAME, or -cert FILE -key FILE [-key-readable-by-all].
-                            With -csr FILE in place of -cn, -o, -dns and -key, the command sends that CSR and writes
+                            With -csr FILE instead of -cn, -o, -dns and -key, the command sends that CSR and writes
                             only the -cert FILE.
-  cdrlab public-cert issue  issue a TLS server certificate from the mock public CA of a directory, if the
-                            certificate file has no current certificate. The first NAME is the CN.
+  cdrlab public-cert issue  issue a TLS server certificate from a directory's mock public CA, unless the certificate
+                            file already has a current certificate. The first NAME is the CN.
                             cdrlab public-cert issue -dir DIR -cert FILE -key FILE [-key-readable-by-all]
                               [-renew-before DURATION] NAME...
-  cdrlab participants add   add the participants of a load file to the Register, and change no participant that
-                            exists. The operator token is in the variable REGISTER_OPERATOR_TOKEN.
+  cdrlab participants add   add the participants in a load file to the Register, without changing existing
+                            participants. The operator token comes from the variable REGISTER_OPERATOR_TOKEN.
                             cdrlab participants add -register-url URL -file FILE
-  cdrlab customers add      add the customers of a customer load file to a data holder brand, and change no customer
-                            that exists. The operator token is in the variable DATAHOLDER_OPERATOR_TOKEN.
+  cdrlab customers add      add the customers in a customer load file to a data holder brand, without changing existing
+                            customers. The operator token comes from the variable DATAHOLDER_OPERATOR_TOKEN.
                             cdrlab customers add -dataholder-url URL -file FILE
-  cdrlab up                 make the CAs and the certificates of the compose lab, and start the compose lab. The
-                            certificate list lab/certificates.json of the lab directory gives the certificates.
-                            In a checkout, -source uses the compose project of the checkout and builds the images:
+  cdrlab up                 create the compose lab's CAs and certificates, and start the lab. The lab directory's
+                            certificate list, lab/certificates.json, names the certificates.
+                            In a checkout, -source uses the checkout's compose project and builds the images:
                             cdrlab up -source [-dir DIR] [-all-banks] [-all-recipients] [-no-build]
                               [-no-telemetry] [-wait-timeout DURATION] [SERVICE]...
-                            With no -source, cdrlab writes its own compose project into the lab directory, and
-                            Compose pulls the release images of the version of cdrlab:
+                            Without -source, cdrlab writes its own compose project into the lab directory, and
+                            Compose pulls the release images for this version of cdrlab:
                             cdrlab up [-dir DIR] [-image-prefix PREFIX] [-image-tag TAG] [-all-banks]
                               [-all-recipients] [-no-telemetry] [-wait-timeout DURATION] [SERVICE]...
-  cdrlab down               stop the compose lab, and keep its data: cdrlab down [-dir DIR]
-  cdrlab reset              stop the compose lab, and delete its data and its CAs, and the compose project that
+  cdrlab down               stop the compose lab and keep its data: cdrlab down [-dir DIR]
+  cdrlab reset              stop the compose lab, and delete its data, its CAs and the compose project that
                             cdrlab up wrote: cdrlab reset [-dir DIR]
 
 The compose commands run Docker Compose as "docker compose", or as the command in the variable CDRLAB_COMPOSE.
@@ -249,8 +250,8 @@ func caInit(ctx context.Context, args []string, stdout io.Writer, d deps) error 
 		"",
 		"the name of the Secret of the intermediate certificate and key",
 	)
-	bundle := fs.String("ca-bundle-secret", "", "the name of the Secret of the CDR CA bundle")
-	dir := fs.String("dir", "", "the directory of the files of the mock CDR CA and the mock public CA")
+	bundle := fs.String("ca-bundle-secret", "", "the name of the Secret that holds the CDR CA bundle")
+	dir := fs.String("dir", "", "the directory for the mock CDR CA and mock public CA files")
 
 	if err := parse(fs, args, nil); err != nil {
 		return err
@@ -419,7 +420,7 @@ func participantsAdd(ctx context.Context, args []string, stdout io.Writer, d dep
 
 func customersAdd(ctx context.Context, args []string, stdout io.Writer, d deps) error {
 	fs := newFlags("customers add")
-	holderURL := fs.String("dataholder-url", "", "the URL of the operator interface of the data holder brand")
+	holderURL := fs.String("dataholder-url", "", "the URL of the data holder brand's operator interface")
 	file := fs.String("file", "", "the customer load file")
 
 	if err := parse(fs, args, map[string]*string{"dataholder-url": holderURL, "file": file}); err != nil {
@@ -486,8 +487,8 @@ func parseCertIssue(args []string, now func() time.Time) (certissue.Config, cert
 	registerURL := fs.String("register-url", "", "the URL of the Register operator interface")
 	kindName := fs.String("kind", "", "server or client")
 	legalEntity := fs.String("legal-entity-id", "", "the ID of the legal entity")
-	brand := fs.String("brand-id", "", "the ID of the data holder brand, for a server certificate")
-	product := fs.String("software-product-id", "", "the ID of the software product, for a client certificate")
+	brand := fs.String("brand-id", "", "the ID of the data holder brand (server certificate)")
+	product := fs.String("software-product-id", "", "the ID of the software product (client certificate)")
 	cn := fs.String("cn", "", "the CN of the subject")
 	org := fs.String("o", "", "the O of the subject")
 
@@ -495,13 +496,13 @@ func parseCertIssue(args []string, now func() time.Time) (certissue.Config, cert
 	fs.StringVar(&output.secret, "secret", "", "the name of the TLS Secret")
 	fs.StringVar(&output.cert, "cert", "", "the certificate file")
 	fs.StringVar(&output.key, "key", "", "the key file")
-	fs.StringVar(&output.csr, "csr", "", "a PEM CSR file to send in place of a new key and CSR")
+	fs.StringVar(&output.csr, "csr", "", "a PEM CSR file to send instead of a new key and CSR")
 	fs.BoolVar(&output.anyUser, "key-readable-by-all", false, "let any user read the key file")
 	renewBefore := fs.Duration("renew-before", certcheck.DefaultRenewBefore,
-		"get a new certificate when the current one expires within this time")
+		"get a new certificate if the current one expires within this time")
 
 	var dns dnsNames
-	fs.Var(&dns, "dns", "a DNS name of a server certificate (repeat for each name)")
+	fs.Var(&dns, "dns", "a DNS name for the server certificate (repeat for each name)")
 
 	required := map[string]*string{"register-url": registerURL, "kind": kindName, "legal-entity-id": legalEntity}
 	if err := parse(fs, args, required); err != nil {
@@ -553,7 +554,7 @@ func checkCertOutput(fs *flag.FlagSet, output certOutput, cn, org *string) error
 
 func publicCertIssue(_ context.Context, args []string, stdout io.Writer, d deps) error {
 	fs := newFlags("public-cert issue")
-	dir := fs.String("dir", "", "the directory of the files of the CA set-up")
+	dir := fs.String("dir", "", "the directory of the CA set-up files")
 	cert := fs.String("cert", "", "the certificate file")
 	key := fs.String("key", "", "the key file")
 	anyUser := fs.Bool("key-readable-by-all", false, "let any user read the key file")

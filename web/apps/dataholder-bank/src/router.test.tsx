@@ -43,7 +43,7 @@ const pages = [
   {
     url: "/sign-up",
     title: "Sign up",
-    loaded: () => page.getByRole("heading", { level: 1, name: /^Become a customer of / }),
+    loaded: () => page.getByRole("heading", { level: 1, name: /^Sign up with / }),
   },
   {
     url: "/sign-in",

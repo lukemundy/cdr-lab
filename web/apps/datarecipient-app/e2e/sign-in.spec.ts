@@ -10,7 +10,7 @@ async function requestReset(page: Page, address: string) {
   await page.goto("/sign-in");
   await page.getByRole("link", { name: "Forgot your password?" }).click();
   await page.getByRole("textbox", { name: "Email address" }).fill(address);
-  await page.getByRole("button", { name: "Send the link" }).click();
+  await page.getByRole("button", { name: "Send link" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Check your email" })).toBeVisible();
 }
 
@@ -31,7 +31,7 @@ test("a member signs in, sees the home page, signs out and sees the landing page
   await signIn(page, address, password);
 
   await expect(page.getByRole("heading", { level: 1, name: "Your banks" })).toBeVisible();
-  await expect(page.getByText("You have no connected bank.")).toBeVisible();
+  await expect(page.getByText("You haven't connected a bank yet.")).toBeVisible();
 
   await page.getByRole("banner").getByRole("button", { name: "Sign out" }).click();
 

@@ -118,8 +118,8 @@ export function TransactionsPage() {
   return (
     <>
       <PageHeader
-        title={name ? `Transactions of ${name}` : "Transactions"}
-        description="The transactions of the account, newest first."
+        title={name ? `Transactions for ${name}` : "Transactions"}
+        description="Transactions in this account, newest first."
         focusTitle={focusTitle}
         actions={
           <>

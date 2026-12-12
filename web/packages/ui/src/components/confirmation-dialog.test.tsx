@@ -104,7 +104,7 @@ test("for an action that cannot be reversed, the confirmation says so, and the f
 
   await expect
     .element(dialog)
-    .toHaveAccessibleDescription(`${suspension.effects[0]} You cannot reverse this action.`);
+    .toHaveAccessibleDescription(`${suspension.effects[0]} You can't undo this action.`);
   await expect
     .poll(() => document.activeElement)
     .toBe(dialog.getByRole("button", { name: "Cancel" }).element());

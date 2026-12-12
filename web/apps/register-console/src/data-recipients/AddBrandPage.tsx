@@ -44,7 +44,7 @@ function BrandForm(props: { legalEntityId: string; version: number }) {
       <TextField
         label="Brand ID"
         name="dataRecipientBrandId"
-        description="A new random UUID. Change it to give a known ID."
+        description="A new random UUID. Change it to set a known ID."
         spellCheck={false}
         defaultValue={brandId}
       />
@@ -70,7 +70,7 @@ export function AddBrandPage() {
     <>
       <PageHeader
         title={`Add a brand to ${detail.data?.legalEntityName ?? "a data recipient"}`}
-        description="The Register checks each value. Add the software products after the add."
+        description="The Register checks each value. Add software products after you add the brand."
       />
       {detail.isPending && <LoadingState />}
       {detail.isError && <ErrorState problem={problemOf(detail.error)} />}

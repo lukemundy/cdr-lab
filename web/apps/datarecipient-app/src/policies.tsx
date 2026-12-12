@@ -30,12 +30,12 @@ export function PrivacyPolicyPage() {
   return (
     <Policy title="Privacy policy">
       <p>
-        This policy tells you how {name} manages your personal information. Our{" "}
-        <Link to="/cdr-policy">CDR policy</Link> tells you how we manage the data that we get from
+        This policy explains how {name} manages your personal information. Our{" "}
+        <Link to="/cdr-policy">CDR policy</Link> explains how we manage the data that we get from
         your banks under the Consumer Data Right.
       </p>
 
-      <h2>The personal information that we collect</h2>
+      <h2>The personal information we collect</h2>
       <p>
         When you become a member, we collect your email address, your password, your given names and
         family name, your date of birth, your mobile number and your residential address.
@@ -57,14 +57,14 @@ export function PrivacyPolicyPage() {
       <h2>See and correct your information</h2>
       <p>
         You can see and correct your details on your member details page at any time. To ask for a
-        copy of all the information that we keep about you, send an email to {contact}.
+        copy of all the information we keep about you, email {contact}.
       </p>
 
       <h2>Make a complaint</h2>
       <p>
-        Send an email to {contact} and tell us what went wrong. We reply within 1 business day, and
-        we give you our answer within 30 days. If you are not satisfied with our answer, you can
-        complain to the Office of the Australian Information Commissioner.
+        Email {contact} and tell us what went wrong. We reply within 1 business day and give you our
+        answer within 30 days. If you are not satisfied with our answer, you can complain to the
+        Office of the Australian Information Commissioner.
       </p>
 
       <h2>Disclosure to other countries</h2>
@@ -79,16 +79,16 @@ export function CdrPolicyPage() {
   return (
     <Policy title="CDR policy">
       <p>
-        This policy tells you how {name} manages the data that we get from your banks under the
+        This policy explains how {name} manages the data that we get from your banks under the
         Consumer Data Right (CDR). Our <Link to="/privacy-policy">privacy policy</Link> tells you
         how we manage your other personal information.
       </p>
 
-      <h2>The data that we collect and why</h2>
+      <h2>The data we collect and why</h2>
       <p>
-        With your consent, we collect the details and the balances of your bank accounts, and the
-        transactions of the accounts if you choose. We use the data only to show your accounts to
-        you in the app. We keep it in our database.
+        With your consent, we collect the details and balances of your bank accounts, and your
+        account transactions if you choose. We use the data only to show your accounts to you in the
+        app. We keep it in our database.
       </p>
 
       <h2>Who we share it with</h2>
@@ -101,8 +101,8 @@ export function CdrPolicyPage() {
       <h2>Stop sharing</h2>
       <p>
         You can withdraw your consent at any time, in one of two ways. Select Stop sharing on the
-        Data sharing page of the app, or send an email to {contact} and tell us which bank. We give
-        effect to an email as soon as we can, and within 2 business days.
+        Data sharing page of the app, or email {contact} and tell us which bank. We act on an email
+        as soon as we can, and within 2 business days.
       </p>
       <p>When you withdraw a consent:</p>
       <ul>
@@ -126,15 +126,15 @@ export function CdrPolicyPage() {
 
       <h2>Ask for copies of your records</h2>
       <p>
-        You can ask us for copies of the records of your consents and of our collections of your
-        data, at no cost. Send an email to {contact}.
+        You can ask us for free copies of your consent records and our records of collecting your
+        data. Email {contact}.
       </p>
 
       <h2>Make a complaint</h2>
       <p>
-        You can make a complaint at any time. Send an email to {contact} with your name, your email
-        address and what went wrong. We reply within 1 business day. We look at what happened, and
-        we give you our answer within 30 days. If we made a mistake, we tell you how we will fix it.
+        You can make a complaint at any time. Email {contact} with your name, your email address and
+        what went wrong. We reply within 1 business day, look into what happened and give you our
+        answer within 30 days. If we made a mistake, we tell you how we&apos;ll fix it.
       </p>
       <p>
         If you are not satisfied with our answer, you can ask us to review it, or you can complain
@@ -144,8 +144,8 @@ export function CdrPolicyPage() {
 
       <h2>Notifications</h2>
       <p>
-        A real data recipient notifies you when you give, change or stop a consent. At the moment,
-        {name} does not send these notifications.
+        A real data recipient notifies you when you give, change or stop a consent. {name} does not
+        send these notifications.
       </p>
     </Policy>
   );

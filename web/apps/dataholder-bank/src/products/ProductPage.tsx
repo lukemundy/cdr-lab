@@ -80,7 +80,7 @@ function Detail({ product }: { product: ProductDetail }) {
       </ConsumerButton>
       {product.isTailored && (
         <p className="rounded-md border border-info-border bg-info-bg px-4 py-3 text-info-fg">
-          The rates and fees can be different for you.
+          Your rates and fees might be different.
         </p>
       )}
       {(product.effectiveFrom || product.effectiveTo) && (
@@ -182,7 +182,7 @@ function FeeItem({ fee }: { fee: Schemas["Fee"] }) {
   return (
     <Item heading={fee.name}>
       <DescriptionItem term="Type">{feeLabels[fee.feeType]}</DescriptionItem>
-      <DescriptionItem term="Worked out as">{feeMethodLabels[fee.feeMethodUType]}</DescriptionItem>
+      <DescriptionItem term="Calculated as">{feeMethodLabels[fee.feeMethodUType]}</DescriptionItem>
       {fee.fixedAmount && (
         <DescriptionItem term="Amount">{formatAmount(fee.fixedAmount.amount)}</DescriptionItem>
       )}

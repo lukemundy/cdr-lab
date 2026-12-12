@@ -118,7 +118,7 @@ describe("the close of an account", () => {
     await expect
       .element(dialog)
       .toHaveAccessibleDescription(
-        "Everyday changes from OPEN to CLOSED. You cannot reverse this action.",
+        "Everyday changes from OPEN to CLOSED. You can't undo this action.",
       );
     await expectNoAxeViolations(document.body);
 
@@ -144,12 +144,12 @@ describe("the close of an account", () => {
       .element(page.getByRole("alertdialog", { name: "Close Saver?" }))
       .toHaveAccessibleDescription(
         "Saver changes from OPEN to CLOSED. " +
-          "It is the last open account of the customer, so 2 arrangements end. " +
-          "The arrangement arrangement-1 of Recipient Web ends. " +
-          "The data holder sends a notice to the data recipient. " +
-          "The arrangement arrangement-2 of Recipient Mobile ends. " +
-          "The data holder sends a notice to the data recipient. " +
-          "You cannot reverse this action.",
+          "This is the customer's last open account, so 2 arrangements end. " +
+          "Recipient Web's arrangement arrangement-1 ends. " +
+          "The data holder notifies the data recipient. " +
+          "Recipient Mobile's arrangement arrangement-2 ends. " +
+          "The data holder notifies the data recipient. " +
+          "You can't undo this action.",
       );
   });
 
@@ -219,7 +219,7 @@ describe("the close of an account", () => {
     await expect
       .element(dialog)
       .toHaveAccessibleDescription(
-        /It is the last open account of the customer, so 2 arrangements end\./,
+        /This is the customer's last open account, so 2 arrangements end\./,
       );
     expect(requests).toHaveLength(1);
   });

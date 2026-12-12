@@ -55,7 +55,9 @@ describe("the Register statuses page", () => {
       .element(page.getByRole("button", { name: "Copy software product ID of software-2" }))
       .toBeVisible();
     // The tests run in Australia/Perth (vitest.config.ts).
-    const time = definitionOf(document.body, "Last got from the Register").querySelector("time");
+    const time = definitionOf(document.body, "Last fetched from the Register").querySelector(
+      "time",
+    );
     expect(time?.textContent).toContain("23 October 2026, 10:05:07 am UTC+8");
     expect(time?.dateTime).toBe("2026-10-23T02:05:07.123Z");
     await expect.element(page.getByText("3 records")).toBeVisible();
@@ -116,7 +118,9 @@ describe("the Register statuses page", () => {
 
     await expect.element(table().getByText("No statuses")).toBeVisible();
     await expect
-      .element(page.getByText("The data holder has not got the statuses from the Register."))
+      .element(
+        page.getByText("The data holder has not yet fetched the statuses from the Register."),
+      )
       .toBeVisible();
   });
 
@@ -127,7 +131,7 @@ describe("the Register statuses page", () => {
 
     await expect
       .element(
-        page.getByRole("alert").getByText("The console cannot get data from the data holder"),
+        page.getByRole("alert").getByText("The console can't load data from the data holder"),
       )
       .toBeVisible();
   });

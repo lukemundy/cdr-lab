@@ -28,7 +28,7 @@ const (
 )
 
 const (
-	oneOccasionText = " will share your data one time."
+	oneOccasionText = " will share your data once."
 	dateFormat      = "2 January 2006"
 )
 
@@ -267,9 +267,9 @@ func TestTheConsentPageSaysThatTheDataIncludesEarlierDataAndHowToWithdraw(t *tes
 
 	consent := newAccount(t).authenticate(client, client.requestObjectClaims())
 
-	assert.Contains(t, consent.Body, "The data includes data from before today")
-	assert.Contains(t, text(consent), "You can stop the sharing at any time. Sign in to "+bankName(t)+
-		" online banking and go to Data sharing, or ask "+bankName(t)+".")
+	assert.Contains(t, consent.Body, "This includes data from before today")
+	assert.Contains(t, text(consent), "You can stop sharing at any time. Sign in to "+bankName(t)+
+		" online banking and go to Data sharing, or contact "+bankName(t)+".")
 	assert.NotContains(t, consent.Body, "<a ", "the page refers to no other document")
 	assert.NotContains(t, consent.Body, "<script")
 }
@@ -297,9 +297,9 @@ func TestTheConsentPageListsOnlyTheAccountsOfTheCustomerWithMaskedNumbersAndNone
 	assert.True(t, canConfirm(consent))
 
 	t.Run("the page lists a closed account with its reason, and the consumer cannot select it", func(t *testing.T) {
-		assert.Contains(t, text(consent), "Accounts that you cannot share")
+		assert.Contains(t, text(consent), "Accounts you can't share")
 		assert.Contains(t, text(consent), "Old Saver (xxx-xxx xxxxxx0005)")
-		assert.Contains(t, text(consent), bankName(t)+" does not share data from a closed account.")
+		assert.Contains(t, text(consent), bankName(t)+" doesn't share data from closed accounts.")
 		assert.NotContains(t, consent.Body, closed.AccountID)
 	})
 }
@@ -381,7 +381,7 @@ func TestACustomerWithNoOpenAccountCanOnlyCancel(t *testing.T) {
 			assert.Contains(
 				t,
 				text(consent),
-				"You have no open account at "+bankName(t)+", so you cannot share your data",
+				"You don't have an open account at "+bankName(t)+", so you can't share your data",
 			)
 			assert.False(t, canConfirm(consent), consent.Body)
 

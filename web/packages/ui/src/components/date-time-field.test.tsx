@@ -49,7 +49,7 @@ test("a date-time field has a visible label, help text and error, and the keyboa
   const container = render(
     <DateTimeField
       label="Posting time"
-      description="In the time zone of this browser."
+      description="In this browser's time zone."
       error="Give a posting time."
       name="postingDateTime"
     />,
@@ -61,7 +61,7 @@ test("a date-time field has a visible label, help text and error, and the keyboa
   await expect.element(field).toHaveAttribute("aria-invalid", "true");
   await expect
     .element(field)
-    .toHaveAccessibleDescription("In the time zone of this browser. Give a posting time.");
+    .toHaveAccessibleDescription("In this browser's time zone. Give a posting time.");
   await userEvent.tab();
   expectVisibleFocus(field.element());
   expectTargetSize(field.element());

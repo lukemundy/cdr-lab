@@ -56,7 +56,7 @@ func (c EmailContext) VerificationEmail(token Token) Email {
 			"Someone signed up for " + brand + " with this email address. " +
 				"To set your password and become a member, confirm your email address.",
 			"The link is valid for 24 hours.",
-			"If you did not sign up, you can ignore this email. We do not make a membership until you confirm.",
+			"If you didn't sign up, you can ignore this email. We won't create a membership until you confirm.",
 		},
 		Button: Link{Text: "Confirm your email address", URL: baseURI + VerificationPath + "#token=" + token.Value},
 	}
@@ -71,9 +71,9 @@ func (c EmailContext) MemberEmail() Email {
 		Heading: "You already have a membership",
 		Paragraphs: []string{
 			"Someone tried to sign up for " + brand + " with this email address. " +
-				"You already have a membership, so we did not make a new one.",
+				"You already have a membership, so we didn't create a new one.",
 			"To use your membership, sign in. If you forgot your password, reset it.",
-			"If you did not try to sign up, you can ignore this email. Your membership did not change.",
+			"If you didn't try to sign up, ignore this email. Your membership hasn't changed.",
 		},
 		Button: Link{Text: "Sign in", URL: baseURI + SignInPath},
 		Links:  []Link{{Text: "Reset your password", URL: baseURI + ResetPath}},
@@ -86,10 +86,10 @@ func (c EmailContext) ResetEmail(token Token) Email {
 		Subject: "Reset your password for " + c.BrandName,
 		Heading: "Reset your password",
 		Paragraphs: []string{
-			"Someone asked to reset the password of your " + c.BrandName + " membership. " +
+			"Someone asked to reset the password for your " + c.BrandName + " membership. " +
 				"To choose a new password, open the link.",
-			"The link is valid for 30 minutes, and it works one time.",
-			"If you did not ask for this, you can ignore this email. Your password does not change.",
+			"The link is valid for 30 minutes and works once.",
+			"If you didn't ask for this, you can ignore this email. Your password hasn't changed.",
 		},
 		Button: Link{Text: "Choose a new password", URL: c.BaseURI + NewPasswordPath + "#token=" + token.Value},
 	}
@@ -100,8 +100,8 @@ func (c EmailContext) PasswordChangedEmail() Email {
 		Subject: "Your " + c.BrandName + " password changed",
 		Heading: "Your password changed",
 		Paragraphs: []string{
-			"The password of your " + c.BrandName + " membership changed. We signed you out on each device.",
-			"If you did not change it, reset your password now.",
+			"The password for your " + c.BrandName + " membership changed. We've signed you out on every device.",
+			"If you didn't change it, reset your password now.",
 		},
 		Button: Link{Text: "Reset your password", URL: c.BaseURI + ResetPath},
 	}

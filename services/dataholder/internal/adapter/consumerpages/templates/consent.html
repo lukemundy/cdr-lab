@@ -1,5 +1,5 @@
 {{template "head" (.Page (printf "Share your data - %s" .Bank) 3)}}<h1>Share your data with {{.Recipient}}</h1>
-{{template "notice" .}}{{with .Consent}}<p>{{.LegalEntity}} asks {{$.Bank}} to share your data. {{.LegalEntity}} uses the brand name {{$.Recipient}} and the application {{.Software}}.</p>
+{{template "notice" .}}{{with .Consent}}<p>{{.LegalEntity}} asks {{$.Bank}} to share your data. {{.LegalEntity}} uses the brand name {{$.Recipient}} and the app {{.Software}}.</p>
 <h2>Data that {{$.Bank}} will share</h2>
 <div class="cp-clusters">
 {{range .Clusters}}<h3>{{.Name}}</h3>
@@ -9,20 +9,20 @@
 {{else}}<p>This request asks for no data.</p>
 {{end}}</div>
 <h2>How long {{$.Bank}} will share your data</h2>
-{{if .OneOccasion}}<p>{{$.Bank}} will share your data one time.</p>
+{{if .OneOccasion}}<p>{{$.Bank}} will share your data once.</p>
 {{else}}<p>{{$.Bank}} will share your data for {{.Duration}}, until {{.EndDate}} (UTC).</p>
-{{end}}{{if .NeedsAccounts}}<p>The data includes data from before today that {{$.Bank}} has for the accounts that you select.</p>
-{{else}}<p>The data includes data from before today that {{$.Bank}} has.</p>
-{{end}}<p>You can stop the sharing at any time. Sign in to {{$.Bank}} online banking and go to Data sharing, or ask {{$.Bank}}.</p>
-{{if not .Eligible}}<p>You have no open account at {{$.Bank}}, so you cannot share your data with {{$.Recipient}}.</p>
+{{end}}{{if .NeedsAccounts}}<p>This includes data from before today that {{$.Bank}} holds for the accounts you select.</p>
+{{else}}<p>This includes data from before today that {{$.Bank}} holds.</p>
+{{end}}<p>You can stop sharing at any time. Sign in to {{$.Bank}} online banking and go to Data sharing, or contact {{$.Bank}}.</p>
+{{if not .Eligible}}<p>You don't have an open account at {{$.Bank}}, so you can't share your data with {{$.Recipient}}.</p>
 {{else}}<form method="post" action="{{$.Action}}">
 <input type="hidden" name="csrf_token" value="{{$.Token}}">
 {{if .NeedsAccounts}}<fieldset class="cp-accounts">
 <legend>Select the accounts to share</legend>
 {{range .Accounts}}<p class="cp-choice"><input type="checkbox" id="account-{{.ID}}" name="account" value="{{.ID}}"> <label for="account-{{.ID}}">{{.DisplayName}} ({{.MaskedNumber}})</label></p>
 {{end}}</fieldset>
-{{with .ClosedAccounts}}<h3>Accounts that you cannot share</h3>
-<p>{{$.Bank}} does not share data from a closed account.</p>
+{{with .ClosedAccounts}}<h3>Accounts you can't share</h3>
+<p>{{$.Bank}} doesn't share data from closed accounts.</p>
 <ul class="cp-closed-accounts">
 {{range .}}<li>{{.DisplayName}} ({{.MaskedNumber}})</li>
 {{end}}</ul>

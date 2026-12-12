@@ -130,7 +130,7 @@ describe("the create of a data holder", () => {
     await expect
       .element(field("Legal entity ID"))
       .toHaveAccessibleDescription(
-        `A new random UUID. Change it to give a known ID. ${idNotUnique}`,
+        `A new random UUID. Change it to set a known ID. ${idNotUnique}`,
       );
     await expect.element(field("Legal entity ID")).toHaveValue(id);
     await expect.element(field("Name")).toHaveValue(" Delta Ltd ");

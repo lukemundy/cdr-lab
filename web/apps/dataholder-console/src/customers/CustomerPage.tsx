@@ -97,7 +97,7 @@ function AccountCard({ account, customerNumber, refresh }: AccountCardProps) {
             />
           )}
         >
-          Transactions<span className="sr-only"> of {of}</span>
+          Transactions<span className="sr-only"> for {of}</span>
         </Link>
       }
     >
@@ -160,7 +160,7 @@ function ArrangementCard({ arrangement, accounts, customerNumber, refresh }: Arr
               />
             )}
           >
-            Registration<span className="sr-only"> of {of}</span>
+            Registration<span className="sr-only"> for {of}</span>
           </Link>
         )
       }
@@ -244,7 +244,7 @@ export function CustomerPage() {
     <>
       <PageHeader
         title={detail.data ? nameOf(detail.data) : "Customer"}
-        description="A customer of the brand, with each account and each arrangement."
+        description="A customer of this brand, with their accounts and arrangements."
         focusTitle={focusTitle}
       />
       {detail.isPending && <LoadingState />}

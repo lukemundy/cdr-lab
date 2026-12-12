@@ -87,7 +87,7 @@ export function RegistrationsPage() {
     <>
       <PageHeader
         title="Client registrations"
-        description="The registration of each software product with the data holder, and the Register status of the software product."
+        description="Each software product's registration with the data holder, and its Register status."
       />
       {/* The API returns all the registrations in one response, so the table has one page. */}
       <DataTable

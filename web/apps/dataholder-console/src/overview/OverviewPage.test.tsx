@@ -85,10 +85,10 @@ test("the overview gives each count, with the counts that give it context and th
   await expect.element(page.getByText("112 ended")).toBeVisible();
   await expect.element(page.getByText("1 software product not active")).toBeVisible();
   await expect
-    .element(page.getByRole("link", { name: "View the customers" }))
+    .element(page.getByRole("link", { name: "View customers" }))
     .toHaveAttribute("href", "/customers");
   await expect
-    .element(page.getByRole("link", { name: "View the client registrations" }))
+    .element(page.getByRole("link", { name: "View client registrations" }))
     .toHaveAttribute("href", "/registrations");
   await expectNoAxeViolations(document.body);
 });

@@ -326,7 +326,7 @@ function TestPage() {
         <TextField label="Text field with help" description="Help text for the field." />
         <TextField label="Text field with an error" error="Enter a value." defaultValue="x" />
         <TextField label="Disabled text field" disabled defaultValue="Mock Product" />
-        <DateTimeField label="Date-time field" description="In the time zone of this browser." />
+        <DateTimeField label="Date-time field" description="In this browser's time zone." />
         <DateTimeField
           label="Date-time field with an error"
           error="Give a time."

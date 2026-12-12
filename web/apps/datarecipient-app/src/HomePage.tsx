@@ -37,10 +37,10 @@ export function HomePage({ connected }: { connected?: string | undefined }) {
       {connections.isPending && <LoadingState label="Loading your banks" />}
       {connections.isError && (
         <ErrorState
-          problem={{ title: "We could not get your banks", detail: "Try again in a few minutes." }}
+          problem={{ title: "We couldn't load your banks", detail: "Try again in a few minutes." }}
         />
       )}
-      {connections.data?.length === 0 && <p>You have no connected bank.</p>}
+      {connections.data?.length === 0 && <p>You haven&apos;t connected a bank yet.</p>}
       {connections.data && connections.data.length > 0 && (
         <ul className="connection-list" aria-label="Your connected banks">
           {connections.data.map((c) => (
@@ -96,11 +96,11 @@ function EndedByBank({ connection, brand }: { connection: Connection; brand: str
   return (
     <div className="connection-attention">
       <p>
-        {connection.brandName} stopped the sharing with {brand}. {brand} keeps the data that it
-        collected until {formatDate(connection.expiresAt)}, or until you delete it.
+        {connection.brandName} stopped sharing with {brand}. {brand} keeps the data it collected
+        until {formatDate(connection.expiresAt)}, or until you delete it.
       </p>
       <ConsumerButton variant="secondary" render={<Link to="/data-sharing" />}>
-        Go to data sharing
+        View data sharing
       </ConsumerButton>
     </div>
   );
@@ -111,8 +111,8 @@ function NeedsAttention({ connection, brand }: { connection: Connection; brand: 
   return (
     <div className="connection-attention">
       <p>
-        {connection.brandName} stopped the sharing with {brand}. {brand} gets no new data from{" "}
-        {connection.brandName}.
+        {connection.brandName} stopped sharing with {brand}. {brand} won&apos;t get any new data
+        from {connection.brandName}.
       </p>
       <ConsumerButton
         variant="secondary"

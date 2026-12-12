@@ -23,7 +23,7 @@ test("a new customer opens Data sharing from the header and sees that they share
   await expect(page.getByRole("heading", { level: 1, name: "Data sharing" })).toBeVisible();
   await expect(page).toHaveTitle(/^Data sharing - .+ online banking$/);
   await expect(
-    page.getByText("You do not share your data under the Consumer Data Right."),
+    page.getByText("You aren't sharing any data under the Consumer Data Right."),
   ).toBeVisible();
   await expectNoAxeViolations(page);
 });

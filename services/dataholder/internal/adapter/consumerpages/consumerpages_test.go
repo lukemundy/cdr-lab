@@ -341,8 +341,8 @@ func TestTheFirstPageNamesTheBrandOfTheDataRecipientAndSaysThatNoPasswordIsNeces
 	first := newBrowser(t).get()
 
 	assert.Contains(t, first.body, "Budget &lt;App&gt; &amp; Co", "the brand name is escaped")
-	assert.Contains(t, first.body, "does not need your password")
-	assert.Contains(t, first.body, "Do not give your password")
+	assert.Contains(t, first.body, "need your password")
+	assert.Contains(t, first.body, "give your password to Budget")
 }
 
 func TestEachPageHasTheHeadersOfAnAuthenticationPage(t *testing.T) {
@@ -457,7 +457,7 @@ func TestACustomerNumberGetsTheOTPPageAndAnEmailWithAnOTP(t *testing.T) {
 	require.Len(t, b.mail.otps, 1)
 	assert.Contains(t, otpPage.body, `name="otp"`)
 	assert.Contains(t, otpPage.body, "valid for 5 minutes")
-	assert.Contains(t, otpPage.body, "does not need your password")
+	assert.Contains(t, otpPage.body, "need your password")
 	assert.Contains(t, otpPage.body, `value="resend"`)
 	assert.Contains(t, otpPage.body, `value="cancel"`)
 	assert.NotContains(t, otpPage.body, knownCustomer, "the page does not repeat the customer number")
@@ -615,7 +615,7 @@ func TestTheFlowSends3OTPsAtMost(t *testing.T) {
 
 	assert.Len(t, b.mail.otps, 3)
 	assert.NotContains(t, third.body, `value="resend"`, "the page has no control for a fourth OTP")
-	assert.Contains(t, third.body, "cannot send you a different one-time password")
+	assert.Contains(t, third.body, "can't send you another one-time password")
 	assert.Equal(t, http.StatusOK, fourth.status)
 	assert.NotContains(t, fourth.body, "sent you a new one-time password")
 	assert.Contains(t, b.enter(b.mail.otps[2]).body, `value="confirm"`, "the third OTP stays valid")

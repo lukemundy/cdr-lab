@@ -86,7 +86,7 @@ export function CustomersPage() {
     <>
       <PageHeader
         title="Customers"
-        description="The customers of the brand."
+        description="Customers of this brand."
         actions={
           <Link icon={Plus} render={(props) => <RouterLink {...props} to="/create/customer" />}>
             Create customer
@@ -107,7 +107,7 @@ export function CustomersPage() {
         getRowId={(row) => row.customerNumber}
         empty={{
           title: "No customers match",
-          description: "Change the search, or create a customer.",
+          description: "Change the search or create a customer.",
         }}
         status={status}
         sort={tableSort(search, "lastName")}

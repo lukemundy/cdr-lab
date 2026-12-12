@@ -55,10 +55,10 @@ export function SignInPage() {
           DH-2054). */}
       <div className="rounded-md border-2 border-border-strong p-4">
         <p className="m-0">
-          This is {name} online banking. This is a demonstration bank: any password works here, and
-          you must not use a real password. When an app asks for your {name} data under the Consumer
-          Data Right, you do not sign in here. {name} then asks only for your email address or
-          customer number and a one-time password, and never for your password.
+          This is {name} online banking, a demonstration bank. Any password works here, so don't use
+          a real one. When an app asks for your {name} data under the Consumer Data Right, you don't
+          sign in here. {name} asks only for your email address or customer number and a one-time
+          password, never for your password.
         </p>
       </div>
       <Form label="Sign in" submitLabel="Sign in" cancel={<Link to="/" />} onSubmit={submit}>

@@ -147,7 +147,7 @@ describe("the status actions of a data holder", () => {
         "Console Holdings Ltd changes from ACTIVE to REMOVED. " +
           "Console Bank changes from ACTIVE to REMOVED. " +
           "Console Products changes from INACTIVE to REMOVED. " +
-          "You cannot reverse this action.",
+          "You can't undo this action.",
       );
     await expectNoAxeViolations(document.body);
 
@@ -193,7 +193,7 @@ describe("the status actions of a data holder", () => {
     await expect
       .element(removal)
       .toHaveAccessibleDescription(
-        "Console Products changes from INACTIVE to REMOVED. You cannot reverse this action.",
+        "Console Products changes from INACTIVE to REMOVED. You can't undo this action.",
       );
     await removal.getByRole("button", { name: "Remove", exact: true }).click();
     await expect.element(removal).not.toBeInTheDocument();

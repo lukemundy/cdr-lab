@@ -33,7 +33,7 @@ function Consents() {
       {(consents.isPending || ended) && <LoadingState label="Loading your data sharing" />}
       {consents.isError && !ended && <ErrorState problem={problemOf(consents.error)} />}
       {consents.data && all.length === 0 && (
-        <p>You do not share your data under the Consumer Data Right.</p>
+        <p>You aren't sharing any data under the Consumer Data Right.</p>
       )}
       {current.length > 0 && <ConsentGroup heading="Current consents" consents={current} />}
       {past.length > 0 && <ConsentGroup heading="Ended consents" consents={past} />}

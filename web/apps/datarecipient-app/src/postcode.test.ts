@@ -18,7 +18,7 @@ test.each([
     for (const postcode of agree) expect(postcodeWarning(state, postcode)).toBeUndefined();
     for (const postcode of disagree) {
       expect(postcodeWarning(state, postcode)).toBe(
-        `Check your postcode. A postcode in ${state} does not usually start with ${postcode.charAt(0)}. If it is correct, you can save it.`,
+        `Check your postcode. Postcodes in ${state} don't usually start with ${postcode.charAt(0)}. If it's correct, you can still save it.`,
       );
     }
   },

@@ -59,14 +59,14 @@ export function DataSharingPage() {
       {consents.isError && (
         <ErrorState
           problem={{
-            title: "We could not get your data sharing",
+            title: "We couldn't load your data sharing",
             detail: "Try again in a few minutes.",
           }}
         />
       )}
       {consents.data?.length === 0 && (
         <>
-          <p>You share no data with {name}.</p>
+          <p>You aren&apos;t sharing any data with {name}.</p>
           <ConsumerButton render={<Link to="/connect" />}>Connect a bank</ConsumerButton>
         </>
       )}
@@ -85,8 +85,8 @@ function YourRecords({ contactEmail }: { contactEmail: string }) {
     <section aria-labelledby={id} className="consent-group">
       <h2 id={id}>Your records</h2>
       <p>
-        You can get copies of the records of your consents and of our collections of your data at
-        any time, at no cost. Download or print them here, or send an email to {contactEmail}.
+        You can get free copies of your consent records and our records of collecting your data at
+        any time. Download or print them here, or email {contactEmail}.
       </p>
       <div className="records-actions">
         <ConsumerButton href="/api/records" download>
@@ -133,10 +133,10 @@ function ConsentCard({ consent }: { consent: ConsentSummary }) {
         </h3>
         <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
       </div>
-      {consent.status === "needs_attention" && <p>{consent.brandName} stopped the sharing.</p>}
+      {consent.status === "needs_attention" && <p>{consent.brandName} stopped sharing.</p>}
       {consent.status === "ended_by_bank" && consent.expiresAt && (
         <p>
-          {consent.brandName} stopped the sharing. {name} keeps your data until{" "}
+          {consent.brandName} stopped sharing. {name} keeps your data until{" "}
           {formatDate(consent.expiresAt)}, or until you delete it.
         </p>
       )}
@@ -153,8 +153,8 @@ function ConsentCard({ consent }: { consent: ConsentSummary }) {
       <text.Use brand={name} />
       <p>
         {consent.status === "active"
-          ? "We collect your data one time each day, and also when you ask for new data."
-          : "We do not collect your data."}
+          ? "We collect your data once a day, and whenever you ask for new data."
+          : "We don't collect your data."}
       </p>
       <h4>Data</h4>
       <ul className="consent-clusters">
@@ -196,7 +196,7 @@ function EndOfConsent({ consent }: { consent: ConsentSummary }) {
           {consent.dataDeletedAt ? (
             <LocalTime value={consent.dataDeletedAt} seconds />
           ) : (
-            "We delete your data within 1 hour of the end of the consent."
+            "We delete your data within 1 hour after the consent ends."
           )}
         </DescriptionItem>
       </>
@@ -207,7 +207,7 @@ function EndOfConsent({ consent }: { consent: ConsentSummary }) {
     <DescriptionItem term={consent.status === "ended_by_bank" ? "Data kept until" : "Sharing ends"}>
       {consent.expiresAt
         ? formatDate(consent.expiresAt)
-        : `We show the date when ${consent.brandName} completes the connection.`}
+        : `We'll show the date when ${consent.brandName} completes the connection.`}
     </DescriptionItem>
   );
 }

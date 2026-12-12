@@ -43,15 +43,15 @@ test("a sign-up sends the values, starts a session and shows the new customer nu
   renderApp("/sign-up");
 
   await expect
-    .element(page.getByRole("heading", { level: 1, name: "Become a customer of Example Bank" }))
+    .element(page.getByRole("heading", { level: 1, name: "Sign up with Example Bank" }))
     .toBeVisible();
   await expect
-    .element(page.getByText("Give only invented details.", { exact: false }))
+    .element(page.getByText("Use invented details only.", { exact: false }))
     .toBeVisible();
   await expect
     .element(page.getByLabelText("Email address"))
     .toHaveAccessibleDescription(
-      "Use an invented address, for example name@example.test. The bank sends each one-time password to this address.",
+      "Use an invented address, for example name@example.test. Example Bank sends your one-time passwords to this address.",
     );
   await userEvent.fill(page.getByLabelText("First name (optional)"), "Zebracorn");
   await userEvent.fill(page.getByLabelText("Last name"), "Quoll");
@@ -71,7 +71,7 @@ test("a sign-up sends the values, starts a session and shows the new customer nu
   await expect
     .element(
       page.getByText(
-        "You sign in to Example Bank online banking with this customer number or with your email address.",
+        "You can sign in to Example Bank online banking with this customer number or your email address.",
       ),
     )
     .toBeVisible();
@@ -79,7 +79,7 @@ test("a sign-up sends the values, starts a session and shows the new customer nu
     .element(
       page.getByText(
         "When an app asks for your Example Bank data under the Consumer Data Right, Example Bank asks for your " +
-          "email address or this customer number. Example Bank then sends a one-time password to your email address.",
+          "email address or customer number, then emails you a one-time password.",
       ),
     )
     .toBeVisible();
@@ -147,10 +147,10 @@ test("the sign-in page has the note of the demonstration bank, and fields that a
   await expect
     .element(
       page.getByText(
-        "This is Example Bank online banking. This is a demonstration bank: any password works here, and you " +
-          "must not use a real password. When an app asks for your Example Bank data under the Consumer Data Right, " +
-          "you do not sign in here. Example Bank then asks only for your email address or customer number and a " +
-          "one-time password, and never for your password.",
+        "This is Example Bank online banking, a demonstration bank. Any password works here, so don't use a " +
+          "real one. When an app asks for your Example Bank data under the Consumer Data Right, you don't sign in " +
+          "here. Example Bank asks only for your email address or customer number and a one-time password, never " +
+          "for your password.",
       ),
     )
     .toBeVisible();

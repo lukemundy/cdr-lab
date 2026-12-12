@@ -28,7 +28,7 @@ export function SoftwareProductFields({ loaded }: { loaded?: SoftwareProductChan
       <TextArea
         label="Redirect URIs"
         name="redirectUris"
-        description="Give one URI on each line."
+        description="Enter one URI per line."
         spellCheck={false}
         rows={4}
         defaultValue={loaded?.redirectUris.join("\n")}
@@ -41,7 +41,7 @@ export function SoftwareProductFields({ loaded }: { loaded?: SoftwareProductChan
       <TextArea
         label="Scopes"
         name="scopes"
-        description="Give one scope on each line."
+        description="Enter one scope per line."
         spellCheck={false}
         rows={6}
         defaultValue={loaded?.scopes.join("\n")}

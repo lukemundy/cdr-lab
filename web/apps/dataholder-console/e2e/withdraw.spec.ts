@@ -40,16 +40,16 @@ test("the operator withdraws a consent for a customer", async ({ page }) => {
   });
   await card.getByRole("button", { name: "Withdraw", exact: true }).click();
 
-  const dialog = page.getByRole("alertdialog", { name: `Withdraw the consent of ${clientName}?` });
-  await expect(dialog).toContainText(`The arrangement ${arrangementId} of ${clientName} ends.`);
-  await expect(dialog).toContainText("The data holder sends a notice to the data recipient.");
-  await expect(dialog).toContainText("You cannot reverse this action.");
+  const dialog = page.getByRole("alertdialog", { name: `Withdraw ${clientName}'s consent?` });
+  await expect(dialog).toContainText(`${clientName}'s arrangement ${arrangementId} ends.`);
+  await expect(dialog).toContainText("The data holder notifies the data recipient.");
+  await expect(dialog).toContainText("You can't undo this action.");
   await expectNoAxeViolations(page);
   await dialog.getByRole("button", { name: "Withdraw", exact: true }).click();
 
   await expect(dialog).toBeHidden();
   await expect(
-    page.getByRole("dialog", { name: `The arrangement of ${clientName} is now ENDED` }),
+    page.getByRole("dialog", { name: `${clientName}'s arrangement is now ENDED` }),
   ).toBeVisible();
   await expect(card.getByText("ENDED", { exact: true })).toBeVisible();
   await expect(card.getByText("WITHDRAWN_BY_CONSUMER", { exact: true })).toBeVisible();

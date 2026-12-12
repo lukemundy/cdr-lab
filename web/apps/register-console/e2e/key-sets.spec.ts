@@ -52,7 +52,7 @@ test("the operator changes the SSA key through the two confirmations", async ({
 
   await actions.getByRole("button", { name: "Publish next key" }).click();
   const publish = page.getByRole("alertdialog", { name: "Publish the next SSA key?" });
-  await expect(publish).toContainText("The key that signs does not change.");
+  await expect(publish).toContainText("The signing key does not change.");
   if (leaving) {
     await expect(publish).toContainText(
       `Key ${leaving} leaves the JWKS, and the Register deletes it.`,

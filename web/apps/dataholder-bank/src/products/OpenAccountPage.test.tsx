@@ -48,7 +48,7 @@ test("the open page names the product and its category, and needs a confirmation
   await expect.poll(() => document.title).toBe("Open Bonus Saver - Example Bank online banking");
   await expect.element(page.getByText("Everyday and savings accounts")).toBeVisible();
   await expect
-    .element(page.getByText("Example Bank opens an account of this product in your name."))
+    .element(page.getByText("Example Bank opens this account in your name."))
     .toBeVisible();
   await expect.element(page.getByRole("button", { name: "Open account" })).toBeVisible();
   await expect
@@ -149,7 +149,7 @@ test("the open page of a lending product says that the bank approves the account
 
   await expect
     .element(
-      page.getByText("Example Bank is a demonstration bank, so it does no credit check.", {
+      page.getByText("Example Bank is a demonstration bank, so it doesn't do a credit check", {
         exact: false,
       }),
     )
@@ -165,7 +165,7 @@ test("the open page of a deposit product asks for no value", async () => {
 
   await expect.element(page.getByRole("button", { name: "Open account" })).toBeVisible();
   expect(page.getByRole("textbox").query()).toBeNull();
-  expect(page.getByText("does no credit check", { exact: false }).query()).toBeNull();
+  expect(page.getByText("doesn't do a credit check", { exact: false }).query()).toBeNull();
 });
 
 test.each([

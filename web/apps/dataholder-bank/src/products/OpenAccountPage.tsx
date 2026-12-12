@@ -91,10 +91,10 @@ function Confirmation({ product }: { product: ProductDetail }) {
         {categoryLabels[product.productCategory]}
       </p>
       <h1>Open {product.name}</h1>
-      <p>{name} opens an account of this product in your name.</p>
+      <p>{name} opens this account in your name.</p>
       {value && (
         <p>
-          {name} is a demonstration bank, so it does no credit check. It approves the account
+          {name} is a demonstration bank, so it doesn't do a credit check and approves the account
           immediately.
         </p>
       )}

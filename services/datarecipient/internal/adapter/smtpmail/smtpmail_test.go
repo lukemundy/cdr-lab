@@ -2,6 +2,7 @@ package smtpmail_test
 
 import (
 	"flag"
+	stdhtml "html"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -72,7 +73,7 @@ func TestBothPartsGiveTheSameInformationWithThePasswordAndDemonstrationStatement
 		domain.PasswordStatement("Sorrel"), domain.DemonstrationStatement("Sorrel"),
 	}, message.Paragraphs...) {
 		assert.Contains(t, e.Text, value)
-		assert.Contains(t, e.HTML, value)
+		assert.Contains(t, e.HTML, stdhtml.EscapeString(value))
 	}
 }
 

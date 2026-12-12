@@ -210,7 +210,7 @@ describe("the data recipients page", () => {
     renderApp("/data-recipients");
 
     await expect
-      .element(page.getByRole("alert").getByText("The console cannot get data from the Register"))
+      .element(page.getByRole("alert").getByText("The console can't load data from the Register"))
       .toBeVisible();
   });
 
@@ -236,7 +236,7 @@ describe("a page that does not exist", () => {
       .element(page.getByRole("heading", { level: 1, name: "Page not found" }))
       .toBeVisible();
     await expect
-      .element(page.getByRole("link", { name: "Go to the data recipients" }))
+      .element(page.getByRole("link", { name: "View data recipients" }))
       .toHaveAttribute("href", "/data-recipients");
   });
 });

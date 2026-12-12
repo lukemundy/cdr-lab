@@ -92,7 +92,7 @@ function WithMemberDetails({ children }: { children: ReactNode }) {
       <div className="app-page">
         <ErrorState
           problem={{
-            title: "We could not get your details",
+            title: "We couldn't load your details",
             detail: "Try again in a few minutes.",
           }}
         />

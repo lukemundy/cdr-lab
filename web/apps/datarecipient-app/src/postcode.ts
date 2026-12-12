@@ -18,5 +18,5 @@ export function postcodeWarning(state: string, postcode: string): string | undef
   if (digits === undefined || !/^[0-9]{4}$/.test(value) || digits.includes(value.charAt(0))) {
     return undefined;
   }
-  return `Check your postcode. A postcode in ${state} does not usually start with ${value.charAt(0)}. If it is correct, you can save it.`;
+  return `Check your postcode. Postcodes in ${state} don't usually start with ${value.charAt(0)}. If it's correct, you can still save it.`;
 }

@@ -97,7 +97,7 @@ export function DataRecipientsPage() {
     <>
       <PageHeader
         title="Data recipients"
-        description="The data recipient legal entities of the Register."
+        description="The Register's data recipient legal entities."
         actions={
           <Link
             icon={Plus}

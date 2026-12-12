@@ -109,7 +109,7 @@ test("the operator deactivates a data holder brand and removes the data holder, 
     `${holderName} changes from ACTIVE to REMOVED.`,
     `${brandName} changes from INACTIVE to REMOVED.`,
   ]);
-  await expect(removal).toContainText("You cannot reverse this action.");
+  await expect(removal).toContainText("You can't undo this action.");
   await expectNoAxeViolations(page);
   await removal.getByRole("button", { name: "Remove", exact: true }).click();
 

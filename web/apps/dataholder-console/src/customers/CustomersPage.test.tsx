@@ -141,7 +141,7 @@ describe("the customers page", () => {
 
     await expect
       .element(
-        page.getByRole("alert").getByText("The console cannot get data from the data holder"),
+        page.getByRole("alert").getByText("The console can't load data from the data holder"),
       )
       .toBeVisible();
   });
@@ -165,7 +165,7 @@ describe("a page that does not exist", () => {
       .element(page.getByRole("heading", { level: 1, name: "Page not found" }))
       .toBeVisible();
     await expect
-      .element(page.getByRole("link", { name: "Go to the customers" }))
+      .element(page.getByRole("link", { name: "View customers" }))
       .toHaveAttribute("href", "/customers");
   });
 });

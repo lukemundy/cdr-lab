@@ -94,9 +94,7 @@ test("the operator adds a brand to a data holder and changes it, and Get Data Ho
   await page.getByRole("button", { name: "Save changes" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: holderName })).toBeFocused();
-  await expect(
-    page.getByRole("dialog", { name: `Details of ${changedName} changed` }),
-  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: `${changedName} details changed` })).toBeVisible();
   await expect(page.getByRole("region", { name: changedName, exact: true })).toBeVisible();
   await expectNoAxeViolations(page);
 

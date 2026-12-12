@@ -34,10 +34,12 @@ function Accounts() {
         <>
           {/* CDR Rules, rule 1.10B(1)(b): a customer with no open account is not eligible to share. */}
           <p>
-            {all.length === 0 ? "You have no account with us yet." : "You have no open account."}
+            {all.length === 0
+              ? "You don't have an account with us yet."
+              : "You don't have an open account."}
           </p>
           <p>
-            You cannot share your data under the Consumer Data Right until you have an open account.
+            You can't share your data under the Consumer Data Right until you have an open account.
           </p>
           <p>
             <TextLink render={<Link to="/products" />}>Open an account</TextLink>

@@ -8,13 +8,13 @@ export type OpenValue = { name: "creditLimit" | "loanAmount"; label: string; des
 const creditLimit: OpenValue = {
   name: "creditLimit",
   label: "Credit limit",
-  description: "The most that you can owe on this account, in dollars, for example 5,000.",
+  description: "The most you can owe on this account, in dollars, for example 5,000.",
 };
 const loanAmount: OpenValue = {
   name: "loanAmount",
   label: "Loan amount",
   description:
-    "The bank pays out this amount when the account opens, and you then owe it. In dollars, for example 20,000.",
+    "The amount you borrow, in dollars, for example 20,000. The bank pays it out when the account opens.",
 };
 
 export function openValueOf(category: ProductCategory): OpenValue | undefined {

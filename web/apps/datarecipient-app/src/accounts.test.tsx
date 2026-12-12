@@ -124,14 +124,14 @@ test("the home page says that the brand is getting the data until the first run 
 });
 
 // Verifies: DR-1022, DR-0919
-test("a connection that needs attention says that the bank stopped the sharing and offers to connect again", async () => {
+test("a connection that needs attention says that the bank stopped sharing and offers to connect again", async () => {
   serveSession();
   serveConnections([{ ...wattle, needsAttention: true }]);
 
   renderApp("/home");
 
   await expect
-    .element(main().getByText("Wattle Bank stopped the sharing with Fernleaf.", { exact: false }))
+    .element(main().getByText("Wattle Bank stopped sharing with Fernleaf.", { exact: false }))
     .toBeVisible();
   await expect
     .element(main().getByRole("link", { name: "Connect Wattle Bank again" }))
@@ -140,7 +140,7 @@ test("a connection that needs attention says that the bank stopped the sharing a
 });
 
 // Verifies: DR-1258, DR-1259
-test("a connection that the bank ended shows the accounts, says that the bank stopped the sharing, and links to the dashboard", async () => {
+test("a connection that the bank ended shows the accounts, says that the bank stopped sharing, and links to the dashboard", async () => {
   serveSession();
   serveConnections([{ ...wattle, needsAttention: true, endedByBank: true }]);
 
@@ -149,12 +149,12 @@ test("a connection that the bank ended shows the accounts, says that the bank st
   await expect
     .element(
       main().getByText(
-        "Wattle Bank stopped the sharing with Fernleaf. Fernleaf keeps the data that it collected until 27 February 2027, or until you delete it.",
+        "Wattle Bank stopped sharing with Fernleaf. Fernleaf keeps the data it collected until 27 February 2027, or until you delete it.",
       ),
     )
     .toBeVisible();
   await expect
-    .element(main().getByRole("link", { name: "Go to data sharing" }))
+    .element(main().getByRole("link", { name: "View data sharing" }))
     .toHaveAttribute("href", "/data-sharing");
   expect(main().getByRole("link", { name: "Connect Wattle Bank again" }).elements()).toHaveLength(
     0,
@@ -204,7 +204,7 @@ test("the page of an account says when the member did not share the transactions
   renderApp(`/accounts/${accountId}`);
 
   await expect
-    .element(main().getByText("You did not share the transactions of Wattle Bank with Fernleaf."))
+    .element(main().getByText("You didn't share your Wattle Bank transactions with Fernleaf."))
     .toBeVisible();
 });
 
@@ -217,7 +217,9 @@ test("the page of an account says when the bank gave no transactions", async () 
   renderApp(`/accounts/${accountId}`);
 
   await expect
-    .element(main().getByText("Wattle Bank gave no transactions of this account", { exact: false }))
+    .element(
+      main().getByText("Wattle Bank sent no transactions for this account", { exact: false }),
+    )
     .toBeVisible();
 });
 

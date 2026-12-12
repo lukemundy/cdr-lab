@@ -114,7 +114,7 @@ test("the confirmation names the bank, gives the consequences, and says that the
     .toBeVisible();
   const items = dialog().getByRole("listitem");
   expect(items.elements().map((item) => item.textContent)).toEqual([...withdrawalConsequences]);
-  await expect.element(dialog().getByText("You cannot reverse this action.")).toBeVisible();
+  await expect.element(dialog().getByText("You can't undo this action.")).toBeVisible();
   await expect.element(dialog().getByRole("button", { name: "Cancel" })).toHaveFocus();
   // The irreversible confirmation applies the danger variant to its action (web/packages/ui, UI-0297).
   await expectNoAxeViolations(document.documentElement);
@@ -166,7 +166,7 @@ test("the confirmation of a consent that the bank ended gives only the consequen
     .toBeVisible();
   const items = dialog().getByRole("listitem");
   expect(items.elements().map((item) => item.textContent)).toEqual([...deletionConsequences]);
-  await expect.element(dialog().getByText("You cannot reverse this action.")).toBeVisible();
+  await expect.element(dialog().getByText("You can't undo this action.")).toBeVisible();
   await expect.element(dialog().getByRole("button", { name: "Delete data" })).toBeVisible();
   await expectNoAxeViolations(document.documentElement);
 });

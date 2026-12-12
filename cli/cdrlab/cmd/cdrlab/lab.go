@@ -52,20 +52,20 @@ var releaseImages = []struct{ name, variable string }{
 
 func up(ctx context.Context, args []string, stdout io.Writer, d deps) error {
 	lab, fs := newLabFlags("up")
-	source := fs.Bool("source", false, "use the compose project of the lab directory, and build the images")
+	source := fs.Bool("source", false, "use the lab directory's compose project, and build the images")
 	imagePrefix := fs.String(
 		"image-prefix",
 		defaultImagePrefix,
-		"the repository prefix of the images of the release mode",
+		"the repository prefix for the release mode images",
 	)
-	imageTag := fs.String("image-tag", "", "the image tag of the release mode (default: the version of cdrlab)")
+	imageTag := fs.String("image-tag", "", "the image tag for the release mode (default: the cdrlab version)")
 	allBanks := fs.Bool("all-banks", false, "also start the three other preset brands (compose profile all-banks)")
 	allRecipients := fs.Bool("all-recipients", false,
-		"also start the other preset brand of the data recipient (compose profile all-recipients)")
-	noBuild := fs.Bool("no-build", false, "use the images that are there, with no build")
-	noTelemetry := fs.Bool("no-telemetry", false, "start no telemetry backend, and export no telemetry")
+		"also start the other preset data recipient brand (compose profile all-recipients)")
+	noBuild := fs.Bool("no-build", false, "use the existing images without building")
+	noTelemetry := fs.Bool("no-telemetry", false, "do not start the telemetry backend or export telemetry")
 	waitTimeout := fs.Duration("wait-timeout", 60*time.Second,
-		"the maximum time of each wait until the services are healthy")
+		"the longest to wait for the services to become healthy")
 
 	if err := parseFlags(fs, args); err != nil {
 		return err

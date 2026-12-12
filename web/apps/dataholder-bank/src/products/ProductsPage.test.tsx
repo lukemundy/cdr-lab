@@ -44,7 +44,7 @@ test("the product list says when the bank has no products", async () => {
 
   renderApp("/products");
 
-  await expect.element(page.getByText("The bank has no products now.")).toBeVisible();
+  await expect.element(page.getByText("This bank has no products yet.")).toBeVisible();
 });
 
 // Verifies: DH-1814
@@ -65,6 +65,6 @@ test("the product list shows a text for a customer when the site API cannot answ
   renderApp("/products");
 
   const alert = page.getByRole("alert");
-  await expect.element(alert.getByText("We cannot show this information now")).toBeVisible();
+  await expect.element(alert.getByText("We can't show this information right now")).toBeVisible();
   await expect.element(alert.getByText("Try again later.")).toBeVisible();
 });

@@ -342,7 +342,7 @@ export function DataRecipientPage() {
       <PageHeader
         title={detail.data?.legalEntityName ?? "Data recipient"}
         focusTitle={focusTitle}
-        description="A data recipient legal entity of the Register, with its brands and software products."
+        description="A data recipient legal entity in the Register, with its brands and software products."
         actions={
           <Link
             icon={History}

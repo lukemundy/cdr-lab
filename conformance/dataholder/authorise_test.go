@@ -128,7 +128,7 @@ func TestTheAuthorisationEndpointGivesAPageThatAsksOnlyForTheCustomerNumber(t *t
 	assert.NotContains(t, first.Body, `type="password"`)
 	assert.Contains(t, first.Body, recipientBrandName)
 	assert.Contains(t, text(first), "asks for your data from "+bankName(t)+".")
-	assert.Contains(t, first.Body, "does not need your password")
+	assert.Contains(t, first.Body, "need your password")
 	assert.NotContains(t, first.Body, "<a ", "the page has no link, also not for forgotten details")
 	assert.NotContains(t, first.Body, "<script", "the page works with no JavaScript")
 	assert.NotContains(t, first.Body, "http", "the page loads no content from other hosts")

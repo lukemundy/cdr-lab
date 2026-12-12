@@ -95,16 +95,16 @@ test("the detail shows each field of a deposit product in plain language", async
     "Details:Deposit $50 each month",
     "More information:Make no withdrawal in the month.",
     "Type:Regular fee",
-    "Worked out as:A fixed amount",
+    "Calculated as:A fixed amount",
     "Amount:$5.00",
     "Charged:Each month",
     "Type:Transaction fee",
-    "Worked out as:A percentage",
+    "Calculated as:A percentage",
     "Rate:3.00% of the transaction amount",
     "Details:Apple Pay",
     "More information:Round up your purchases.",
   ]);
-  expect(page.getByText("The rates and fees can be different for you.").query()).toBeNull();
+  expect(page.getByText("Your rates and fees might be different.").query()).toBeNull();
   await expect
     .element(page.getByRole("link", { name: "Open an account" }))
     .toHaveAttribute("href", "/products/saver/open");
@@ -143,9 +143,7 @@ test("the detail shows each field of a lending product, and the note of a tailor
 
   renderApp("/products/home");
 
-  await expect
-    .element(page.getByText("The rates and fees can be different for you."))
-    .toBeVisible();
+  await expect.element(page.getByText("Your rates and fees might be different.")).toBeVisible();
   await expect.element(page.getByRole("heading", { level: 3, name: "Fixed rate" })).toBeVisible();
   expect(terms()).toEqual([
     "Available until:30 June 2027",
@@ -157,7 +155,7 @@ test("the detail shows each field of a lending product, and the note of a tailor
     "Loan purpose:A home you live in",
     "Period:2 years",
     "Type:Account closing fee",
-    "Worked out as:An amount in a range",
+    "Calculated as:An amount in a range",
     "Minimum:$100.00",
     "Maximum:$5,000.00",
   ]);

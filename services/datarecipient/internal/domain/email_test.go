@@ -41,15 +41,15 @@ func TestTheResetEmailHasTheLinkAndItsTimeAndSaysThatThePasswordDoesNotChangeWhe
 
 	assert.Equal(t, "https://localhost:8585/new-password#token="+token.Value, email.Button.URL)
 	assert.Contains(t, strings.Join(email.Paragraphs, " "), "valid for 30 minutes")
-	assert.Contains(t, strings.Join(email.Paragraphs, " "), "Your password does not change.")
+	assert.Contains(t, strings.Join(email.Paragraphs, " "), "Your password hasn't changed.")
 }
 
 // Verifies: DR-0513
 func TestTheEmailForAChangedPasswordSaysToResetThePasswordWhenTheMemberDidNotChangeIt(t *testing.T) {
 	email := sorrel.PasswordChangedEmail()
 
-	assert.Contains(t, strings.Join(email.Paragraphs, " "), "The password of your Sorrel membership changed.")
-	assert.Contains(t, strings.Join(email.Paragraphs, " "), "If you did not change it, reset your password now.")
+	assert.Contains(t, strings.Join(email.Paragraphs, " "), "The password for your Sorrel membership changed.")
+	assert.Contains(t, strings.Join(email.Paragraphs, " "), "If you didn't change it, reset your password now.")
 	assert.Equal(
 		t,
 		domain.Link{Text: "Reset your password", URL: "https://localhost:8585/reset-password"},

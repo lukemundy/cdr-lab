@@ -41,9 +41,9 @@ export function NewPasswordPage() {
     return (
       <AccessLayout>
         <h1>This link does not work</h1>
-        <Alert title="The link is not valid, it has expired or it was used.">
-          A link is valid for 30 minutes, and you can use it one time. A new request makes each
-          earlier link stop working.
+        <Alert title="The link isn't valid, has expired or was already used.">
+          A link works for 30 minutes and you can use it once. Each new request cancels earlier
+          links.
         </Alert>
         <p>
           <TextLink render={<Link to="/reset-password" />}>Ask for a new link</TextLink>.
@@ -56,7 +56,8 @@ export function NewPasswordPage() {
     <AccessLayout>
       <h1>Choose a new password</h1>
       <p>
-        After the change, we sign you out on each device. Then you sign in with the new password.
+        When you change your password, we sign you out on every device. Then you can sign in with
+        the new one.
       </p>
       <Form
         label="Choose a new password"
@@ -68,7 +69,7 @@ export function NewPasswordPage() {
           label="New password"
           name="password"
           autoComplete="new-password"
-          description="Use 15 characters or more. A phrase of some words is easy to remember. Do not use a common password, your email address or the name of the app."
+          description="Use at least 15 characters. A phrase of a few words is easy to remember. Avoid common passwords, your email address and the app's name."
         />
       </Form>
     </AccessLayout>

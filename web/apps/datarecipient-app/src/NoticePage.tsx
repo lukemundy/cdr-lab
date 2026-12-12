@@ -35,21 +35,21 @@ export function NoticePage({ bankBrandId, consentId }: NoticeProps) {
 
   return (
     <div className="app-page">
-      <h1>We are sending you to {bank}</h1>
+      <h1>We&apos;re sending you to {bank}</h1>
       <p>
-        At {bank}, you confirm your identity with a one-time password that {bank} sends to you.{" "}
-        {bank} does not ask for your password. Then you select the accounts that {name} can see.
+        At {bank}, you confirm your identity with a one-time password that {bank} sends you. {bank}{" "}
+        doesn&apos;t ask for your password. Then you choose which accounts {name} can see.
       </p>
       {failed && (
         <ErrorState
           problem={{
-            title: `We cannot connect ${bank} now`,
-            detail: "Try again later. We collect no data.",
+            title: `We can't connect ${bank} right now`,
+            detail: "Try again later. We haven't collected any data.",
           }}
         />
       )}
       {failed ? (
-        <ConsumerButton render={<Link to="/home" />}>Go to your banks</ConsumerButton>
+        <ConsumerButton render={<Link to="/home" />}>View your banks</ConsumerButton>
       ) : (
         <div className="landing-actions">
           <ConsumerButton

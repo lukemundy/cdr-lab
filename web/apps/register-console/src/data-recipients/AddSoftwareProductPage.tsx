@@ -65,7 +65,7 @@ function ProductForm(props: ProductFormProps) {
         <TextField
           label="Software product ID"
           name="softwareProductId"
-          description="A new random UUID. Change it to give a known ID."
+          description="A new random UUID. Change it to set a known ID."
           spellCheck={false}
           defaultValue={softwareProductId}
         />
@@ -92,7 +92,7 @@ export function AddSoftwareProductPage() {
     <>
       <PageHeader
         title={`Add a software product to ${brand?.brandName ?? "a brand"}`}
-        description="The Register checks each value. Register the client certificates after the add."
+        description="The Register checks each value. Register client certificates after you add the software product."
       />
       {detail.isPending && <LoadingState />}
       {detail.isError && <ErrorState problem={problemOf(detail.error)} />}

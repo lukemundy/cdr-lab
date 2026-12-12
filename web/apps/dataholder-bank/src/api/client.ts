@@ -28,7 +28,7 @@ export const sessionEndedType =
   "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010" as const;
 
 const readFailure: Problem = {
-  title: "We cannot show this information now",
+  title: "We can't show this information right now",
   detail: "Try again later.",
 };
 

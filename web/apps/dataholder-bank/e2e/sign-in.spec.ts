@@ -55,7 +55,7 @@ test("a consumer signs up, signs out, signs in with any password, and sees the a
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Your accounts" })).toBeVisible();
-  await expect(page.getByText("You have no account with us yet.")).toBeVisible();
+  await expect(page.getByText("You don't have an account with us yet.")).toBeVisible();
   await expectNoAxeViolations(page);
 
   const accountNumber = uniqueAccountNumber();

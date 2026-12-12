@@ -49,9 +49,7 @@ test("the operator changes the redirect URIs of a software product, and the deta
 
   await saveRedirectURIs(page, ` ${newURIs[0]}\n\n${newURIs[1]} \n`);
 
-  await expect(
-    page.getByRole("dialog", { name: `Details of ${productName} changed` }),
-  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: `${productName} details changed` })).toBeVisible();
   await Promise.all(
     newURIs.map((uri) => expect(product(page).getByText(uri, { exact: true })).toBeVisible()),
   );

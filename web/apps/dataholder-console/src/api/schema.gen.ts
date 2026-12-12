@@ -424,7 +424,7 @@ export interface components {
              * @enum {string}
              */
             action: "withdraw";
-            /** @description The arrangement that the action ends: a withdrawal ends only its own arrangement. The data holder sends a notice to the data recipient. */
+            /** @description The arrangement that the action ends: a withdrawal ends only its own arrangement. The data holder notifies the data recipient. */
             ends: components["schemas"]["ArrangementEnd"][];
         };
         NoticeAttempt: {

@@ -151,7 +151,7 @@ export function RevokeCertificate({ check, revoke, refresh, showNewest }: Revoke
         <TextArea
           id={certificateId}
           label="PEM certificate"
-          description="Paste one PEM certificate, or choose the file of an issue. The Register revokes the first certificate."
+          description="Paste a PEM certificate, or choose the file saved when it was issued. The Register revokes the first certificate."
           name="certificate"
           monospace
           rows={10}
@@ -162,7 +162,7 @@ export function RevokeCertificate({ check, revoke, refresh, showNewest }: Revoke
         />
         <FileInput
           label="Certificate file"
-          description="The text of the file goes into the PEM certificate field."
+          description="The file's text fills the PEM certificate field."
           accept=".pem,.crt,.cer"
           onFileText={setCertificate}
         />
@@ -176,7 +176,7 @@ export function RevokeCertificate({ check, revoke, refresh, showNewest }: Revoke
           onChange={(event) => setReason(event.currentTarget.value)}
           error={errorOf("reason")}
         />
-        <output className="sr-only">{busy && "Continue in progress"}</output>
+        <output className="sr-only">{busy && "Continuing"}</output>
         <DialogFooter>
           <DialogClose disabled={busy}>Cancel</DialogClose>
           <Button type="submit" busy={busy}>
@@ -196,18 +196,17 @@ export function RevokeCertificate({ check, revoke, refresh, showNewest }: Revoke
           effects={[
             <>
               The Register revokes the certificate{" "}
-              <span className="font-medium text-fg">{checked.certificate.subject}</span>, with the
-              serial number{" "}
-              <code className="font-mono text-xs">{checked.certificate.serialNumber}</code>, for the
-              reason &quot;{reasonWords[checked.request.reason]}&quot;.
+              <span className="font-medium text-fg">{checked.certificate.subject}</span>, serial
+              number <code className="font-mono text-xs">{checked.certificate.serialNumber}</code>,
+              for the reason &quot;{reasonWords[checked.request.reason]}&quot;.
             </>,
             <>
-              The thumbprint of the certificate is{" "}
+              The certificate's thumbprint is{" "}
               <code className="font-mono text-xs break-all">{checked.certificate.thumbprint}</code>,
-              and its validity ends at <LocalTime value={checked.certificate.notAfter} />.
+              and it is valid until <LocalTime value={checked.certificate.notAfter} />.
             </>,
-            "The CRL lists the certificate. The Register refuses it at once, and other relying parties refuse it within 1 minute.",
-            "A registration of the certificate for a software product does not change.",
+            "The CRL lists the certificate. The Register refuses it immediately, and other relying parties refuse it within 1 minute.",
+            "A software product's registration of the certificate does not change.",
           ]}
           onConfirm={confirm}
         />

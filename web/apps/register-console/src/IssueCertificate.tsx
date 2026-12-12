@@ -131,7 +131,7 @@ export function IssueCertificate({
           </DescriptionList>
           <TextArea
             label="PEM chain"
-            description="The certificate and then the intermediate certificate."
+            description="The certificate, then the intermediate certificate."
             monospace
             rows={10}
             readOnly
@@ -139,7 +139,7 @@ export function IssueCertificate({
             value={result.certificateChain}
           />
           <p className="font-medium">
-            The Register does not keep the certificate, so the console cannot show it again. Save
+            The Register does not store the certificate, so the console cannot show it again. Save
             the chain before you close this dialog.
           </p>
           <DialogFooter>
@@ -157,7 +157,7 @@ export function IssueCertificate({
         <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
           <TextArea
             label="PEM CSR"
-            description={`Paste one PEM CSR, or choose a file. The Register needs only the CSR, and never the private key. ${subject}`}
+            description={`Paste a PEM CSR or choose a file. The Register needs only the CSR, never the private key. ${subject}`}
             name="csr"
             monospace
             rows={10}
@@ -168,7 +168,7 @@ export function IssueCertificate({
           />
           <FileInput
             label="CSR file"
-            description="The text of the file goes into the PEM CSR field."
+            description="The file's text fills the PEM CSR field."
             accept=".pem,.csr,.req"
             onFileText={setCSR}
           />

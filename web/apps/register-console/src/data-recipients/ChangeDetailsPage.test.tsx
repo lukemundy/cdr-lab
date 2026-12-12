@@ -120,7 +120,7 @@ describe("the change of the details of a data recipient", () => {
     ]);
     expect(router.state.location.pathname).toBe(`/data-recipients/${id}`);
     await expect
-      .element(page.getByRole("dialog", { name: "Details of Console Test Group Pty Ltd changed" }))
+      .element(page.getByRole("dialog", { name: "Console Test Group Pty Ltd details changed" }))
       .toBeVisible();
     await expect
       .poll(() => document.activeElement)

@@ -157,9 +157,9 @@ type accountView struct {
 
 const (
 	noticeIncorrect  = "That one-time password is not correct or is no longer valid. Try again."
-	noticeResent     = "We sent you a new one-time password. The one before it is no longer valid."
-	noticeNoAccount  = "Select one account or more to share your data."
-	noticeNotAccount = "%s cannot share an account that you selected. Select your accounts again."
+	noticeResent     = "We sent you a new one-time password. The previous one no longer works."
+	noticeNoAccount  = "Select at least one account to share your data."
+	noticeNotAccount = "%s cannot share one of the accounts you selected. Select your accounts again."
 )
 
 const (

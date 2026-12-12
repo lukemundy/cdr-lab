@@ -50,8 +50,8 @@ function effectsOf(action: KeyAction, names: KeySetNames): string[] {
   const changes = action.changes.map((change) => effectOf(change, names));
   if (action.action === "publish-next") {
     return [
-      `The JWKS of the ${names.noun} keys publishes a new next key.`,
-      "The key that signs does not change.",
+      `The JWKS for ${names.noun} keys publishes a new next key.`,
+      "The signing key does not change.",
       ...changes,
     ];
   }

@@ -111,7 +111,7 @@ test("a new customer opens an account of a deposit product, and the customer clo
     `${deposit.name}, account number xxx-xxx xxxx${lastDigits}, has a balance of $0.00.`,
   );
   await expect(dialog).toContainText(
-    "This is your last open account. After the close, you cannot share your data under the Consumer Data Right.",
+    "This is your last open account. After you close it, you can't share your data under the Consumer Data Right.",
   );
   await expectNoAxeViolations(page);
   await dialog.getByRole("button", { name: "Close account" }).click();
@@ -123,7 +123,7 @@ test("a new customer opens an account of a deposit product, and the customer clo
   ).toBeVisible();
   await expect(
     page.getByText(
-      "You cannot share your data under the Consumer Data Right until you have an open account.",
+      "You can't share your data under the Consumer Data Right until you have an open account.",
     ),
   ).toBeVisible();
   await expectNoAxeViolations(page);

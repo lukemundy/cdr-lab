@@ -80,7 +80,7 @@ test("the confirmation names the app and the data recipient, and shows the messa
   expect(text).toContain(
     "CDR data is either deleted or de-identified when it is no longer required.",
   );
-  expect(text).toContain("You cannot reverse this action.");
+  expect(text).toContain("You can't undo this action.");
   await expect.element(dialog().getByRole("button", { name: "Cancel" })).toBeVisible();
   await expectNoAxeViolations(document.documentElement);
 });

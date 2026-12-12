@@ -55,7 +55,7 @@ The site uses the [web platform package](../../../web/packages/web-platform/DESI
 - <a id="dh-1831"></a>**DH-1831** Each page's title is the page name followed by "<brand name> online banking", for example "Data sharing - <brand name> online banking". ([Judgement: a site that does not look like the consumer pages](#dh-1890))
 - <a id="dh-1832"></a>**DH-1832** Until the site API returns the brand, and when it fails, the pages say "Bank" instead of the brand name. ([Judgement: "Bank" before the brand name is known](#dh-1893))
 - <a id="dh-1833"></a>**DH-1833** The site shows dates and amounts under the design system's rules: Australian English and the locale `en-AU`. ([the formats with `Intl` and `en-AU`](../../../web/packages/ui/design/content.md#ui-0160))
-- <a id="dh-2640"></a>**DH-2640** When a site read fails without problem details, the error state has the title "We cannot show this information now" and the detail "Try again later.". ([the read failure text that the site shows](../../../web/packages/web-platform/DESIGN.md#wcon-0027); [Judgement: a read failure text for a customer](#dh-2641))
+- <a id="dh-2640"></a>**DH-2640** When a site read fails without problem details, the error state has the title "We can't show this information right now" and the detail "Try again later.". ([the read failure text that the site shows](../../../web/packages/web-platform/DESIGN.md#wcon-0027); [Judgement: a read failure text for a customer](#dh-2641))
 
 ## Layouts
 

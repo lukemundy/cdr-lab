@@ -24,13 +24,13 @@ export function BankSelectionPage() {
       {banks.isPending && <LoadingState label="Loading the banks" />}
       {banks.isError && (
         <ErrorState
-          problem={{ title: "We could not get the banks", detail: "Try again in a few minutes." }}
+          problem={{ title: "We couldn't load the banks", detail: "Try again in a few minutes." }}
         />
       )}
-      {banks.data?.banks.length === 0 && <p>No bank is available now. Try again later.</p>}
+      {banks.data?.banks.length === 0 && <p>No banks are available right now. Try again later.</p>}
       {banks.data && banks.data.banks.length > 0 && (
         <>
-          <p>Select the bank that has your accounts.</p>
+          <p>Choose the bank that holds your accounts.</p>
           <ul className="bank-list">
             {banks.data.banks.map((bank) => (
               <li key={bank.bankBrandId}>

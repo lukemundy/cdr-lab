@@ -131,7 +131,7 @@ test("a customer with no consent sees that they share no data", async () => {
   renderApp("/data-sharing");
 
   await expect
-    .element(page.getByText("You do not share your data under the Consumer Data Right."))
+    .element(page.getByText("You aren't sharing any data under the Consumer Data Right."))
     .toBeVisible();
   expect(page.getByRole("region", { name: "Current consents" }).query()).toBeNull();
 });

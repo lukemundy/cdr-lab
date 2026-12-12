@@ -79,10 +79,10 @@ test("the operator finds a customer, opens the detail and opens the transactions
   await expect(page.getByText("This customer has no arrangements")).toBeVisible();
   await expectNoAxeViolations(page);
 
-  await account.getByRole("link", { name: `Transactions of Everyday ${name}` }).click();
+  await account.getByRole("link", { name: `Transactions for Everyday ${name}` }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    `Transactions of Everyday ${name}`,
+    `Transactions for Everyday ${name}`,
   );
   const table = page.getByRole("table", { name: "Transactions" });
   await expect(table.getByRole("row").nth(1)).toContainText("Lunch");

@@ -127,7 +127,7 @@ describe("the create of a customer", () => {
     await expect
       .element(field("Email address"))
       .toHaveAccessibleDescription(
-        `The data holder sends each one-time password of the customer to this address. ${emailError}`,
+        `The data holder sends the customer's one-time passwords to this address. ${emailError}`,
       );
     await expect.element(field("First name (optional)")).toHaveValue("Sam");
     await expect.element(field("Email address")).toHaveValue(" sam at mail.test");

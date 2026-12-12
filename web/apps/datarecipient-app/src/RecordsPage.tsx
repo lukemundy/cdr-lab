@@ -29,7 +29,7 @@ const failures: Record<Of<"collection_failed">["reason"], string> = {
   arrangement_ended: "The bank ended the arrangement.",
   software_product_not_active: "Our software product was not active on the CDR Register.",
   bank_unavailable: "The bank was not available.",
-  response_not_valid: "The response of the bank was not valid.",
+  response_not_valid: "The bank's response wasn't valid.",
 };
 
 const notifications: Record<Of<"notification_sent">["notificationKind"], string> = {
@@ -64,7 +64,7 @@ export function RecordsPage() {
       {records.isError && (
         <ErrorState
           problem={{
-            title: "We could not get your records",
+            title: "We couldn't load your records",
             detail: "Try again in a few minutes.",
           }}
         />
@@ -80,7 +80,7 @@ export function RecordsPage() {
               <LocalTime value={records.data.createdAt} seconds />
             </DescriptionItem>
           </DescriptionList>
-          {records.data.consents.length === 0 && <p>You have no consents.</p>}
+          {records.data.consents.length === 0 && <p>You haven&apos;t given any consents.</p>}
           {records.data.consents.map((consent) => (
             <Consent key={consent.consentId} consent={consent} />
           ))}
@@ -175,7 +175,7 @@ function recordText(record: ConsentRecord): { name: string; items?: ReactNode } 
       };
     case "authorisation_not_granted":
       return {
-        name: "The connection ended with no authorisation",
+        name: "The connection ended without authorisation",
         items: <DescriptionItem term="Error code">{record.errorCode}</DescriptionItem>,
       };
     case "collection_succeeded":
@@ -194,7 +194,7 @@ function recordText(record: ConsentRecord): { name: string; items?: ReactNode } 
       };
     case "collection_failed":
       return {
-        name: "A collection of your data failed",
+        name: "We couldn't collect your data",
         items: (
           <>
             <DescriptionItem term="Started">
@@ -255,7 +255,7 @@ function NoContent({ records }: { records: NoContentRecord[] }) {
 
   return (
     <section aria-labelledby={heading} className="records-consent">
-      <h2 id={heading}>Records that we do not keep</h2>
+      <h2 id={heading}>Records we don't keep</h2>
       <ul>
         {records.map((record) => (
           <li key={record.record}>

@@ -100,9 +100,9 @@ test("a member who cancels at the bank returns to the app with no connection", a
   await expect(
     page.getByRole("heading", { level: 1, name: `You cancelled at ${bank}` }),
   ).toBeVisible();
-  await expect(page.getByText(/collects no data from Wattle Bank\./)).toBeVisible();
-  await page.getByRole("link", { name: "Go to your banks" }).click();
-  await expect(page.getByText("You have no connected bank.")).toBeVisible();
+  await expect(page.getByText(/hasn't collected any data from Wattle Bank\./)).toBeVisible();
+  await page.getByRole("link", { name: "View your banks" }).click();
+  await expect(page.getByText("You haven't connected a bank yet.")).toBeVisible();
 
   // The consent with no authorisation is an ended consent on the dashboard (DR-1167, DR-1187).
   await page.goto("/data-sharing");
@@ -177,7 +177,7 @@ test("a member stops the sharing on the dashboard, and the bank ends the arrange
     name: `Stop sharing your data from ${bank}?`,
   });
   await expect(dialog).toContainText("We tell the bank to stop the sharing.");
-  await expect(dialog).toContainText("You cannot reverse this action.");
+  await expect(dialog).toContainText("You can't undo this action.");
   await expectNoAxeViolations(page);
   await dialog.getByRole("button", { name: "Stop sharing" }).click();
 
@@ -194,7 +194,7 @@ test("a member stops the sharing on the dashboard, and the bank ends the arrange
   await expectNoAxeViolations(page);
 
   await page.goto("/home");
-  await expect(page.getByText("You have no connected bank.")).toBeVisible();
+  await expect(page.getByText("You haven't connected a bank yet.")).toBeVisible();
 
   // The data recipient revokes the arrangement at the bank in the withdrawal request (DR-1198), so the online
   // bank site shows it in the customer's ended consents.
@@ -239,13 +239,13 @@ test("a member sees that the bank ended the sharing, deletes the data, and gets 
     await page.reload();
     await expect(badge).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
-  await expect(current).toContainText(`${bank} stopped the sharing.`);
+  await expect(current).toContainText(`${bank} stopped sharing.`);
   await expectNoAxeViolations(page);
 
   await page.goto("/home");
-  await expect(page.getByText(`${bank} stopped the sharing with`)).toBeVisible();
+  await expect(page.getByText(`${bank} stopped sharing with`)).toBeVisible();
   await expect(accounts.getByRole("link", { name: customer.account })).toBeVisible();
-  await page.getByRole("link", { name: "Go to data sharing" }).click();
+  await page.getByRole("link", { name: "View data sharing" }).click();
 
   await current.getByRole("button", { name: "Delete data" }).click();
   const dialog = page.getByRole("alertdialog", { name: `Delete your data from ${bank}?` });
@@ -266,7 +266,7 @@ test("a member sees that the bank ended the sharing, deletes the data, and gets 
   await expectCopyOfTheRecords(page, customer);
 
   await page.goto("/home");
-  await expect(page.getByText("You have no connected bank.")).toBeVisible();
+  await expect(page.getByText("You haven't connected a bank yet.")).toBeVisible();
 });
 
 // The data recipient sends the emails at its own times, so the sequence check leaves out the notifications.
@@ -287,8 +287,8 @@ const recordNames: Record<ConsentRecord["kind"], string> = {
   consent_withdrawn: "You withdrew the consent",
   data_deleted: "We deleted your collected data",
   notification_sent: "We sent you an email",
-  authorisation_not_granted: "The connection ended with no authorisation",
-  collection_failed: "A collection of your data failed",
+  authorisation_not_granted: "The connection ended without authorisation",
+  collection_failed: "We couldn't collect your data",
   consent_expired: "The consent expired",
 };
 
@@ -348,7 +348,7 @@ async function expectCopyOfTheRecords(page: Page, customer: Customer & { account
   const dates = consent.records.map(() => /^\d+ \w+ 20\d\d, /);
   await expect(definitionOf(printed, "Time of the event")).toHaveText(dates);
   await expect(definitionOf(printed, "Recorded")).toHaveText(dates);
-  const none = page.getByRole("region", { name: "Records that we do not keep" });
+  const none = page.getByRole("region", { name: "Records we don't keep" });
   await expect(none.getByRole("listitem")).toHaveCount(3);
   await expectNoAxeViolations(page);
 

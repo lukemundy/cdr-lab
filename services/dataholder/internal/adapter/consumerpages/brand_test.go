@@ -62,7 +62,7 @@ func TestADifferentBrandShowsOnTheSamePagesWithItsNameEscaped(t *testing.T) {
 	pages := eachPage(t, "Harbour <Test> & Bank")
 
 	assert.Contains(t, pages["consent account refused"].body,
-		"Harbour &lt;Test&gt; &amp; Bank cannot share an account that you selected.")
+		"Harbour &lt;Test&gt; &amp; Bank cannot share one of the accounts you selected.")
 
 	for name, p := range pages {
 		t.Run(name, func(t *testing.T) {

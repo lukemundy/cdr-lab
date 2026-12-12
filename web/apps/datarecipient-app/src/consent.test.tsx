@@ -170,7 +170,7 @@ test("I agree records the consent with the choices of the member and shows the r
   await main().getByRole("button", { name: "I agree" }).click();
 
   await expect
-    .element(page.getByRole("heading", { level: 1, name: "We are sending you to Wattle Bank" }))
+    .element(page.getByRole("heading", { level: 1, name: "We're sending you to Wattle Bank" }))
     .toBeVisible();
   expect(sent).toEqual([
     { bankBrandId: "wattle", transactions: true, sharingPeriodDays: 90, consentVersion: 3 },
@@ -188,7 +188,7 @@ test("the consent from the offer to connect again has the consent that it replac
   await main().getByRole("button", { name: "I agree" }).click();
 
   await expect
-    .element(page.getByRole("heading", { level: 1, name: "We are sending you to Wattle Bank" }))
+    .element(page.getByRole("heading", { level: 1, name: "We're sending you to Wattle Bank" }))
     .toBeVisible();
   expect(sent).toEqual([
     {
@@ -208,7 +208,7 @@ test("the consent page from the offer to connect again says that it withdraws th
 
   renderApp("/connect/wattle?replaces=consent-0");
 
-  const replacement = main().getByRole("region", { name: "Your connection that needs attention" });
+  const replacement = main().getByRole("region", { name: "A connection needs attention" });
   await expect.element(replacement).toBeVisible();
   const text = replacement.element().textContent ?? "";
   for (const required of [
@@ -236,9 +236,9 @@ test("the consent page of a first connection does not say that it withdraws a co
   await expect
     .element(page.getByRole("heading", { level: 1, name: "Connect Wattle Bank" }))
     .toBeVisible();
-  expect(
-    main().getByRole("region", { name: "Your connection that needs attention" }).elements(),
-  ).toEqual([]);
+  expect(main().getByRole("region", { name: "A connection needs attention" }).elements()).toEqual(
+    [],
+  );
 });
 
 // Verifies: DR-0822
@@ -275,10 +275,10 @@ test("the redirection notice names the bank and the one-time password, and conti
   renderApp("/connect/wattle/notice/consent-1");
 
   await expect
-    .element(page.getByRole("heading", { level: 1, name: "We are sending you to Wattle Bank" }))
+    .element(page.getByRole("heading", { level: 1, name: "We're sending you to Wattle Bank" }))
     .toBeVisible();
   expect(main().element().textContent).toContain(
-    "At Wattle Bank, you confirm your identity with a one-time password that Wattle Bank sends to you. Wattle Bank does not ask for your password.",
+    "At Wattle Bank, you confirm your identity with a one-time password that Wattle Bank sends you. Wattle Bank doesn't ask for your password.",
   );
   await expect
     .element(main().getByRole("link", { name: "Cancel" }))
@@ -301,7 +301,7 @@ test("a bank that cannot be connected now gives a page that says so", async () =
   renderApp("/connect/wattle/notice/consent-1");
   await main().getByRole("button", { name: "Continue to Wattle Bank" }).click();
 
-  await expect.element(main().getByText("We cannot connect Wattle Bank now")).toBeVisible();
+  await expect.element(main().getByText("We can't connect Wattle Bank right now")).toBeVisible();
 });
 
 function serveCallback(status: number, body: object) {
@@ -363,13 +363,13 @@ test.each([
     name: "not authorised",
     status: 200,
     body: { outcome: "notAuthorised", bankBrandId: "wattle" },
-    heading: "Wattle Bank did not authorise the sharing",
+    heading: "Wattle Bank didn't authorise the sharing",
   },
   {
     name: "failed",
     status: 200,
     body: { outcome: "failed", bankBrandId: "wattle" },
-    heading: "We could not connect Wattle Bank",
+    heading: "We couldn't connect Wattle Bank",
   },
   {
     name: "not valid",
@@ -389,7 +389,7 @@ test.each([
     await expect.element(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     expect(router.state.location.searchStr).toBe("");
     await expect
-      .element(main().getByRole("link", { name: "Go to your banks" }))
+      .element(main().getByRole("link", { name: "View your banks" }))
       .toHaveAttribute("href", "/home");
   },
 );
@@ -427,7 +427,7 @@ test("the home page lists the connections with the logo and the name of each ban
   const banks = page.getByRole("list", { name: "Your connected banks" }).getByRole("heading");
   await expect.element(banks.nth(1)).toBeVisible();
   expect(banks.elements().map((i) => i.textContent)).toEqual(["Redgum Bank", "Wattle Bank"]);
-  expect(page.getByText("You have no connected bank.").elements()).toHaveLength(0);
+  expect(page.getByText("You haven't connected a bank yet.").elements()).toHaveLength(0);
 });
 
 // Verifies: DR-0217, DR-0218

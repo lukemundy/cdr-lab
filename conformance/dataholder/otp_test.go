@@ -106,8 +106,8 @@ func TestACustomerNumberGetsAnOTPByEmailAndTheOTPPage(t *testing.T) {
 	assert.Regexp(t, `^[0-9]{6}$`, emails[0].OTP(t))
 	assert.Contains(t, emails[0].Text, recipientBrandName)
 	assert.Contains(t, emails[0].Text, "valid for 5 minutes")
-	assert.Contains(t, emails[0].Text, "only for the sharing of your data")
-	assert.Contains(t, emails[0].Text, recipientBrandName+" does not need your password",
+	assert.Contains(t, emails[0].Text, "only for sharing your data")
+	assert.Contains(t, emails[0].Text, recipientBrandName+" doesn't need your password",
 		"the email says that the data recipient does not need the password of the consumer")
 	assert.NotContains(t, otpPage.Body, emails[0].OTP(t), "the page does not show the OTP")
 }
@@ -139,7 +139,7 @@ func TestTheCorrectOTPIsAcceptedOneTimeAndOnlyInItsFlow(t *testing.T) {
 		refused := other.browser.Submit(otherPage, "continue", url.Values{"otp": {first}})
 
 		assert.True(t, isOTPPage(refused), refused.Body)
-		assert.Contains(t, refused.Body, "not correct")
+		assert.Contains(t, refused.Body, "correct or is no longer valid")
 	})
 }
 
@@ -155,7 +155,7 @@ func TestANewOTPMakesThePreviousOneNotValidAndTheFlowSends3AtMost(t *testing.T) 
 	require.NotEqual(t, otps[0], otps[1], "this test needs two different OTPs; run it again")
 
 	old := customer.browser.Submit(second, "continue", url.Values{"otp": {otps[0]}})
-	assert.Contains(t, old.Body, "not correct", "the first OTP is not valid after the second")
+	assert.Contains(t, old.Body, "correct or is no longer valid", "the first OTP is not valid after the second")
 
 	third := customer.browser.Submit(old, "resend", nil)
 	customer.otps(3)

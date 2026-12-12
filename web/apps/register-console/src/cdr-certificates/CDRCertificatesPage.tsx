@@ -59,7 +59,7 @@ function CABundle() {
     <Section
       card
       title="CDR CA bundle"
-      description="The intermediate and then the root certificate of the mock CDR CA. A component that uses CDR certificates trusts this bundle."
+      description="The mock CDR CA's intermediate certificate, then its root certificate. A component that uses CDR certificates trusts this bundle."
     >
       {bundle.isPending && <LoadingState />}
       {bundle.isError && <ErrorState problem={problemOf(bundle.error)} />}
@@ -106,7 +106,7 @@ export function CDRCertificatesPage() {
     <>
       <PageHeader
         title="CDR certificates"
-        description="The CA bundle and the revocations of the mock CDR intermediate CA, which issues the CDR client and server certificates."
+        description="The CA bundle and revocations of the mock CDR intermediate CA, which issues the CDR client and server certificates."
       />
       <CABundle />
       <ActionRow>
@@ -119,7 +119,7 @@ export function CDRCertificatesPage() {
       </ActionRow>
       <Section
         title="Revocations"
-        description="Each revocation of the mock CDR intermediate, newest first."
+        description="Revocations by the mock CDR intermediate, newest first."
       >
         <DataTable
           label="Revocations"
@@ -129,7 +129,7 @@ export function CDRCertificatesPage() {
           empty={{
             title: "No revocations on this page",
             description:
-              "The mock CDR intermediate revoked no certificates, or the page is after the last page.",
+              "The mock CDR intermediate has revoked no certificates, or this page is past the last page.",
           }}
           status={status}
           page={search.page ?? 1}

@@ -289,10 +289,10 @@ describe("the customer page", () => {
     );
     const router = renderApp("/customers/12345678");
 
-    await userEvent.click(page.getByRole("link", { name: "Transactions of Saver" }));
+    await userEvent.click(page.getByRole("link", { name: "Transactions for Saver" }));
 
     await expect
-      .element(page.getByRole("heading", { level: 1, name: "Transactions of Saver" }))
+      .element(page.getByRole("heading", { level: 1, name: "Transactions for Saver" }))
       .toBeVisible();
     expect(router.state.location.pathname).toBe(
       `/customers/12345678/accounts/${savingsId}/transactions`,
@@ -313,14 +313,14 @@ describe("the customer page", () => {
     const router = await renderDetail("/customers/12345678");
 
     await expect
-      .element(page.getByRole("link", { name: "Registration of Recipient Web" }))
+      .element(page.getByRole("link", { name: "Registration for Recipient Web" }))
       .toBeVisible();
     expect(
       region("Recipient Mobile").element().querySelector("a"),
       "the registration of client-2 is deleted",
     ).toBeNull();
 
-    await userEvent.click(page.getByRole("link", { name: "Registration of Recipient Web" }));
+    await userEvent.click(page.getByRole("link", { name: "Registration for Recipient Web" }));
 
     await expect
       .element(page.getByRole("heading", { level: 1, name: "Recipient Web" }))

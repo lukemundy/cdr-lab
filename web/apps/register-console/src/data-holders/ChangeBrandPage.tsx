@@ -76,7 +76,7 @@ export function ChangeBrandPage() {
     <>
       <PageHeader
         title={`Change the details of ${brand?.brandName ?? "a brand"}`}
-        description="The Register checks each value. The brand ID, the interim ID and the status do not change."
+        description="The Register checks each value. The brand ID, interim ID and status do not change."
       />
       {detail.isPending && <LoadingState />}
       {detail.isError && <ErrorState problem={problemOf(detail.error)} />}

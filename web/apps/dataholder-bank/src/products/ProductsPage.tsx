@@ -52,7 +52,7 @@ export function ProductsPage() {
             </ul>
           </section>
         ))}
-      {products.data?.products.length === 0 && <p>The bank has no products now.</p>}
+      {products.data?.products.length === 0 && <p>This bank has no products yet.</p>}
     </ConsumerCard>
   );
 }

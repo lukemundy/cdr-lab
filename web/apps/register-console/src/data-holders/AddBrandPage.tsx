@@ -49,7 +49,7 @@ function BrandForm(props: { legalEntityId: string; version: number }) {
       <TextField
         label="Brand ID (optional)"
         name="dataHolderBrandId"
-        description={`A new random UUID. Change it to give a known ID. ${publicDetailsOnly}`}
+        description={`A new random UUID. Change it to set a known ID. ${publicDetailsOnly}`}
         spellCheck={false}
         defaultValue={brandId}
       />

@@ -30,8 +30,8 @@ export function SignUpPage() {
     <AccessLayout>
       <h1>Sign up</h1>
       <p>
-        To become a member of {name}, enter your email address. We send you an email with a link. On
-        the page of the link, you set your password.
+        To become a member of {name}, enter your email address. We&apos;ll email you a link to set
+        your password.
       </p>
       <Form label="Sign up" submitLabel="Continue" cancel={<Link to="/" />} onSubmit={submit}>
         <TextField
@@ -58,10 +58,10 @@ export function CheckEmailPage() {
   return (
     <AccessLayout>
       <h1>Check your email</h1>
-      <p>We sent an email to the address that you gave. Follow the instructions in the email.</p>
+      <p>We&apos;ve sent you an email. Follow the instructions in it.</p>
       <p>
-        A link in the email is valid for 24 hours. If you do not get the email, check your spam
-        folder, or sign up again.
+        The link in the email works for 24 hours. If you don&apos;t get the email, check your spam
+        folder or sign up again.
       </p>
     </AccessLayout>
   );

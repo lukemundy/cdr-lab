@@ -127,7 +127,7 @@ describe("the create of a transaction", () => {
     renderApp(transactionsUrl);
 
     await expect
-      .element(page.getByRole("heading", { level: 1, name: "Transactions of Everyday" }))
+      .element(page.getByRole("heading", { level: 1, name: "Transactions for Everyday" }))
       .toBeVisible();
     await expect.element(page.getByRole("link", { name: "Customer" })).toBeVisible();
     await expect
@@ -157,7 +157,7 @@ describe("the create of a transaction", () => {
     await create().click();
 
     await expect
-      .element(page.getByRole("heading", { level: 1, name: "Transactions of Everyday" }))
+      .element(page.getByRole("heading", { level: 1, name: "Transactions for Everyday" }))
       .toBeVisible();
     expect(bodies).toEqual([
       {
@@ -262,7 +262,7 @@ describe("the create of a transaction", () => {
     await page.getByRole("link", { name: "Cancel" }).click();
 
     await expect
-      .element(page.getByRole("heading", { level: 1, name: "Transactions of Everyday" }))
+      .element(page.getByRole("heading", { level: 1, name: "Transactions for Everyday" }))
       .toBeVisible();
     expect(router.state.location.pathname).toBe(transactionsUrl);
     expect(bodies).toEqual([]);

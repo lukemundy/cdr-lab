@@ -6,7 +6,7 @@ export function NotFoundPage() {
   return (
     <>
       <PageHeader title="Page not found" description="The console has no page at this address." />
-      <Link render={(props) => <RouterLink {...props} to="/customers" />}>Go to the customers</Link>
+      <Link render={(props) => <RouterLink {...props} to="/customers" />}>View customers</Link>
     </>
   );
 }

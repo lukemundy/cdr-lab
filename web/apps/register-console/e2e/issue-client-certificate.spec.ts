@@ -106,7 +106,7 @@ test("the operator issues a client certificate from a CSR file, saves the chain,
   ).toBeFocused();
   await expect(
     dialog.getByText(
-      "The Register does not keep the certificate, so the console cannot show it again.",
+      "The Register does not store the certificate, so the console cannot show it again.",
     ),
   ).toBeVisible();
   const chain = await dialog.getByRole("textbox", { name: "PEM chain" }).inputValue();
@@ -155,7 +155,7 @@ test("the operator issues a client certificate from a CSR file, saves the chain,
   await expect(confirmation).toContainText(serialNumber);
   await expect(confirmation).toContainText(issued.thumbprint);
   await expect(confirmation).toContainText('"Cessation of operation"');
-  await expect(confirmation).toContainText("You cannot reverse this action.");
+  await expect(confirmation).toContainText("You can't undo this action.");
   await expectNoAxeViolations(page);
   await confirmation.getByRole("button", { name: "Revoke", exact: true }).click();
 

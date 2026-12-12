@@ -77,7 +77,7 @@ export function ChangeSoftwareProductPage() {
     <>
       <PageHeader
         title={`Change the details of ${product?.softwareProductName ?? "a software product"}`}
-        description="The Register checks each value. The software product ID, the status and the client certificates do not change."
+        description="The Register checks each value. The software product ID, status and client certificates do not change."
       />
       {detail.isPending && <LoadingState />}
       {detail.isError && <ErrorState problem={problemOf(detail.error)} />}

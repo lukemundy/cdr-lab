@@ -24,7 +24,7 @@ export function HomePage() {
       <section className="hero" aria-labelledby="home-heading">
         <div className="hero-text">
           <h1 id="home-heading">Banking with {name}</h1>
-          <p>See the products that {name} offers now, with their rates, fees and features.</p>
+          <p>See the products that {name} offers, with their rates, fees and features.</p>
           <ConsumerButton render={(props) => <Link {...props} to="/products" />}>
             See all products
           </ConsumerButton>
@@ -37,9 +37,7 @@ export function HomePage() {
       </section>
       <section className="sharing" aria-labelledby="sharing-heading">
         <h2 id="sharing-heading">Sharing your data</h2>
-        <p>
-          {name} shares your data under the Consumer Data Right only when you give your consent.
-        </p>
+        <p>{name} shares your data under the Consumer Data Right only with your consent.</p>
       </section>
     </div>
   );

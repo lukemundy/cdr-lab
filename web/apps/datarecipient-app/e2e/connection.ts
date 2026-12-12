@@ -107,7 +107,7 @@ export async function giveConsent(page: Page, name = bank) {
   await page.getByRole("button", { name: "I agree" }).click();
 
   await expect(
-    page.getByRole("heading", { level: 1, name: `We are sending you to ${name}` }),
+    page.getByRole("heading", { level: 1, name: `We're sending you to ${name}` }),
   ).toBeVisible();
   await page.getByRole("button", { name: `Continue to ${name}` }).click();
 }

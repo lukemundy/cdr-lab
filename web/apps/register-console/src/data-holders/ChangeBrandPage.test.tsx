@@ -131,7 +131,7 @@ describe("the change of a data holder brand", () => {
     await save().click();
 
     await expect
-      .element(page.getByRole("dialog", { name: "Details of Delta Banking changed" }))
+      .element(page.getByRole("dialog", { name: "Delta Banking details changed" }))
       .toBeVisible();
     expect(requests).toEqual([
       {

@@ -81,7 +81,7 @@ describe("the transactions page", () => {
     renderApp(url);
 
     await expect
-      .element(page.getByRole("heading", { level: 1, name: "Transactions of Everyday" }))
+      .element(page.getByRole("heading", { level: 1, name: "Transactions for Everyday" }))
       .toBeVisible();
     const rent = table().getByRole("row").nth(1);
     // The tests run in Australia/Perth (vitest.config.ts).

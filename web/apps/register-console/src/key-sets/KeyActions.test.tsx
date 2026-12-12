@@ -124,9 +124,9 @@ describe("the key actions of a key set", () => {
     await expect
       .element(dialog)
       .toHaveAccessibleDescription(
-        "The JWKS of the SSA keys publishes a new next key. The key that signs does not change. " +
+        "The JWKS for SSA keys publishes a new next key. The signing key does not change. " +
           "Key ssa-1 leaves the JWKS, and the Register deletes it. " +
-          "You cannot reverse this action.",
+          "You can't undo this action.",
       );
     await expectNoAxeViolations(document.body);
 
@@ -155,8 +155,8 @@ describe("the key actions of a key set", () => {
     await expect
       .element(page.getByRole("alertdialog", { name: "Publish the next access token key?" }))
       .toHaveAccessibleDescription(
-        "The JWKS of the access token keys publishes a new next key. The key that signs does not change. " +
-          "You cannot reverse this action.",
+        "The JWKS for access token keys publishes a new next key. The signing key does not change. " +
+          "You can't undo this action.",
       );
   });
 
@@ -175,7 +175,7 @@ describe("the key actions of a key set", () => {
         "Key ssa-2 becomes the previous key. The JWKS still publishes it. " +
           "Key ssa-3 starts to sign the SSAs. " +
           "A participant with an old copy of the JWKS cannot verify the new signatures. " +
-          "You cannot reverse this action.",
+          "You can't undo this action.",
       );
     await expectNoAxeViolations(document.body);
 

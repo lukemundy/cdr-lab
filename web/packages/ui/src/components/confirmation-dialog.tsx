@@ -105,7 +105,7 @@ export function ConfirmationDialog({
               <p>{effects[0]}</p>
             )}
             {irreversible && (
-              <p className="pt-2 font-medium text-fg">You cannot reverse this action.</p>
+              <p className="pt-2 font-medium text-fg">You can't undo this action.</p>
             )}
           </AlertDialog.Description>
           {problem && (

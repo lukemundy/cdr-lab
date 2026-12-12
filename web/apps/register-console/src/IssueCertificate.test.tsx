@@ -177,7 +177,7 @@ describe("the issue of a client certificate", () => {
     await expect
       .element(csrField())
       .toHaveAccessibleDescription(
-        "Paste one PEM CSR, or choose a file. The Register needs only the CSR, and never the private key. " +
+        "Paste a PEM CSR or choose a file. The Register needs only the CSR, never the private key. " +
           'The CN must be the software product name "Issue Test Web", and the O must be the brand name "Issue Test".',
       );
     await expectNoAxeViolations(document.body);
@@ -226,7 +226,7 @@ describe("the issue of a client certificate", () => {
     await expect
       .element(
         clientDialog().getByText(
-          "The Register does not keep the certificate, so the console cannot show it again. Save the chain before you close this dialog.",
+          "The Register does not store the certificate, so the console cannot show it again. Save the chain before you close this dialog.",
         ),
       )
       .toBeVisible();

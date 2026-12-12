@@ -40,8 +40,8 @@ export function refusalOf(error: unknown): FormRefusal {
 // The service is the name in a sentence, for example "the Register".
 export function consoleReadFailure(service: string): Problem {
   return {
-    title: `The console cannot get data from ${service}`,
-    detail: `Make sure that ${service} runs, and then try again.`,
+    title: `The console can't load data from ${service}`,
+    detail: `Check that ${service} is running, then try again.`,
   };
 }
 

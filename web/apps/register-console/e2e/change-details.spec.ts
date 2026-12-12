@@ -62,9 +62,7 @@ test("the operator changes the name of a data recipient, and the CDR APIs and th
 
   await changeName(page, recipient.name, changedName);
 
-  await expect(
-    page.getByRole("dialog", { name: `Details of ${changedName} changed` }),
-  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: `${changedName} details changed` })).toBeVisible();
   await expectNoAxeViolations(page);
   expect(await cdrName(request)).toBe(changedName);
   await page.getByRole("link", { name: "History", exact: true }).click();

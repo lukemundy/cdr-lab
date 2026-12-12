@@ -99,7 +99,7 @@ export function DataHoldersPage() {
     <>
       <PageHeader
         title="Data holders"
-        description="The data holder legal entities of the Register."
+        description="The Register's data holder legal entities."
         actions={
           <Link icon={Plus} render={(props) => <RouterLink {...props} to="/create/data-holder" />}>
             Create data holder

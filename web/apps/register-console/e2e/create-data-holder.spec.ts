@@ -61,9 +61,7 @@ test("the operator creates a data holder and changes its details, and the histor
     page.getByRole("heading", { level: 1, name: changedName, exact: true }),
   ).toBeFocused();
   await expect(page).toHaveURL(`/data-holders/${generated}`);
-  await expect(
-    page.getByRole("dialog", { name: `Details of ${changedName} changed` }),
-  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: `${changedName} details changed` })).toBeVisible();
   await expectNoAxeViolations(page);
 
   await page.getByRole("link", { name: "History", exact: true }).click();

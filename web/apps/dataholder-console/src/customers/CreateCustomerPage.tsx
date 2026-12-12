@@ -55,7 +55,7 @@ export function CreateCustomerPage() {
           name="emailAddress"
           autoComplete="off"
           spellCheck={false}
-          description="The data holder sends each one-time password of the customer to this address."
+          description="The data holder sends the customer's one-time passwords to this address."
         />
       </Form>
     </>
