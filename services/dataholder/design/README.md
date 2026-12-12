@@ -1,6 +1,6 @@
 # Mock data holder
 
-The mock data holder is one CDR data holder brand of the industry `banking`, as the CDS specifies it. Data recipients and public clients in the lab use it in the same way as a production data holder. A real component changes from the mock data holder to a production data holder with a change of configuration only ([portability](non-functional-requirements.md#dh-0013)). Each instance has one brand, from a preset brand or a brand directory. The lab-only operator interface, operator console and online bank site give test functions that production does not have.
+The mock data holder is one CDR data holder brand in the banking sector, as the CDS specifies it. Data recipients and public clients in the lab use it as they would use a production data holder, and a real component switches from the mock to a production data holder by changing only its configuration ([portability](non-functional-requirements.md#dh-0013)). Each instance has one brand, from a preset brand or a brand directory. The lab-only operator interface, operator console and online bank site add test functions that production does not have.
 
 ## Context
 
@@ -14,13 +14,13 @@ flowchart LR
   register["Mock CDR Register<br>[External system]"]
   mail["Mail server<br>[External system]"]
 
-  public -- "Gets product reference data and the status<br>HTTPS" --> dataholder
+  public -- "Gets product reference data and status<br>HTTPS" --> dataholder
   recipient -- "Registers, gets tokens and gets CDR data<br>HTTPS, mTLS" --> dataholder
-  consumer -- "Authenticates and gives an authorisation<br>HTTPS" --> dataholder
+  consumer -- "Authenticates and authorises<br>HTTPS" --> dataholder
   consumer -- "Uses the online bank site (lab-only)<br>HTTPS" --> dataholder
   operator -- "Creates customer data and manages the lab<br>HTTP" --> dataholder
-  dataholder -- "Gets the JWKS and the software product statuses<br>HTTPS" --> register
-  dataholder -- "Sends the notice of the end of an arrangement<br>HTTPS" --> recipient
+  dataholder -- "Gets the JWKS and software product statuses<br>HTTPS" --> register
+  dataholder -- "Notifies the recipient when an arrangement ends<br>HTTPS" --> recipient
   dataholder -- "Sends the OTP email<br>SMTP" --> mail
 
   classDef person fill:#08427b,color:#fff,stroke:#052e56
@@ -35,26 +35,26 @@ flowchart LR
 
 | Area | File | Summary |
 |---|---|---|
-| Brand | [brand.md](brand.md) | The brand directory, the preset brands, and the name, logo and colours that the data holder shows. |
-| Product reference data | [product-reference-data.md](product-reference-data.md) | The products of the brand, their load, Get Products, Get Product Detail, Get Status and Get Outages. |
-| API standards | [api-standards.md](api-standards.md) | The endpoints, versions, headers, errors, CORS and transport security of all CDR APIs. |
-| Authorisation server | [authorisation-server.md](authorisation-server.md) | The choices of the data holder for its authorisation server, the authorisation request and the tokens of an arrangement. |
-| Registration | [registration.md](registration.md) | The registration of a software product with an SSA, and the validation of the request. |
-| Registration management | [registration-management.md](registration-management.md) | Registration management, the participant statuses from the Register and the reaction to them. |
-| Consumer authentication | [consumer-authentication.md](consumer-authentication.md) | The authentication of a consumer with a one-time password, and the OTP email. |
-| Authorisation | [authorisation.md](authorisation.md) | The authorisation page, the authorisation response, the CDR arrangement and the presentation of the consumer pages. |
-| End of an arrangement | [end-of-an-arrangement.md](end-of-an-arrangement.md) | CDR arrangement revocation, withdrawal, the end of the sharing period and of eligibility, and the notice to the data recipient. |
-| Banking APIs | [banking-apis.md](banking-apis.md) | The customers and accounts, the APIs that give the CDR data of an arrangement, and the record of disclosures. |
-| Operator interface | [operator-interface.md](operator-interface.md) | The lab-only HTTP API that creates customer data, loads a set of customers, closes accounts and withdraws authorisations. |
+| Brand | [brand.md](brand.md) | The brand directory, the preset brands, and the name, logo and colours the data holder displays. |
+| Product reference data | [product-reference-data.md](product-reference-data.md) | The brand's products and how they load, plus Get Products, Get Product Detail, Get Status and Get Outages. |
+| API standards | [api-standards.md](api-standards.md) | Endpoints, versions, headers, errors, CORS and transport security for all CDR APIs. |
+| Authorisation server | [authorisation-server.md](authorisation-server.md) | The data holder's authorisation server choices, the authorisation request and the tokens for an arrangement. |
+| Registration | [registration.md](registration.md) | Registering a software product with an SSA, and validating the request. |
+| Registration management | [registration-management.md](registration-management.md) | Registration management, the participant statuses from the Register and how the data holder reacts to them. |
+| Consumer authentication | [consumer-authentication.md](consumer-authentication.md) | Authenticating a consumer with a one-time password, and the OTP email. |
+| Authorisation | [authorisation.md](authorisation.md) | The authorisation page, the authorisation response, the CDR arrangement and how the consumer pages look. |
+| End of an arrangement | [end-of-an-arrangement.md](end-of-an-arrangement.md) | CDR arrangement revocation, withdrawal, the end of the sharing period and of eligibility, and notifying the data recipient. |
+| Banking APIs | [banking-apis.md](banking-apis.md) | Customers and accounts, the APIs that return an arrangement's CDR data, and the record of disclosures. |
+| Operator interface | [operator-interface.md](operator-interface.md) | The lab-only HTTP API that creates customer data, loads customer sets, closes accounts and withdraws authorisations. |
 | Operator console | [operator-console.md](operator-console.md) | The lab-only browser UI for the lab operator. |
-| Operator console actions and create forms | [operator-console-create.md](operator-console-create.md) | The actions and the create forms of the operator console. |
-| Operator console API | [operator-console-api.md](operator-console-api.md) | The console API of the operator console. |
-| Online bank site | [online-bank-site.md](online-bank-site.md) | The pages of the lab-only online bank site and their presentation. |
-| Online bank site sign-in | [online-bank-site-sign-in.md](online-bank-site-sign-in.md) | The sign-up, sign-in, sign-out and session of the online bank site. |
-| Online bank site accounts | [online-bank-site-accounts.md](online-bank-site-accounts.md) | The accounts on the online bank site, and the opening and the close of an account. |
-| Consumer dashboard | [consumer-dashboard.md](consumer-dashboard.md) | The consumer dashboard, where a consumer sees and withdraws each authorisation. |
-| Online bank site API | [online-bank-site-api.md](online-bank-site-api.md) | The API of the online bank site. |
-| Deployment | [deployment.md](deployment.md) | The four preset brands in the lab, and the publication of the image and the Helm chart. |
+| Operator console actions and create forms | [operator-console-create.md](operator-console-create.md) | The operator console's actions and create forms. |
+| Operator console API | [operator-console-api.md](operator-console-api.md) | The operator console's API. |
+| Online bank site | [online-bank-site.md](online-bank-site.md) | The lab-only online bank site's pages and how they look. |
+| Online bank site sign-in | [online-bank-site-sign-in.md](online-bank-site-sign-in.md) | Sign-up, sign-in, sign-out and sessions on the online bank site. |
+| Online bank site accounts | [online-bank-site-accounts.md](online-bank-site-accounts.md) | Accounts on the online bank site, and opening and closing an account. |
+| Consumer dashboard | [consumer-dashboard.md](consumer-dashboard.md) | The consumer dashboard, where a consumer views and withdraws each authorisation. |
+| Online bank site API | [online-bank-site-api.md](online-bank-site-api.md) | The online bank site's API. |
+| Deployment | [deployment.md](deployment.md) | The four preset brands in the lab, and publishing the image and the Helm chart. |
 | Non-functional requirements | [non-functional-requirements.md](non-functional-requirements.md) | Performance, restart, telemetry, secrets, least privilege, portability, conformance, local run and health. |
 
 ## Library specifications
@@ -81,44 +81,44 @@ flowchart LR
 
 ## Goals
 
-- One data holder brand of the industry `banking` for each instance. The brand comes from a brand directory that the configuration selects, or from a preset brand. It gives the name, logo and colours on the consumer pages, the OTP email and the shell of the operator console, and the product catalogue ([brand](brand.md)).
+- One data holder brand in the banking sector for each instance. The brand comes from a brand directory that the configuration selects, or from a preset brand. It supplies the name, logo and colours for the consumer pages, the OTP email and the operator console shell, and it supplies the product catalogue ([brand](brand.md)).
 - For public clients: Get Products, Get Product Detail, Get Status and Get Outages on the public listener ([product reference data](product-reference-data.md)).
 - For data recipient software products:
-  - the OpenID Provider configuration and the JWKS of the brand ([authorisation server](authorisation-server.md))
+  - the brand's OpenID Provider configuration and JWKS ([authorisation server](authorisation-server.md))
   - registration with an SSA, and registration management ([registration](registration.md), [registration management](registration-management.md))
   - the token endpoint, for the client credentials, authorisation code and refresh token grants, and the PAR, authorisation, introspection, token revocation and CDR arrangement revocation endpoints ([authorisation server](authorisation-server.md))
   - Get Customer, Get Accounts, Get Account Detail, Get Account Balance, Get Bulk Balances, Get Balances For Specific Accounts, Get Transactions For Account, Get Transaction Detail and UserInfo ([banking APIs](banking-apis.md))
 - For consumers: authentication with a one-time password, and the authorisation page in a browser ([consumer authentication](consumer-authentication.md), [authorisation](authorisation.md)).
-- The end of an arrangement: a revocation by the data recipient, a withdrawal by the consumer, the end of the sharing period and the end of the eligibility of the consumer, with the notice to the data recipient ([end of an arrangement](end-of-an-arrangement.md)).
-- The reaction to the participant status of a software product on the Register ([registration management](registration-management.md)).
-- The customers, accounts and transactions of the brand ([banking APIs](banking-apis.md)).
+- Ending an arrangement: revocation by the data recipient, withdrawal by the consumer, the end of the sharing period and the end of the consumer's eligibility, with a notice to the data recipient ([end of an arrangement](end-of-an-arrangement.md)).
+- Reacting to a software product's participant status on the Register ([registration management](registration-management.md)).
+- The brand's customers, accounts and transactions ([banking APIs](banking-apis.md)).
 - For the lab operator (lab-only):
   - the operator interface, which creates customer data, loads a set of customers, closes accounts and withdraws authorisations for a consumer ([operator interface](operator-interface.md))
   - the operator console ([operator console](operator-console.md))
-  - the load of product reference data ([product reference data](product-reference-data.md))
-- For consumers (lab-only): the online bank site of the brand. It has a landing page, the current products, sign-up, sign-in and sign-out, the accounts with their balances and transactions, the opening and the close of an account, and the consumer dashboard ([online bank site](online-bank-site.md)).
+  - loading product reference data ([product reference data](product-reference-data.md))
+- For consumers (lab-only): the brand's online bank site. It has a landing page, the current products, sign-up, sign-in and sign-out, accounts with their balances and transactions, opening and closing an account, and the consumer dashboard ([online bank site](online-bank-site.md)).
 - The four preset brands in the lab at the same time, each as its own instance, behind a lab-only compose profile ([deployment](deployment.md)).
-- The publication of the data holder image and of a Helm chart from `main` by CI. An operator then deploys a brand to Kubernetes with configuration only ([deployment](deployment.md)).
+- CI publishes the data holder image and a Helm chart from `main`. An operator then deploys a brand to Kubernetes by changing only configuration ([deployment](deployment.md)).
 
 ## Non-goals
 
-- The other banking APIs: payees, direct debits, scheduled payments and instalment plans. Also Get Customer Detail ([banking APIs](banking-apis.md)).
-- The amendment of an authorisation ([authorisation](authorisation.md)).
+- The other banking APIs: payees, direct debits, scheduled payments and instalment plans. Get Customer Detail is also out of scope ([banking APIs](banking-apis.md)).
+- Amending an authorisation ([authorisation](authorisation.md)).
 - Customers that are organisations, joint accounts, secondary users and nominated representatives ([banking APIs](banking-apis.md)).
 - Redirect to App and decoupled authentication. The data holder has no app ([consumer authentication](consumer-authentication.md)).
-- A change of the signing key of the data holder.
+- Changing the data holder's signing key.
 - Encryption of ID tokens and of authorisation responses ([no encryption of ID tokens or authorisation responses](../../../pkg/authserver/design/configuration.md#auth-0017)).
 - The admin APIs: Get Metrics and Metadata Update.
-- The traffic thresholds of the CDS, and the 429 response for a request above them ([no throttle at the traffic thresholds](non-functional-requirements.md#dh-0021)).
-- A CDR policy of the data holder. Rule 7.2(8) requires that each online service of the data holder makes it readily available, also the online bank site ([online bank site](online-bank-site.md)).
+- The CDS traffic thresholds, and the 429 response for a request above them ([no throttle at the traffic thresholds](non-functional-requirements.md#dh-0021)).
+- A CDR policy for the data holder. Rule 7.2(8) requires each online service of the data holder, including the online bank site, to make it readily available ([online bank site](online-bank-site.md)).
 - Real authentication of a consumer on the online bank site. The site checks no password ([online bank site sign-in](online-bank-site-sign-in.md)).
-- An email from the data holder to the consumer, other than the OTP email. For example, the data holder sends no email at the end of an arrangement. It notifies the data recipient, not the consumer ([end of an arrangement](end-of-an-arrangement.md)).
-- The brand in the content of the operator console. Only the shell and the link and primary action colours show the brand ([operator console](operator-console.md)).
-- A run of the conformance suite or of the OpenID conformance suite in CI against a preset brand other than the default preset brand ([deployment](deployment.md)).
-- A change of the brand of a running instance. A change needs a restart ([brand](brand.md)).
+- Any email from the data holder to the consumer other than the OTP email. At the end of an arrangement, for example, the data holder notifies the data recipient and sends the consumer no email ([end of an arrangement](end-of-an-arrangement.md)).
+- The brand in the operator console's content. Only the shell and the link and primary action colours show the brand ([operator console](operator-console.md)).
+- Running the conformance suite or the OpenID conformance suite in CI against any preset brand except the default one ([deployment](deployment.md)).
+- Changing the brand of a running instance. A change needs a restart ([brand](brand.md)).
 - Other industries.
 - Deprecated endpoint versions. The data holder serves only the current version of each endpoint ([API standards](api-standards.md)).
-- A change of the outcome of Get Status and Get Outages by the lab operator ([product reference data](product-reference-data.md)).
+- Letting the lab operator change the outcome of Get Status and Get Outages ([product reference data](product-reference-data.md)).
 - The mock CDR PKI. It is a separate component ([PKI specification](../../../pki/DESIGN.md)).
 
 ## Withdrawn

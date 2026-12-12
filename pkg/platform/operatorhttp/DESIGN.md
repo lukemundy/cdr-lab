@@ -1,6 +1,6 @@
 # Operator interface library
 
-The operator interface library gives the HTTP rules that the [operator interfaces](../../../docs/spec/glossary.md#operator-interface) of the Register and the data holder share: the [operator token](../../../docs/spec/glossary.md#operator-token), the `Host` allowlist and the browser access. Each service gives its listener, the path prefix of its operator interface, its operations and their errors.
+The operator interface library implements the HTTP rules that the [operator interfaces](../../../docs/spec/glossary.md#operator-interface) of the Register and the data holder share: the [operator token](../../../docs/spec/glossary.md#operator-token), the `Host` allowlist and the browser access. Each service supplies its listener, the operator interface's path prefix, its operations and their errors.
 
 ## Context
 
@@ -31,45 +31,45 @@ flowchart LR
 
 ## Goals
 
-- One authentication of the lab operator for each operator interface.
-- One protection against DNS rebinding and cross-origin requests for each operator interface.
+- One lab operator authentication for every operator interface.
+- One protection against DNS rebinding and cross-origin requests for every operator interface.
 
 ## Non-goals
 
-- The listener, the path prefix, TLS and the operations of each operator interface. The specification of each service gives them.
-- The other groups of routes on the listener. The specification of each service gives them.
-- An identity for each operator. [Production gaps](../../../docs/production-gaps.md) gives this gap.
+- Each operator interface's listener, path prefix, TLS and operations. Each service's specification covers them.
+- The other groups of routes on the listener. Each service's specification covers them.
+- An identity for each operator. [Production gaps](../../../docs/production-gaps.md) records this gap.
 
 ## Operator token
 
-- <a id="opi-0001"></a>**OPI-0001** Each request for a path under the prefix of the operator interface must have the operator token as a bearer token. This includes a request for an unknown path under the prefix. For example, `GET /v1/unknown` with no token gets 401. ([RFC 6750][rfc6750]; [Judgement: one bearer token from the configuration](#opi-0008))
-- <a id="opi-0002"></a>**OPI-0002** A request with no bearer token gets 401 with `WWW-Authenticate: Bearer`. ([RFC 6750, section 3.1][rfc6750-errors])
-- <a id="opi-0003"></a>**OPI-0003** A request with a different bearer token gets 401 with `WWW-Authenticate: Bearer error="invalid_token"`. ([RFC 6750, section 3.1][rfc6750-errors])
-- <a id="opi-0010"></a>**OPI-0010** Each 401 response has a problem details body. ([RFC 9457, section 3][rfc9457-3])
-- <a id="opi-0004"></a>**OPI-0004** The service gets the operator token from its configuration. For example, the setting `OPERATOR_TOKEN` gives the token. ([Judgement: one bearer token from the configuration](#opi-0008))
+- <a id="opi-0001"></a>**OPI-0001** Each request for a path under the operator interface's prefix must carry the operator token as a bearer token, including a request for an unknown path under the prefix. For example, `GET /v1/unknown` with no token receives 401. ([RFC 6750][rfc6750]; [Judgement: one bearer token from the configuration](#opi-0008))
+- <a id="opi-0002"></a>**OPI-0002** A request with no bearer token receives 401 with `WWW-Authenticate: Bearer`. ([RFC 6750, section 3.1][rfc6750-errors])
+- <a id="opi-0003"></a>**OPI-0003** A request with a different bearer token receives 401 with `WWW-Authenticate: Bearer error="invalid_token"`. ([RFC 6750, section 3.1][rfc6750-errors])
+- <a id="opi-0010"></a>**OPI-0010** Each 401 response carries a problem details body. ([RFC 9457, section 3][rfc9457-3])
+- <a id="opi-0004"></a>**OPI-0004** The service reads the operator token from its configuration. For example, the setting `OPERATOR_TOKEN` holds the token. ([Judgement: one bearer token from the configuration](#opi-0008))
 
 ## Host allowlist
 
-- <a id="opi-0005"></a>**OPI-0005** The operator interface refuses each request, with each method and each path under its prefix, whose `Host` header is not in the allowlist. The response is 403 with a problem details body, and the interface does not examine the token. ([Vite advisory GHSA-vg6x-rcgg-rjx6][vite-dns-rebinding]; [Judgement: a Host allowlist with no default](#opi-0009))
-- <a id="opi-0006"></a>**OPI-0006** The allowlist is a setting with [the values of the `Host` header](../hostallowlist/DESIGN.md#host-0001), for example `INTERNAL_ALLOWED_HOSTS`. The setting is required, and has no default. ([Judgement: a Host allowlist with no default](#opi-0009))
+- <a id="opi-0005"></a>**OPI-0005** The operator interface refuses every request, with any method and any path under its prefix, whose `Host` header is not in the allowlist. The response is 403 with a problem details body, and the interface does not examine the token. ([Vite advisory GHSA-vg6x-rcgg-rjx6][vite-dns-rebinding]; [Judgement: a Host allowlist with no default](#opi-0009))
+- <a id="opi-0006"></a>**OPI-0006** The allowlist is a setting that holds [`Host` header values](../hostallowlist/DESIGN.md#host-0001), for example `INTERNAL_ALLOWED_HOSTS`. The setting is required and has no default. ([Judgement: a Host allowlist with no default](#opi-0009))
 
 ## Browser access
 
-- <a id="opi-0007"></a>**OPI-0007** The responses of the operator interface have no CORS headers, so a browser permits no cross-origin request. ([OWASP ASVS 5.0, V3.4.2][asvs-v3])
+- <a id="opi-0007"></a>**OPI-0007** The operator interface's responses carry no CORS headers, so a browser permits no cross-origin request. ([OWASP ASVS 5.0, V3.4.2][asvs-v3])
 
 ## Judgements
 
 ### <a id="opi-0008"></a>OPI-0008 One bearer token from the configuration
 
 - Kind: choice
-- Basis: Step 3.3. The interface of the production Register is not public, and the CDS gives no operator interface ([CDS: Participant Statuses][cds-participant-statuses]).
-- Reason: The interfaces are not public. A bearer token is the simplest authentication that keeps them closed. mTLS needs the mock PKI.
+- Basis: Step 3.3. The production Register's interface is not public, and the CDS defines no operator interface ([CDS: Participant Statuses][cds-participant-statuses]).
+- Reason: The interfaces are not public, and a bearer token is the simplest authentication that keeps them closed. mTLS needs the mock PKI.
 
 ### <a id="opi-0009"></a>OPI-0009 A Host allowlist with no default
 
 - Kind: choice
-- Basis: Step 3.2. A plain HTTP server with no check of the `Host` header is open to DNS rebinding ([Vite advisory GHSA-vg6x-rcgg-rjx6][vite-dns-rebinding]).
-- Reason: The lab operator token is public, and a port binding to `127.0.0.1` does not stop DNS rebinding. With DNS rebinding, a web page that the operator opens can send a same-origin request with the token. The check is the same as for a [web UI](../consolehttp/DESIGN.md#cnsl-0019), and a default is a value of one deployment, so the setting is required.
+- Basis: Step 3.2. A plain HTTP server that does not check the `Host` header is open to DNS rebinding ([Vite advisory GHSA-vg6x-rcgg-rjx6][vite-dns-rebinding]).
+- Reason: The lab operator token is public, and binding a port to `127.0.0.1` does not stop DNS rebinding. With DNS rebinding, a web page that the operator opens can send a same-origin request with the token. The check is the same as for a [web UI](../consolehttp/DESIGN.md#cnsl-0019), and a default would be the value of one deployment, so the setting is required.
 
 ## Withdrawn
 

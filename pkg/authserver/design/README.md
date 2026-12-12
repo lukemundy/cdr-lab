@@ -1,6 +1,6 @@
 # Authorisation server library
 
-The authorisation server library gives the two CDR authorisation servers of the lab: the Register authorisation server and the data holder authorisation server. It serves the OpenID Provider configuration, the JWKS, client authentication, the token endpoint, the authorisation flow and the endpoints of the tokens of an arrangement. A service gives the library its clients, keys, stores and consumer pages. The specification of the service gives these choices ([ADR 0001][adr-0001]).
+The authorisation server library implements the lab's two CDR authorisation servers: the Register authorisation server and the data holder authorisation server. It serves the OpenID Provider configuration, the JWKS, client authentication, the token endpoint, the authorisation flow and the arrangement token endpoints. Each service supplies the library with its clients, keys, stores and consumer pages, and its own specification records these choices ([ADR 0001][adr-0001]).
 
 ## Context
 
@@ -11,10 +11,10 @@ flowchart LR
   library["Authorisation server library<br>[System]"]
   recipient["Data recipient software product<br>[External system]"]
 
-  service -- "Serves an authorisation server, and gives its clients, keys and stores<br>Go API" --> library
-  recipient -- "Authenticates and gets tokens<br>HTTPS, mTLS" --> library
-  consumer -- "Gives an authorisation to the data holder<br>HTTPS" --> library
-  library -- "Gets the keys of the client<br>HTTPS" --> recipient
+  service -- "Serves an authorisation server, and supplies its clients, keys and stores<br>Go API" --> library
+  recipient -- "Authenticates and requests tokens<br>HTTPS, mTLS" --> library
+  consumer -- "Authorises the data holder<br>HTTPS" --> library
+  library -- "Fetches the client's keys<br>HTTPS" --> recipient
 
   classDef person fill:#08427b,color:#fff,stroke:#052e56
   classDef system fill:#1168bd,color:#fff,stroke:#0b4884
@@ -28,10 +28,10 @@ flowchart LR
 
 | Area | File | Summary |
 |---|---|---|
-| Configuration | [configuration.md](configuration.md) | The OpenID Provider configuration of each server, the JWKS and the signing keys. |
-| Client authentication | [client-authentication.md](client-authentication.md) | The `private_key_jwt` client authentication at each endpoint that authenticates a client, and the store of the JWT IDs. |
-| Token endpoint | [token-endpoint.md](token-endpoint.md) | The grants, the client credentials token, the token response and errors, and the verification of an access token. |
-| Authorisation request | [authorisation-request.md](authorisation-request.md) | The pushed authorisation request, the request object, the authorisation endpoint, the authorisation response and the status checks of the software product. |
+| Configuration | [configuration.md](configuration.md) | Each server's OpenID Provider configuration, the JWKS and the signing keys. |
+| Client authentication | [client-authentication.md](client-authentication.md) | The `private_key_jwt` client authentication at each endpoint that authenticates a client, and the JWT ID store. |
+| Token endpoint | [token-endpoint.md](token-endpoint.md) | The grants, the client credentials token, the token response and errors, and access token verification. |
+| Authorisation request | [authorisation-request.md](authorisation-request.md) | The pushed authorisation request, the request object, the authorisation endpoint, the authorisation response and the software product status checks. |
 | Tokens of an arrangement | [tokens-of-an-arrangement.md](tokens-of-an-arrangement.md) | The authorisation code and refresh token grants, the ID token, introspection, token revocation and CDR arrangement revocation. |
 
 ## Library specifications
@@ -44,15 +44,15 @@ flowchart LR
 ## Goals
 
 - One implementation of each authorisation server rule that the Register and the data holder share.
-- A rule that the CDS leaves open has one judgement for the two servers.
-- One store of the JWT IDs in PostgreSQL, for each service that refuses a JWT ID that it accepted before.
+- One judgement for each rule that the CDS leaves open, shared by both servers.
+- One PostgreSQL JWT ID store for each service that must refuse a JWT ID it accepted before.
 
 ## Non-goals
 
-- The registration of a software product at a data holder, and registration management ([ADR 0009][adr-0009]). The data holder specification gives them.
-- The clients, the client certificates and the statuses that the service gives. The specification of each service gives them.
-- The storage of the signing keys, and the steps of a key change. The service gives the keys.
-- The subject identifiers, the arrangements and the consumer pages of the data holder. The data holder gives them to the library.
+- Registering a software product at a data holder, and registration management ([ADR 0009][adr-0009]). The data holder specification covers them.
+- The clients, client certificates and statuses that each service supplies. Each service's specification covers them.
+- Signing key storage and the steps of a key change. The service supplies the keys.
+- The data holder's subject identifiers, arrangements and consumer pages. The data holder supplies them to the library.
 - The resource APIs that accept an access token.
 
 ## Withdrawn
