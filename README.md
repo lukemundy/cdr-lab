@@ -1,6 +1,6 @@
 # cdr-lab
 
-A standards-compliant simulation of Australia's Consumer Data Right (CDR), written in Go. It runs a mock CDR Register and mock banks, so you can test your own CDR software, for example an accredited data recipient (ADR) client, without the real CDR.
+A standards-compliant simulation of Australia's Consumer Data Right (CDR), written in Go. It runs a mock CDR Register and mock banks, so you can test your own CDR software, such as an accredited data recipient (ADR) client, without the real CDR.
 
 Everything in this repository is a mock. Real CDR software lives in other repositories and uses the lab as a test environment.
 
@@ -13,8 +13,8 @@ Early development. Three services run in the lab, and a black-box conformance su
 | Service | What it is | Specification |
 |---|---|---|
 | Mock CDR Register | The CDR Register | [design/README.md](services/register/design/README.md) |
-| Mock data holder | A bank, with one of four preset brands for each instance | [design/README.md](services/dataholder/design/README.md) |
-| Mock data recipient | A data recipient brand with a consumer web app that connects banks and collects their data | [design/README.md](services/datarecipient/design/README.md) |
+| Mock data holder | A bank, with one of four preset brands per instance | [design/README.md](services/dataholder/design/README.md) |
+| Mock data recipient | A data recipient brand with a consumer web app that connects to banks and collects their data | [design/README.md](services/datarecipient/design/README.md) |
 
 The lab CLI, `cdrlab`, sets up and runs the lab ([specification](cli/cdrlab/design/README.md)).
 
@@ -37,7 +37,7 @@ helm install cdr-lab oci://ghcr.io/lukemundy/cdr-lab/charts/cdr-lab --version X.
 kubectl get pods,jobs --namespace lab
 ```
 
-The [guides](docs/guides/) cover install, upgrade, ADR and data holder development, and CI.
+The [guides](docs/guides/) cover installing, upgrading, ADR and data holder development, and CI.
 
 ## Target standards
 
@@ -70,17 +70,17 @@ cdr-lab/
 └── web/                 # the pnpm workspace: web UIs in apps/, shared packages in packages/
 ```
 
-The repository is one Go module. Each directory in `pkg/`, `services/` and `cli/` is one component, and a service or a CLI must not import a service ([ADR 0004](docs/adr/0004-module-layout.md)). All JavaScript and TypeScript code is in the pnpm workspace in `web/` ([ADR 0015](docs/adr/0015-web-toolchain-and-npm-supply-chain-controls.md)). Each service has a hexagonal architecture and event-sourced participant state ([ADR 0013](docs/adr/0013-hexagonal-architecture-with-an-internal-composition-root.md), [ADR 0003](docs/adr/0003-event-sourcing.md)).
+The repository is one Go module. Each directory in `pkg/`, `services/` and `cli/` is one component, and a service or CLI must not import a service ([ADR 0004](docs/adr/0004-module-layout.md)). All JavaScript and TypeScript code is in the pnpm workspace in `web/` ([ADR 0015](docs/adr/0015-web-toolchain-and-npm-supply-chain-controls.md)). Each service uses a hexagonal architecture and event-sourced participant state ([ADR 0013](docs/adr/0013-hexagonal-architecture-with-an-internal-composition-root.md), [ADR 0003](docs/adr/0003-event-sourcing.md)).
 
 ## Specifications
 
-Each component has a specification: a `DESIGN.md`, or a `design/` directory for a large one. A specification holds requirements only, each one rule with an identifier and a source ([ADR 0024](docs/adr/0024-write-specifications-as-identified-single-requirements-split-by-area.md)). The [specification conventions](docs/spec/conventions.md) give the templates, the formats and the [sources for requirements](docs/spec/conventions.md#sources-for-requirements). The CDS is always the first source. Specifications and ADRs have no status field: on `main` means accepted.
+Each component has a specification: a `DESIGN.md`, or a `design/` directory for a large one. A specification holds requirements only, each one rule with an identifier and a source ([ADR 0024](docs/adr/0024-write-specifications-as-identified-single-requirements-split-by-area.md)). The [specification conventions](docs/spec/conventions.md) describe the templates, formats and [sources for requirements](docs/spec/conventions.md#sources-for-requirements). The CDS is always the first source. Specifications and ADRs have no status field: on `main` means accepted.
 
 ## Images, releases and telemetry
 
-- CI publishes the tested image and chart of each component from `main` to `ghcr.io/lukemundy/cdr-lab/`, tagged with the commit ID. The images use distroless base images pinned by digest, and are built for `linux/amd64` and `linux/arm64` ([ADR 0018](docs/adr/0018-container-images-with-a-web-ui-build-stage.md), [ADR 0030](docs/adr/0030-build-each-service-image-for-linux-amd64-and-linux-arm64-with-a-cross-compile.md)).
-- A release gives one version, `vX.Y.Z`, to all images, charts and `cdrlab` binaries. It promotes the tested images without a rebuild, and signs everything with keyless cosign, with provenance and an SBOM ([ADR 0029](docs/adr/0029-promote-the-tested-image-of-each-service-to-a-release-with-no-rebuild.md), [ADR 0031](docs/adr/0031-sign-releases-with-keyless-cosign-and-attest-provenance-and-an-sbom.md), [release specification](tools/release/DESIGN.md)).
-- The services send OpenTelemetry traces, metrics and logs. CDR data and personal information never go in telemetry, even when the data is mocked ([ADR 0006](docs/adr/0006-telemetry.md)). Metrics show only the state of each process, and traces show each request ([ADR 0026](docs/adr/0026-send-metrics-only-for-the-state-of-a-process.md)).
+- CI publishes each component's tested image and chart from `main` to `ghcr.io/lukemundy/cdr-lab/`, tagged with the commit ID. The images use distroless base images pinned by digest, and are built for `linux/amd64` and `linux/arm64` ([ADR 0018](docs/adr/0018-container-images-with-a-web-ui-build-stage.md), [ADR 0030](docs/adr/0030-build-each-service-image-for-linux-amd64-and-linux-arm64-with-a-cross-compile.md)).
+- A release assigns one version, `vX.Y.Z`, to all images, charts and `cdrlab` binaries. It promotes the tested images without a rebuild and signs everything with keyless cosign, with provenance and an SBOM ([ADR 0029](docs/adr/0029-promote-the-tested-image-of-each-service-to-a-release-with-no-rebuild.md), [ADR 0031](docs/adr/0031-sign-releases-with-keyless-cosign-and-attest-provenance-and-an-sbom.md), [release specification](tools/release/DESIGN.md)).
+- The services send OpenTelemetry traces, metrics and logs. CDR data and personal information never go in telemetry, even when the data is mocked ([ADR 0006](docs/adr/0006-telemetry.md)). Metrics show only each process's state, and traces show each request ([ADR 0026](docs/adr/0026-send-metrics-only-for-the-state-of-a-process.md)).
 
 ## Development
 
@@ -105,7 +105,7 @@ mise run test:lab-web # browser tests against the running lab
 
 ## Lab deployment
 
-The lab runs on Docker Compose (`compose.yaml`): all the services, PostgreSQL, a [Mailpit](https://mailpit.axllent.org) mail sink and a [`grafana/otel-lgtm`](https://github.com/grafana/docker-otel-lgtm) telemetry backend. It needs Docker, or Podman with its Docker-compatible API (`DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock`).
+The lab runs on Docker Compose (`compose.yaml`) with all the services, PostgreSQL, a [Mailpit](https://mailpit.axllent.org) mail sink and a [`grafana/otel-lgtm`](https://github.com/grafana/docker-otel-lgtm) telemetry backend. It needs Docker, or Podman with its Docker-compatible API (`DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock`).
 
 ```sh
 mise run up         # build and start the lab, and wait until it is healthy
@@ -148,7 +148,7 @@ http --verify .lab/pki/public/root.crt https://localhost:8181/cds-au/v1/banking/
 
 ### Certificates
 
-`cdrlab up` creates two lab CAs in `.lab/pki/`: a CDR CA and a separate public CA. TLS clients trust `public/root.crt`, and mTLS clients and servers trust `cdr/ca-bundle.pem`. In a running lab the Register is the CDR intermediate CA, and it issues every CDR certificate ([ADR 0022](docs/adr/0022-run-the-mock-cdr-intermediate-ca-in-the-register.md)). [`lab/certificates.json`](lab/certificates.json) lists the lab certificates. See [pki/DESIGN.md](pki/DESIGN.md) and the [cdrlab specification](cli/cdrlab/design/README.md).
+`cdrlab up` creates two lab CAs in `.lab/pki/`: a CDR CA and a separate public CA. TLS clients trust `public/root.crt`, and mTLS clients and servers trust `cdr/ca-bundle.pem`. In a running lab the Register is the CDR intermediate CA and issues every CDR certificate ([ADR 0022](docs/adr/0022-run-the-mock-cdr-intermediate-ca-in-the-register.md)). [`lab/certificates.json`](lab/certificates.json) lists the lab certificates. See [pki/DESIGN.md](pki/DESIGN.md) and the [cdrlab specification](cli/cdrlab/design/README.md).
 
 ### Data
 
@@ -158,7 +158,7 @@ http --verify .lab/pki/public/root.crt https://localhost:8181/cds-au/v1/banking/
 
 ### Conformance tests
 
-The tests in `conformance/` are black-box tests of the CDR behaviour of the running services ([conformance/DESIGN.md](conformance/DESIGN.md)). Run them on a new lab:
+The tests in `conformance/` are black-box tests of the running services' CDR behaviour ([conformance/DESIGN.md](conformance/DESIGN.md)). Run them on a new lab:
 
 ```sh
 mise run reset && mise run up && mise run conformance
@@ -174,7 +174,7 @@ mise run cluster:up && mise run cluster:conformance; mise run cluster:down
 
 ## Cluster deployment
 
-The umbrella chart [`charts/cdr-lab`](charts/cdr-lab/README.md) deploys the Register, the preset banks and the data recipients `sorrel` and `basalt` to one Kubernetes namespace ([specification](charts/cdr-lab/DESIGN.md)). Its README gives the prerequisites, an example values file and the operator access.
+The umbrella chart [`charts/cdr-lab`](charts/cdr-lab/README.md) deploys the Register, the preset banks and the data recipients `sorrel` and `basalt` to one Kubernetes namespace ([specification](charts/cdr-lab/DESIGN.md)). Its README covers the prerequisites, an example values file and operator access.
 
 ## Licence
 

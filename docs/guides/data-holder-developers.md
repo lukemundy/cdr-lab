@@ -1,16 +1,16 @@
 # Data holder developers
 
-This guide is for a team that develops data holder software and uses the lab as the CDR Register. It gives the Register side only: the onboarding of your data holder brand, its server certificate, and the Register APIs that your software calls.
+This guide is for a team that develops data holder software and uses the lab as the CDR Register. It covers the Register side only: onboarding your data holder brand, its server certificate, and the Register APIs your software calls.
 
-The lab has no mock data recipient yet. Thus no software in the lab calls your data holder. Use your own test client, with a client certificate of a software product that you add as in the [ADR developers guide](adr-developers.md).
+The lab's mock data recipient lists each active banking brand on the Register ([DR-0719](../../services/datarecipient/design/participation.md#dr-0719)). After you add your data holder as a participant, it appears in the recipient's bank list at the next Register refresh (`REGISTER_CACHE_INTERVAL`). You can also use your own test client, with the client certificate of a software product that you add as described in the [ADR developers guide](adr-developers.md).
 
-The commands use the compose lab ([install guide](install.md)). They run in the lab directory, and the Register operator interface is at `http://localhost:8080` with the token `lab-operator-token`. For a cluster deployment, see [a cluster deployment](#a-cluster-deployment).
+The commands use the compose lab ([install guide](install.md)). They run in the lab directory. The Register operator interface is at `http://localhost:8080` with the token `lab-operator-token`. For a cluster deployment, see [a cluster deployment](#a-cluster-deployment).
 
 ## Onboard your data holder brand
 
-The onboarding is two commands: add the participant records, then get the server certificate of your brand ([cdrlab: the onboarding of a data holder brand](../../cli/cdrlab/design/onboarding.md#cli-0191)).
+Onboarding takes two commands: add the participant records, then obtain your brand's server certificate ([cdrlab: the onboarding of a data holder brand](../../cli/cdrlab/design/onboarding.md#cli-0191)).
 
-1. Write a participant load file with your legal entity and its brand. The format is the seed file of the Register ([`services/register/seed/example.json`](../../services/register/seed/example.json)). The base URIs are the URLs of your software, for example on the host. Use invented data only:
+1. Write a participant load file with your legal entity and its brand. The format is the same as the Register's seed file ([`services/register/seed/example.json`](../../services/register/seed/example.json)). The base URIs are the URLs of your software, for example on the host. Use invented data only:
 
    ```json
    {"dataHolders": [{
@@ -37,14 +37,14 @@ The onboarding is two commands: add the participant records, then get the server
    }]}
    ```
 
-2. Add the records. The command adds each record that the Register does not have, and changes no record that exists ([Register: the participant load](../../services/register/design/operator-interface.md#reg-1531)):
+2. Add the records. The command adds each record the Register does not have, and changes no existing record ([Register: the participant load](../../services/register/design/operator-interface.md#reg-1531)):
 
    ```sh
    export REGISTER_OPERATOR_TOKEN=lab-operator-token
    ./cdrlab participants add -register-url http://localhost:8080 -file example-mutual.json
    ```
 
-3. Get the CDR server certificate of the mTLS listener of your brand. The Register issues it from a CSR, and `cdrlab` keeps the key on your host:
+3. Get the CDR server certificate for your brand's mTLS listener. The Register issues it from a CSR, and the key stays on your host:
 
    ```sh
    mkdir -p mutual
@@ -53,7 +53,7 @@ The onboarding is two commands: add the participant records, then get the server
      -cn localhost -o "Example Mutual Limited" -dns localhost -cert mutual/secure.crt -key mutual/secure.key
    ```
 
-   Run the same command again before the certificate expires: it gets a new certificate only in the renewal window ([cdrlab: a renewal window of 30 days](../../cli/cdrlab/design/certificates.md#cli-0101)).
+   Run the same command again before the certificate expires. It issues a new certificate only within the renewal window ([cdrlab: a renewal window of 30 days](../../cli/cdrlab/design/certificates.md#cli-0101)).
 
 Your brand is now in the Register APIs:
 
@@ -62,17 +62,17 @@ http --verify .lab/pki/public/root.crt https://localhost:8081/cdr-register/v1/ba
   jq '.data[] | select(.brandName == "Example Mutual")'
 ```
 
-To change or remove a record, use the operator console of the Register (`http://localhost:8080`), or make a new lab: a load does not change a record that exists.
+To change or remove a record, use the Register's operator console (`http://localhost:8080`) or make a new lab. A load never changes an existing record.
 
 ## The trust of your software
 
 - Your mTLS listener trusts the CDR CA bundle `.lab/pki/cdr/ca-bundle.pem` for client certificates, and serves `mutual/secure.crt`.
-- The certificates of the CDR CA give the CRL URL of the Register. From the host, the CRL is at `http://localhost:8080/crl/cdr-intermediate.crl`.
-- Your software trusts the public root `.lab/pki/public/root.crt` for the TLS of the Register public APIs.
+- The CDR CA's certificates carry the Register's CRL URL. From the host, the CRL is at `http://localhost:8080/crl/cdr-intermediate.crl`.
+- Your software trusts the public root `.lab/pki/public/root.crt` for TLS to the Register's public APIs.
 
 ## The Register APIs that a data holder calls
 
-The public APIs of the Register need no authentication. From the host they are at `https://localhost:8081`. From a container on the compose network, they are at `https://register:8081`. The [Register APIs specification](../../services/register/design/register-apis.md) gives the versions and the rules:
+The Register's public APIs need no authentication. They are at `https://localhost:8081` from the host and at `https://register:8081` from a container on the compose network. The [Register APIs specification](../../services/register/design/register-apis.md) lists the versions and rules:
 
 ```sh
 root=.lab/pki/public/root.crt
@@ -82,11 +82,11 @@ http --verify $root https://localhost:8081/cdr-register/v1/all/data-recipients/b
 http --verify $root https://localhost:8081/cdr-register/v1/jwks
 ```
 
-Your software uses the JWKS to verify the software statement assertion (SSA) of a registration ([Register: the SSA](../../services/register/design/software-statement-assertion.md#reg-0401)).
+Your software uses the JWKS to verify a registration's software statement assertion (SSA) ([Register: the SSA](../../services/register/design/software-statement-assertion.md#reg-0401)).
 
 ## A cluster deployment
 
-In a cluster deployment, reach the Register operator interface with `kubectl port-forward`, and add `localhost:8080` to its Host allowlist ([operator access](../../charts/cdr-lab/README.md#operator-access)). Then run the same commands, with the token of the operator token Secret. Get the CA bundle and the public root from their Secrets:
+In a cluster deployment, reach the Register operator interface with `kubectl port-forward`, and add `localhost:8080` to its Host allowlist ([operator access](../../charts/cdr-lab/README.md#operator-access)). Then run the same commands, with the token from the operator token Secret. Read the CA bundle and the public root from their Secrets:
 
 ```sh
 kubectl port-forward --namespace lab service/register 8080:8080 &
@@ -94,4 +94,4 @@ export REGISTER_OPERATOR_TOKEN=$(kubectl get secret --namespace lab lab-operator
 kubectl get secret --namespace lab cdr-ca-bundle -o jsonpath='{.data.ca\.crt}' | base64 -d > ca-bundle.pem
 ```
 
-The base URIs of your brand must then be URLs that the clients in the cluster can reach.
+Your brand's base URIs must then be URLs that clients in the cluster can reach.

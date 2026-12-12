@@ -12,4 +12,4 @@
 
 `LICENCE.md` is the licence of the repository at the same commit (MIT).
 
-To change the target CDS version, replace both files from the new tag, and update this table.
+To change the target CDS version, replace both files from the new tag and update this table.

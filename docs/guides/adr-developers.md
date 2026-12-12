@@ -1,14 +1,14 @@
 # ADR developers
 
-This guide is for a team that develops the software product of an accredited data recipient (ADR) and tests it against the lab. It gives the onboarding of the software product, the test customers, the sign-in of a consumer and the seed data of a cluster deployment.
+This guide is for a team that develops the software product of an accredited data recipient (ADR) and tests it against the lab. It covers onboarding the software product, adding test customers, signing in as a consumer and seeding a cluster deployment.
 
 The commands use the compose lab ([install guide](install.md)). They run in the lab directory. The operator interfaces are at `http://localhost:8080` (Register) and `http://localhost:8180` (Wattle Bank), with the token `lab-operator-token`. For a cluster deployment, see [a cluster deployment](#a-cluster-deployment).
 
 ## Onboard your software product
 
-The onboarding is two commands: add the participant records, then get the client certificate of the software product. The Register registers the certificate when it issues it ([cdrlab: the onboarding of a software product](../../cli/cdrlab/design/onboarding.md#cli-0190)).
+Onboarding takes two commands: add the participant records, then obtain the software product's client certificate. The Register registers the certificate when it issues it ([cdrlab: the onboarding of a software product](../../cli/cdrlab/design/onboarding.md#cli-0190)).
 
-1. Write a participant load file with your data recipient, its brand and its software product. The format is the seed file of the Register ([`services/register/seed/example.json`](../../services/register/seed/example.json)). Use invented data only. For example, `example-budget.json`:
+1. Write a participant load file with your data recipient, its brand and its software product. The format is the same as the Register's seed file ([`services/register/seed/example.json`](../../services/register/seed/example.json)). Use invented data only. For example, `example-budget.json`:
 
    ```json
    {"dataRecipients": [{
@@ -42,14 +42,14 @@ The onboarding is two commands: add the participant records, then get the client
    }]}
    ```
 
-2. Add the records. The command adds each record that the Register does not have, and changes no record that exists ([Register: the participant load](../../services/register/design/operator-interface.md#reg-1531)):
+2. Add the records. The command adds each record the Register does not have, and changes no existing record ([Register: the participant load](../../services/register/design/operator-interface.md#reg-1531)):
 
    ```sh
    export REGISTER_OPERATOR_TOKEN=lab-operator-token
    ./cdrlab participants add -register-url http://localhost:8080 -file example-budget.json
    ```
 
-3. Get the client certificate. `cdrlab` makes the key on your host and sends only the CSR. `-key-readable-by-all` lets the user of a container read the key:
+3. Get the client certificate. `cdrlab` creates the key on your host and sends only the CSR. `-key-readable-by-all` lets the user in a container read the key:
 
    ```sh
    mkdir -p budget
@@ -65,13 +65,13 @@ http --verify .lab/pki/public/root.crt https://localhost:8081/cdr-register/v1/al
   jq '.data[] | select(.legalEntityId == "6f6c2a04-6a2f-4c2a-9b77-0c1f8c0a1b01") | .dataRecipientBrands[].softwareProducts'
 ```
 
-To change or remove a record, use the operator console of the Register (`http://localhost:8080`), or make a new lab: a load does not change a record that exists.
+To change or remove a record, use the Register's operator console (`http://localhost:8080`) or make a new lab. A load never changes an existing record.
 
 ## Run your software on the host
 
-Your software and a browser can run on the host, with no container. The brand gives the browser its authorisation pages at a URL on the host: the `authorization_endpoint` of its OpenID Provider configuration is `https://localhost:8181/authorize` for Wattle Bank ([data holder: the browser base URI](../../services/dataholder/design/authorisation-server.md#dh-2669)). The other URIs of the brand and of the Register stay on the compose host names.
+Your software and a browser can run on the host without a container. The brand serves its authorisation pages to the browser at a URL on the host: for Wattle Bank, the `authorization_endpoint` in its OpenID Provider configuration is `https://localhost:8181/authorize` ([data holder: the browser base URI](../../services/dataholder/design/authorisation-server.md#dh-2669)). The brand's other URIs, and the Register's, stay on the compose host names.
 
-The Register and the brand get your JWKS from the `jwksUri` over TLS, from inside their containers. They reach the host at the name `host.docker.internal`, and they trust only the public root of the lab. Thus:
+The Register and the brand fetch your JWKS from the `jwksUri` over TLS, from inside their containers. They reach the host at the name `host.docker.internal` and trust only the lab's public root. Therefore:
 
 1. In the participant load file, put the `jwksUri` and the `recipientBaseUri` on `https://host.docker.internal:<port>`, and the `redirectUris` on `https://localhost:<port>`. For example, `https://host.docker.internal:9443/jwks` and `https://localhost:9443/callback`.
 
@@ -81,9 +81,9 @@ The Register and the brand get your JWKS from the `jwksUri` over TLS, from insid
    ./cdrlab public-cert issue -dir .lab/pki -cert budget/web.crt -key budget/web.key host.docker.internal localhost
    ```
 
-3. Serve your software with this certificate on all interfaces of the host, for example `0.0.0.0:9443`. A server that listens only on `127.0.0.1` does not get the requests from the containers.
+3. Serve your software with this certificate on all host interfaces, for example `0.0.0.0:9443`. A server that listens only on `127.0.0.1` does not receive the requests from the containers.
 
-4. Make sure that a container of the lab can get your JWKS:
+4. Make sure that a lab container can fetch your JWKS:
 
    ```sh
    docker run --rm --network cdr-lab_default --add-host host.docker.internal:host-gateway \
@@ -91,7 +91,7 @@ The Register and the brand get your JWKS from the `jwksUri` over TLS, from insid
      --silent --show-error --cacert /pki/root.crt https://host.docker.internal:9443/jwks
    ```
 
-The host does not resolve the compose host names, and the host ports of a brand are not its container ports. Thus your software sends each request to the host URL, and it uses the compose URI where a value must agree with the Register or the brand: the `issuer` that it validates, and the `aud` of each client assertion, SSA request and registration request.
+The host does not resolve the compose host names, and a brand's host ports differ from its container ports. Your software therefore sends every request to the host URL, and uses the compose URI wherever a value must match what the Register or the brand expects: the `issuer` it validates, and the `aud` of each client assertion, SSA request and registration request.
 
 | Item | Compose URI (the `issuer` and the `aud`) | Host URL (where your software sends the request) |
 |---|---|---|
@@ -102,11 +102,11 @@ The host does not resolve the compose host names, and the host ports of a brand 
 | Wattle Bank authorisation endpoint (browser) | none | `https://localhost:8181/authorize` |
 | Mail sink API | `http://mail:8025` | `http://localhost:8025` |
 
-The other banks have the same pattern in their port blocks, for example `https://localhost:8281` for Redgum Bank ([lab deployment](../../README.md#lab-deployment)). Use `.lab/pki/cdr/ca-bundle.pem` to trust the mTLS servers, and `.lab/pki/public/root.crt` to trust the TLS servers. The [Register specification](../../services/register/design/README.md) and the [data holder specification](../../services/dataholder/design/README.md) give the APIs and their rules.
+The other banks follow the same pattern in their port blocks, for example `https://localhost:8281` for Redgum Bank ([lab deployment](../../README.md#lab-deployment)). Use `.lab/pki/cdr/ca-bundle.pem` to trust the mTLS servers and `.lab/pki/public/root.crt` to trust the TLS servers. The [Register specification](../../services/register/design/README.md) and the [data holder specification](../../services/dataholder/design/README.md) describe the APIs and their rules.
 
 ### Run your software on the lab network
 
-As an alternative, run your software and its tests as a container on the compose network `cdr-lab_default`, with the host names of your URIs as network aliases. Your software then uses the compose URIs for all requests. A browser on the host still gets the authorisation pages at `https://localhost:8181`, so a browser test must run on the host. Give the aliases a certificate from the mock public CA:
+Alternatively, run your software and its tests as a container on the compose network `cdr-lab_default`, with the host names in your URIs as network aliases. Your software then uses the compose URIs for all requests. A browser on the host still loads the authorisation pages at `https://localhost:8181`, so a browser test must run on the host. Get a certificate for the aliases from the mock public CA:
 
 ```sh
 ./cdrlab public-cert issue -dir .lab/pki -cert budget/web.crt -key budget/web.key -key-readable-by-all \
@@ -118,11 +118,11 @@ docker run --rm --network cdr-lab_default --volume "$PWD/.lab/pki/public:/pki:ro
   docker.io/curlimages/curl:8.17.0 --silent --show-error --cacert /pki/root.crt https://web.budget.example/jwks
 ```
 
-The last command makes sure that the lab can get your JWKS. In the container, your software finds the client certificate and key at `/budget/client.crt` and `/budget/client.key`, and the trust files at `/pki/cdr/ca-bundle.pem` and `/pki/public/root.crt`.
+The last command checks that the lab can fetch your JWKS. In the container, your software finds the client certificate and key at `/budget/client.crt` and `/budget/client.key`, and the trust files at `/pki/cdr/ca-bundle.pem` and `/pki/public/root.crt`.
 
 ## Add test customers
 
-A brand starts with no customers. Write a customer load file with invented data only ([data holder: the customer load file](../../services/dataholder/design/operator-interface.md#dh-2650)). An account names a product of the brand by its `productId`, and a transaction has an `age` in place of its times. For example, `customers.json`:
+A brand starts with no customers. Write a customer load file with invented data only ([data holder: the customer load file](../../services/dataholder/design/operator-interface.md#dh-2650)). An account names one of the brand's products by its `productId`, and a transaction has an `age` instead of times. For example, `customers.json`:
 
 ```json
 {"customers": [{
@@ -137,13 +137,13 @@ A brand starts with no customers. Write a customer load file with invented data 
 }]}
 ```
 
-The product IDs of a brand are in its product API:
+A brand's product IDs are in its product API:
 
 ```sh
 http --verify .lab/pki/public/root.crt https://localhost:8181/cds-au/v1/banking/products x-v:5 | jq '.data.products[].productId'
 ```
 
-Add the customers. The command adds each customer whose email address the brand does not have, and gives only the counts:
+Add the customers. The command adds each customer whose email address the brand does not yet have, and prints only the counts:
 
 ```sh
 export DATAHOLDER_OPERATOR_TOKEN=lab-operator-token
@@ -152,18 +152,18 @@ export DATAHOLDER_OPERATOR_TOKEN=lab-operator-token
 
 ## Sign in as a customer
 
-At the authorisation, the consumer gives the email address or the customer number of a customer. The brand then sends a one-time password (OTP) to that email address ([data holder: consumer authentication](../../services/dataholder/design/consumer-authentication.md#dh-1220)). All email of the lab goes to the mail sink. A test gets the OTP from the mail sink API, at `http://mail:8025` on the compose network or at `http://localhost:8025` on the host:
+At authorisation, the consumer enters a customer's email address or customer number. The brand then sends a one-time password (OTP) to that email address ([data holder: consumer authentication](../../services/dataholder/design/consumer-authentication.md#dh-1220)). All the lab's email goes to the mail sink. A test reads the OTP from the mail sink API, at `http://mail:8025` on the compose network or `http://localhost:8025` on the host:
 
 ```sh
 id=$(http :8025/api/v1/search query=='to:"jordan.lee@example.test"' | jq --raw-output '.messages[0].ID')
 http ":8025/api/v1/message/$id" | jq --raw-output .Text | grep --only-matching --extended-regexp 'one-time password is [0-9]{6}'
 ```
 
-The web page of the mail sink is at `http://localhost:8025`. An OTP is valid for 5 minutes and for one authorisation.
+The mail sink's web page is at `http://localhost:8025`. An OTP is valid for 5 minutes and for one authorisation.
 
 ## A cluster deployment
 
-In a cluster deployment, reach the operator interfaces with `kubectl port-forward`, and add the local host and port to their Host allowlists ([operator access](../../charts/cdr-lab/README.md#operator-access)). Then run the same `cdrlab` commands, with the token of the operator token Secret:
+In a cluster deployment, reach the operator interfaces with `kubectl port-forward` and add the local host and port to their Host allowlists ([operator access](../../charts/cdr-lab/README.md#operator-access)). Then run the same `cdrlab` commands, with the token from the operator token Secret:
 
 ```sh
 kubectl port-forward --namespace lab service/register 8080:8080 &
@@ -172,11 +172,11 @@ export REGISTER_OPERATOR_TOKEN=$(kubectl get secret --namespace lab lab-operator
 export DATAHOLDER_OPERATOR_TOKEN=$REGISTER_OPERATOR_TOKEN
 ```
 
-With external host names and routes, a browser can do the authorisation ([routes](../../charts/cdr-lab/README.md#routes)). The host names of your software must resolve in the cluster, and its TLS certificate must chain to the root that the chart trusts (`publicTLS.rootSecret`).
+With external host names and routes, a browser can complete authorisation ([routes](../../charts/cdr-lab/README.md#routes)). Your software's host names must resolve in the cluster, and its TLS certificate must chain to the root the chart trusts (`publicTLS.rootSecret`).
 
 ### Keep the records in the values
 
-A fresh deployment deletes all records that you added with `cdrlab`. To rebuild them, put the same records into the values of the release: `participants` takes the participant load file, and `brands.<brand>.customers` takes the customers of the customer load file ([seed data](../../charts/cdr-lab/README.md#seed-data)). The files convert to values with no change of format:
+A fresh deployment deletes every record you added with `cdrlab`. To rebuild them, put the same records in the release values: `participants` takes the participant load file, and `brands.<brand>.customers` takes the customers from the customer load file ([seed data](../../charts/cdr-lab/README.md#seed-data)). The files convert to values without changing format:
 
 ```sh
 yq --output-format yaml '{"participants": .}' example-budget.json > budget-values.yaml
@@ -185,4 +185,4 @@ helm upgrade cdr-lab oci://ghcr.io/lukemundy/cdr-lab/charts/cdr-lab --version X.
   --values my-values.yaml --values budget-values.yaml --values customers-values.yaml --wait --timeout 10m
 ```
 
-A list in a later values file replaces the full list of an earlier file. Thus give all the customers of a brand in one file. After each install and each upgrade, the seed Jobs add each record of the values that the service does not have. A customer gets a new customer number at each fresh deployment: find a seed customer by its email address.
+A list in a later values file replaces the whole list from an earlier file, so put all of a brand's customers in one file. After each install and upgrade, the seed Jobs add every record in the values that the service does not yet have. A customer gets a new customer number in each fresh deployment, so find a seed customer by email address.
