@@ -77,7 +77,8 @@ function ControlledFilterBar({
   );
 }
 
-// Fake timers, so that a slow test machine does not make a pause between two key presses.
+// Fake timers, so that a slow test machine does not make a pause between two key presses. The tests type with
+// userEvent.keyboard, because userEvent.type advances fake timers.
 function fakeTimers() {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   onTestFinished(() => {
@@ -89,11 +90,11 @@ function fakeTimers() {
 test("the search applies 300 ms after the last key press, one time for each pause, with no submit", async () => {
   fakeTimers();
   const { calls } = renderFilterBar();
-  const field = page.getByRole("searchbox", { name: "Name" });
+  page.getByRole("searchbox", { name: "Name" }).element().focus();
 
-  await userEvent.type(field, "  Mock");
+  await userEvent.keyboard("  Mock");
   vi.advanceTimersByTime(299);
-  await userEvent.type(field, " Recipient ");
+  await userEvent.keyboard(" Recipient ");
   vi.advanceTimersByTime(299);
   expect(calls.searches).toEqual([]);
 
@@ -107,8 +108,9 @@ test("the search applies 300 ms after the last key press, one time for each paus
 test("the Enter key applies the search at once, and the delay then does not apply it again", async () => {
   fakeTimers();
   const { calls } = renderFilterBar();
+  page.getByRole("searchbox", { name: "Name" }).element().focus();
 
-  await userEvent.type(page.getByRole("searchbox", { name: "Name" }), "Bank");
+  await userEvent.keyboard("Bank");
   await userEvent.keyboard("{Enter}");
   expect(calls.searches).toEqual(["Bank"]);
 
