@@ -20,7 +20,7 @@ async function setNewPassword(page: Page, link: string, value: string) {
   await page.getByRole("button", { name: "Change password" }).click();
 }
 
-const notSignedIn = "We could not sign you in. Check your email address and password.";
+const notSignedIn = "We couldn't sign you in. Check your email address and password.";
 
 // Verifies: DR-0404, DR-0409, DR-0410, DR-0221
 test("a member signs in, sees the home page, signs out and sees the landing page", async ({

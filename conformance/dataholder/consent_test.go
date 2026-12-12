@@ -168,7 +168,7 @@ func TestTheConsentPageNamesTheLegalEntityTheBrandAndTheSoftwareProduct(t *testi
 
 	assert.Contains(t, text(consent), recipientLegalEntityName+" asks "+bankName(t)+" to share your data.")
 	assert.Contains(t, text(consent), "the brand name "+recipientBrandName+" and")
-	assert.Contains(t, text(consent), "the application "+allScopesProductName+".")
+	assert.Contains(t, text(consent), "the app "+allScopesProductName+".")
 }
 
 // Verifies: DH-0803, DH-0804
