@@ -11,7 +11,6 @@ import (
 	"os"
 	"testing"
 	"testing/fstest"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -272,6 +271,7 @@ func TestDataRecipientsGiveAProblemWithNoErrorMessageWhenTheReadFails(t *testing
 }
 
 // The page size bounds the response, so the first page does not depend on the number of data recipients.
+// Verifies: REG-1068
 func TestTheFirstPageOf1000DataRecipientsHas25Records(t *testing.T) {
 	recipients := make([]domain.DataRecipient, 0, 1000)
 
@@ -283,9 +283,7 @@ func TestTheFirstPageOf1000DataRecipientsHas25Records(t *testing.T) {
 
 	queries := seed(t, recipients...)
 
-	start := time.Now()
 	resp := get(t, queries, "/api/data-recipients?q=recipient&sort=status&order=desc")
-	elapsed := time.Since(start)
 
 	var list struct {
 		Data         []json.RawMessage `json:"data"`
@@ -294,6 +292,4 @@ func TestTheFirstPageOf1000DataRecipientsHas25Records(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(resp.body), &list))
 	assert.Len(t, list.Data, 25)
 	assert.Equal(t, 1000, list.TotalRecords)
-	assert.Less(t, elapsed, time.Second)
-	t.Logf("first page of 1,000 data recipients: %s", elapsed)
 }

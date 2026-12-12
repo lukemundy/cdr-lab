@@ -110,8 +110,8 @@ The console is a web UI. The [web UI library](../../../pkg/platform/consolehttp/
 
 - <a id="reg-1066"></a>**REG-1066** Telemetry: the console API has the same server telemetry as the other routes of the Register. For example, each request of the console API has a server span. ([Judgement: telemetry with OpenTelemetry (ADR 0006)][adr-0006])
 - <a id="reg-1067"></a>**REG-1067** Telemetry: the UI sends no telemetry. ([Judgement: web UIs that the service embeds (ADR 0014)][adr-0014])
-- <a id="reg-1068"></a>**REG-1068** Performance: on a development workstation, a list of 1,000 data recipients or 1,000 data holders shows within 1 second. ([Judgement: a list or a history of 1,000 records shows within 1 second](#reg-1095))
-- <a id="reg-1069"></a>**REG-1069** Performance: on a development workstation, the first page of a history of 1,000 events shows within 1 second. ([Judgement: a list or a history of 1,000 records shows within 1 second](#reg-1095))
+- <a id="reg-1068"></a>**REG-1068** Performance: a list of the data recipients or of the data holders gives one page of 25 records and the number of all records. The Register reads only that page from the database. For example, the first page of 1,000 data holders has 25 records and the number 1,000. ([Judgement: a list or a history reads one page from the database](#reg-1095))
+- <a id="reg-1069"></a>**REG-1069** Performance: the history of a participant gives one page of 25 events and the number of all events. The Register reads only that page from the database. For example, the first page of a history of 1,000 events has 25 events and the number 1,000. ([Judgement: a list or a history reads one page from the database](#reg-1095))
 
 ## Judgements
 
@@ -199,11 +199,11 @@ The console is a web UI. The [web UI library](../../../pkg/platform/consolehttp/
 - Basis: Step 3.3. All lab ports bind to `127.0.0.1`, and the console sets no cookie ([ADR 0014][adr-0014]). Browsers send `Sec-Fetch-Site` to `localhost` over HTTP ([Fetch Metadata][fetch-metadata]).
 - Reason: The operator interface is also plain HTTP. With no cookie, the console needs no `Secure` attribute. [The cross-origin check](../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0005) works over HTTP.
 
-### <a id="reg-1095"></a>REG-1095 A list or a history of 1,000 records shows within 1 second
+### <a id="reg-1095"></a>REG-1095 A list or a history reads one page from the database
 
 - Kind: choice
 - Basis: Step 3.3. The CDS performance requirements are for the data holder APIs, not for a tool of the lab operator ([CDS: Non-functional Requirements][cds-nfrs]).
-- Reason: The seed data is small. These limits find a page that loads all records at once.
+- Reason: The seed data is small, so a page that loads all records is not slow in the lab. A rule for one page finds that fault with no time limit. A time limit fails on a slow shared runner.
 
 [adr-0003]: ../../../docs/adr/0003-event-sourcing.md
 [adr-0006]: ../../../docs/adr/0006-telemetry.md

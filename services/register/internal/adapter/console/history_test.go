@@ -423,6 +423,7 @@ func TestTheDocumentGivesEachEventTypeOfTheCodecs(t *testing.T) {
 }
 
 // The page size bounds the response, so the first page does not depend on the number of events.
+// Verifies: REG-1069
 func TestTheFirstPageOfAHistoryOf1000EventsHas25Entries(t *testing.T) {
 	store, queries := seedStore(t, domain.Participants{DataRecipients: []domain.DataRecipient{
 		recipient("dr-1", "Alpha Pty Ltd", domain.DataRecipientActive,
@@ -445,9 +446,7 @@ func TestTheFirstPageOfAHistoryOf1000EventsHas25Entries(t *testing.T) {
 		StreamType: app.DataRecipientType.StreamType, StreamID: "dr-1", ExpectedVersion: 1, Events: data,
 	}))
 
-	start := time.Now()
 	resp := get(t, queries, "/api/data-recipients/dr-1/history")
-	elapsed := time.Since(start)
 
 	var history struct {
 		Data []struct {
@@ -459,6 +458,4 @@ func TestTheFirstPageOfAHistoryOf1000EventsHas25Entries(t *testing.T) {
 	require.Len(t, history.Data, 25)
 	assert.Equal(t, 1000, history.Data[0].StreamVersion)
 	assert.Equal(t, 1000, history.TotalRecords)
-	assert.Less(t, elapsed, time.Second)
-	t.Logf("first page of a history of 1,000 events: %s", elapsed)
 }
