@@ -27,7 +27,7 @@ const noSoftwareProduct = {
 
 type ProductFormProps = { legalEntityId: string; version: number; loaded: SoftwareProduct };
 
-// The form keeps the values and the version that it loaded, also when the query gets the data recipient again.
+// The form keeps the values and the version that it loaded, even when the query fetches the data recipient again.
 function ProductForm(props: ProductFormProps) {
   const [{ legalEntityId, version, loaded }] = useState(props);
   const softwareProductId = loaded.softwareProductId;

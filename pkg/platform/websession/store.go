@@ -1,5 +1,4 @@
-// Package websession keeps the sessions of a lab web UI with a sign-in in the memory of the process, and joins them
-// to a session cookie.
+// Package websession keeps a lab web UI's signed-in sessions in process memory and ties them to a session cookie.
 //
 // The specification is pkg/platform/websession/DESIGN.md.
 package websession
@@ -14,7 +13,7 @@ import (
 
 const idBytes = 32
 
-// ErrNoPlace is the error of a reservation in a full store.
+// ErrNoPlace is the error that a reservation returns when the store is full.
 var ErrNoPlace = errors.New("the store has the maximum number of sessions")
 
 type session[S comparable] struct {
@@ -22,22 +21,22 @@ type session[S comparable] struct {
 	endsAt  time.Time
 }
 
-// Store keeps the sessions in memory, so it is for one instance and loses them at a restart. A full store refuses a
-// new session, so that many sign-ins cannot end the sessions of other users. S is the subject of a session, for
-// example a customer number.
+// Store keeps sessions in memory, so it suits one instance and loses them on restart. A full store refuses a new
+// session, so that many sign-ins cannot end other users' sessions. S is the subject of a session, for example a
+// customer number.
 type Store[S comparable] struct {
 	mu       sync.Mutex
 	sessions map[string]session[S]
-	// reserved is the number of places that a sign-in or a sign-up holds before its session starts.
+	// reserved is the number of places that sign-ins and sign-ups hold before their sessions start.
 	reserved int
-	// taken has each session whose place a reservation of a full store holds.
+	// taken holds each session whose place a reservation holds in a full store.
 	taken    map[string]bool
 	limit    int
 	lifetime time.Duration
 	now      func() time.Time
 }
 
-// NewStore gives a store of at most limit sessions that did not end. Each session ends lifetime after its start.
+// NewStore returns a store of at most limit sessions that have not ended. Each session ends lifetime after it starts.
 func NewStore[S comparable](limit int, lifetime time.Duration, now func() time.Time) *Store[S] {
 	return &Store[S]{
 		sessions: map[string]session[S]{}, taken: map[string]bool{}, limit: limit, lifetime: lifetime, now: now,
@@ -48,15 +47,15 @@ func NewStore[S comparable](limit int, lifetime time.Duration, now func() time.T
 // creates no subject.
 type Place[S comparable] struct {
 	store *Store[S]
-	// replaces is the session of the request, which ends when the new session starts.
+	// replaces is the request's session, which ends when the new session starts.
 	replaces string
-	// takesPlace is true when the place is the place of replaces in a full store.
+	// takesPlace is true when the place is the one that replaces holds in a full store.
 	takesPlace bool
 	once       sync.Once
 }
 
-// Reserve gives ErrNoPlace when the store is full. The valid session current ends when the new session starts, so a
-// full store gives its place to one reservation.
+// Reserve returns ErrNoPlace when the store is full. The valid session current ends when the new session starts, so a
+// full store hands its place to one reservation.
 func (s *Store[S]) Reserve(current string) (*Place[S], error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -83,7 +82,7 @@ func (s *Store[S]) valid(id string) bool {
 	return ok && s.now().Before(session.endsAt)
 }
 
-// free ends the reservation. The caller holds the lock of the store.
+// free ends the reservation. The caller holds the store's lock.
 func (p *Place[S]) free() {
 	p.store.reserved--
 
@@ -92,7 +91,7 @@ func (p *Place[S]) free() {
 	}
 }
 
-// full removes the sessions that ended before it gives its answer.
+// full removes the sessions that ended before it answers.
 func (s *Store[S]) full() bool {
 	if len(s.sessions)+s.reserved < s.limit {
 		return false
@@ -108,7 +107,7 @@ func (s *Store[S]) full() bool {
 	return len(s.sessions)+s.reserved >= s.limit
 }
 
-// Start ends the session that the place replaces, and gives the ID of a new session in the place. The place is then
+// Start ends the session that the place replaces, and returns the ID of a new session in the place. The place is then
 // used.
 func (p *Place[S]) Start(subject S) string {
 	id := newID()
@@ -126,8 +125,8 @@ func (p *Place[S]) Start(subject S) string {
 	return id
 }
 
-// Release gives the place back and keeps the session that the place replaces, when no session started in it. A
-// release after Start does nothing.
+// Release gives the place back and keeps the session that the place replaces, when no session started in it. A release
+// after Start does nothing.
 func (p *Place[S]) Release() {
 	p.once.Do(func() {
 		p.store.mu.Lock()
@@ -168,7 +167,7 @@ func (s *Store[S]) EndAllOf(subject S) {
 }
 
 func newID() string {
-	// Read gives no error: the Go runtime stops the process when the system has no random source.
+	// Read returns no error: the Go runtime stops the process when the system has no random source.
 	raw := make([]byte, idBytes)
 	_, _ = rand.Read(raw)
 

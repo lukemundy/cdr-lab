@@ -10,7 +10,7 @@ import { AccessLayout } from "./access";
 import { requestPasswordReset } from "./api/client";
 import { usePageTitle } from "./brand";
 
-// The request asks for the email address only, and its page is the same for each address
+// The request asks for the email address only, and its page is the same for every address
 // (services/datarecipient/design/sign-in.md, DR-0440 and DR-0441).
 export function ResetPasswordPage() {
   usePageTitle("Reset your password");

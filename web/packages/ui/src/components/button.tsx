@@ -35,7 +35,7 @@ const buttonVariants = cva(
 
 export type ButtonProps = BaseButton.Props &
   VariantProps<typeof buttonVariants> & {
-    // A busy button stays in the tab sequence, so that the focus does not move while it works.
+    // A busy button stays in the tab order, so the focus does not move while it works.
     busy?: boolean;
     icon?: LucideIcon;
   };

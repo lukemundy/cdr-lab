@@ -175,7 +175,7 @@ describe.each(presets)("with the preset $name", (preset) => {
   });
 });
 
-// The dashed line of the ticket is the edge of the name, so that it never crosses the text of the card.
+// The ticket's dashed line is the edge of the name, so it never crosses the card's text.
 test("in the horizon layout, the ticket line of an account card is below the name of the account", async () => {
   await page.viewport(1280, 900);
   serveBrand({ layout: "horizon" });

@@ -27,7 +27,7 @@ const states = [
   { value: "WA", label: "Western Australia" },
 ];
 
-// services/datarecipient/design/sign-up.md, DR-0320 to DR-0344. The server checks each value. The page gives only
+// services/datarecipient/design/sign-up.md, DR-0320 to DR-0344. The server checks each value. The page shows only
 // the postcode warning, which never refuses (DR-0342).
 export function MemberDetailsPage() {
   usePageTitle("Your details");
@@ -173,7 +173,7 @@ function MemberDetailsForm({ saved }: { saved: MemberDetails | null }) {
             options={states}
             placeholder="Select your state or territory"
             defaultValue={saved?.state ?? ""}
-            // The control of the field replaces a change handler of the select, but not an input handler.
+            // The field's control replaces a select's change handler, but not an input handler.
             onInput={(event) => setState(event.currentTarget.value)}
           />
           <TextField

@@ -15,12 +15,13 @@ var ErrNoFreeAccountNumber = errors.New("the data holder found no account number
 const maxAccountNumbers = 3
 
 // CurrentProducts is the query of Get Products with effective=CURRENT at the time of the request, with all products
-// on one page. The online bank site and an open use it, so that they have the rule and the products of Get Products.
+// on one page. The online bank site and an open use it, so that they apply the same rule and use the same products as
+// Get Products.
 func CurrentProducts(at time.Time) ProductQuery {
 	return ProductQuery{Effective: EffectiveCurrent, At: at, Page: 1}
 }
 
-// OpenAccount gives ErrProductNotFound for a product that is not current, domain.ValueNotForProductError and
+// OpenAccount returns ErrProductNotFound for a product that is not current, domain.ValueNotForProductError and
 // domain.ValidationError for the input, ErrNoFreeAccountNumber and the errors of AddAccount.
 func (c Customers) OpenAccount(
 	ctx context.Context,

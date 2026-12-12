@@ -62,7 +62,7 @@ func (s *Secret) Save(ctx context.Context, chain []*x509.Certificate, keyPEM []b
 	return s.client.Create(ctx, kube.Secret{Name: s.name, Type: kube.TLSType, Data: data})
 }
 
-// Files is a certificate file with the chain and a key file. With a CSR from the user, Key is empty.
+// Files is a certificate file with the chain and a key file. With a user-supplied CSR, Key is empty.
 type Files struct {
 	Cert    string
 	Key     string
@@ -90,8 +90,8 @@ func (f Files) Load(context.Context) ([]*x509.Certificate, crypto.PublicKey, err
 	return chain, key, nil
 }
 
-// Save writes the key first. If the write of the certificate then fails, the key does not agree with the
-// certificate, and the next run gets a new certificate.
+// Save writes the key first. If writing the certificate then fails, the key does not match the certificate, and the
+// next run issues a new certificate.
 func (f Files) Save(_ context.Context, chain []*x509.Certificate, keyPEM []byte, _ []*x509.Certificate) error {
 	if keyPEM != nil {
 		if err := pemfile.Write(f.Key, keyPEM, f.KeyPerm); err != nil {
@@ -102,7 +102,7 @@ func (f Files) Save(_ context.Context, chain []*x509.Certificate, keyPEM []byte,
 	return pemfile.Write(f.Cert, ca.EncodeCertificates(chain...), pemfile.AnyUser)
 }
 
-// parse gives no chain or no key for a text that it cannot read, so that the run gets a new certificate.
+// parse returns no chain or key for text that it cannot read, so that the run issues a new certificate.
 func parse(certPEM, keyPEM []byte) ([]*x509.Certificate, crypto.PublicKey) {
 	chain, err := ca.ParseCertificates(certPEM)
 	if err != nil {

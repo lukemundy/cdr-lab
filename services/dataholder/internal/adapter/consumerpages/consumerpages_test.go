@@ -27,7 +27,7 @@ const (
 	flowPath = "/authorize/flow-1"
 )
 
-// subjects gives one sub, and records the customer number and the sector identifier of each call.
+// subjects returns one sub, and records the customer number and sector identifier of each call.
 type subjects struct {
 	calls [][2]string
 }
@@ -41,7 +41,7 @@ func (s *subjects) Subject(_ context.Context, customerNumber, sectorIdentifier, 
 type registrations struct {
 	err             error
 	legalEntityName string
-	// orgName is the brand name of the data recipient, or the default name when it is empty.
+	// orgName is the data recipient's brand name, or the default name when it is empty.
 	orgName string
 }
 
@@ -100,7 +100,7 @@ func ownAccounts() []domain.Account {
 	}
 }
 
-// arrangements keeps each append of the pages, as the event store does.
+// arrangements records each append from the pages, as the event store does.
 type arrangements struct {
 	appends []eventsourcing.Append
 	err     error
@@ -148,7 +148,7 @@ func (c *customers) CustomerNumberOf(_ context.Context, emailAddress string) (st
 }
 
 type outbox struct {
-	// otps has the OTP of each email, which the test reads as the customer reads the email.
+	// otps holds the OTP sent to each email address, which the test reads as the customer reads the email.
 	otps []string
 	err  error
 }
@@ -165,7 +165,7 @@ func (o *outbox) Send(_ context.Context, _ string, email domain.Email) error {
 	return nil
 }
 
-// browser is one consumer in one flow: it keeps the cookies and the state of the flow between requests.
+// browser is one consumer in one flow: it keeps the cookies and the flow state between requests.
 type browser struct {
 	t       *testing.T
 	pages   consumerpages.Pages
@@ -173,7 +173,7 @@ type browser struct {
 	now     time.Time
 	cookies []*http.Cookie
 	state   any
-	// scopes and sharingDuration are those of the authorisation request.
+	// scopes and sharingDuration come from the authorisation request.
 	scopes          []string
 	sharingDuration time.Duration
 	customers       *customers
@@ -190,7 +190,7 @@ func newBrowser(t *testing.T) *browser {
 	return newBrowserOfBank(t, bankName)
 }
 
-// newBrowserOfBank gives a browser for the pages of a data holder with a different brand name.
+// newBrowserOfBank returns a browser for the pages of a data holder with a different brand name.
 func newBrowserOfBank(t *testing.T, bank string) *browser {
 	t.Helper()
 
@@ -232,7 +232,7 @@ func newBrowserOfBank(t *testing.T, bank string) *browser {
 	return b
 }
 
-// identify gives the OTP page for the email address or the customer number.
+// identify returns the OTP page for the email address or customer number.
 func (b *browser) identify(identifier string) page {
 	b.t.Helper()
 

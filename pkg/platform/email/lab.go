@@ -1,9 +1,8 @@
 package email
 
-// LabColours are the hex colours of the lab brand (web/packages/tokens/tokens/brand/lab.json) for the body of an
-// email. A test fails when they are different from the tokens. Each pair is a pair of text and background roles that
-// the
-// contrast test of the design system checks.
+// LabColours are the hex colours of the lab brand (web/packages/tokens/tokens/brand/lab.json) for an email body. A test
+// fails when they differ from the tokens. Each pair is a pair of text and background roles that the design system's
+// contrast test checks.
 type LabColours struct {
 	Page, Surface, Border, Text, Heading, Muted, Link, Primary, OnPrimary string
 }

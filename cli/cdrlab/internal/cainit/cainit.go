@@ -1,5 +1,5 @@
-// Package cainit makes the mock CDR CA, only when its output is absent. The output is the intermediate Secret and the
-// CDR CA bundle Secret, or the files of a directory with also the mock public CA.
+// Package cainit creates the mock CDR CA, only when its output is absent. The output is the intermediate Secret and the
+// CDR CA bundle Secret, or the files of a directory that also holds the mock public CA.
 package cainit
 
 import (
@@ -21,7 +21,7 @@ type Config struct {
 	Now                func() time.Time
 }
 
-// Run gives created false when both Secrets exist.
+// Run returns created false when both Secrets exist.
 func Run(ctx context.Context, secrets *kube.Client, cfg Config) (created bool, err error) {
 	if cfg.IntermediateSecret == cfg.CABundleSecret {
 		return false, errors.New("the intermediate Secret and the CA bundle Secret must have different names")
@@ -56,7 +56,7 @@ func Run(ctx context.Context, secrets *kube.Client, cfg Config) (created bool, e
 	}
 
 	if err := secrets.Create(ctx, bundle); err != nil {
-		// With only one of the two Secrets, each later run fails. Thus the run removes the Secret that it wrote.
+		// With only one of the two Secrets, each later run fails, so the run removes the Secret that it wrote.
 		return false, errors.Join(err, secrets.Delete(ctx, intermediate.Name))
 	}
 

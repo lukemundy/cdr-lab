@@ -5,7 +5,7 @@ import { uniqueName } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 
 const emailError = "emailAddress must be one email address";
 
-// The form makes the customer, so the test needs no data in the lab. All data is invented.
+// The form creates the customer, so the test needs no data in the lab. All data is invented.
 test("the operator creates a customer, and the data holder refuses a value first", async ({
   page,
 }) => {

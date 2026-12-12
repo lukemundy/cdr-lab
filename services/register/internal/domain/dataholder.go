@@ -195,7 +195,7 @@ func (dh DataHolder) validate() error {
 		p.optionalURI(brand, "endpointDetail.productBaseUri", b.EndpointDetail.ProductBaseURI)
 		p.optionalURI(brand, "endpointDetail.extensionBaseUri", b.EndpointDetail.ExtensionBaseURI)
 
-		// A brand with no dataHolderBrandId needs no secure endpoints, but a value that it has must be valid.
+		// A brand without a dataHolderBrandId needs no secure endpoints, but any value it does have must be valid.
 		secureURI := p.optionalURI
 
 		if b.DataHolderBrandID != "" {

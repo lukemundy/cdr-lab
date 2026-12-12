@@ -1,4 +1,4 @@
-// Package grantstore keeps the grants of the authorisation server in PostgreSQL.
+// Package grantstore stores the authorisation server's grants in PostgreSQL.
 package grantstore
 
 import (

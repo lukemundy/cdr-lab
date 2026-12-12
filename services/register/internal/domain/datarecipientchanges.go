@@ -7,7 +7,7 @@ import (
 
 type CreateDataRecipient struct{ DataRecipient DataRecipient }
 
-// DataRecipientDetails has the fields of a data recipient legal entity that a change replaces.
+// DataRecipientDetails holds the fields of a data recipient legal entity that a change replaces.
 type DataRecipientDetails struct {
 	LegalEntityName     string             `json:"legalEntityName"`
 	AccreditationNumber string             `json:"accreditationNumber"`
@@ -19,7 +19,7 @@ type ChangeDataRecipientDetails struct{ Details DataRecipientDetails }
 
 type AddDataRecipientBrand struct{ Brand DataRecipientBrand }
 
-// DataRecipientBrandDetails has the fields of a data recipient brand that a change replaces.
+// DataRecipientBrandDetails holds the fields of a data recipient brand that a change replaces.
 type DataRecipientBrandDetails struct {
 	BrandName string `json:"brandName"`
 	LogoURI   string `json:"logoUri"`
@@ -41,7 +41,7 @@ type AddSoftwareProduct struct {
 	SoftwareProduct SoftwareProduct
 }
 
-// SoftwareProductDetails has the fields of a software product that a change replaces: each field except the ID, the
+// SoftwareProductDetails holds the fields of a software product that a change replaces: every field except the ID, the
 // status and the client certificates.
 type SoftwareProductDetails struct {
 	SoftwareProductName        string   `json:"softwareProductName"`
@@ -195,7 +195,7 @@ func handleDataRecipientBrandCommand(
 	return handle(state.DataRecipient.Brands[i])
 }
 
-// The cascade has the rules of a data recipient status (CDS Status Mapping), applied to the brand.
+// The cascade follows the data recipient status rules (CDS Status Mapping), applied to the brand.
 func handleDataRecipientBrandStatus(state DataRecipientState, id string, to Status) ([]DataRecipientEvent, error) {
 	return handleDataRecipientBrandCommand(state, id, func(b DataRecipientBrand) ([]DataRecipientEvent, error) {
 		if err := transition(
@@ -281,7 +281,7 @@ func applyDataRecipientChange(dr DataRecipient, event DataRecipientEvent) DataRe
 	return dr
 }
 
-// withBrand copies the slices, so that apply does not change the state of the caller.
+// withBrand copies the slices, so that apply does not change the caller's state.
 func (dr DataRecipient) withBrand(id string, change func(*DataRecipientBrand)) DataRecipient {
 	dr.Brands = cloneBrands(dr.Brands)
 	for i := range dr.Brands {

@@ -28,7 +28,7 @@ func (r *Routes) Use(middleware ...Middleware) {
 	r.middleware = append(r.middleware, middleware...)
 }
 
-// With gives a copy of r that runs its middleware after the middleware of Use, each in the order of its list.
+// With returns a copy of r that runs its middleware after the middleware of Use, each in list order.
 func (r *Routes) With(middleware ...Middleware) *Routes {
 	r.sealed = true
 

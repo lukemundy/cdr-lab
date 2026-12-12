@@ -10,7 +10,7 @@ import (
 )
 
 func keys(states map[string]app.KeyState) []app.Key {
-	// The order of the JWKS: the key that signs, the next key, the previous key.
+	// The JWKS order: the signing key, the next key, the previous key.
 	list := []app.Key{}
 
 	for _, state := range []app.KeyState{app.KeySigning, app.KeyNext, app.KeyPrevious} {
@@ -44,7 +44,7 @@ func TestAnActivationChangesTheSigningKeyFirst(t *testing.T) {
 		app.ActivateNext)
 
 	require.NoError(t, err)
-	// A key set can have only one key that signs, so the order is the order of the change.
+	// A key set can have only one signing key, so the order follows the order of the change.
 	assert.Equal(t, []app.KeyChange{
 		{KeyID: "k1", From: app.KeySigning, To: app.KeyPrevious},
 		{KeyID: "k2", From: app.KeyNext, To: app.KeySigning},

@@ -6,7 +6,7 @@ import (
 	"fmt"
 )
 
-// ResourceID has no key, because the internal ID is a random UUID that no data recipient gets.
+// ResourceID has no key, because the internal ID is a random UUID that no data recipient receives.
 func ResourceID(softwareID, customerNumber, internalID string) string {
 	var data []byte
 

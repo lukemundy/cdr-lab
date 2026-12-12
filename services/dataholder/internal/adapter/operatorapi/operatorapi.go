@@ -1,4 +1,4 @@
-// Package operatorapi serves the operator interface of the data holder.
+// Package operatorapi serves the data holder's operator interface.
 package operatorapi
 
 import (
@@ -19,7 +19,7 @@ import (
 // A customer, an account or a transaction is a few kilobytes at most.
 const maxRequestBytes = 64 << 10
 
-// Customers gives a domain.ValidationError for a record that is not valid, and the errors of app.CustomerStore.
+// Customers returns a domain.ValidationError for a record that is not valid, and the errors of app.CustomerStore.
 type Customers interface {
 	Create(ctx context.Context, customer domain.Customer) (domain.Customer, error)
 	AddAccount(ctx context.Context, customerNumber string, account domain.Account) (domain.Account, error)
@@ -34,7 +34,7 @@ type Customers interface {
 	Load(ctx context.Context, load domain.CustomerLoad) ([]app.LoadResult, error)
 }
 
-// The data holder creates the customer number, so a request does not have it.
+// The data holder creates the customer number, so a request has none.
 type customerRequest struct {
 	FirstName    string `json:"firstName"`
 	LastName     string `json:"lastName"`
@@ -49,7 +49,7 @@ type customerJSON struct {
 
 func Register(mux *http.ServeMux, customers Customers, arrangements Arrangements, access operatorhttp.Config) {
 	routes := httproute.New(mux)
-	// The checks apply to each route, not to the mux, so that the telemetry of a refused request has its route.
+	// The checks apply to each route, not to the mux, so that a refused request's telemetry includes its route.
 	routes.Use(operatorhttp.Guard(access))
 
 	routes.Handle("POST /v1/customers", createCustomer(customers))
@@ -157,7 +157,7 @@ func decodeUpTo(w http.ResponseWriter, r *http.Request, into any, limit int64) b
 
 	var syntaxErr *json.SyntaxError
 	if !errors.As(err, &syntaxErr) && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
-		// The other decoder errors name a field or a type, and have no value of the body.
+		// The other decoder errors name a field or a type, and contain no body value.
 		detail += " " + err.Error() + "."
 	}
 
@@ -180,7 +180,7 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	problem.Write(w, status, detail)
 }
 
-// problemOf gives the status 0 for an error that the operator cannot correct.
+// problemOf returns the status 0 for an error that the operator cannot correct.
 func problemOf(err error) (int, string) {
 	var invalid domain.ValidationError
 

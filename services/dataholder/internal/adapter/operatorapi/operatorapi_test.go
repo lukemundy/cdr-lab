@@ -30,7 +30,7 @@ const (
 		`"accountNumber":"12345678","creditLimit":"0.00","openStatus":"OPEN"}`
 )
 
-// httptest gives example.com as the host of a request.
+// httptest sets example.com as the host of a request.
 var access = operatorhttp.Config{Token: token, AllowedHosts: []string{"example.com"}}
 
 type fakeCustomers struct {

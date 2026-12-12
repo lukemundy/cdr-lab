@@ -1,7 +1,7 @@
 import { waitForEmails } from "@cdr-lab/web-platform/e2e/mail-sink";
 import { expect, test, type Page } from "@playwright/test";
 
-// The member of each test has the member details, so that a sign-in shows the home page (DR-0409).
+// Each test's member has member details, so a sign-in shows the home page (DR-0409).
 import { linkOf, newAddress, newMemberWithDetails as newMember, password, signIn } from "./member";
 
 const newPassword = "a new password for the sleepy wombat";

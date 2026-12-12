@@ -8,7 +8,7 @@ declare global {
   }
 }
 
-// The init script runs before the scripts of the page, so it records each violation of the page load.
+// The init script runs before the page's scripts, so it records each violation during the page load.
 async function recordViolations(page: Page): Promise<void> {
   await page.addInitScript(() => {
     window.violations = [];
@@ -55,7 +55,7 @@ for (const { path, heading } of pages) {
     expect(response?.headers()["content-security-policy"]).toContain(
       "require-trusted-types-for 'script'",
     );
-    // The heading shows that the scripts of the UI ran under the CSP.
+    // The heading shows that the UI scripts ran under the CSP.
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     expect(await violationsOf(page)).toEqual([]);
     expect(errors).toEqual([]);

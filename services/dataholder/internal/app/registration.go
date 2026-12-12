@@ -39,24 +39,25 @@ func clientRegistrationCodec() eventsourcing.Codec[domain.ClientRegistrationEven
 	return c
 }
 
-// RegistrationJWTs reads the two JWTs of a registration request. A method gives ErrInvalidJWT for a fault of the JWT.
+// RegistrationJWTs reads the two JWTs of a registration request. A method returns ErrInvalidJWT for a fault in the JWT.
 type RegistrationJWTs interface {
-	// SoftwareStatement gives the SSA of a request JWT, and does not verify the request JWT.
+	// SoftwareStatement returns the SSA of a request JWT, and does not verify the request JWT.
 	SoftwareStatement(requestJWT string) (string, error)
 	// VerifySSA verifies the SSA with the keys of the Register.
 	VerifySSA(ctx context.Context, ssa string) (domain.SSA, error)
-	// VerifyRequest verifies the request JWT with the keys at jwksURI, and gives ErrKeysNotAvailable when it cannot get
+	// VerifyRequest verifies the request JWT with the keys at jwksURI, and returns ErrKeysNotAvailable when it cannot
+	// get
 	// them.
 	VerifyRequest(ctx context.Context, requestJWT, jwksURI string) (domain.RegistrationRequest, error)
 }
 
 type SectorIdentifiers interface {
-	// RedirectURIs gives the redirect URIs of the document at uri, or ErrSectorDocumentNotAvailable.
+	// RedirectURIs returns the redirect URIs of the document at uri, or ErrSectorDocumentNotAvailable.
 	RedirectURIs(ctx context.Context, uri string) ([]string, error)
 }
 
 type RegistrationReader interface {
-	// Registration gives ErrRegistrationNotFound when no registration has the client ID.
+	// Registration returns ErrRegistrationNotFound when no registration has the client ID.
 	Registration(ctx context.Context, clientID string) (domain.Registration, error)
 }
 
@@ -97,10 +98,10 @@ type ClientArrangement struct {
 }
 
 type RegistrationRecords interface {
-	// RegistrationList sorts by the client ID after the sort of the query, and the client_name sort has no difference
-	// for case.
+	// RegistrationList sorts by the client ID after the query's sort, and the client_name sort ignores
+	// case.
 	RegistrationList(ctx context.Context, query RegistrationListQuery) ([]RegistrationRecord, error)
-	// RegistrationRecord gives ErrRegistrationNotFound when no registration has the client ID, and at is as in
+	// RegistrationRecord returns ErrRegistrationNotFound when no registration has the client ID, and at is as in
 	// RegistrationListQuery.
 	RegistrationRecord(ctx context.Context, clientID string, at time.Time) (RegistrationRecord, error)
 }
@@ -111,9 +112,9 @@ type RegistrationArrangements interface {
 }
 
 type JTIStore interface {
-	// Consume gives ErrJTIUsed when the JWT ID was consumed before.
+	// Consume returns ErrJTIUsed when the JWT ID was consumed before.
 	Consume(ctx context.Context, jti string) error
-	// ConsumeSSA gives ErrJTIUsed when the JWT ID of an SSA was consumed before. It keeps the JWT ID until expiresAt.
+	// ConsumeSSA returns ErrJTIUsed when the JWT ID of an SSA was consumed before. It keeps the JWT ID until expiresAt.
 	ConsumeSSA(ctx context.Context, jti string, expiresAt time.Time) error
 }
 
@@ -123,7 +124,7 @@ type Registrar struct {
 	JWTs   RegistrationJWTs
 	JTIs   JTIStore
 	Store  eventsourcing.Store
-	// Registrations gives the software product of a client ID, which is the stream of its registration.
+	// Registrations returns the software product of a client ID, which is the stream of its registration.
 	Registrations RegistrationReader
 	Statuses      StatusReader
 	Arrangements  RegistrationArrangements
@@ -138,7 +139,7 @@ func refused(code domain.RegistrationErrorCode, description string) error {
 	return domain.RegistrationError{Code: code, Description: description}
 }
 
-// Register gives a domain.RegistrationError when it refuses the request.
+// Register returns a domain.RegistrationError when it refuses the request.
 func (r Registrar) Register(ctx context.Context, requestJWT string) (domain.Registration, error) {
 	now := r.Now()
 
@@ -167,7 +168,7 @@ func (r Registrar) Register(ctx context.Context, requestJWT string) (domain.Regi
 	return registration, nil
 }
 
-// Update gives a domain.RegistrationError when it refuses the request, and ErrRegistrationNotFound when no
+// Update returns a domain.RegistrationError when it refuses the request, and ErrRegistrationNotFound when no
 // registration has the client ID.
 func (r Registrar) Update(ctx context.Context, clientID, requestJWT string) (domain.Registration, error) {
 	existing, err := r.Registrations.Registration(ctx, clientID)
@@ -202,7 +203,7 @@ func (r Registrar) Update(ctx context.Context, clientID, requestJWT string) (dom
 	return replacement, nil
 }
 
-// Delete gives ErrRegistrationNotFound when no registration has the client ID. It ends the arrangements before it
+// Delete returns ErrRegistrationNotFound when no registration has the client ID. It ends the arrangements before it
 // deletes the registration, so that a new request can end the arrangements after a failure.
 func (r Registrar) Delete(ctx context.Context, clientID string) error {
 	existing, err := r.Registrations.Registration(ctx, clientID)
@@ -232,7 +233,7 @@ func (r Registrar) execute(ctx context.Context, softwareID string, command domai
 	return nil
 }
 
-// verifiedRegistration gives the registration that a request asks for, with no client ID, and the JWT IDs that the
+// verifiedRegistration returns the registration that a request asks for, with no client ID, and the JWT IDs that the
 // data holder consumes when it accepts the request.
 func (r Registrar) verifiedRegistration(
 	ctx context.Context,

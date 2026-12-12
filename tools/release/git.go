@@ -47,7 +47,7 @@ func (g gitRepo) commitID(ctx context.Context, rev string) (string, error) {
 	return out[0], nil
 }
 
-// file gives the content of a file at a commit, and false when the commit does not have the file.
+// file returns a file's content at a commit, and false when the commit lacks the file.
 func (g gitRepo) file(ctx context.Context, commit, path string) ([]byte, bool, error) {
 	//nolint:gosec // The object name is a commit ID and a path of the repository.
 	err := exec.CommandContext(ctx, "git", "-C", g.dir, "cat-file", "-e", commit+":"+path).Run()

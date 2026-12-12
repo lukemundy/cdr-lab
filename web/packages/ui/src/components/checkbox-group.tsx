@@ -15,14 +15,15 @@ export type CheckboxGroupProps = {
   options: readonly CheckboxOption[];
   defaultValue?: readonly string[] | undefined;
   description?: ReactNode;
-  // An error from the app or from the server for the values. In a form, the group also gets the error of its name.
+  // An error from the app or from the server for the values. In a form, the group also receives the error for its
+  // name.
   error?: string | undefined;
   disabled?: boolean | undefined;
   className?: string | undefined;
 };
 
-// From the GOV.UK Design System checkboxes: the help text and the error are connected to the fieldset, and the id of
-// the group is the id of its first checkbox, so that a link to the group goes to it.
+// From the GOV.UK Design System checkboxes: the help text and the error are connected to the fieldset, and the group's
+// id is the id of its first checkbox, so a link to the group goes to it.
 export function CheckboxGroup({
   label,
   name,

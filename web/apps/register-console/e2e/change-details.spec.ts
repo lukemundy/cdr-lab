@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 import { publicURL } from "./lab";
 
-// Only this test changes this record of services/register/seed/example.json, and it gives back its details.
+// Only this test changes this record of services/register/seed/example.json, and it restores its details.
 const recipient = {
   id: "1e3767b2-7bd8-435a-b0a4-e18a1be73b9a",
   name: "Console Change Test Pty Ltd",

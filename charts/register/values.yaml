@@ -3,7 +3,7 @@
 
 image:
   repository: ghcr.io/lukemundy/cdr-lab/register
-  # Optional. The full or the short commit ID of the image. The default is the appVersion of the chart.
+  # Optional. The full or short commit ID of the image. The default is the chart's appVersion.
   tag: ""
   # Optional. With a digest, the image cannot change under the tag.
   digest: ""
@@ -14,8 +14,8 @@ secureBaseURL: ""
 # The DNS names of the CDR server certificate that the Register issues and renews for the secure listener (8083), with
 # the primary name first. For example: [register, mtls.register.example].
 secureDNSNames: []
-# The CRL URL of the mock CDR intermediate CA, which each certificate that the Register issues gives. The CRL is at the
-# path /crl/cdr-intermediate.crl of the internal listener.
+# The CRL URL of the mock CDR intermediate CA, which the Register puts in each certificate that it issues. The CRL is at
+# the path /crl/cdr-intermediate.crl of the internal listener.
 crlURL: ""
 
 # The internal listener (port 8080) serves the health probes, the operator interface, the console and the CRL.
@@ -51,15 +51,15 @@ database:
   ownerSecret: ""
   serviceSecret: ""
 
-# The names of existing Secrets. The chart makes no keys or certificates.
+# The names of existing Secrets. The chart creates no keys or certificates.
 pki:
-  # A kubernetes.io/tls Secret (tls.crt and tls.key) of the public API listener. The Register issues the certificate
-  # of the secure API listener.
+  # A kubernetes.io/tls Secret (tls.crt and tls.key) for the public API listener. The Register issues the secure API
+  # listener's certificate.
   publicTLSSecret: ""
   # A kubernetes.io/tls Secret with the certificate and the key of the mock CDR intermediate CA.
   intermediateSecret: ""
   # A Secret with the CDR CA bundle in the key ca.crt.
   caBundleSecret: ""
-  # Optional. A Secret with the key ca.crt that the Register trusts when it gets the JWKS of a software product,
-  # instead of the system roots.
+  # Optional. A Secret with the key ca.crt that the Register trusts when it fetches a software product's JWKS, instead
+  # of the system roots.
   publicRootSecret: ""

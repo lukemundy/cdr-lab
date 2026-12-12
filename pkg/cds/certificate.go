@@ -21,7 +21,7 @@ type ServerCertificate struct {
 	current atomic.Pointer[tls.Certificate]
 }
 
-// NewServerCertificate gives a certificate that only the service replaces. The name identifies it in the log.
+// NewServerCertificate returns a certificate that only the service replaces. The name identifies it in the log.
 func NewServerCertificate(ctx context.Context, name string, cert tls.Certificate) (*ServerCertificate, error) {
 	c := &ServerCertificate{name: name}
 	if err := c.Replace(ctx, cert); err != nil {
@@ -59,8 +59,8 @@ func (c *ServerCertificate) GetCertificate(*tls.ClientHelloInfo) (*tls.Certifica
 	return c.current.Load(), nil
 }
 
-// WatchCertificateFiles reads the files again at each check until ctx ends, because a file system watch
-// does not always see the symlink swap of a mounted Kubernetes Secret.
+// WatchCertificateFiles rereads the files at each check until ctx ends, because a file system watch does not always see
+// the symlink swap of a mounted Kubernetes Secret.
 func WatchCertificateFiles(ctx context.Context, name, certFile, keyFile string) (*ServerCertificate, error) {
 	return watchCertificateFiles(ctx, name, certFile, keyFile, certificateCheckInterval)
 }
@@ -110,7 +110,7 @@ func (w *certificateWatch) run(ctx context.Context, interval time.Duration) {
 }
 
 func (w *certificateWatch) check(ctx context.Context) {
-	// A file that cannot be read gives no content, so a file that stays missing gives only one warning.
+	// A file that cannot be read yields no content, so a file that stays missing causes only one warning.
 	files, err := readCertificateFiles(w.certFile, w.keyFile)
 	if files == w.last {
 		return

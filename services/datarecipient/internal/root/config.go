@@ -23,12 +23,12 @@ import (
 
 type config struct {
 	brand branddir.Brand
-	// brandID is the dataRecipientBrandId of the brand on the Register. It names the session cookie.
+	// brandID is the brand's dataRecipientBrandId on the Register. It names the session cookie.
 	brandID string
-	// webAppHosts are the Host header values of the web app, in lower case.
+	// webAppHosts are the web app's Host header values, in lower case.
 	webAppHosts []string
 	webAppCert  certificatePaths
-	// webAppBaseURI is the base URI of the links in the emails, with no trailing slash.
+	// webAppBaseURI is the base URI for links in emails, with no trailing slash.
 	webAppBaseURI string
 	mail          email.Settings
 	contactEmail  string
@@ -37,7 +37,7 @@ type config struct {
 
 type participantConfig struct {
 	softwareProductID string
-	// The base URIs of the Register have no trailing slash.
+	// The Register base URIs have no trailing slash.
 	registerPublicBaseURI string
 	registerSecureBaseURI string
 	registerCacheInterval time.Duration
@@ -109,7 +109,7 @@ func loadConfig() (config, error) {
 
 var errNotABaseURI = errors.New("not an absolute URI with no path, no query and no fragment")
 
-// loadBaseURI refuses a URI that is not an absolute HTTP or HTTPS URI with no path, no query and no fragment.
+// loadBaseURI rejects a URI that is not an absolute HTTP or HTTPS URI with no path, no query and no fragment.
 func loadBaseURI(value string) (string, error) {
 	uri, err := url.Parse(value)
 	if err != nil || (uri.Scheme != "https" && uri.Scheme != "http") || uri.Host == "" || uri.User != nil ||
@@ -175,7 +175,7 @@ func loadParticipant() (participantConfig, error) {
 	return p, errors.Join(errs...)
 }
 
-// loadBrand reads the brand from a preset of the data recipient or from a brand directory, and validates it.
+// loadBrand reads the brand from a data recipient preset or from a brand directory, and validates it.
 func loadBrand() (branddir.Brand, error) {
 	preset, dir := os.Getenv("DATA_RECIPIENT_BRAND"), os.Getenv("DATA_RECIPIENT_BRAND_DIR")
 
@@ -197,7 +197,7 @@ func loadBrand() (branddir.Brand, error) {
 	case dir != "":
 		source = "DATA_RECIPIENT_BRAND_DIR " + dir
 
-		// A root refuses a symbolic link out of the directory, and permits the relative links of a ConfigMap volume.
+		// A root rejects a symbolic link out of the directory, and permits the relative links of a ConfigMap volume.
 		root, err := os.OpenRoot(dir)
 		if err != nil {
 			return branddir.Brand{}, fmt.Errorf("%s: open the brand directory: %w", source, err)

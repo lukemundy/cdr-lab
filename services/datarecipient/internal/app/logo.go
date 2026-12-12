@@ -19,13 +19,13 @@ const (
 
 var ErrLogoNotAccepted = errors.New("the logo is not an SVG or a PNG of 256 KiB or less")
 
-// Logo is a copy of the logo of a bank.
+// Logo is a copy of a bank's logo.
 type Logo struct {
 	MediaType string
 	Data      []byte
 }
 
-// NewLogo checks the data against the media type, because the bank gives the media type and the data recipient
+// NewLogo checks the data against the media type, because the bank supplies the media type and the data recipient
 // serves the copy with it.
 func NewLogo(contentType string, data []byte) (Logo, error) {
 	if len(data) > MaxLogoBytes {

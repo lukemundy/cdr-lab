@@ -37,7 +37,7 @@ function detailOf(change: Change): ReactNode {
   return null;
 }
 
-// Two changes can have the same time, kind and record, so each row has its position as its ID.
+// Two changes can have the same time, kind and record, so each row uses its position as its ID.
 type ChangeRow = Change & { position: number };
 
 const column = dataTableColumns<ChangeRow>();
@@ -147,7 +147,7 @@ export function OverviewPage() {
       />
       {overview.data && <Counts overview={overview.data} />}
       <Section title="Newest changes">
-        {/* The API gives only the newest changes, so the table has one page. */}
+        {/* The API returns only the newest changes, so the table has one page. */}
         <DataTable
           label="Newest changes"
           columns={columns}

@@ -9,12 +9,12 @@ type ConsoleArrangement = { arrangementId: string; clientName: string; actions: 
 async function consoleGet<T>(path: string): Promise<T> {
   const response = await fetch(new URL(path, requiredEnv("DATAHOLDER_INTERNAL_URL")));
   if (!response.ok) throw new Error(`The console API gave ${response.status} for ${path}`);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the console OpenAPI document gives the shape, and the test fails when the site does not show it.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the console OpenAPI document defines the shape, and the test fails when the site does not show it.
   return (await response.json()) as T;
 }
 
 // A consent needs the full consent flow of a registered software product, so this test withdraws a consent that the
-// conformance suite makes, and it skips in CI, where the lab has no conformance data.
+// conformance suite creates. It skips in CI, where the lab has no conformance data.
 async function consentToWithdraw() {
   const customers = await consoleGet<{ data: ConsoleCustomer[] }>(
     "/api/customers?sort=lastUpdated&order=desc&pageSize=100",
@@ -52,7 +52,7 @@ test("a customer stops the sharing of a consent on Data sharing, and sees it in 
     .click();
 
   const current = page.getByRole("region", { name: "Current consents" });
-  // A customer of the conformance suite can have more than one consent of one app.
+  // A conformance suite customer can have more than one consent for one app.
   const card = current.getByRole("article", { name: clientName, exact: true }).first();
   await card.getByRole("button", { name: "Stop sharing" }).click();
 

@@ -25,7 +25,7 @@ type Readers interface {
 	app.DataRecipientReader
 }
 
-// KeySource gives the signing keys of the Software Statement Assertions.
+// KeySource returns the signing keys for Software Statement Assertions.
 type KeySource func(context.Context) ([]authserver.SigningKey, error)
 
 func Register(mux *http.ServeMux, readers Readers, ssaKeys KeySource, baseURL string) {
@@ -87,7 +87,7 @@ func dataHolderBrandsSummary(baseURL string, brands app.DataHolderBrandReader) h
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		industry, ok := holderIndustry(r)
 		if !ok {
-			// Only this endpoint gives 404: here the CDS error list and the OpenAPI specification agree.
+			// Only this endpoint returns 404: here the CDS error list and the OpenAPI specification agree.
 			cds.WriteError(w, http.StatusNotFound, cdsInvalidIndustry, "industry")
 			return
 		}
@@ -99,7 +99,7 @@ func dataHolderBrandsSummary(baseURL string, brands app.DataHolderBrandReader) h
 	})
 }
 
-// holderIndustry gives a nil industry for all.
+// holderIndustry returns a nil industry for all industries.
 func holderIndustry(r *http.Request) (*domain.Industry, bool) {
 	v := r.PathValue("industry")
 	if v == "all" {
@@ -111,8 +111,8 @@ func holderIndustry(r *http.Request) (*domain.Industry, bool) {
 	return &industry, ok
 }
 
-// The summary maps each field explicitly, because the brand also has
-// the endpoints that only Get Data Holder Brands shows.
+// The summary maps each field explicitly, because the brand also carries endpoints that only Get Data Holder Brands
+// shows.
 type dataHolderBrandSummaryJSON struct {
 	DataHolderBrandID string   `json:"dataHolderBrandId,omitempty"`
 	InterimID         string   `json:"interimId,omitempty"`
@@ -177,8 +177,8 @@ func softwareProductStatus(item app.SoftwareProductStatusItem) softwareProductSt
 	return softwareProductStatusJSON{SoftwareProductID: item.SoftwareProductID, Status: string(item.Status)}
 }
 
-// The JSON types of Get Data Recipients map each field explicitly, because the
-// domain model also has SSA metadata that this API must not show.
+// The JSON types for Get Data Recipients map each field explicitly, because the domain model also carries SSA metadata
+// that this API must not show.
 type dataRecipientJSON struct {
 	LegalEntityID       string                   `json:"legalEntityId"`
 	LegalEntityName     string                   `json:"legalEntityName"`
@@ -254,7 +254,7 @@ func recipientIndustry(next http.Handler) http.Handler {
 	})
 }
 
-// list serves a list that is not paginated.
+// list serves an unpaginated list.
 func list[I, T any](baseURL string, read func(context.Context) ([]I, error), convert func(I) T) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		items, err := read(r.Context())

@@ -15,7 +15,7 @@ type Amount int64
 // The 16 digits before the full stop are the limit of AmountString.
 var centsString = regexp.MustCompile(`^-?[0-9]{1,16}\.[0-9]{2}$`)
 
-// errAmount has no value of the request, because the text can go to telemetry.
+// errAmount omits request values, because the text can go to telemetry.
 var errAmount = errors.New("an amount must be a string with 1 to 16 digits, a full stop and 2 digits")
 
 func (a Amount) String() string {
@@ -46,7 +46,7 @@ func ParseAmount(text string) (Amount, error) {
 	return Amount(cents), nil
 }
 
-// AmountBounds gives the smallest Amount that is not less than an AmountString and the largest that is not more,
+// AmountBounds returns the smallest Amount that is not less than an AmountString and the largest that is not more,
 // because an AmountString can have more than 2 decimal digits.
 func AmountBounds(text string) (atLeast, atMost Amount, err error) {
 	if !amountString.MatchString(text) {

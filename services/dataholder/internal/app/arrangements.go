@@ -17,7 +17,7 @@ type GrantRevoker interface {
 }
 
 type ArrangementReader interface {
-	// ArrangementsOf gives the arrangements of the customer in the sequence of their confirmation.
+	// ArrangementsOf returns the arrangements of the customer in the order of their confirmation.
 	ArrangementsOf(ctx context.Context, customerNumber string) ([]domain.ArrangementState, error)
 	ArrangementsOfSoftwareProduct(ctx context.Context, softwareID string) ([]domain.ArrangementState, error)
 }
@@ -74,7 +74,7 @@ func (a Arrangements) EndOneTimeCollection(ctx context.Context, clientID, arrang
 	return err
 }
 
-// WithdrawByConsumer gives ErrCustomerNotFound, domain.ErrArrangementNotFound for an arrangement that the customer
+// WithdrawByConsumer returns ErrCustomerNotFound, domain.ErrArrangementNotFound for an arrangement that the customer
 // does not have, and domain.ErrArrangementEnded.
 func (a Arrangements) WithdrawByConsumer(
 	ctx context.Context,
@@ -211,7 +211,7 @@ func (a Arrangements) EndForDeletedRegistration(
 	return nil
 }
 
-// OfCustomer gives ErrCustomerNotFound.
+// OfCustomer returns ErrCustomerNotFound.
 func (a Arrangements) OfCustomer(ctx context.Context, customerNumber string) ([]domain.ArrangementState, error) {
 	if _, err := a.Customers.Customer(ctx, customerNumber); err != nil {
 		return nil, fmt.Errorf("read the customer: %w", err)

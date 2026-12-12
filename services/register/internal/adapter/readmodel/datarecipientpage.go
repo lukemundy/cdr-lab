@@ -16,7 +16,7 @@ var dataRecipientSortColumns = sortColumns{
 	app.SortBySoftwareProductCount: "software_product_count",
 }
 
-// strpos, not LIKE, so that % and _ in the search are text.
+// strpos, not LIKE, so that % and _ in the search are literal text.
 const dataRecipientPage = `FROM data_recipients
 	WHERE ($1::text IS NULL OR status = $1)
 	AND strpos(lower(legal_entity_name), lower($2)) > 0`

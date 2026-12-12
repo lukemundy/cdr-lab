@@ -18,7 +18,7 @@ var (
 	categoryLimit = shared.Limit{Bytes: 96 << 10, Text: "96 KiB"}
 )
 
-// The widths give a sharp photo on a screen with a pixel ratio of 2 at the sizes of the layouts.
+// The widths keep a photo sharp on a screen with a pixel ratio of 2 at the layout sizes.
 var (
 	heroWidths   = [2]int{1200, 2400}
 	categoryRule = shared.PhotoRule{MinWidth: 800, MaxWidth: 1200, AspectRatio: 4.0 / 3, RatioOwner: "a category photo"}
@@ -26,7 +26,7 @@ var (
 	heroRatios   = map[string]float64{"meadow": 4.0 / 3, "ledger": 21.0 / 9, "horizon": 3, "updraft": 1}
 )
 
-// photoLimit gives the size limit of a photo of the contract, and false for a name that the contract does not give.
+// photoLimit returns the size limit of a photo in the contract, and false for a name that the contract does not list.
 func photoLimit(name string) (shared.Limit, bool) {
 	if name == heroFile {
 		return heroLimit, true
@@ -37,7 +37,7 @@ func photoLimit(name string) (shared.Limit, bool) {
 	return categoryLimit, found
 }
 
-// photoCategory gives the CDS product category of a category photo, for example TERM_DEPOSITS for
+// photoCategory returns the CDS product category of a category photo, for example TERM_DEPOSITS for
 // category-term-deposits.webp.
 func photoCategory(name string) (domain.ProductCategory, bool) {
 	anchor, found := strings.CutPrefix(name, categoryPrefix)
@@ -53,7 +53,7 @@ func photoCategory(name string) (domain.ProductCategory, bool) {
 	return domain.ParseProductCategory(strings.ToUpper(strings.ReplaceAll(anchor, "-", "_")))
 }
 
-// checkPhoto has no aspect ratio check for a hero photo when the layout is not valid.
+// checkPhoto skips the aspect ratio check for a hero photo when the layout is not valid.
 func checkPhoto(name string, data []byte, layout string) error {
 	rule := categoryRule
 	if name == heroFile {

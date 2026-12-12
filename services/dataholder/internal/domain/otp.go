@@ -21,7 +21,7 @@ const otpValues = 1_000_000
 
 var ErrTooManyOTPs = errors.New("the authentication issued the maximum number of one-time passwords")
 
-// NewOTP makes a one-time password from a random value, which the app layer gives.
+// NewOTP makes a one-time password from a random value, which the app layer supplies.
 func NewOTP(random uint64) string {
 	return fmt.Sprintf("%0*d", otpDigits, random%otpValues)
 }
@@ -58,7 +58,7 @@ type IssuedOTP struct {
 	Value          string
 }
 
-// Issue replaces the OTP of the authentication. It gives ErrTooManyOTPs and no change at the limit.
+// Issue replaces the OTP of the authentication. It returns ErrTooManyOTPs and no change at the limit.
 func (a Authentication) Issue(otp IssuedOTP, now time.Time) (Authentication, error) {
 	if !a.CanIssue() {
 		return a, ErrTooManyOTPs
@@ -104,14 +104,14 @@ func (a Authentication) Verify(entry string, now time.Time) (Authentication, OTP
 	return a, OTPIncorrect
 }
 
-// Email is a message to one customer. Each part of the email gives the heading and then each paragraph.
+// Email is a message to one customer. Each part of the email holds the heading and then each paragraph.
 type Email struct {
 	Subject    string
 	Heading    string
 	Paragraphs []string
 }
 
-// OTPEmail gives the message that takes an OTP to a customer; recipient is the brand name of the data recipient.
+// OTPEmail returns the message that takes an OTP to a customer; recipient is the brand name of the data recipient.
 func OTPEmail(otp, recipient string) Email {
 	return Email{
 		Subject: "Your one-time password to share data with " + recipient,

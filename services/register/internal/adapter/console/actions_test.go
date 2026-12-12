@@ -19,7 +19,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// withoutActions removes the version and each list of actions from the body of a data recipient detail.
+// withoutActions removes the version and every list of actions from a data recipient detail body.
 func withoutActions(t *testing.T, body string) string {
 	t.Helper()
 
@@ -225,7 +225,7 @@ func TestAnActionWithAVersionThatIsNotCurrentChangesNothing(t *testing.T) {
 
 	for _, target := range []string{
 		"/api/data-recipients/dr-1/revoke",
-		// The status rules also refuse this change, but the version comes first.
+		// The status rules also refuse this change, but the version check comes first.
 		"/api/data-recipients/dr-1/suspend",
 		"/api/data-recipients/dr-1/software-products/sp-2/remove",
 		"/api/data-recipients/dr-1/brands/dr-1-b1/deactivate",

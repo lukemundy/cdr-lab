@@ -1,4 +1,4 @@
-// No timeZone: Intl uses the time zone of the browser.
+// No timeZone: Intl uses the browser's time zone.
 const dateTimeFormat = (seconds: boolean) =>
   new Intl.DateTimeFormat("en-AU", {
     day: "numeric",
@@ -25,7 +25,7 @@ function format(date: Date, seconds: boolean): string {
 
 const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"}`;
 
-// The offset of the browser time zone at this instant, for example "UTC+8" and "UTC plus 8 hours".
+// The offset of the browser's time zone at this instant, for example "UTC+8" and "UTC plus 8 hours".
 function offset(date: Date): { visible: string; spoken: string } | undefined {
   const minutesEast = -date.getTimezoneOffset();
   if (minutesEast === 0) return undefined;
@@ -45,7 +45,7 @@ export type LocalTimeProps = {
   seconds?: boolean;
 };
 
-// A screen reader can read "UTC-3" as "UTC 3", so it gets the offset in words.
+// A screen reader can read "UTC-3" as "UTC 3", so it receives the offset in words.
 export function LocalTime({ value, seconds = false }: LocalTimeProps) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return <>{value}</>;

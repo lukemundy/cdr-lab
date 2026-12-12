@@ -74,7 +74,7 @@ describe("the actions of a record", () => {
       .element(page.getByRole("dialog", { name: "Everyday is now CLOSED" }))
       .toBeVisible();
     expect(requests).toEqual([{ action: "close", count: 1 }]);
-    // The action does not exist now, so the focus goes to the group.
+    // The action no longer exists, so the focus goes to the group.
     await expect.poll(() => document.activeElement).toBe(group().element());
   });
 

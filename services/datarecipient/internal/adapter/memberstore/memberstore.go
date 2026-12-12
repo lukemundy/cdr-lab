@@ -1,5 +1,5 @@
-// Package memberstore keeps the members, the member details, the pending sign-ups and the password resets of the data
-// recipient in PostgreSQL.
+// Package memberstore keeps the data recipient's members, member details, pending sign-ups and password resets in
+// PostgreSQL.
 package memberstore
 
 import (
@@ -73,9 +73,8 @@ func (s Store) DeletePendingSignUp(ctx context.Context, tokenHash [sha256.Size]b
 	return err
 }
 
-// AddMember first locks each pending sign-up of the address, in the sequence of the IDs. Of two at the same time for
-// one
-// address, the second thus waits for the first, and then finds its pending sign-up deleted.
+// AddMember first locks each pending sign-up of the address, in ID order. When two requests for one address run at the
+// same time, the second waits for the first, and then finds its pending sign-up deleted.
 func (s Store) AddMember(ctx context.Context, member domain.Member, tokenHash [sha256.Size]byte, now time.Time) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx,
@@ -123,7 +122,7 @@ func (s Store) Member(ctx context.Context, emailKey string) (domain.Member, bool
 	return s.member(ctx, "SELECT id, email, email_key, password_hash FROM members WHERE email_key = $1", emailKey)
 }
 
-// MemberEmail gives the address of the member with the ID.
+// MemberEmail returns the address of the member with the ID.
 func (s Store) MemberEmail(ctx context.Context, memberID int64) (domain.EmailAddress, error) {
 	m, found, err := s.member(ctx, "SELECT id, email, email_key, password_hash FROM members WHERE id = $1", memberID)
 	if err == nil && !found {
@@ -189,7 +188,7 @@ func (s Store) PasswordReset(
 	)
 }
 
-// ResetPassword deletes the reset first, so that of two uses of one link at the same time only one changes the
+// ResetPassword deletes the reset first, so that when two uses of one link run at the same time, only one changes the
 // password.
 func (s Store) ResetPassword(
 	ctx context.Context, tokenHash [sha256.Size]byte, passwordHash string, now time.Time,

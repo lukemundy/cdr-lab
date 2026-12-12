@@ -17,7 +17,7 @@ import { WithdrawConsent } from "./WithdrawConsent";
 
 type Status = ConsentSummary["status"];
 
-// The text and the tone of the status badge of each state (services/datarecipient/design/consumer-dashboard.md,
+// The text and tone of the status badge for each state (services/datarecipient/design/consumer-dashboard.md,
 // DR-1162 to DR-1167 and DR-1254).
 const statuses: Record<
   Status,
@@ -32,14 +32,14 @@ const statuses: Record<
   not_connected: { label: "Not connected", tone: "neutral", current: false },
 };
 
-// The term of the time of the end of each ended state (DR-1165 to DR-1167).
+// The term for the end time of each ended state (DR-1165 to DR-1167).
 const endTerms: Partial<Record<Status, string>> = {
   expired: "Expired",
   withdrawn: "Withdrawn",
   not_connected: "Ended",
 };
 
-// The query runs at each load of the page, so that the page shows the state at the time of the request
+// The query runs at each page load, so the page shows the state at the time of the request
 // (services/datarecipient/design/consumer-dashboard.md, DR-1160).
 export function DataSharingPage() {
   usePageTitle("Data sharing");
@@ -77,7 +77,7 @@ export function DataSharingPage() {
   );
 }
 
-// The server gives the JSON file as an attachment with its file name, so the download is a plain link (DR-1308).
+// The server returns the JSON file as an attachment with its file name, so the download is a plain link (DR-1308).
 function YourRecords({ contactEmail }: { contactEmail: string }) {
   const id = useId();
 
@@ -169,7 +169,7 @@ function ConsentCard({ consent }: { consent: ConsentSummary }) {
   );
 }
 
-// The time of the notice of the bank shows also after the end of the consent (DR-1255).
+// The time of the bank's notice shows even after the consent ends (DR-1255).
 function EndItems({ consent }: { consent: ConsentSummary }) {
   return (
     <>

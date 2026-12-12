@@ -10,7 +10,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// loadFile gives the participants of seededWithProduct, so that each record of the file exists.
+// loadFile returns the participants of seededWithProduct, so that every record in the file exists.
 func loadFile(t *testing.T, store *memoryStore) domain.Participants {
 	t.Helper()
 

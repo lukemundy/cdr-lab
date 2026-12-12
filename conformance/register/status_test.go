@@ -55,7 +55,7 @@ var statusEndpoints = map[string]struct {
 	},
 }
 
-// listEndpoints have the same general behaviour.
+// listEndpoints share the same general behaviour.
 var listEndpoints = map[string]struct {
 	path    string
 	version string

@@ -112,7 +112,7 @@ func labFiles(t *testing.T, registerURL string) fstest.MapFS {
 	}
 }
 
-// newLab writes the compose project of the harness, as a checkout has it.
+// newLab writes the harness's compose project, as a checkout has it.
 func newLab(t *testing.T, h *harness) string {
 	t.Helper()
 
@@ -397,7 +397,7 @@ func TestUpRefusesTheFlagsOfTheOtherMode(t *testing.T) {
 	}
 }
 
-// imageVariable is the form of the image of a built service in compose.yaml: a variable with a default.
+// imageVariable is the form of a built service's image in compose.yaml: a variable with a default.
 var (
 	imageVariable     = regexp.MustCompile(`^\$\{([A-Z_]+):-([^}]+)\}$`)
 	serviceDockerfile = regexp.MustCompile(`^services/([a-z]+)/Dockerfile$`)
@@ -438,7 +438,7 @@ func TestEachServiceThatComposeBuildsHasTheReleaseImageOfItsDockerfile(t *testin
 
 		value, _ := envValue(env, m[1])
 		assert.Equal(t, defaultImagePrefix+"/"+image+":v0.3.1", value, name)
-		// The source mode keeps the name that Compose gives to the image of the service.
+		// The source mode keeps the image name that Compose assigns to the service.
 		assert.Equal(t, "cdr-lab-"+name, m[2], name)
 	}
 

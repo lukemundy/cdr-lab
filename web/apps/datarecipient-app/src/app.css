@@ -1,6 +1,6 @@
 /*
- * The layout of the web app (services/datarecipient/design/web-app.md, Presentation). The layout is for a viewport
- * 360 CSS px wide first, and the media query gives the layout for a wide viewport.
+ * The web app layout (services/datarecipient/design/web-app.md, Presentation). The layout targets a viewport
+ * 360 CSS px wide first, and the media query supplies the layout for a wide viewport.
  */
 @layer components {
   .app {
@@ -39,7 +39,7 @@
     border-block-end: 1px solid var(--ds-color-border);
   }
 
-  /* The content of the header, the main area and the footer has one width and one left edge. */
+  /* The header, main area and footer content share one width and one left edge. */
   .app-header-in,
   .landing-hero-in,
   .landing-points,
@@ -108,7 +108,7 @@
     text-underline-offset: 0.2em;
   }
 
-  /* The footer: the statements and the links to the policies, at the left edge of the content. */
+  /* The footer: the statements and the policy links, at the left edge of the content. */
   .app .cp-footer {
     padding-inline: 0;
     border-block-start: 1px solid var(--ds-color-border);
@@ -176,7 +176,7 @@
     font-size: var(--ds-font-size-lg);
   }
 
-  /* The focus ring has the colour of the text on the hero, which has contrast with the hero colour. */
+  /* The focus ring uses the colour of the text on the hero, which contrasts with the hero colour. */
   .landing-hero :is(a, button):focus-visible {
     outline-color: var(--ds-color-fg-on-hero);
   }
@@ -222,7 +222,7 @@
     border-color: var(--ds-color-border-strong);
   }
 
-  /* The label of a connected bank is text, and the colour only supports it (DR-0839). */
+  /* A connected bank's label is text, and the colour only supports it (DR-0839). */
   .bank-connected {
     margin-inline-start: auto;
     padding: 0 var(--ds-space-2);
@@ -249,7 +249,7 @@
     padding-inline-start: var(--ds-space-6);
   }
 
-  /* The connections and the accounts (services/datarecipient/design/accounts-and-transactions.md). */
+  /* The connections and accounts (services/datarecipient/design/accounts-and-transactions.md). */
   .connection-list,
   .account-list,
   .transaction-list {
@@ -506,7 +506,7 @@
     color: var(--ds-color-fg-muted);
   }
 
-  /* The policies: one column of text with a line length that is easy to read. */
+  /* The policies: one column of text with a readable line length. */
   .policy {
     max-inline-size: calc(65ch + 2 * var(--ds-space-4));
   }
@@ -524,7 +524,7 @@
     border-radius: var(--ds-radius-md);
   }
 
-  /* The sign-up, the sign-in and the password reset pages: a crop of the access photo above the form. */
+  /* The sign-up, sign-in and password reset pages: a crop of the access photo above the form. */
   .access {
     display: grid;
     gap: var(--ds-space-6);
@@ -564,7 +564,7 @@
   }
 
   @media (min-width: 64rem) {
-    /* The portrait access photo is next to the form. */
+    /* The portrait access photo sits next to the form. */
     .access {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       gap: var(--ds-space-12);
@@ -580,7 +580,7 @@
       padding-block: var(--ds-space-16);
     }
 
-    /* A display size for the one sentence of the landing page: the scale of the design system ends at 3xl. */
+    /* A display size for the landing page's one sentence: the design system scale ends at 3xl. */
     .landing-hero h1 {
       font-size: 3.25rem;
     }
@@ -612,7 +612,7 @@
 
 /*
  * Paper (copy-of-the-records.md, DR-1312). Browsers do not print backgrounds, so each brand prints with the light
- * system colours. The rules are not in a layer, so that they apply over the stylesheet of the brand.
+ * system colours. The rules are not in a layer, so they apply over the brand's stylesheet.
  */
 @media print {
   :root:root:root {

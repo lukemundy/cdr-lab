@@ -1,4 +1,4 @@
-// Package registrationjwt verifies the JWTs of a registration request.
+// Package registrationjwt verifies the JWTs in a registration request.
 package registrationjwt
 
 import (
@@ -23,7 +23,7 @@ var (
 
 type Verifier struct {
 	registerKeys *RegisterKeys
-	// client gets the JWKS of a software product.
+	// client fetches a software product's JWKS.
 	client *http.Client
 }
 

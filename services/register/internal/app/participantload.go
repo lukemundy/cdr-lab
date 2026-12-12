@@ -9,8 +9,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// LoadParticipants adds the records of p that the Register does not have, in one append, or makes no changes. The
-// error joins the errors of all legal entities.
+// LoadParticipants adds the records of p that the Register lacks, in one append, or changes nothing. The error joins
+// the errors of all legal entities.
 func (o Operator) LoadParticipants(ctx context.Context, p domain.Participants) (domain.ParticipantLoad, error) {
 	if err := p.Validate(); err != nil {
 		return domain.ParticipantLoad{}, fmt.Errorf("participants are not valid:\n%w", err)

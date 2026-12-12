@@ -21,7 +21,7 @@ type ArrangementDetail struct {
 
 type CustomerDetail struct {
 	Customer domain.Customer
-	// Accounts are in the sequence of their creation, and Arrangements in the sequence of their confirmation.
+	// Accounts are in the order of their creation, and Arrangements in the order of their confirmation.
 	Accounts     []AccountDetail
 	Arrangements []ArrangementDetail
 }
@@ -33,7 +33,7 @@ type CustomerDetails struct {
 	Registrations RegistrationReader
 }
 
-// Detail gives ErrCustomerNotFound.
+// Detail returns ErrCustomerNotFound.
 func (d CustomerDetails) Detail(ctx context.Context, customerNumber string) (CustomerDetail, error) {
 	record, err := d.Customers.Customer(ctx, customerNumber)
 	if err != nil {
@@ -87,8 +87,8 @@ func (d CustomerDetails) registered(ctx context.Context, clientID string) (bool,
 	return true, nil
 }
 
-// TransactionPage gives each transaction of the account, with no time limit, in the sequence of
-// TransactionStore.FindTransactions. It gives ErrCustomerNotFound and ErrAccountNotFound.
+// TransactionPage returns each transaction of the account, with no time limit, in the order of
+// TransactionStore.FindTransactions. It returns ErrCustomerNotFound and ErrAccountNotFound.
 func (d CustomerDetails) TransactionPage(
 	ctx context.Context,
 	customerNumber, accountID string,

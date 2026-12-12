@@ -20,7 +20,7 @@ export function render(ui: ReactNode): HTMLElement {
   const root = createRoot(container);
   flushSync(() => root.render(ui));
   mounted.push({ root, container });
-  // Firefox does not give the focus to the test frame, so the first Tab key would not reach the frame.
+  // Firefox does not focus the test frame, so the first Tab key would not reach the frame.
   window.focus();
   return container;
 }

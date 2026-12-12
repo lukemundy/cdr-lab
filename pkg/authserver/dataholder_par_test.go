@@ -22,7 +22,7 @@ import (
 
 const requestURIPrefix = "urn:ietf:params:oauth:request_uri:"
 
-// requestObject gives the claims of a request object that the data holder accepts.
+// requestObject returns the claims of a request object that the data holder accepts.
 func (b *bank) requestObject() map[string]any {
 	challenge := sha256.Sum256([]byte(rand.Text() + rand.Text()))
 	now := time.Now()
@@ -91,7 +91,7 @@ func (b *bank) push(claims map[string]any) reply {
 	return b.par(b.parForm(b.signedObject(claims)))
 }
 
-// requirePushRefused checks the RFC 9126 section 2.3 format, and gives the description.
+// requirePushRefused checks the RFC 9126 section 2.3 format and returns the description.
 func requirePushRefused(t *testing.T, r reply, status int, code string) string {
 	t.Helper()
 	require.Equal(t, status, r.status, r.body)
@@ -290,7 +290,7 @@ func TestARequestObjectThatBreaksARuleIsRefusedWithACauseThatNamesTheRule(t *tes
 	tests := map[string]struct {
 		change func(b *bank, claims map[string]any)
 		code   string
-		// cause is a part of the error_description.
+		// cause is part of the error_description.
 		cause string
 	}{
 		// Verifies: AUTH-0076, AUTH-0094

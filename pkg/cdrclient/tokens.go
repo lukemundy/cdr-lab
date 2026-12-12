@@ -13,7 +13,7 @@ import (
 
 var (
 	ErrInvalidIDToken = errors.New("cdrclient: the ID token is not valid")
-	// ErrGrantEnded is an invalid_grant from the token endpoint: the code or the refresh token is not valid any more.
+	// ErrGrantEnded is an invalid_grant from the token endpoint: the code or the refresh token is no longer valid.
 	ErrGrantEnded = errors.New("cdrclient: the grant ended")
 )
 
@@ -26,14 +26,14 @@ type CodeExchange struct {
 	Code         string
 	CodeVerifier string
 	Nonce        string
-	// SharingDuration is the sharing_duration of the request. With more than 0, the response must have a refresh token.
+	// SharingDuration is the sharing_duration of the request. When more than 0, the response must have a refresh token.
 	SharingDuration time.Duration
 }
 
 type Tokens struct {
 	AccessToken          string
 	AccessTokenExpiresAt time.Time
-	// RefreshToken is empty for a sharing duration of 0.
+	// RefreshToken is empty when the sharing duration is 0.
 	RefreshToken     string
 	CDRArrangementID string
 }
@@ -76,7 +76,7 @@ func (c *Client) ExchangeCode(ctx context.Context, exchange CodeExchange) (Token
 	return body.tokens(requested), nil
 }
 
-// RefreshTokens gives the refresh token of the request when the response has no new refresh token.
+// RefreshTokens returns the request's refresh token when the response has no new refresh token.
 func (c *Client) RefreshTokens(ctx context.Context, refresh Refresh) (Tokens, error) {
 	form, err := c.clientAuthentication(refresh.ClientID, refresh.Issuer)
 	if err != nil {
@@ -109,7 +109,7 @@ func (c *Client) RefreshTokens(ctx context.Context, refresh Refresh) (Tokens, er
 	return body.tokens(requested), nil
 }
 
-// requestTokens posts the form to the token endpoint, and gives the response and the time of the request.
+// requestTokens posts the form to the token endpoint, and returns the response and the time of the request.
 func (c *Client) requestTokens(ctx context.Context, issuer string, form url.Values) (tokenResponse, time.Time, error) {
 	provider, err := c.provider(ctx, issuer)
 	if err != nil {
@@ -160,7 +160,7 @@ func (r tokenResponse) tokens(requested time.Time) Tokens {
 	}
 }
 
-// requiredTokens are the tokens that a response must have in addition to the access token.
+// requiredTokens are the tokens that a response must contain in addition to the access token.
 type requiredTokens struct {
 	idToken, refreshToken bool
 }

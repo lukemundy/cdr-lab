@@ -6,7 +6,7 @@ import (
 	"unicode/utf8"
 )
 
-// FieldError has no value of the record, because the text can go to telemetry.
+// FieldError omits record values, because the text can go to telemetry.
 type FieldError struct {
 	// A dot separates the names of a nested field, for example extendedData.payee.
 	Field string

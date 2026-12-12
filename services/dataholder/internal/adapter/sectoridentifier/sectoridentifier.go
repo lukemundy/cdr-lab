@@ -1,4 +1,4 @@
-// Package sectoridentifier gets the document at the sector_identifier_uri of a software product.
+// Package sectoridentifier fetches the document at a software product's sector_identifier_uri.
 package sectoridentifier
 
 import (
@@ -20,8 +20,8 @@ type Documents struct {
 
 var _ app.SectorIdentifiers = (*Documents)(nil)
 
-// NewDocuments uses the JWKS client, because the data holder connects to the host of a data recipient with the same
-// rules for both.
+// NewDocuments uses the JWKS client, because the data holder applies the same rules when it connects to a data
+// recipient's host for either.
 func NewDocuments(transport http.RoundTripper) *Documents {
 	return &Documents{client: authserver.NewJWKSClient(transport)}
 }

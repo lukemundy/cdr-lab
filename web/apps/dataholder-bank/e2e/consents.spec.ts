@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 
-// The journey makes its own customer, because the lab has no seed customers. A new customer has no consent, so the
-// test runs also in CI, where the lab has no conformance data.
+// The journey creates its own customer, because the lab has no seed customers. A new customer has no consent, so the
+// test also runs in CI, where the lab has no conformance data.
 test("a new customer opens Data sharing from the header and sees that they share no data", async ({
   page,
 }) => {

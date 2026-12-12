@@ -63,7 +63,7 @@ const conflict = {
   detail: "The account is closed. The data holder changed nothing.",
 } as const;
 
-// The detail depends on the close requests, not on the count of reads, because a read of a previous test can
+// The detail depends on the close requests, not on the count of reads, because a read from a previous test can
 // arrive late.
 function serve(
   before: CustomerDetail,

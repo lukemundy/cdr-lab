@@ -1,4 +1,4 @@
-// Package signingkeystore keeps the signing key of the data holder in PostgreSQL.
+// Package signingkeystore stores the data holder's signing key in PostgreSQL.
 package signingkeystore
 
 import (

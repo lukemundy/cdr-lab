@@ -68,7 +68,7 @@ const columns = column.columns([
 ]);
 
 export function RegistrationsPage() {
-  // The router keeps the search parameters of the URL that the route does not validate, so they are removed here.
+  // The router keeps URL search parameters that the route does not validate, so they are removed here.
   const search = validateRegistrationSearch(route.useSearch());
   const navigate = route.useNavigate();
   const list = useQuery({
@@ -89,7 +89,7 @@ export function RegistrationsPage() {
         title="Client registrations"
         description="The registration of each software product with the data holder, and the Register status of the software product."
       />
-      {/* The API gives all the registrations in one response, so the table has one page. */}
+      {/* The API returns all the registrations in one response, so the table has one page. */}
       <DataTable
         label="Client registrations"
         columns={columns}

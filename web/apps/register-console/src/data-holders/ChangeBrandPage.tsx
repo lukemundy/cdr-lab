@@ -26,11 +26,11 @@ const noBrand = {
 
 type BrandFormProps = { legalEntityId: string; version: number; loaded: DataHolderBrand };
 
-// The form keeps the values and the version that it loaded, also when the query gets the data holder again.
+// The form keeps the values and the version that it loaded, even when the query fetches the data holder again.
 function BrandForm(props: BrandFormProps) {
   const [{ legalEntityId, version, loaded }] = useState(props);
   const send = useChange("data-holder", legalEntityId);
-  // An optional value that is not set gives undefined, which the description list shows as "Not set".
+  // An optional value that is not set is undefined, which the description list shows as "Not set".
   const identifier = (value: string | undefined, name: string) =>
     value && <Identifier value={value} label={`${name} of ${loaded.brandName}`} />;
 

@@ -14,10 +14,10 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// The suite calls the operator interface only to set up a state for a test of the CDR, and the Register tests the
-// interface itself.
+// The suite calls the operator interface only to set up state for a CDR test, and the Register tests the interface
+// itself.
 
-// propagation is the maximum time from the end of a status change to its visibility on the APIs.
+// propagation is the maximum time from the end of a status change until it shows on the APIs.
 const propagation = time.Second
 
 type problem struct {

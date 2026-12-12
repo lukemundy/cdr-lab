@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// secondNoticeProduct is a second software product whose recipient base URI is the JWKS server of the tests.
+// secondNoticeProduct is a second software product whose recipient base URI is the tests' JWKS server.
 const secondNoticeProduct = "7a9c1e3b-5d7f-4a9b-8c1d-3e5f7a9b1c2d"
 
 type consentTokens struct {
@@ -46,8 +46,8 @@ func arrangementOf(t *testing.T, customer account, arrangementID string) labtest
 	return labtest.BankArrangement{}
 }
 
-// This test is the full sequence of the end of eligibility: a close that leaves an open account ends nothing, and
-// the close of the last open account ends each arrangement that did not end, with one notice for each.
+// This test runs the full sequence of the end of eligibility: closing an account while another stays open ends nothing,
+// and closing the last open account ends each arrangement that is still current, with one notice for each.
 // Verifies: DH-0904, DH-0918, DH-0920
 func TestTheCloseOfTheLastOpenAccountEndsEachArrangementOfTheCustomer(t *testing.T) {
 	client := registered(t, noticeProduct)

@@ -10,7 +10,7 @@ import (
 )
 
 type StatusResponse struct {
-	// Statuses are by software product ID, as the Register gives them.
+	// Statuses are by software product ID, as the Register provides them.
 	Statuses    map[string]string
 	ETag        string
 	NotModified bool
@@ -85,7 +85,7 @@ type StatusList struct {
 type StatusSort string
 
 const (
-	// SortStatusesByName puts each software product with no registration last, also in the descending order.
+	// SortStatusesByName puts each software product without a registration last, even in descending order.
 	SortStatusesByName   StatusSort = "name"
 	SortStatusesByStatus StatusSort = "status"
 )

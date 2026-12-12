@@ -1,5 +1,5 @@
-# The values of the preset brand Harbour Bank that agree with its record in services/register/seed/preset-banks.json.
-# A deployment adds the other values, and changes the base URLs here and in the seed to the hosts of the deployment.
+# The values of the preset brand Harbour Bank that match its record in services/register/seed/preset-banks.json. A
+# deployment adds the other values and changes the base URLs, here and in the seed, to the deployment's hosts.
 brand:
   preset: harbour-bank
   id: 366f7b1c-93c7-4b84-9c92-ab2456614095

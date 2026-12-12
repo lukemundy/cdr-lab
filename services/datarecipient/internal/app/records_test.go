@@ -19,7 +19,7 @@ import (
 
 var copyTime = time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)
 
-// stream records the events of the consent in the memory store, each at its time of record.
+// stream records the consent's events in the memory store, each at its record time.
 type stream struct {
 	t      *testing.T
 	events *memoryEvents
@@ -65,7 +65,7 @@ var copyChoices = domain.ConsentChoices{
 	ConsentVersion: domain.ConsentTextVersion,
 }
 
-// fullHistory records a consent with each kind of record up to the withdrawal, and gives the time of each record.
+// fullHistory records a consent with each kind of record up to the withdrawal, and returns the time of each record.
 func fullHistory(t *testing.T, s stream) []time.Time {
 	t.Helper()
 
@@ -212,8 +212,8 @@ func TestTheCopyGivesTheItemsOfEachKindOfEnd(t *testing.T) {
 	}, copied.Consents[3].Records[1])
 }
 
-// The event golden file has a sample of each registered event type, so a new event type fails here until the copy
-// has a record for it.
+// The event golden file has a sample of each registered event type, so a new event type fails here until the copy has a
+// record for it.
 //
 // Verifies: DR-1316
 func TestTheCopyHasARecordForEachEventType(t *testing.T) {
@@ -281,7 +281,7 @@ func TestTheCopyHasOnlyTheConsentsOfTheMember(t *testing.T) {
 	assert.Empty(t, copied.Consents)
 }
 
-// The copy gives each notification kind of its OpenAPI schema, and a kind that the copy does not have is an error. The
+// The copy includes each notification kind in its OpenAPI schema, and a kind that the copy lacks is an error. The
 // exhaustive linter fails for a new kind until the copy has it.
 //
 // Verifies: DR-1309, DR-1328

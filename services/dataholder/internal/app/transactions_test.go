@@ -33,7 +33,7 @@ func (m *memoryTransactions) Transactions(_ context.Context, accountID string) (
 	return m.accounts[accountID], nil
 }
 
-// FindTransactions applies only the time limits, and gives the transactions in the sequence of their creation.
+// FindTransactions applies only the time limits, and returns the transactions in the order of their creation.
 func (m *memoryTransactions) FindTransactions(
 	_ context.Context,
 	q app.TransactionQuery,
@@ -90,7 +90,7 @@ func withDetail(t domain.Transaction) domain.Transaction {
 	return t
 }
 
-// operatorCustomers gives a customer with an open account and a closed account, and a second customer.
+// operatorCustomers returns a customer with an open account and a closed account, and a second customer.
 func operatorCustomers() (app.Customers, *memoryTransactions) {
 	store := newFakeCustomerStore()
 	store.customers["00000001"] = customer()
@@ -172,7 +172,7 @@ func TestTheOperatorCannotAddATransactionForAnAccountThatCannotHaveIt(t *testing
 	}
 }
 
-// consentWithTransactions gives the consent data of a consent of account-2 and account-1 of the consent customer,
+// consentWithTransactions returns the consent data of a consent of account-2 and account-1 of the consent customer,
 // with transactions on account-1.
 func consentWithTransactions(t *testing.T, transactions ...domain.Transaction) (app.ConsentData, string, string) {
 	t.Helper()

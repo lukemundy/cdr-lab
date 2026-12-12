@@ -18,7 +18,7 @@ import (
 const registerScope = "cdr-register:read"
 
 type TokenVerifier interface {
-	// VerifyAccessToken gives an error that wraps authserver.ErrInvalidToken when the caller must get a new token.
+	// VerifyAccessToken returns an error that wraps authserver.ErrInvalidToken when the caller must get a new token.
 	VerifyAccessToken(ctx context.Context, token string, clientCert *x509.Certificate) (authserver.AccessToken, error)
 }
 
@@ -27,8 +27,8 @@ type SecureReaders interface {
 	app.SoftwareProductClientReader
 }
 
-// RegisterSecure checks the token and the caller status before the version headers,
-// so that a caller with no valid token learns nothing about the API.
+// RegisterSecure checks the token and the caller status before the version headers, so that a caller without a valid
+// token learns nothing about the API.
 func RegisterSecure(mux *http.ServeMux, readers SecureReaders, tokens TokenVerifier, ssa SSAIssuer, baseURL string) {
 	baseURL = strings.TrimSuffix(baseURL, "/")
 
@@ -52,7 +52,7 @@ func RegisterSecure(mux *http.ServeMux, readers SecureReaders, tokens TokenVerif
 
 type ctxKeyCaller struct{}
 
-// bearerToken gives the RFC 6750 section 3 responses with no body, as the CDS specifies.
+// bearerToken returns the RFC 6750 section 3 responses without a body, as the CDS specifies.
 func bearerToken(tokens TokenVerifier) httproute.Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -107,7 +107,7 @@ func activeCaller(clients app.SoftwareProductClientReader) httproute.Middleware 
 	}
 }
 
-// inactiveStatus gives the status that refuses the software product, or "" when nothing refuses it.
+// inactiveStatus returns the status that causes the software product to be refused, or "" when nothing does.
 func inactiveStatus(
 	ctx context.Context,
 	clients app.SoftwareProductClientReader,
@@ -129,7 +129,7 @@ func inactiveStatus(
 	}
 }
 
-// callerID gives the software product ID of the access token, which bearerToken puts in the context.
+// callerID returns the access token's software product ID, which bearerToken puts in the context.
 func callerID(ctx context.Context) string {
 	id, _ := ctx.Value(ctxKeyCaller{}).(string)
 

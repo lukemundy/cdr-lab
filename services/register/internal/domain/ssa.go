@@ -10,7 +10,7 @@ import (
 const (
 	ssaIssuer        = "cdr-register"
 	ssaSoftwareRoles = "data-recipient-software-product"
-	// SSALifetime is the expiry time that the CDS gives for a Software Statement Assertion.
+	// SSALifetime is the expiry time that the CDS sets for a Software Statement Assertion.
 	SSALifetime = 10 * time.Minute
 )
 
@@ -41,7 +41,7 @@ type SSAClaims struct {
 	Scope               string   `json:"scope"`
 }
 
-// SSA gives the claims only for an ACTIVE software product of an ACTIVE data recipient.
+// SSA returns the claims only for an ACTIVE software product of an ACTIVE data recipient.
 func (dr DataRecipient) SSA(softwareProductID, jti string, issuedAt time.Time) (SSAClaims, error) {
 	b, sp, ok := dr.brandAndSoftwareProduct(softwareProductID)
 	if !ok {

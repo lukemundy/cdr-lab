@@ -12,13 +12,13 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// AccountCloser gives app.ErrEndsChanged, app.ErrCustomerNotFound, app.ErrAccountNotFound and
+// AccountCloser returns app.ErrEndsChanged, app.ErrCustomerNotFound, app.ErrAccountNotFound and
 // domain.ErrAccountClosed.
 type AccountCloser interface {
 	CloseAccountThatEnds(ctx context.Context, customerNumber, accountID string, ends []string) (domain.Account, error)
 }
 
-// ArrangementWithdrawer gives app.ErrCustomerNotFound, domain.ErrArrangementNotFound and domain.ErrArrangementEnded.
+// ArrangementWithdrawer returns app.ErrCustomerNotFound, domain.ErrArrangementNotFound and domain.ErrArrangementEnded.
 type ArrangementWithdrawer interface {
 	WithdrawByConsumer(
 		ctx context.Context,
@@ -79,7 +79,7 @@ func decodeEnds(body io.Reader) ([]string, error) {
 	return *request.Ends, nil
 }
 
-// A withdrawal has no body, because it ends only the arrangement of the path.
+// A withdrawal has no body, because it ends only the arrangement in the path.
 func withdrawArrangement(arrangements ArrangementWithdrawer) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, err := arrangements.WithdrawByConsumer(

@@ -37,7 +37,7 @@ func (p listedProduct) future(now time.Time) bool {
 	return p.EffectiveFrom != nil && p.EffectiveFrom.After(now)
 }
 
-// catalogue gives the products through the API, so that the tests do not depend on the catalogue of a brand.
+// catalogue returns the products through the API, so that the tests do not depend on a brand's catalogue.
 func catalogue(t *testing.T) []listedProduct {
 	t.Helper()
 
@@ -248,8 +248,8 @@ func TestGetProductsEffectiveGivesTheCurrentTheFutureOrAllProducts(t *testing.T)
 	}
 }
 
-// middleLastUpdated gives the middle value of the lastUpdated values of the current products, so that an updated-since
-// filter with it has products on each side.
+// middleLastUpdated returns the middle of the current products' lastUpdated values, so that an updated-since filter
+// with it has products on each side.
 func middleLastUpdated(t *testing.T, current []listedProduct) time.Time {
 	t.Helper()
 
@@ -473,7 +473,7 @@ func TestGetProductDetailGivesTheFeaturesFeesAndRatesOfTheProducts(t *testing.T)
 		}
 	}
 
-	// The catalogue of a retail bank has a deposit product and a lending product (data holder DH-0222).
+	// A retail bank's catalogue has a deposit product and a lending product (data holder DH-0222).
 	for _, field := range []string{"features", "fees", "depositRates", "lendingRates"} {
 		assert.True(t, given[field], "no product has %s", field)
 	}
@@ -663,7 +663,7 @@ func TestTheLastUpdatedOfEachProductIsAnRFC3339DateTime(t *testing.T) {
 	}
 }
 
-// swapCase changes the case of each letter, so the result differs from the name in each letter.
+// swapCase changes the case of each letter, so the result differs from the name in every letter.
 func swapCase(name string) string {
 	return strings.Map(func(r rune) rune {
 		if unicode.IsUpper(r) {

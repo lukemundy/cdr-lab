@@ -15,10 +15,10 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// maxBodyBytes is more than each valid body, also with 4 bytes for each character (web-app.md).
+// maxBodyBytes exceeds any valid body, even at 4 bytes per character (web-app.md).
 const maxBodyBytes = 16 << 10
 
-// The outcomes of an operation, in the span attribute app.outcome. No outcome shows if an address has a member.
+// The outcomes of an operation, in the span attribute app.outcome. No outcome reveals whether an address has a member.
 type outcome string
 
 const (
@@ -100,7 +100,7 @@ func verify(signUps SignUps) http.HandlerFunc {
 	}
 }
 
-// writeValidation writes the field errors of a domain.ValidationError, and returns false for each other error.
+// writeValidation writes the field errors of a domain.ValidationError, and returns false for any other error.
 func writeValidation(w http.ResponseWriter, r *http.Request, err error) bool {
 	validation, ok := errors.AsType[domain.ValidationError](err)
 	if !ok {
@@ -123,8 +123,8 @@ func setOutcome(r *http.Request, value outcome) {
 	trace.SpanFromContext(r.Context()).SetAttributes(attribute.String("app.outcome", string(value)))
 }
 
-// failed records only the type of each error in the chain, because the text of an SMTP or a database error can
-// contain the email address.
+// failed records only the type of each error in the chain, because the text of an SMTP or database error can contain
+// the email address.
 func failed(r *http.Request, err error) {
 	setOutcome(r, outcomeFailed)
 

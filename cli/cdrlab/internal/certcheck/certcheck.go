@@ -1,4 +1,4 @@
-// Package certcheck finds when the certificate of an output is current, so that a command does not issue it again.
+// Package certcheck finds whether an output's certificate is current, so that a command does not issue it again.
 package certcheck
 
 import (
@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// DefaultRenewBefore is the renewal window of the commands (cli/cdrlab/design/certificates.md#cli-0101).
+// DefaultRenewBefore is the commands' renewal window (cli/cdrlab/design/certificates.md#cli-0101).
 const DefaultRenewBefore = 30 * 24 * time.Hour
 
 type Want struct {
@@ -23,8 +23,8 @@ type Want struct {
 	Now         time.Time
 }
 
-// Current is true when the first certificate of chain expires after the renewal window, chains to trusted with the
-// rest of chain, and has the names and the key of w.
+// Current is true when the first certificate in chain expires after the renewal window, chains to trusted through the
+// rest of chain, and matches w's names and key.
 func Current(chain, trusted []*x509.Certificate, w Want) bool {
 	if len(chain) == 0 {
 		return false

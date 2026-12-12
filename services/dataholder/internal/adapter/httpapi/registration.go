@@ -24,7 +24,7 @@ const maxRegistrationRequestBytes = 64 << 10
 
 const registrationMediaType = "application/jwt"
 
-// Registrar gives a domain.RegistrationError when it refuses a request, and app.ErrRegistrationNotFound when no
+// Registrar returns a domain.RegistrationError when it refuses a request, and app.ErrRegistrationNotFound when no
 // registration has the client ID.
 type Registrar interface {
 	Register(ctx context.Context, requestJWT string) (domain.Registration, error)
@@ -111,15 +111,14 @@ func writeRegistrationRefusal(w http.ResponseWriter, r *http.Request, refusal do
 }
 
 type TokenVerifier interface {
-	// VerifyAccessToken gives an error that wraps authserver.ErrInvalidToken when the caller must get a new token.
+	// VerifyAccessToken returns an error that wraps authserver.ErrInvalidToken when the caller must obtain a new token.
 	VerifyAccessToken(ctx context.Context, token string, clientCert *x509.Certificate) (authserver.AccessToken, error)
 }
 
 type ctxKeyRegistration struct{}
 
-// ownRegistration lets a request pass only with a token of the client in the path, and gives the handler the
-// registration of that client. It gives the RFC 6750 section 3 responses with no body, as the CDS specification has
-// them.
+// ownRegistration lets a request pass only with a token of the client in the path, and passes the handler that
+// client's registration. It sends the RFC 6750 section 3 responses without a body, as the CDS specification does.
 func ownRegistration(tokens TokenVerifier, registrations app.RegistrationReader) httproute.Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -231,7 +230,7 @@ func invalidToken(w http.ResponseWriter) {
 	w.WriteHeader(http.StatusUnauthorized)
 }
 
-// registrationFailure does not log the message of err, because it can contain data of the request.
+// registrationFailure does not log the message of err, because it can contain request data.
 func registrationFailure(w http.ResponseWriter, r *http.Request, err error) {
 	slog.ErrorContext(r.Context(), "registration request failed", "error.type", fmt.Sprintf("%T", err))
 	jsonhttp.Write(w, http.StatusInternalServerError, registrationErrorJSON{Error: "server_error"})

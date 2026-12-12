@@ -11,9 +11,9 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 )
 
-// currentOfMember is the access check of each read of the collected data: a current connection of the member $1 at
-// the time $2. A replaced connection and a consent past its expiry time are not current, also before the record of
-// the withdrawal or the expiry (services/datarecipient/design/accounts-and-transactions.md, DR-1105, DR-1249).
+// currentOfMember is the access check for every read of collected data: a current connection of member $1 at time $2. A
+// replaced connection and a consent past its expiry time are not current, even before the withdrawal or the expiry is
+// recorded (services/datarecipient/design/accounts-and-transactions.md, DR-1105, DR-1249).
 const currentOfMember = `c.member_id = $1 AND c.authorised_at IS NOT NULL AND c.expires_at > $2
 	AND c.expired_at IS NULL
 	AND c.data_deleted_at IS NULL AND c.withdrawn_at IS NULL AND NOT EXISTS (
@@ -60,8 +60,7 @@ func (s Store) Connections(ctx context.Context, memberID int64, at time.Time) ([
 const accountColumns = `a.account_id::text, a.consent_id::text, a.display_name, a.product_category,
 	a.current_balance::text, a.available_balance::text, a.currency`
 
-// accountsOf gives the accounts of the current connections of the member by consent ID, in the sequence of their
-// names.
+// accountsOf returns the accounts of the member's current connections by consent ID, in name order.
 func (s Store) accountsOf(
 	ctx context.Context, memberID int64, at time.Time,
 ) (map[string][]app.CollectedAccount, error) {
@@ -113,7 +112,7 @@ func (s Store) Account(
 	return account, err == nil, err
 }
 
-// Transactions has a sequence for transactions with the same effective time, so that each page is the same.
+// Transactions adds a tiebreaker order for transactions with the same effective time, so that each page is stable.
 func (s Store) Transactions(
 	ctx context.Context, memberID int64, at time.Time, accountID string, page app.PageRequest,
 ) (app.TransactionPage, error) {
@@ -147,7 +146,7 @@ func (s Store) Transactions(
 	return result, err
 }
 
-// isAccountID is false for a value that is not a UUID, for example an account ID of a bank.
+// isAccountID is false for a value that is not a UUID, for example a bank's account ID.
 func isAccountID(value string) bool {
 	return uuid.Validate(value) == nil
 }

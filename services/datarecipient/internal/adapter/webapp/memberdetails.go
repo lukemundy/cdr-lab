@@ -10,13 +10,13 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// MemberDetails gives a domain.ValidationError from Save for details that do not obey the rules.
+// MemberDetails returns a domain.ValidationError from Save for details that break the rules.
 type MemberDetails interface {
 	Read(ctx context.Context, memberID int64) (domain.MemberDetails, bool, error)
 	Save(ctx context.Context, memberID int64, form domain.MemberDetailsForm) error
 }
 
-// memberDetailsBody is the body of the read and of the save. The family name is empty when oneName is true.
+// memberDetailsBody is the body of both the read and the save. The family name is empty when oneName is true.
 type memberDetailsBody struct {
 	GivenNames   string `json:"givenNames"`
 	FamilyName   string `json:"familyName"`

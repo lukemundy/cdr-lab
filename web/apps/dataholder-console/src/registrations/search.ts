@@ -10,7 +10,7 @@ const sortColumns = [
 
 export type SortColumn = (typeof sortColumns)[number];
 
-// The API gives all the registrations in one response, with no search.
+// The API returns all the registrations in one response, with no search.
 export type RegistrationSearch = Pick<ListSearch<never, SortColumn>, "sort" | "order">;
 
 export function sortColumnOf(column: string): SortColumn | undefined {

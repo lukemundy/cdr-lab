@@ -21,7 +21,7 @@ const presets = [
 const navigationColours = new Map<string, string>();
 
 for (const { name, block } of presets) {
-  // The internal listener has the console and the operator interface (README.md, Lab deployment).
+  // The internal listener serves the console and the operator interface (README.md, Lab deployment).
   const internalURL = `http://localhost:${block}80`;
 
   // Verifies: DH-1479
@@ -72,7 +72,7 @@ for (const { name, block } of presets) {
   });
 }
 
-// With the logo hidden, the colour of the side navigation tells the banks apart.
+// With the logo hidden, the side navigation colour tells the banks apart.
 // Verifies: DH-1470
 test("the side navigation of each running bank has a colour of its own", () => {
   test.skip(navigationColours.size < 2, "fewer than two banks run in this lab");

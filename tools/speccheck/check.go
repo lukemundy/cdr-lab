@@ -181,14 +181,14 @@ func sortFindings(findings []finding) {
 	})
 }
 
-// filterPaths removes the test fixtures, so that a fixture with errors does not fail the check of the repository.
+// filterPaths removes the test fixtures, so that a fixture with errors does not fail the repository check.
 func filterPaths(paths []string) []string {
 	return slices.DeleteFunc(slices.Clone(paths), func(p string) bool {
 		return slices.Contains(strings.Split(p, "/"), "testdata")
 	})
 }
 
-// specComponent gives the component of a specification file: <component>/DESIGN.md or <component>/design/*.md.
+// specComponent returns the component of a specification file: <component>/DESIGN.md or <component>/design/*.md.
 func specComponent(p string) (string, bool) {
 	dir, base := path.Split(p)
 	dir = strings.TrimSuffix(dir, "/")
@@ -667,7 +667,7 @@ func (c *checker) checkHeadingLink(p string, n int, file, fragment string) {
 	}
 }
 
-// readAnchors gives nil for a file that cannot be read.
+// readAnchors returns nil for a file that cannot be read.
 func (c *checker) readAnchors(p string) map[string]bool {
 	data, err := fs.ReadFile(c.fsys, p)
 	if err != nil {
@@ -700,7 +700,7 @@ func (c *checker) readAnchors(p string) map[string]bool {
 	return anchors
 }
 
-// headingAnchor uses the rules of GitHub, which makes the anchor from the heading text as it shows it.
+// headingAnchor follows GitHub's rules, which build the anchor from the heading text as GitHub displays it.
 func headingAnchor(heading string) string {
 	text := linkTextRe.ReplaceAllString(withoutLinksInCodeSpans(heading), "$1")
 	text = htmlTagRe.ReplaceAllString(text, "")
@@ -796,8 +796,8 @@ func (c *checker) checkVerifies(p string) {
 	}
 }
 
-// checkLibraries compares the library table of each overview with the direct pkg/ imports of the non-test Go files
-// of the component.
+// checkLibraries compares each overview's library table with the direct pkg/ imports of the component's non-test Go
+// files.
 func (c *checker) checkLibraries(paths []string) {
 	for component, specs := range c.components {
 		imports := c.componentImports(component, paths)

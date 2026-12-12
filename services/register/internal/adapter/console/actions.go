@@ -13,7 +13,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// Operator methods with a version give eventsourcing.ErrVersionConflict when the participant has a different version.
+// Operator methods that take a version return eventsourcing.ErrVersionConflict when the participant has a different
+// version.
 type Operator interface {
 	Execute(ctx context.Context, legalEntityID string, command domain.DataRecipientCommand) error
 	ExecuteAt(ctx context.Context, legalEntityID string, version int64, command domain.DataRecipientCommand) error
@@ -68,7 +69,7 @@ func registerStatusActions(routes *httproute.Routes, operator Operator) {
 	}
 }
 
-// The detail of a problem does not contain an ID, because the IDs are in the URL that the operator sent.
+// A problem's detail contains no ID, because the IDs are in the URL that the operator sent.
 func executeAction[Command any](
 	execute executeAt[Command],
 	notFound string,

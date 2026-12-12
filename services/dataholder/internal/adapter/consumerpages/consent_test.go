@@ -15,7 +15,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// consent gives the consent page of the known customer.
+// consent returns the consent page of the known customer.
 func (b *browser) consent() page {
 	b.t.Helper()
 	b.identify(knownCustomer)
@@ -89,7 +89,7 @@ func TestTheConsentPageOfASharingDurationOf24HoursOrLessSaysOneTime(t *testing.T
 
 // Verifies: DH-0812, DH-0813
 func TestTheConsentPageOfALongerSharingDurationHasTheDurationAndTheEndDate(t *testing.T) {
-	// The time of the browser is 10 October 2026, 09:00 UTC.
+	// The browser time is 10 October 2026, 09:00 UTC.
 	tests := map[string]struct {
 		sharingDuration time.Duration
 		want            string
@@ -304,7 +304,7 @@ func TestAConfirmationOfARequestWithNoBankScopeNeedsNoAccount(t *testing.T) {
 	assert.Equal(t, b.approval(), done.outcome)
 }
 
-// approval is the outcome of a consent with no sharing duration at the time of the browser.
+// approval is the outcome of a consent without a sharing duration, at the browser time.
 func (b *browser) approval() authserver.Outcome {
 	return authserver.Approve(authserver.Consent{
 		ArrangementID:   "arrangement-1",

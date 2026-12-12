@@ -8,7 +8,7 @@ import { requiredEnv } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 const api = createClient<paths>({ baseUrl: requiredEnv("DATAHOLDER_INTERNAL_URL") });
 
 // An arrangement needs the full consent flow of a registered client, so this test withdraws an arrangement that the
-// conformance suite makes (mise run conformance). The conformance suite changed its customers last.
+// conformance suite creates (mise run conformance). The conformance suite changed its customers last.
 async function arrangementToWithdraw() {
   const { data: customers } = await api.GET("/api/customers", {
     params: { query: { sort: "lastUpdated", order: "desc", pageSize: 100 } },

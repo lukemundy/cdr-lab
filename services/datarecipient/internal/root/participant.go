@@ -37,8 +37,8 @@ import (
 const (
 	// The web app serves the callback of the authorisation flows.
 	callbackPath = "/connect/callback"
-	// noticeJTITable keeps the JWT IDs of the notices of the banks
-	// (services/datarecipient/design/arrangement-revocation.md, DR-1224).
+	// noticeJTITable keeps the JWT IDs of the banks' notices (services/datarecipient/design/arrangement-revocation.md,
+	// DR-1224).
 	noticeJTITable = "consumed_notice_jtis"
 )
 
@@ -95,7 +95,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer 
 	}
 
 	registrations := app.NewRegistrations(registrationstore.New(pool), cdr, cfg.webAppBaseURI+callbackPath)
-	// SSL_CERT_FILE gives the public CA of the deployment as the system roots, as for the public calls of cdrclient.
+	// SSL_CERT_FILE sets the deployment's public CA as the system roots, as for cdrclient's public calls.
 	logos := app.NewBankLogos(banklogo.Source{Client: banklogo.NewClient(nil)})
 
 	participation := app.NewParticipation(
@@ -103,7 +103,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer 
 		app.AfterRefresh{Name: "register at each bank", Run: registrations.EnsureEach},
 		app.AfterRefresh{Name: "copy the logo of each bank", Run: logos.Copy},
 	)
-	// The projections insert the first collection run of each connection before the workers exist.
+	// The projections insert each connection's first collection run before the workers exist.
 	inserter, err := jobs.NewInsertOnlyClient(pool)
 	if err != nil {
 		return participant{}, fmt.Errorf("create the job client of the projections: %w", err)
@@ -117,7 +117,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer 
 		Store: events, Ends: consents, Flows: consents, Banks: participation, Registrations: registrations,
 		CDR: cdr, Notices: consents, Receipts: sender, Now: time.Now,
 	}
-	// SSL_CERT_FILE gives the public CA of the deployment as the system roots, as for the logos (DR-1226).
+	// SSL_CERT_FILE sets the deployment's public CA as the system roots, as for the logos (DR-1226).
 	noticeJWTs := banknotice.New(
 		participation, jtistore.New(pool, noticeJTITable, 0),
 		func() string {
@@ -149,7 +149,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer 
 	}, nil
 }
 
-// newNotifications sends the CDR receipts and the 90-day notifications with the mailer of the sign-up emails
+// newNotifications sends the CDR receipts and the 90-day notifications with the same mailer as the sign-up emails
 // (services/datarecipient/design/notifications.md).
 func newNotifications(
 	pool *pgxpool.Pool,

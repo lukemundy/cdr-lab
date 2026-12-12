@@ -18,12 +18,12 @@ const randomNumberDigits = 8
 
 var randomNumbers = uint64(math.Pow10(randomNumberDigits))
 
-// NewCustomerNumber makes a customer number from a random value, which the app layer gives.
+// NewCustomerNumber makes a customer number from a random value, which the app layer supplies.
 func NewCustomerNumber(random uint64) string {
 	return randomNumber(random)
 }
 
-// NewAccountNumber makes the account number of an open from a random value, which the app layer gives.
+// NewAccountNumber makes the account number of an open from a random value, which the app layer supplies.
 func NewAccountNumber(random uint64) string {
 	return randomNumber(random)
 }
@@ -67,7 +67,7 @@ const (
 	OpenStatusClosed OpenStatus = "CLOSED"
 )
 
-// Account has an AccountID that the data holder creates and that a data recipient does not get.
+// Account has an AccountID that the data holder creates and that a data recipient does not receive.
 type Account struct {
 	AccountID       string          `json:"accountId"`
 	DisplayName     string          `json:"displayName"`
@@ -80,7 +80,7 @@ type Account struct {
 	CreatedAt       time.Time       `json:"-"`
 }
 
-// Close gives ErrAccountClosed, because a closed account cannot open again.
+// Close returns ErrAccountClosed, because a closed account cannot open again.
 func (a Account) Close() (Account, error) {
 	if a.OpenStatus == OpenStatusClosed {
 		return Account{}, ErrAccountClosed
@@ -91,7 +91,7 @@ func (a Account) Close() (Account, error) {
 	return a, nil
 }
 
-// AcceptTransaction gives ErrAccountClosed, because a closed account gets no new transaction.
+// AcceptTransaction returns ErrAccountClosed, because a closed account gets no new transaction.
 func (a Account) AcceptTransaction() error {
 	if a.OpenStatus == OpenStatusClosed {
 		return ErrAccountClosed
@@ -113,7 +113,7 @@ func OpenAccounts(accounts []Account) []Account {
 	return open
 }
 
-// Validate gives a ValidationError, and does not examine the CustomerNumber.
+// Validate returns a ValidationError, and does not examine the CustomerNumber.
 func (c Customer) Validate() error {
 	var rules fieldProblems
 
@@ -136,7 +136,7 @@ func (a Account) MaskedNumber() string {
 	return "xxx-xxx " + strings.Repeat("x", masked) + a.AccountNumber[masked:]
 }
 
-// Validate gives a ValidationError, and does not examine the AccountID, the OpenStatus and the CreatedAt, which the
+// Validate returns a ValidationError, and does not examine the AccountID, the OpenStatus and the CreatedAt, which the
 // data holder sets.
 func (a Account) Validate() error {
 	var rules fieldProblems

@@ -9,7 +9,7 @@ import { AccessLayout } from "./access";
 import { signUp } from "./api/client";
 import { useBrand, usePageTitle } from "./brand";
 
-// The sign-up asks for the email address only. The consumer sets the password on the page of the link
+// The sign-up asks for the email address only. The consumer sets the password on the link's page
 // (services/datarecipient/design/sign-up.md, DR-0300).
 export function SignUpPage() {
   usePageTitle("Sign up");
@@ -51,7 +51,7 @@ export function SignUpPage() {
   );
 }
 
-// The page is the same for each address, so it does not show if the address has a member (DR-0307).
+// The page is the same for every address, so it does not reveal whether the address has a member (DR-0307).
 export function CheckEmailPage() {
   usePageTitle("Check your email");
 

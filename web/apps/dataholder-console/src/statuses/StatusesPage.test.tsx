@@ -5,7 +5,7 @@ import { page, userEvent } from "vitest/browser";
 import type { SoftwareProductStatusList } from "../api/client";
 import { definitionOf, http, renderApp, worker } from "../test/app";
 
-// Each request of the page, as the search of its URL.
+// Each page request, as the search string of its URL.
 function serve(body: SoftwareProductStatusList) {
   const requests: string[] = [];
   worker.use(

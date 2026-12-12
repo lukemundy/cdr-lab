@@ -52,7 +52,7 @@ type authServer struct {
 	authenticatedAt time.Time
 }
 
-// memoryStore keeps copies, as a database does, so that a change to a grant has an effect only after a save.
+// memoryStore keeps copies, as a database does, so that a change to a grant takes effect only after a save.
 type memoryStore struct {
 	mu       sync.Mutex
 	sessions map[string]goidc.AuthnSession
@@ -159,7 +159,7 @@ func clientCertificate(t *testing.T) tls.Certificate {
 	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: k}
 }
 
-// newAuthServer gives an auth server, and a data recipient that it knows as a static client.
+// newAuthServer returns an auth server, and a data recipient that it knows as a static client.
 func newAuthServer(t *testing.T) (*authServer, *dataRecipient) {
 	t.Helper()
 
@@ -479,7 +479,7 @@ func (dr *dataRecipient) introspectAs(id, token string) reply {
 	return dr.post("/introspect", form)
 }
 
-// withNewCertificate gives the same software product after it replaced its client certificate.
+// withNewCertificate returns the same software product after it replaced its client certificate.
 func (dr *dataRecipient) withNewCertificate() *dataRecipient {
 	dr.t.Helper()
 
@@ -491,7 +491,7 @@ func (dr *dataRecipient) withNewCertificate() *dataRecipient {
 	return &renewed
 }
 
-// claims verifies a JWT of the auth server and gives its claims.
+// claims verifies a JWT from the auth server and returns its claims.
 func (s *authServer) claims(t *testing.T, token string) map[string]any {
 	t.Helper()
 

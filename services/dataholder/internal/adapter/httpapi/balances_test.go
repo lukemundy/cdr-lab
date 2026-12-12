@@ -24,7 +24,7 @@ const (
 	balancesPath = accountsPath + "/balances"
 )
 
-// arrangementBalances keeps the last query, and does not give an accountId that starts with "unknown".
+// arrangementBalances records the last query, and returns no balance for an accountId that starts with "unknown".
 type arrangementBalances struct {
 	query app.AccountQuery
 }

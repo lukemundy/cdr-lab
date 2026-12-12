@@ -15,13 +15,13 @@ import (
 
 const scope = "github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/smtpmail"
 
-// The outcomes of a send of a notification in telemetry.
+// The outcomes of sending a notification, in telemetry.
 const (
 	outcomeSent   = "sent"
 	outcomeFailed = "failed"
 )
 
-// Notifier sends the emails of the notifications area, each in a span with the kind and the outcome of the send
+// Notifier sends the notifications area's emails, each in a span with the kind and outcome of the send
 // (services/datarecipient/design/notifications.md, DR-1300). The span has no address and no ID.
 type Notifier struct {
 	Mailer Mailer
@@ -39,7 +39,7 @@ func (n Notifier) SendNotification(
 
 	err := n.Mailer.Send(ctx, to, message)
 	if err != nil {
-		// No description and no error text: the text of an SMTP error can contain the address.
+		// No description and no error text: an SMTP error's text can contain the address.
 		span.SetStatus(codes.Error, "")
 		span.SetAttributes(attribute.String("app.notification.outcome", outcomeFailed), semconv.ErrorType(err))
 

@@ -21,8 +21,8 @@ import (
 // The brand name of the Registration Test software products in services/register/seed/example.json.
 const recipientBrandName = "Registration Test"
 
-// authorisationEndpoint gives the issuer with the path of the authorization_endpoint, because the suite cannot reach
-// the browser base URI of the lab on the host.
+// authorisationEndpoint returns the issuer with the authorization_endpoint path, because the suite cannot reach the
+// lab's browser base URI on the host.
 func authorisationEndpoint(t *testing.T, client registeredClient) string {
 	t.Helper()
 
@@ -35,7 +35,7 @@ func authorisationEndpoint(t *testing.T, client registeredClient) string {
 	return client.issuer + browser.Path
 }
 
-// authorisationURL pushes a valid request object, and gives the URL that the software product sends the browser to.
+// authorisationURL pushes a valid request object and returns the URL that the software product sends the browser to.
 func (c registeredClient) authorisationURL(t *testing.T, claims map[string]any) string {
 	t.Helper()
 
@@ -47,7 +47,7 @@ func (c registeredClient) authorisationURL(t *testing.T, claims map[string]any) 
 	return authorisationEndpoint(t, c) + "?" + query.Encode()
 }
 
-// startFlow gives a consumer at the first page of a new flow.
+// startFlow returns a consumer at the first page of a new flow.
 func (c registeredClient) startFlow(t *testing.T) (*labtest.Browser, labtest.WebPage) {
 	t.Helper()
 
@@ -58,7 +58,7 @@ func (c registeredClient) startFlow(t *testing.T) (*labtest.Browser, labtest.Web
 	return browser, first
 }
 
-// requireRefusedPage checks a page for a request that the data holder refuses with no redirect.
+// requireRefusedPage checks the page for a request that the data holder refuses without a redirect.
 func requireRefusedPage(t *testing.T, p labtest.WebPage, status int) {
 	t.Helper()
 	require.Equal(t, status, p.Status, p.Body)
@@ -67,7 +67,7 @@ func requireRefusedPage(t *testing.T, p labtest.WebPage, status int) {
 	assert.NotContains(t, p.Body, "<form", "the page has no form")
 }
 
-// responseClaims verifies the response JWT of a redirect to the software product with the keys of the data holder.
+// responseClaims verifies the response JWT of a redirect to the software product, using the data holder's keys.
 func (c registeredClient) responseClaims(t *testing.T, redirect labtest.WebPage) map[string]any {
 	t.Helper()
 	require.Equal(t, http.StatusSeeOther, redirect.Status, redirect.Body)
@@ -80,7 +80,7 @@ func (c registeredClient) responseClaims(t *testing.T, redirect labtest.WebPage)
 	return c.signedClaims(t, location.Query().Get("response"))
 }
 
-// signedClaims verifies a PS256 JWT of the data holder with the keys at its jwks_uri, and gives the claims.
+// signedClaims verifies a PS256 JWT from the data holder with the keys at its jwks_uri, and returns the claims.
 func (c registeredClient) signedClaims(t *testing.T, token string) map[string]any {
 	t.Helper()
 

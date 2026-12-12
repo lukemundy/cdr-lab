@@ -33,14 +33,14 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// The customer is invented. Each search is a part of one field of the customer.
+// The customer is invented. Each search is part of one customer field.
 const (
 	searchNumber = "47291"
 	searchName   = "zebracorn"
 	searchEmail  = "quokka@"
 )
 
-// The account and the transaction are also invented, with values that a span has no other reason to contain.
+// The account and the transaction are also invented, and a span has no other reason to contain their values.
 var customerValues = []string{
 	"00047291", searchNumber, searchName, "quagga", searchEmail, "quokka@mail.test",
 	"account-wombat", "numbat saver", "98765432", "transaction-platypus", "echidna rent", "1234.56",
@@ -82,7 +82,7 @@ func TestADigitNextToAValueIsNotTheValue(t *testing.T) {
 	}
 }
 
-// The body that gives 409 has the bsb and accountNumber of account-wombat.
+// The body that causes the 409 has the bsb and accountNumber of account-wombat.
 func createAccounts(t *testing.T, handler http.Handler) {
 	t.Helper()
 
@@ -102,7 +102,7 @@ func createAccounts(t *testing.T, handler http.Handler) {
 	}
 }
 
-// randomsFrom gives first, and then the next number at each call.
+// randomsFrom returns first, and then the next number on each call.
 func randomsFrom(first uint64) func() uint64 {
 	next := first
 
@@ -113,7 +113,7 @@ func randomsFrom(first uint64) func() uint64 {
 	}
 }
 
-// newIDs gives the IDs in their sequence, one for each create, and then the last ID again.
+// newIDs returns the IDs in order, one for each create, and then the last ID again.
 func newIDs(ids ...string) func() string {
 	next := 0
 
@@ -125,7 +125,7 @@ func newIDs(ids ...string) func() string {
 	}
 }
 
-// The create that succeeds gives the transaction ID transaction-dingo. account-wombat is closed.
+// The create that succeeds produces the transaction ID transaction-dingo. account-wombat is closed.
 func createTransactions(t *testing.T, handler http.Handler) {
 	t.Helper()
 
@@ -151,7 +151,7 @@ func createTransactions(t *testing.T, handler http.Handler) {
 	}
 }
 
-// The create that succeeds gives the customer number 00058314.
+// The create that succeeds produces the customer number 00058314.
 func createCustomers(t *testing.T, handler http.Handler) {
 	t.Helper()
 
@@ -172,7 +172,7 @@ type noGrants struct{}
 
 func (noGrants) RevokeArrangement(context.Context, string) error { return nil }
 
-// recordTelemetry has the span processors of the data holder, so that the test checks the spans that it sends.
+// recordTelemetry has the data holder's span processors, so that the test checks the spans that it sends.
 func recordTelemetry(t *testing.T) (*tracetest.SpanRecorder, *sdkmetric.ManualReader, *bytes.Buffer) {
 	t.Helper()
 
@@ -252,7 +252,7 @@ func metricText(t *testing.T, reader *sdkmetric.ManualReader) string {
 func TestTheConsolePutsNoCustomerAccountOrTransactionDataInTheSpansMetricsOrLogs(t *testing.T) {
 	spans, metrics, logs := recordTelemetry(t)
 
-	// The pool gets the tracer provider when it opens.
+	// The pool receives the tracer provider when it opens.
 	pool := databasetest.New(t)
 	require.NoError(t, migrate(t.Context(), pool))
 
@@ -349,10 +349,10 @@ func TestTheConsolePutsNoCustomerAccountOrTransactionDataInTheSpansMetricsOrLogs
 	targets["/api/registrations"] = http.StatusOK
 	targets["/api/registrations?sort=currentArrangementCount&order=desc"] = http.StatusOK
 	targets["/api/registrations/client-1"] = http.StatusOK
-	// The arrangements of the client give the customer number and the name of each customer.
+	// The client's arrangements include each customer's number and name.
 	targets["/api/registrations/client-1/arrangements?page=1"] = http.StatusOK
 	targets["/api/registrations/client-wombat"] = http.StatusNotFound
-	// The overview gives the customer number of each change.
+	// The overview returns the customer number of each change.
 	targets["/api/overview"] = http.StatusOK
 
 	for target, status := range targets {

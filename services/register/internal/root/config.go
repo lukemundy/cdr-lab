@@ -22,7 +22,7 @@ type config struct {
 	secureBaseURL string
 	operator      operatorhttp.Config
 	publicCert    certificatePaths
-	// secureDNSNames are the DNS names of the certificate that the Register issues for its mTLS listener.
+	// secureDNSNames are the DNS names in the certificate that the Register issues for its mTLS listener.
 	secureDNSNames []string
 	cdrCAs         []*x509.Certificate
 	intermediate   ca.Authority
@@ -37,7 +37,7 @@ func (f certificatePaths) watch(ctx context.Context, name string) (*cds.ServerCe
 	return cds.WatchCertificateFiles(ctx, name, f.cert, f.key)
 }
 
-// loadConfig loads only the CA settings for a process with no APIs, because the workers only sign CRLs.
+// loadConfig loads only the CA settings for a process without APIs, because the workers only sign CRLs.
 func loadConfig(m mode) (config, error) {
 	if !m.api {
 		var cfg config

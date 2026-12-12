@@ -12,7 +12,7 @@ import (
 
 const badTransactionBody = "The request body must be a JSON object with only the fields of the transaction."
 
-// The console API has no GET for the Location of a transaction.
+// The console API has no GET endpoint for a transaction's Location.
 func createTransaction(creator Creator) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// A pointer is nil after the JSON null, which decodes into a struct with no error.

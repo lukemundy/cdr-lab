@@ -1,4 +1,4 @@
-// Package databasetest gives each test its own PostgreSQL database.
+// Package databasetest provides each test with its own PostgreSQL database.
 package databasetest
 
 import (
@@ -106,7 +106,7 @@ ORDER BY 1`,
 }
 
 // For a sequence, data access and append access are USAGE. Each privilege function is in a CASE on relkind, because
-// PostgreSQL does not evaluate the conditions in a fixed sequence, and a sequence function fails on a table.
+// PostgreSQL does not evaluate conditions in a fixed order, and a sequence function fails on a table.
 const relationAccessQuery = `SELECT format('%I.%I', n.nspname, c.relname),
   c.relname IN ('goose_db_version', 'goose_db_version_id_seq'),
   coalesce(format('%I.%I', n.nspname, c.relname) = ANY($2::text[]), false),
@@ -132,9 +132,9 @@ type relationAccess struct {
 	AnyAccess    bool
 }
 
-// ApplicationRoleProblems gives each way in which role is not an application role: data access to each table and
-// sequence except those of goose, also to those that the pool user creates later, and no other access. An
-// append-only table, for example "public.events", gives SELECT and INSERT only.
+// ApplicationRoleProblems lists each way in which role is not an application role: data access to each table and
+// sequence except goose's, including those that the pool user creates later, and no other access. An append-only table,
+// for example "public.events", allows SELECT and INSERT only.
 func ApplicationRoleProblems(t testing.TB, pool *pgxpool.Pool, role string, appendOnly ...string) []string {
 	t.Helper()
 

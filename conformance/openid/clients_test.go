@@ -18,21 +18,21 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// These participants of services/register/seed/example.json have https://openid-runner:8443 as their JWKS host.
+// These participants in services/register/seed/example.json have https://openid-runner:8443 as their JWKS host.
 const (
 	openIDTestEntity = "1c664017-a83c-4086-96f8-d61026d2df41"
 	openIDTestBrand  = "37b32ae1-eb99-4774-ab0a-6fccf3a85725"
 	// The suite requires a query in the redirect URI of the second client.
 	redirectURI       = "https://openid:8443/test/a/" + suiteAlias + "/callback"
 	secondRedirectURI = redirectURI + "?dummy1=lorem&dummy2=ipsum"
-	// keyID is the key ID that labtest.NewAssertion gives.
+	// keyID is the key ID that labtest.NewAssertion uses.
 	keyID = "rsa"
 )
 
-// client is one of the two clients of the suite: a software product of the Register, registered with the data holder.
+// client is one of the suite's two clients: a Register software product registered with the data holder.
 type client struct {
 	productID string
-	// jwksPath is the path of the JWKS URI of the software product in the seed file.
+	// jwksPath is the path of the software product's JWKS URI in the seed file.
 	jwksPath     string
 	redirectURI  string
 	certVariable string
@@ -110,7 +110,7 @@ type dataHolder struct {
 	resourceBaseURI string
 }
 
-// register registers the client certificate on the Register, and registers the client with the data holder with a
+// register registers the client certificate with the Register, then registers the client with the data holder using a
 // new SSA, as a software product does.
 func (c *client) register(t *testing.T) dataHolder {
 	t.Helper()
@@ -168,7 +168,7 @@ func readFile(t *testing.T, path string) string {
 	return string(data)
 }
 
-// ready waits until the data holder has the statuses of the Register, because before that it gives no data.
+// ready waits until the data holder has the Register's statuses, because it returns no data before then.
 func ready(t *testing.T) {
 	t.Helper()
 

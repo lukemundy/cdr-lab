@@ -46,12 +46,12 @@ type AuthDetail struct {
 }
 
 type EndpointDetail struct {
-	// InfosecBaseURI is the issuer of the authorisation server of the brand.
+	// InfosecBaseURI is the issuer of the brand's authorisation server.
 	InfosecBaseURI  string `json:"infosecBaseUri"`
 	ResourceBaseURI string `json:"resourceBaseUri"`
 }
 
-// DataRecipient is a legal entity of Get Data Recipients.
+// DataRecipient is a legal entity from Get Data Recipients.
 type DataRecipient struct {
 	LegalEntityID       string               `json:"legalEntityId"`
 	LegalEntityName     string               `json:"legalEntityName"`
@@ -149,8 +149,8 @@ func (c *Client) softwareStatement(ctx context.Context) (string, error) {
 	return strings.TrimSpace(string(resp.body)), nil
 }
 
-// RecipientBaseURI gets a new SSA and gives its recipient_base_uri. It does not check the signature of the SSA,
-// because the SSA comes from the Register on the mTLS connection.
+// RecipientBaseURI fetches a new SSA and returns its recipient_base_uri. It does not check the SSA's signature, because
+// the SSA comes from the Register over the mTLS connection.
 func (c *Client) RecipientBaseURI(ctx context.Context) (string, error) {
 	ssa, err := c.softwareStatement(ctx)
 	if err != nil {
@@ -212,8 +212,8 @@ func (c *Client) DataHolderBrands(ctx context.Context) ([]DataHolderBrand, error
 	return brands, nil
 }
 
-// nextPage refuses a next link that is not on the path of the first request, because the link could take the
-// token to a different host.
+// nextPage refuses a next link that is not on the path of the first request, because the link could send the token to a
+// different host.
 func nextPage(base, next string) (string, error) {
 	if next == "" {
 		return "", nil

@@ -236,7 +236,7 @@ func TestTheTimesOfAnAccountAreReadInUTC(t *testing.T) {
 	assert.Equal(t, time.UTC, record.Accounts[0].CreatedAt.Location())
 }
 
-// hookCalls records each call of the hook, and makes the hook fail with err.
+// hookCalls records each call to the hook, and makes the hook fail with err.
 type hookCalls struct {
 	mu        sync.Mutex
 	customers []string
@@ -400,7 +400,7 @@ func TestTheCheckOfOneOfTwoClosesAtTheSameTimeSeesTheOtherClose(t *testing.T) {
 	}
 }
 
-// inserts keeps each transaction that the inserter gets, and sees the account in the same database transaction.
+// inserts keeps each transaction that the inserter receives, and sees the account in the same database transaction.
 type inserts struct {
 	accountIDs   []string
 	transactions []domain.Transaction

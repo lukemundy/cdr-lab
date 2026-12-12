@@ -23,19 +23,19 @@ import (
 
 const (
 	password = "a quiet orange kayak on the river"
-	// consentVersion is the version of the text of the consent page that the member read, as the web UI sends it.
+	// consentVersion is the version of the consent page text that the member read, as the web UI sends it.
 	consentVersion = 3
 )
 
 var verificationToken = regexp.MustCompile(`/verify-email#token=([\w-]+)`)
 
-// newAddress gives an email address that no other test uses.
+// newAddress returns an email address that no other test uses.
 func newAddress(domain string) string {
 	return strings.ToLower(rand.Text()) + "@" + domain
 }
 
-// newAccountNumber gives an account number of 8 digits that starts with 7. The other packages use account numbers
-// that do not start with 7.
+// newAccountNumber returns an 8-digit account number that starts with 7. The other packages use account numbers that do
+// not start with 7.
 func newAccountNumber(t *testing.T) string {
 	t.Helper()
 
@@ -66,7 +66,7 @@ func newBankCustomer(t *testing.T) bankCustomer {
 		AccountNumber:   newAccountNumber(t),
 	})
 	description := "Corner Cafe " + rand.Text()[:8]
-	// Some hours ago, so that the transaction is in the default period of the bank also with a small clock skew.
+	// Some hours ago, so that the transaction falls in the bank's default period even with a small clock skew.
 	labtest.CreateBankTransaction(t, customer.CustomerNumber, account.AccountID, labtest.BankTransaction{
 		Type: "PAYMENT", Status: "POSTED", Description: description, Amount: "-4.50", Reference: "Card",
 		PostingDateTime: time.Now().Add(-2 * time.Hour).UTC().Format(time.RFC3339),
@@ -75,7 +75,7 @@ func newBankCustomer(t *testing.T) bankCustomer {
 	return bankCustomer{customer: customer, account: account, description: description}
 }
 
-// signUp makes a member with member details and starts a session.
+// signUp creates a member with member details and starts a session.
 func signUp(t *testing.T, app webApp) {
 	t.Helper()
 
@@ -97,7 +97,7 @@ func signUp(t *testing.T, app webApp) {
 	}, http.StatusNoContent, nil)
 }
 
-// bankURL gives the same request at the issuer, because the suite cannot reach the browser base URI of the bank.
+// bankURL returns the same request at the issuer, because the suite cannot reach the bank's browser base URI.
 func bankURL(t *testing.T, authorisationURL string) string {
 	t.Helper()
 
@@ -123,8 +123,8 @@ func keysOf(values url.Values) []string {
 	return keys
 }
 
-// authoriseAtTheBank gives the customer number, the OTP and the account at the pages of the bank, and gives the
-// redirect to the data recipient.
+// authoriseAtTheBank submits the customer number, the OTP and the account on the bank's pages, and returns the redirect
+// to the data recipient.
 func authoriseAtTheBank(t *testing.T, browser *labtest.Browser, target string, customer bankCustomer) labtest.WebPage {
 	t.Helper()
 
@@ -154,7 +154,7 @@ type connection struct {
 	} `json:"accounts"`
 }
 
-// collectedConnection polls the connections of the member until the first collection run of the connection ends.
+// collectedConnection polls the member's connections until the connection's first collection run ends.
 func collectedConnection(t *testing.T, app webApp, consentID string) connection {
 	t.Helper()
 
@@ -179,8 +179,8 @@ func collectedConnection(t *testing.T, app webApp, consentID string) connection 
 	return found
 }
 
-// connectTheDefaultBank gives the consent of a new member, authorises it at the default bank as the customer, and
-// gives the consent ID.
+// connectTheDefaultBank gives a new member's consent, authorises it at the default bank as the customer, and returns
+// the consent ID.
 func connectTheDefaultBank(
 	t *testing.T, browser *labtest.Browser, app webApp, product softwareProduct, customer bankCustomer,
 ) string {
@@ -221,9 +221,9 @@ func connectTheDefaultBank(
 	return consent.ConsentID
 }
 
-// This test is the full sequence of a connection: the consent of the member, the registration with the bank when
-// the data recipient has none, the pushed authorisation request, the authorisation at the bank, the token exchange
-// and the first collection run.
+// This test runs the full sequence of a connection: the member's consent, the registration with the bank when the data
+// recipient has none, the pushed authorisation request, the authorisation at the bank, the token exchange and the first
+// collection run.
 // Verifies: DR-0725, DR-0726, DR-0900, DR-1003
 func TestAMemberConnectsTheDefaultBankAndTheDataRecipientCollectsTheSharedData(t *testing.T) {
 	product := registeredSoftwareProduct(t)

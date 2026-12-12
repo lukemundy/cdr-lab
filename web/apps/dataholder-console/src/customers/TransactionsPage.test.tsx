@@ -16,7 +16,7 @@ import {
 const accountId = "6f1c1a47-3c2e-4a0b-9d55-3f8f4f1e2a10";
 const url = `/customers/12345678/accounts/${accountId}/transactions`;
 
-// Each request of the transactions, as the search of its URL.
+// Each transactions request, as the search string of its URL.
 function serve(body: TransactionList) {
   const requests: string[] = [];
   worker.use(

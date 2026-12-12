@@ -49,7 +49,7 @@ func TestTheJobEndsTheArrangementsAtTheTimeOfTheCloseAfterAStopBetweenTheCloseAn
 	require.NoError(t, err)
 	require.True(t, noOpenAccount)
 
-	// The test does not wait for the time of the job or for the River leader.
+	// The test does not wait for the job's scheduled time or for the River leader.
 	tag, err := pool.Exec(t.Context(), "UPDATE river_job SET scheduled_at = now(), state = 'available' WHERE kind = $1",
 		eligibilityjobs.Args{}.Kind())
 	require.NoError(t, err)

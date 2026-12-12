@@ -130,8 +130,8 @@ func (consentClient) Client(context.Context, string) (DataHolderClient, error) {
 	}, nil
 }
 
-// authoriseAt gives the status of a request to the authorisation endpoint at a time after the session started. It is
-// in the package because only the package can set the clock of a DataHolder and add a session.
+// authoriseAt returns the status of a request to the authorisation endpoint at a time after the session started. It is
+// in the package because only the package can set a DataHolder's clock and add a session.
 func authoriseAt(t *testing.T, session goidc.AuthnSession, lifetime, after time.Duration, target string) int {
 	t.Helper()
 

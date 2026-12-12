@@ -7,12 +7,12 @@ import (
 	"math"
 )
 
-// PhotoRule is the size of a photo that a service gives.
+// PhotoRule is the size rule for a photo that a service supplies.
 type PhotoRule struct {
 	MinWidth, MaxWidth int
 	// AspectRatio is the width divided by the height. 0 means no aspect ratio check.
 	AspectRatio float64
-	// RatioOwner names what sets the aspect ratio, for the error. For example, "the hero photo".
+	// RatioOwner names what sets the aspect ratio, for the error, for example "the hero photo".
 	RatioOwner string
 }
 
@@ -21,8 +21,8 @@ var (
 	errAnimated = errors.New("give an image that is not animated")
 )
 
-// CheckPhoto checks that the photo is a WebP image that is not animated, with the width and the aspect ratio of the
-// rule. It reads the header only, and does not decode the image.
+// CheckPhoto checks that the photo is a WebP image that is not animated, with the rule's width and aspect ratio. It
+// reads the header only, and does not decode the image.
 func CheckPhoto(data []byte, rule PhotoRule) error {
 	width, height, err := webpSize(data)
 	if err != nil {
@@ -46,7 +46,7 @@ func CheckPhoto(data []byte, rule PhotoRule) error {
 	return nil
 }
 
-// webpSize reads the size of the image from the first chunk of the file (RFC 9649), with no decode.
+// webpSize reads the image size from the first chunk of the file (RFC 9649), without decoding.
 func webpSize(data []byte) (width, height int, err error) {
 	const chunkData = 20
 

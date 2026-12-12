@@ -1,5 +1,5 @@
 -- +goose Up
--- One row for each data holder legal entity, also for a data holder with no brands.
+-- One row for each data holder legal entity, even for a data holder without brands.
 CREATE TABLE data_holders (
     legal_entity_id text PRIMARY KEY,
     legal_entity_name text NOT NULL,

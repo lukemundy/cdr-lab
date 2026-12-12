@@ -14,7 +14,7 @@ import {
   worker,
 } from "./test/app";
 
-// Invented data, as the data recipient gives it.
+// Invented data, as the data recipient returns it.
 const accountId = "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a";
 const everyday: Account = {
   accountId,
@@ -64,7 +64,7 @@ function transaction(index: number): Transaction {
   };
 }
 
-// serveTransactions gives the pages of 25 of the transactions, as the data recipient does.
+// serveTransactions returns the transactions in pages of 25, as the data recipient does.
 function serveTransactions(transactions: Transaction[]) {
   const size = 25;
   worker.use(

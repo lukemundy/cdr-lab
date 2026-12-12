@@ -23,8 +23,8 @@ func setDefaultMetricExportInterval() error {
 	return os.Setenv(key, metricExportIntervalMillis)
 }
 
-// exportConfigured is false when nothing is configured, because the OpenTelemetry
-// default (OTLP to localhost) gives an error for each export.
+// exportConfigured is false when nothing is configured, because the OpenTelemetry default (OTLP to localhost) causes an
+// error for each export.
 func exportConfigured(signal string) bool {
 	for _, key := range []string{
 		"OTEL_" + signal + "_EXPORTER",

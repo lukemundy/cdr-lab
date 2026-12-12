@@ -22,7 +22,7 @@ test("the operator sees the Register status of each software product, and the ti
     .getByRole("row")
     .filter({ hasText: removedProduct });
   await expect(row.getByText("REMOVED", { exact: true })).toBeVisible();
-  // The data holder is ready only after it got the statuses, so the time is always there.
+  // The data holder is ready only after it receives the statuses, so the time is always there.
   const receivedAt = page.locator("dd", { has: page.locator("time") });
   await expect(receivedAt).toBeVisible();
   await expectNoAxeViolations(page);
@@ -45,11 +45,12 @@ test("the operator filters the statuses by the registration", async ({ page }) =
 
   await expect(page).toHaveURL("/register-statuses?registration=registered");
   await expect(table.getByText(removedProduct)).toHaveCount(0);
-  // While the table loads, the first row has the loading state. With no registrations, it then has the empty state.
+  // While the table loads, the first row shows the loading state. With no registrations, it then shows the empty
+  // state.
   await expect(table).not.toHaveAttribute("aria-busy");
   await expect(table.getByRole("row").nth(1)).toBeVisible();
-  // A registration needs an SSA of the Register and a signed request, so this part uses the registrations that the
-  // conformance suite makes (mise run conformance).
+  // A registration needs an SSA from the Register and a signed request, so this part uses the registrations that the
+  // conformance suite creates (mise run conformance).
   test.skip(
     await table.getByText("No software products match").isVisible(),
     "The lab has no registrations. Run mise run conformance first.",

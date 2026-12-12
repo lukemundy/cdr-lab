@@ -24,7 +24,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// config has the settings of only the parts that the mode runs.
+// config holds the settings only for the parts that the mode runs.
 type config struct {
 	api     apiConfig
 	workers workerConfig
@@ -48,7 +48,7 @@ type apiConfig struct {
 	console         consolehttp.Config
 	consoleUI       fs.FS
 	bankSite        consolehttp.Config
-	// brandID is the dataHolderBrandId of the brand on the Register. Only the online bank site uses it.
+	// brandID is the brand's dataHolderBrandId on the Register. Only the online bank site uses it.
 	brandID string
 }
 
@@ -60,7 +60,7 @@ func (f certificatePaths) watch(ctx context.Context, name string) (*cds.ServerCe
 }
 
 type workerConfig struct {
-	// brandID is the dataHolderBrandId of the brand on the Register.
+	// brandID is the brand's dataHolderBrandId on the Register.
 	brandID               string
 	registerPublicBaseURL string
 	statusInterval        time.Duration
@@ -214,7 +214,7 @@ func loadAPIConfig() (apiConfig, error) {
 	return cfg, nil
 }
 
-// loadBrand reads the brand from a preset of the data holder or from a brand directory, and validates it.
+// loadBrand reads the brand from a data holder preset or from a brand directory, and validates it.
 func loadBrand() (branddir.Brand, error) {
 	preset, dir := os.Getenv("DATA_HOLDER_BRAND"), os.Getenv("DATA_HOLDER_BRAND_DIR")
 
@@ -236,7 +236,8 @@ func loadBrand() (branddir.Brand, error) {
 	case dir != "":
 		source = "DATA_HOLDER_BRAND_DIR " + dir
 
-		// A root refuses a symbolic link out of the directory, and permits the relative links of a ConfigMap volume.
+		// A root refuses a symbolic link that leaves the directory, and permits the relative links of a ConfigMap
+		// volume.
 		root, err := os.OpenRoot(dir)
 		if err != nil {
 			return branddir.Brand{}, fmt.Errorf("%s: open the brand directory: %w", source, err)

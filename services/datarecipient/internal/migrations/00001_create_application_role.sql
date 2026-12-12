@@ -1,5 +1,5 @@
 -- +goose Up
--- Roles are global to the server: another database, or a transaction at the same time, can have created it.
+-- Roles are global to the server: another database, or a concurrent transaction, can have created it.
 -- +goose StatementBegin
 DO $$
 BEGIN
@@ -10,6 +10,7 @@ END
 $$;
 -- +goose StatementEnd
 
--- The database has no table of the service yet. The default privileges give the role each table of a later migration.
+-- The database has no table of the service yet. The default privileges grant the role access to each table that a later
+-- migration creates.
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO datarecipient_app;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO datarecipient_app;

@@ -34,7 +34,7 @@ export async function signIn(email: string, password: string) {
   if (error) throw new ProblemError(error, response.status);
 }
 
-// readSession gives true for a valid session, and a ProblemError with 403 for no valid session.
+// readSession returns true for a valid session, and throws a ProblemError with 403 for no valid session.
 export async function readSession(signal: AbortSignal) {
   const { error, response } = await api.GET("/api/session", { signal });
   if (error) throw new ProblemError(error, response.status);
@@ -60,7 +60,7 @@ export async function resetPassword(token: string, password: string) {
 
 export type MemberDetails = components["schemas"]["MemberDetails"];
 
-// readMemberDetails gives null when the member has not given the member details (404).
+// readMemberDetails returns null when the member has not provided the member details (404).
 export async function readMemberDetails(signal: AbortSignal): Promise<MemberDetails | null> {
   const { data, error, response } = await api.GET("/api/member-details", { signal });
   if (response.status === 404) return null;
@@ -90,7 +90,7 @@ export async function giveConsent(consent: ConsentRequest): Promise<string> {
   return data.consentId;
 }
 
-// startAuthorisation gives the URL of the authorisation endpoint of the bank.
+// startAuthorisation returns the URL of the bank's authorisation endpoint.
 export async function startAuthorisation(consentId: string): Promise<string> {
   const { data, error, response } = await api.POST("/api/consents/{consentId}/authorisation", {
     params: { path: { consentId } },

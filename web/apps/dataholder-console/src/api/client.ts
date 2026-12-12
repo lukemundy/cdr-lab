@@ -42,7 +42,7 @@ export {
 } from "./schema.gen";
 type TransactionCreateRequest = components["schemas"]["TransactionCreateRequest"];
 type ExtendedDataCreate = NonNullable<TransactionCreateRequest["extendedData"]>;
-// A select that the operator did not choose gives no value, and the data holder refuses it, not the UI.
+// A select that the operator left unchosen has no value, and the data holder refuses it, not the UI.
 export type TransactionCreate = Omit<
   TransactionCreateRequest,
   "type" | "status" | "extendedData"
@@ -92,7 +92,7 @@ export async function listCustomers(query: CustomerQuery, signal: AbortSignal) {
   return data;
 }
 
-// Gives the customer number of the new customer, from the path of the Location header.
+// Returns the new customer's number, taken from the path of the Location header.
 export async function createCustomer(create: CustomerCreate): Promise<string> {
   const { error, response } = await api.POST("/api/customers", { body: create });
   if (error) throw new ProblemError(error, response.status);
@@ -129,7 +129,7 @@ export async function closeAccount(customerNumber: string, accountId: string, en
   if (error) throw new ProblemError(error, response.status);
 }
 
-// A withdrawal has no body: it ends only the arrangement of the path.
+// A withdrawal has no body: it ends only the arrangement in the path.
 export async function withdrawArrangement(customerNumber: string, arrangementId: string) {
   const { error, response } = await api.POST(
     "/api/customers/{customerNumber}/arrangements/{arrangementId}/withdraw",
@@ -152,7 +152,7 @@ export async function listTransactions(
   return data;
 }
 
-// The console API has no detail of a transaction, so the UI does not need its Location.
+// The console API has no transaction detail, so the UI does not need its Location.
 export async function createTransaction(
   customerNumber: string,
   accountId: string,

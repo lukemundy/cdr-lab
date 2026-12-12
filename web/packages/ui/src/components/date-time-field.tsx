@@ -8,7 +8,7 @@ import { controlClasses, FormField, type FormFieldProps } from "./form-field";
 export type DateTimeFieldProps = Omit<FormFieldProps, "children"> &
   Omit<ComponentProps<"input">, "type" | "className" | "disabled" | "step">;
 
-// A native date-time control in the time zone of the browser, with seconds. utcOf gives its value in UTC.
+// A native date-time control in the browser's time zone, with seconds. utcOf returns its value in UTC.
 export function DateTimeField({
   label,
   description,

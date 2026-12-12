@@ -20,8 +20,8 @@ const (
 	animated
 )
 
-// webp gives the header of a WebP file (RFC 9649) with the size of the image, and size bytes in all. The library reads
-// only the header.
+// webp returns the header of a WebP file (RFC 9649) with the image size, and size bytes in all. The library reads only
+// the header.
 func webp(kind webpKind, width, height, size int) []byte {
 	var chunk []byte
 

@@ -101,7 +101,7 @@ const holder: DataHolderDetail = {
   dataHolderBrands: [bank, products],
 };
 
-// The detail depends on the issue requests, not on the count of reads, because a read of a previous test can
+// The detail depends on the issue requests, not on the count of reads, because a read from a previous test can
 // arrive late.
 function serveRecipient(before: DataRecipientDetail, after: DataRecipientDetail = before) {
   const requests: unknown[] = [];
@@ -349,7 +349,7 @@ describe("the issue of a server certificate", () => {
     expect(saves.map((s) => s.name)).toEqual(["server-certificate-dhb-issue-bank.pem"]);
     expect(await saves[0]?.text).toBe(chain);
 
-    // The footer button comes before the close button of the dialog title.
+    // The footer button comes before the dialog title's close button.
     await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
 
     await expect.element(dialog).not.toBeInTheDocument();

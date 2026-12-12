@@ -12,7 +12,7 @@ type CDSProduct = { productId: string; name: string; productCategory: string };
 
 const brandsDir = new URL("../../../../services/dataholder/brands/", import.meta.url);
 
-// Node trusts the lab public CA, so the call verifies the TLS certificate of the public listener.
+// Node trusts the lab public CA, so the call verifies the public listener's TLS certificate.
 async function currentProducts(): Promise<CDSProduct[]> {
   const response = await fetch(
     new URL(
@@ -22,7 +22,7 @@ async function currentProducts(): Promise<CDSProduct[]> {
     { headers: { "x-v": "5" } },
   );
   if (!response.ok) throw new Error(`Get Products gave ${response.status}`);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the CDS OpenAPI document gives the shape, and the test fails when the page does not show it.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the CDS OpenAPI document defines the shape, and the test fails when the page does not show it.
   return ((await response.json()) as { data: { products: CDSProduct[] } }).data.products;
 }
 
@@ -44,7 +44,7 @@ async function bsbOfBrand(brandName: string): Promise<string> {
   return String(Reflect.get(brand, "bsb"));
 }
 
-// The site gives no BSB, so the test reads the account with the operator interface.
+// The site shows no BSB, so the test reads the account through the operator interface.
 async function accountsOfCustomer(
   customerNumber: string,
 ): Promise<{ bsb: string; accountNumber: string }[]> {
@@ -53,7 +53,7 @@ async function accountsOfCustomer(
     { headers: { Authorization: `Bearer ${requiredEnv("DATAHOLDER_OPERATOR_TOKEN")}` } },
   );
   if (!response.ok) throw new Error(`The operator interface gave ${response.status}`);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the operator interface gives the fields of an account.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the operator interface defines the fields of an account.
   const body = (await response.json()) as { accounts: { bsb: string; accountNumber: string }[] };
   return body.accounts;
 }
@@ -72,7 +72,7 @@ async function signUp(page: Page): Promise<string> {
 const isIn = (categories: readonly string[]) => (product: CDSProduct) =>
   categories.includes(product.productCategory);
 
-// The journey makes its own customer, because the lab has no seed customers, and gives no consent.
+// The journey creates its own customer, because the lab has no seed customers, and grants no consent.
 // Verifies: DH-2215, DH-2240
 test("a new customer opens an account of a deposit product, and the customer closes their last open account after the confirmation", async ({
   page,
@@ -97,7 +97,7 @@ test("a new customer opens an account of a deposit product, and the customer clo
   await expectNoAxeViolations(page);
 
   const brand = await fetch(new URL("/api/brand", requiredEnv("BANK_SITE_URL")));
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the site API document gives the shape.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the site API document defines the shape.
   const { brandName } = (await brand.json()) as { brandName: string };
   const accounts = await accountsOfCustomer(customerNumber);
   expect(accounts.map((a) => a.bsb)).toEqual([await bsbOfBrand(brandName)]);

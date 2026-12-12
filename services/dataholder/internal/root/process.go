@@ -34,7 +34,7 @@ import (
 
 type process struct {
 	listeners []httpserver.Listener
-	// jobs is nil when the process does not work jobs.
+	// jobs is nil when the process does not run jobs.
 	jobs *river.Client[pgx.Tx]
 }
 
@@ -68,7 +68,7 @@ func newProcess(ctx context.Context, pool *pgxpool.Pool, cfg config, m mode) (pr
 		},
 	}
 
-	// The groups of routes on the internal listener each apply their own policy, so the mux has no middleware.
+	// Each group of routes on the internal listener applies its own policy, so the mux has no middleware.
 	internal := http.NewServeMux()
 	httpserver.RegisterProbes(internal, readiness(pool, parts.statuses, m))
 
@@ -136,7 +136,7 @@ func readiness(pool *pgxpool.Pool, statuses *statusstore.Store, m mode) func(con
 	}
 }
 
-// shared are the parts of the data holder that the APIs and the workers use.
+// shared are the parts of the data holder that the APIs and the workers share.
 type shared struct {
 	events        *eventstore.Store
 	registrations registrationstore.Queries

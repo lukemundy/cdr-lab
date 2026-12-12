@@ -21,7 +21,7 @@ type LoadCustomer struct {
 	Accounts     []LoadAccount `json:"accounts"`
 }
 
-// LoadAccount names a product of the brand, which gives the product name and category of the account.
+// LoadAccount names a product of the brand, which supplies the account's product name and category.
 type LoadAccount struct {
 	ProductID     string            `json:"productId"`
 	AccountNumber string            `json:"accountNumber"`
@@ -89,7 +89,7 @@ func (a LoadAccount) Account(product Product, bsb string) (Account, error) {
 	return account, nil
 }
 
-// Transaction gives the transaction with the rules of a create of a transaction, at the time of the load less its age.
+// Transaction returns the transaction with the rules of a create of a transaction, at the load time less its age.
 func (t LoadTransaction) Transaction(loadedAt time.Time) (Transaction, error) {
 	var faults fieldProblems
 
@@ -152,7 +152,7 @@ func ParseAge(text string) (time.Duration, error) {
 	return age, nil
 }
 
-// addAll takes a ValidationError or nil, as the conversions of an input give.
+// addAll takes a ValidationError or nil, as the conversions of an input return.
 func (p *fieldProblems) addAll(err error) {
 	invalid, _ := errors.AsType[ValidationError](err)
 	p.errs = append(p.errs, invalid.Errors...)

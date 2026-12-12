@@ -1,4 +1,4 @@
-// Package collectionjobs runs each collection run of a connection as a River job.
+// Package collectionjobs runs each connection's collection run as a River job.
 package collectionjobs
 
 import (
@@ -18,19 +18,19 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// Args has the consent ID as the only unique field, so that a connection has one run at a time
+// Args has the consent ID as its only unique field, so that a connection has one run at a time
 // (services/datarecipient/design/data-collection.md, DR-1008).
 type Args struct {
 	ConsentID string                   `json:"consentId"      river:"unique"`
 	Trigger   domain.CollectionTrigger `json:"trigger"`
 	Full      bool                     `json:"full,omitempty"`
-	// Customer is nil for an unattended run. The job row keeps it, and the telemetry does not.
+	// Customer is nil for an unattended run. The job row stores it; telemetry does not.
 	Customer *cdrclient.CustomerPresent `json:"customer,omitempty"`
 }
 
 func (Args) Kind() string { return "collection_run" }
 
-// InsertOpts has no retry, because a failed run waits for the next run (DR-1023).
+// InsertOpts sets no retry, because a failed run waits for the next run (DR-1023).
 func (Args) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{MaxAttempts: 1, UniqueOpts: river.UniqueOpts{ByArgs: true, ByState: []rivertype.JobState{
 		rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRunning,
@@ -74,7 +74,7 @@ type Worker struct {
 	Runs Runs
 }
 
-// Work gives the span of the job the trigger and the outcome of the run (DR-0020).
+// Work puts the run's trigger and outcome on the job's span (DR-0020).
 func (w Worker) Work(ctx context.Context, job *river.Job[Args]) error {
 	span := trace.SpanFromContext(ctx)
 	span.SetAttributes(attribute.String("app.collection.trigger", string(job.Args.Trigger)))
@@ -83,7 +83,7 @@ func (w Worker) Work(ctx context.Context, job *river.Job[Args]) error {
 		ConsentID: job.Args.ConsentID, Trigger: job.Args.Trigger, Full: job.Args.Full, Customer: job.Args.Customer,
 	})
 	if err != nil {
-		// River keeps the text in the job and in telemetry, and a database error can contain query arguments.
+		// River stores the text in the job and in telemetry, and a database error can contain query arguments.
 		slog.ErrorContext(ctx, "the collection run recorded no outcome", "error.type", fmt.Sprintf("%T", err))
 
 		return errors.New("the collection run recorded no outcome")

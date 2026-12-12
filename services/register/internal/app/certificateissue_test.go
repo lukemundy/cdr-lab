@@ -54,7 +54,7 @@ var csrKey = sync.OnceValue(func() *rsa.PrivateKey {
 	return k
 })
 
-// clientCSR has the names of sp-1 of seededWithProduct.
+// clientCSR uses the names of sp-1 in seededWithProduct.
 func clientCSR(t *testing.T, change func(*pkix.Name)) *x509.CertificateRequest {
 	t.Helper()
 
@@ -186,7 +186,7 @@ func seededWithBrands(t *testing.T) *memoryStore {
 	return store
 }
 
-// serverCSR has the legal entity name of dh-1 as O.
+// serverCSR uses the legal entity name of dh-1 as O.
 func serverCSR(t *testing.T, change func(*x509.CertificateRequest)) *x509.CertificateRequest {
 	t.Helper()
 

@@ -1,6 +1,6 @@
-// Package email sends an email with a plain text part, an HTML part and the logo of a brand, through an SMTP server.
+// Package email sends an email with a plain text part, an HTML part and a brand logo, through an SMTP server.
 //
-// The specification is pkg/platform/email/DESIGN.md. Each service gives the content and the HTML of its emails.
+// The specification is pkg/platform/email/DESIGN.md. Each service supplies the content and HTML of its emails.
 package email
 
 import (
@@ -24,7 +24,7 @@ import (
 
 const (
 	sendTimeout = 10 * time.Second
-	// LogoHeight is the height of the logo in the HTML part, in CSS pixels. The PNG has 2 times this height.
+	// LogoHeight is the logo's height in the HTML part, in CSS pixels. The PNG is twice this height.
 	LogoHeight = 48
 	// base64LineLength is the line length of RFC 2045, section 6.8.
 	base64LineLength = 76
@@ -33,11 +33,11 @@ const (
 type Settings struct {
 	// SMTPAddress is the host and port of the SMTP server.
 	SMTPAddress string
-	// From is the sender address, with no display name.
+	// From is the sender address, without a display name.
 	From string
 }
 
-// LoadSettings reads SMTP_ADDRESS and MAIL_FROM. The errors name the recipients, for example "customers", and give
+// LoadSettings reads SMTP_ADDRESS and MAIL_FROM. The errors name the recipients, for example "customers", and use
 // exampleFrom as an example sender address.
 func LoadSettings(recipients, exampleFrom string) (Settings, error) {
 	settings := Settings{SMTPAddress: os.Getenv("SMTP_ADDRESS"), From: os.Getenv("MAIL_FROM")}
@@ -52,7 +52,7 @@ func LoadSettings(recipients, exampleFrom string) (Settings, error) {
 		return Settings{}, errors.New("set MAIL_FROM to the sender address of the emails to " + recipients)
 	}
 
-	// The brand name is the display name of the sender, and the brand directory is its only source.
+	// The brand name is the sender's display name, and the brand directory is its only source.
 	if from, err := mail.ParseAddress(settings.From); err != nil || from.Name != "" || from.Address != settings.From {
 		return Settings{}, errors.New(
 			"MAIL_FROM: give only the sender address, with no display name, for example " + exampleFrom,
@@ -62,7 +62,7 @@ func LoadSettings(recipients, exampleFrom string) (Settings, error) {
 	return settings, nil
 }
 
-// Sender uses SMTP with no TLS and no authentication.
+// Sender uses SMTP without TLS or authentication.
 type Sender struct {
 	address  string
 	from     string
@@ -72,7 +72,7 @@ type Sender struct {
 	now      func() time.Time
 }
 
-// Logo gives the values for the image of the logo in the HTML part:
+// Logo holds the values for the logo image in the HTML part:
 // <img src="cid:{{.ID}}" width="{{.Width}}" height="48">.
 type Logo struct {
 	ID string
@@ -83,14 +83,14 @@ type Logo struct {
 type Message struct {
 	To      string
 	Subject string
-	// Text is the plain text part. The sender changes each line end to CRLF.
+	// Text is the plain text part. The sender changes each line ending to CRLF.
 	Text string
 	// HTML is the HTML part, which refers to the logo with the cid: URL of Logo.
 	HTML []byte
 }
 
-// NewSender gives a Sender that sends each email from the address of settings, with brandName as the display name,
-// and with logoPNG, which is 2 times the height of the logo in the HTML part.
+// NewSender returns a Sender that sends each email from settings' address, with brandName as the display name, and with
+// logoPNG, which is twice the height of the logo in the HTML part.
 func NewSender(settings Settings, brandName string, logoPNG []byte) (Sender, error) {
 	logo, err := png.DecodeConfig(bytes.NewReader(logoPNG))
 	if err != nil {

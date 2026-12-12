@@ -20,7 +20,7 @@ import { newMemberWithDetails, password, signIn } from "./member";
 // with mise run up --all-banks.
 const secondBank = { name: "Redgum Bank", operatorURL: "http://localhost:8280" };
 
-// The wait for the copy of the logo can take one refresh of the Register.
+// Waiting for the logo copy can take one Register refresh.
 test.describe.configure({ timeout: 120_000 });
 
 // Verifies: DR-0800, DR-0801, DR-0802, DR-0818, DR-0824, DR-0900, DR-0906, DR-0912, DR-0916, DR-0917, DR-1003, DR-1101, DR-1102, DR-1104, DR-1106, DR-1107, DR-1108, DR-1110, DR-1160, DR-1163, DR-1173
@@ -43,7 +43,7 @@ test("a member connects a bank and sees the account with its balance and its tra
   const connections = page.getByRole("list", { name: "Your connected banks" });
   await expect(connections.getByRole("heading", { level: 2 })).toHaveText([bank]);
 
-  // The first collection run starts at once after the connection, in the background, and the home page shows its
+  // The first collection run starts immediately after the connection, in the background, and the home page shows its
   // data when it ends (DR-1003, DR-1103).
   const accounts = page.getByRole("list", { name: `Your accounts at ${bank}` });
   await expect(accounts.getByRole("link", { name: customer.account })).toBeVisible({
@@ -61,7 +61,7 @@ test("a member connects a bank and sees the account with its balance and its tra
   await expect(transactions.first()).toContainText("-$4.50");
   await expect(transactions.nth(1)).toContainText("+$2,500.00");
   await expect(page.getByRole("button", { name: "Get new data" })).toBeVisible();
-  // The project of Playwright gives the phone or the desktop viewport (DR-0216).
+  // Playwright's project supplies the phone or desktop viewport (DR-0216).
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     page.viewportSize()?.width ?? 0,
   );
@@ -110,7 +110,7 @@ test("a member who cancels at the bank returns to the app with no connection", a
     .getByRole("region", { name: "Ended consents" })
     .getByRole("article", { name: bank });
   await expect(consent.getByText("Not connected", { exact: true })).toBeVisible();
-  // The consent has the two data clusters, and each one says that no run got it (DR-1174).
+  // The consent has the two data clusters, and each one says that no run collected it (DR-1174).
   const clusters = ["Account name, type and balance", "Transaction details"];
   await Promise.all(
     clusters.map((cluster) =>
@@ -186,7 +186,7 @@ test("a member stops the sharing on the dashboard, and the bank ends the arrange
   const withdrawn = page
     .getByRole("region", { name: "Ended consents" })
     .getByRole("article", { name: bank });
-  // The status badge is beside the name of the bank, and the end time has the term "Withdrawn" too.
+  // The status badge is beside the bank's name, and the end time has the term "Withdrawn" too.
   await expect(
     withdrawn.locator(".connection-bank").getByText("Withdrawn", { exact: true }),
   ).toBeVisible();
@@ -196,8 +196,8 @@ test("a member stops the sharing on the dashboard, and the bank ends the arrange
   await page.goto("/home");
   await expect(page.getByText("You have no connected bank.")).toBeVisible();
 
-  // The data recipient revokes the arrangement at the bank in the request of the withdrawal (DR-1198), so the online
-  // bank site shows it in the ended consents of the customer.
+  // The data recipient revokes the arrangement at the bank in the withdrawal request (DR-1198), so the online
+  // bank site shows it in the customer's ended consents.
   const bankSite = await openBankDataSharing(page, customer);
   await expect(
     bankSite.getByRole("region", { name: "Ended consents" }).getByRole("article"),
@@ -218,7 +218,7 @@ test("a member sees that the bank ended the sharing, deletes the data, and gets 
     timeout: 30_000,
   });
 
-  // The bank sends its notice to the data recipient in the request of the withdrawal (DH-0924).
+  // The bank sends its notice to the data recipient in the withdrawal request (DH-0924).
   const bankSite = await openBankDataSharing(page, customer);
   await bankSite
     .getByRole("region", { name: "Current consents" })
@@ -234,7 +234,7 @@ test("a member sees that the bank ended the sharing, deletes the data, and gets 
     .getByRole("region", { name: "Current consents" })
     .getByRole("article", { name: bank });
   const badge = current.locator(".connection-bank").getByText("Ended by the bank", { exact: true });
-  // A short poll with a load of the page, because the dashboard shows the state at the time of the request.
+  // A short poll with a page load, because the dashboard shows the state at the time of the request.
   await expect(async () => {
     await page.reload();
     await expect(badge).toBeVisible({ timeout: 1_000 });
@@ -269,7 +269,7 @@ test("a member sees that the bank ended the sharing, deletes the data, and gets 
   await expect(page.getByText("You have no connected bank.")).toBeVisible();
 });
 
-// The data recipient sends the emails at its own times, so the check of the sequence leaves out the notifications.
+// The data recipient sends the emails at its own times, so the sequence check leaves out the notifications.
 const expectedKinds = [
   "consent_given",
   "authorisation_granted",
@@ -299,7 +299,7 @@ async function expectCopyOfTheRecords(page: Page, customer: Customer & { account
   const saved = await download;
   expect(saved.suggestedFilename()).toMatch(/^sorrel-records-\d{4}-\d{2}-\d{2}\.json$/);
   const text = readFileSync(await saved.path(), "utf8");
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the OpenAPI document gives the shape, and the checks below fail when the copy does not have it.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the OpenAPI document defines the shape, and the checks below fail when the copy does not have it.
   const copy = JSON.parse(text) as RecordsCopy;
 
   // The member has one consent.
@@ -327,7 +327,7 @@ async function expectCopyOfTheRecords(page: Page, customer: Customer & { account
     [["f"], "None"],
     [["m"], "None"],
   ]);
-  // The copy has no collected data (DR-1337), also after the deletion (DR-1338).
+  // The copy has no collected data (DR-1337), even after the deletion (DR-1338).
   for (const value of [
     customer.account,
     customer.customerNumber,
@@ -352,7 +352,7 @@ async function expectCopyOfTheRecords(page: Page, customer: Customer & { account
   await expect(none.getByRole("listitem")).toHaveCount(3);
   await expectNoAxeViolations(page);
 
-  // On paper, the page has no header, no footer and no action (DR-1312).
+  // On paper, the page has no header, footer or action (DR-1312).
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".app-header")).toBeHidden();
   await expect(page.getByRole("contentinfo")).toBeHidden();

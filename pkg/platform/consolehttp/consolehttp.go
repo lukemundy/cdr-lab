@@ -1,5 +1,5 @@
 // Package consolehttp serves a browser UI, for example an operator console: a web UI and its same-origin API as one
-// group of routes on a listener, with no credential.
+// group of routes on a listener, without a credential.
 package consolehttp
 
 import (
@@ -24,26 +24,26 @@ const (
 		"font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; " +
 		"frame-ancestors 'none'; require-trusted-types-for 'script'"
 	indexFile = "index.html"
-	// The UI build puts each file with a content hash in its name in this directory, and only those files.
+	// The UI build writes each file with a content hash in its name to this directory, and only those files.
 	hashedDir = "assets/"
 )
 
-// Settings name the settings of one kind of UI, and the UI in the errors.
+// Settings describe the settings of one kind of UI, and name the UI in errors.
 type Settings struct {
-	// Name is the UI in the errors, for example "console".
+	// Name is the UI's name in errors, for example "console".
 	Name string
 	// EnabledEnv turns on the UI, because a production service has no such UI.
 	EnabledEnv string
 	// AllowedHostsEnv has no default, because a default is a value of one deployment.
 	AllowedHostsEnv string
-	// ExampleHost is a Host header value in the error of a missing allowlist.
+	// ExampleHost is a Host header value for the error about a missing allowlist.
 	ExampleHost string
 }
 
 var Console = Settings{
 	Name:       "console",
 	EnabledEnv: "CONSOLE_ENABLED",
-	// The console shares the allowlist of the internal listener with the operator interface.
+	// The console shares the internal listener's allowlist with the operator interface.
 	AllowedHostsEnv: "INTERNAL_ALLOWED_HOSTS",
 	ExampleHost:     "127.0.0.1:8080",
 }
@@ -78,7 +78,7 @@ func (s Settings) LoadConfig() (Config, error) {
 	return Config{Enabled: true, AllowedHosts: hosts}, nil
 }
 
-// LoadAllowedHosts reads only the allowlist, for a UI that has no EnabledEnv because it is always on.
+// LoadAllowedHosts reads only the allowlist, for a UI that is always on and so has no EnabledEnv.
 func (s Settings) LoadAllowedHosts() ([]string, error) {
 	hosts, err := hostallowlist.Parse(os.Getenv(s.AllowedHostsEnv))
 	if err != nil {
@@ -161,7 +161,7 @@ func cacheControl(value string) httproute.Middleware {
 	}
 }
 
-// serveUI gives the HTML page for each path that is not a file, so that the UI routes in the browser.
+// serveUI returns the HTML page for each path that is not a file, so that the UI can route in the browser.
 func serveUI(ui fs.FS, index []byte) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.TrimPrefix(path.Clean(r.URL.Path), "/")

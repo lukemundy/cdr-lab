@@ -14,7 +14,7 @@ import * as text from "./consent/v3";
 
 const day = 24 * 60 * 60 * 1000;
 
-// No timeZone: the date is in the time zone of the browser (web/packages/ui/design/content.md, UI-0147).
+// No timeZone: the date is in the browser's time zone (web/packages/ui/design/content.md, UI-0147).
 const dateFormat = new Intl.DateTimeFormat("en-AU", {
   day: "numeric",
   month: "long",
@@ -23,7 +23,7 @@ const dateFormat = new Intl.DateTimeFormat("en-AU", {
 
 type ConsentPageProps = { bankBrandId: string; replaces?: string | undefined };
 
-// The consent page of a bank (services/datarecipient/design/consent.md, DR-0804 to DR-0823). No sharing period and no
+// The bank's consent page (services/datarecipient/design/consent.md, DR-0804 to DR-0823). No sharing period and no
 // optional data cluster is selected when the page opens. From the offer to connect a bank again, the consent replaces
 // the connection that needs attention, and the page says so before "I agree"
 // (services/datarecipient/design/authorisation.md, DR-0919, DR-0921 and DR-1204).

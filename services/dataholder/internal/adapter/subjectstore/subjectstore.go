@@ -1,4 +1,4 @@
-// Package subjectstore keeps the pairwise subject identifiers of the customers in PostgreSQL.
+// Package subjectstore stores the customers' pairwise subject identifiers in PostgreSQL.
 package subjectstore
 
 import (

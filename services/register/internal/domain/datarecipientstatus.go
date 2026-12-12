@@ -211,7 +211,7 @@ func (dr DataRecipient) withSoftwareProduct(id string, change func(*SoftwareProd
 	return dr
 }
 
-// cloneBrands copies the slices, so that apply does not change the state of the caller.
+// cloneBrands copies the slices, so that apply does not change the caller's state.
 func cloneBrands(brands []DataRecipientBrand) []DataRecipientBrand {
 	out := make([]DataRecipientBrand, len(brands))
 	for i, b := range brands {

@@ -53,7 +53,7 @@ func (s *memoryStore) Append(_ context.Context, appends ...eventsourcing.Append)
 	return nil
 }
 
-// jwts gives the claims of the fixed request JWT and SSA, or the error of each step.
+// jwts returns the claims of the fixed request JWT and SSA, or the error of each step.
 type jwts struct {
 	ssa        domain.SSA
 	request    domain.RegistrationRequest
@@ -206,7 +206,7 @@ func (r storeReader) Registration(_ context.Context, clientID string) (domain.Re
 	return domain.Registration{}, app.ErrRegistrationNotFound
 }
 
-// conflictingStore gives a version conflict for its first appends, as a store does when a different request changed
+// conflictingStore returns a version conflict for its first appends, as a store does when a different request changed
 // the stream.
 type conflictingStore struct {
 	*memoryStore
@@ -553,7 +553,7 @@ func TestAFailureToGetTheSectorIdentifierDocumentThatIsNotTheFaultOfTheRequestIs
 	assert.NotErrorAs(t, err, &registrationErr)
 }
 
-// registeredClient gives a registrar with one registration, whose client ID is client-1.
+// registeredClient returns a registrar with one registration, whose client ID is client-1.
 func registeredClient(t *testing.T, j *jwts) app.Registrar {
 	t.Helper()
 

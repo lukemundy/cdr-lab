@@ -1,4 +1,4 @@
-// Package console serves the operator console of the data holder: the embedded web UI and the console API.
+// Package console serves the data holder's operator console: the embedded web UI and the console API.
 package console
 
 import (
@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/app"
 )
 
-// The data holder image copies the build of web/apps/dataholder-console into dist, so a plain Go build has no UI.
+// The data holder image copies the web/apps/dataholder-console build into dist, so a plain Go build has no UI.
 //
 //go:embed all:dist
 var dist embed.FS
@@ -30,9 +30,9 @@ func UI() fs.FS {
 }
 
 type Ports struct {
-	// BrandName is the brandName of the brand on the Register.
+	// BrandName is the brand's brandName on the Register.
 	BrandName string
-	// BrandFiles adds the brand files of the console; a test can leave it nil.
+	// BrandFiles adds the console's brand files; a test can leave it nil.
 	BrandFiles         func(*httproute.Routes)
 	Customers          app.CustomerPageReader
 	Creates            Creator

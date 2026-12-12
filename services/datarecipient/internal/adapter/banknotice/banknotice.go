@@ -1,4 +1,4 @@
-// Package banknotice verifies the self-signed JWTs of a notice of a bank at the CDR Arrangement Revocation endpoint
+// Package banknotice verifies a bank's self-signed notice JWTs at the CDR Arrangement Revocation endpoint
 // (services/datarecipient/design/arrangement-revocation.md, DR-1218 to DR-1228).
 package banknotice
 
@@ -24,25 +24,25 @@ const Leeway = 30 * time.Second
 var algorithms = []jose.SignatureAlgorithm{jose.PS256, jose.ES256}
 
 type Brands interface {
-	// Brand gives the data holder brand from the last copy of the Register, in each status.
+	// Brand returns the data holder brand from the last copy of the Register, in any status.
 	Brand(brandID string) (domain.Bank, bool)
 }
 
 type JTIs interface {
-	// ConsumeUntil gives authserver.ErrJTIUsed for a JWT ID that the store keeps.
+	// ConsumeUntil returns authserver.ErrJTIUsed for a JWT ID that the store keeps.
 	ConsumeUntil(ctx context.Context, jti string, keepUntil time.Time) error
 }
 
 type Verifier struct {
 	brands Brands
 	jtis   JTIs
-	// audience gives the URL of the endpoint, from the SSA. It is empty before the first SSA.
+	// audience is the endpoint's URL, from the SSA. It is empty before the first SSA.
 	audience func() string
 	keys     *keyCache
 	now      func() time.Time
 }
 
-// New gets the JWKS of a bank with client, which must trust only the public CAs of the deployment (DR-1226).
+// New fetches a bank's JWKS with client, which must trust only the deployment's public CAs (DR-1226).
 func New(brands Brands, jtis JTIs, audience func() string, client *http.Client, now func() time.Time) *Verifier {
 	return &Verifier{
 		brands: brands, jtis: jtis, audience: audience, now: now,
@@ -54,7 +54,7 @@ type arrangementClaims struct {
 	ArrangementID any `json:"cdr_arrangement_id"`
 }
 
-// errNotValid is a JWT that does not obey a rule. It is not a failure of the data recipient.
+// errNotValid is a JWT that breaks a rule. It is not a data recipient failure.
 var errNotValid = errors.New("the JWT is not valid")
 
 func (v *Verifier) VerifyBearer(ctx context.Context, token string) (string, bool, error) {
@@ -63,7 +63,7 @@ func (v *Verifier) VerifyBearer(ctx context.Context, token string) (string, bool
 	return outcome(brandID, err)
 }
 
-// VerifyArrangement refuses the JWT ID of the bearer JWT, because the store keeps it (DR-1228).
+// VerifyArrangement refuses the bearer JWT's JWT ID, because the store keeps it (DR-1228).
 func (v *Verifier) VerifyArrangement(ctx context.Context, bankBrandID, token string) (string, bool, error) {
 	var claims arrangementClaims
 
@@ -90,7 +90,7 @@ func outcome(value string, err error) (string, bool, error) {
 	}
 }
 
-// verify gives the brand ID of the iss. An issuer that is not empty must be the iss.
+// verify returns the iss's brand ID. A non-empty issuer must be the iss.
 func (v *Verifier) verify(ctx context.Context, issuer, token string, into any) (string, error) {
 	parsed, err := jwt.ParseSigned(token, algorithms)
 	if err != nil {
@@ -132,7 +132,7 @@ func (v *Verifier) verify(ctx context.Context, issuer, token string, into any) (
 	return brand.BrandID, nil
 }
 
-// validClaims checks the signature, iss and sub, aud, the times and the presence of jti (DR-1220 to DR-1224).
+// validClaims checks the signature, iss and sub, aud, the time claims and the presence of jti (DR-1220 to DR-1224).
 func (v *Verifier) validClaims(parsed *jwt.JSONWebToken, key *jose.JSONWebKey, into any) (jwt.Claims, bool) {
 	var claims jwt.Claims
 

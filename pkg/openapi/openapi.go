@@ -21,8 +21,8 @@ type Spec struct {
 	router routers.Router
 }
 
-// Load ignores the servers of the specification and matches requests on basePath and the
-// path only, so that one specification validates each deployment.
+// Load ignores the specification's servers and matches requests on basePath and the path only, so that one
+// specification validates each deployment.
 func Load(specJSON []byte, basePath string) (*Spec, error) {
 	doc, err := openapi3.NewLoader().LoadFromData(specJSON)
 	if err != nil {
@@ -119,8 +119,8 @@ func (s *Spec) ValidateResponse(resp *http.Response) error {
 	return s.validate(resp, true)
 }
 
-// ValidateDocumentedResponse gives no error for a status that the operation does not document. A CDS operation does
-// not document each status, for example 401 from a resource API.
+// ValidateDocumentedResponse returns no error for a status that the operation does not document. A CDS operation does
+// not document every status, for example 401 from a resource API.
 func (s *Spec) ValidateDocumentedResponse(resp *http.Response) error {
 	return s.validate(resp, false)
 }

@@ -35,7 +35,7 @@ func mailSink(t *testing.T, path string, into any) {
 	require.NoError(t, json.Unmarshal(body, into), string(body))
 }
 
-// EmailsTo gives the emails to the address, the oldest first.
+// EmailsTo returns the emails to the address, oldest first.
 func EmailsTo(t *testing.T, address string) []SinkEmail {
 	t.Helper()
 
@@ -48,7 +48,7 @@ func EmailsTo(t *testing.T, address string) []SinkEmail {
 	mailSink(t, "/api/v1/search?"+url.Values{"query": {`to:"` + address + `"`}}.Encode(), &found)
 
 	emails := make([]SinkEmail, len(found.Messages))
-	// The mail sink gives the newest message first.
+	// The mail sink returns the newest message first.
 	for i, message := range found.Messages {
 		mailSink(t, "/api/v1/message/"+message.ID, &emails[len(emails)-1-i])
 	}
@@ -56,7 +56,7 @@ func EmailsTo(t *testing.T, address string) []SinkEmail {
 	return emails
 }
 
-// WaitForEmails gives the emails to the address, the oldest first, when the address has the number of emails.
+// WaitForEmails returns the emails to the address, oldest first, once the address has the expected number of emails.
 func WaitForEmails(t *testing.T, address string, want int) []SinkEmail {
 	t.Helper()
 
@@ -85,7 +85,7 @@ func EmailCount(t *testing.T) int {
 
 var emailOTP = regexp.MustCompile(`one-time password is ([0-9]{6})\.`)
 
-// OTP gives the one-time password of an email of the data holder.
+// OTP returns the one-time password in a data holder email.
 func (e SinkEmail) OTP(t *testing.T) string {
 	t.Helper()
 

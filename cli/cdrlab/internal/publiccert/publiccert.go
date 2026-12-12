@@ -17,7 +17,7 @@ import (
 )
 
 type Config struct {
-	// Dir has the files of the CA set-up.
+	// Dir holds the CA set-up files.
 	Dir     string
 	Cert    string
 	Key     string
@@ -28,7 +28,7 @@ type Config struct {
 	Now         func() time.Time
 }
 
-// Run gives the new certificate, or nil when the certificate file has a current certificate.
+// Run returns the new certificate, or nil when the certificate file has a current certificate.
 func Run(cfg Config) (*x509.Certificate, error) {
 	roots, err := ca.ReadCertificates(filepath.Join(cfg.Dir, "public/root.crt"))
 	if err != nil {

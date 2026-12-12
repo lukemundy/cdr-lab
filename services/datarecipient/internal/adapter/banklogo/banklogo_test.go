@@ -78,8 +78,8 @@ func TestTheSourceRefusesARedirectAStatusThatIsNotOKAndAURLThatIsNotHTTPS(t *tes
 	}
 }
 
-// The lab and the charts give the public CA of the deployment in SSL_CERT_FILE, which replaces the system roots of the
-// process. The child process has only that setting, so it proves the trust of NewClient(nil).
+// The lab and the charts set the deployment's public CA in SSL_CERT_FILE, which replaces the process's system roots.
+// The child process has only that setting, so it proves the trust of NewClient(nil).
 //
 // Verifies: DR-0713, DR-0721
 func TestAClientWithNoTransportTrustsTheCAOfSSLCertFile(t *testing.T) {

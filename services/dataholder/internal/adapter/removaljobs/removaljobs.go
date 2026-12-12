@@ -18,7 +18,7 @@ type Remover interface {
 
 type Args struct {
 	SoftwareProductID string `json:"software_product_id"`
-	// RemovedAt is the time at which the data holder got the status, which is the time of the end.
+	// RemovedAt is the time at which the data holder received the status, which is the time of the end.
 	RemovedAt time.Time `json:"removed_at"`
 }
 

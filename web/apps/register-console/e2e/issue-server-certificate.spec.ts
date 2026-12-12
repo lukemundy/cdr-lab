@@ -35,7 +35,7 @@ function brand(name: string, ids: { dataHolderBrandId: string } | { interimId: s
   };
 }
 
-// Each run makes its own data holder and its own CSR key, so the test runs in a lab with no conformance data, and
+// Each run creates its own data holder and CSR key, so the test runs in a lab with no conformance data, and
 // again in the same lab.
 test("the operator issues a server certificate for a data holder brand, saves the chain, and the history shows the issue", async ({
   page,

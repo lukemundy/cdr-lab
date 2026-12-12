@@ -49,17 +49,17 @@ var revolvingCategories = []ProductCategory{
 	CategoryBuyNowPayLater, CategoryCredAndChrgCards, CategoryMarginLoans, CategoryOverdrafts,
 }
 
-// DepositCategories gives a copy.
+// DepositCategories returns a copy.
 func DepositCategories() []ProductCategory {
 	return slices.Clone(depositCategories)
 }
 
-// RevolvingCategories gives a copy.
+// RevolvingCategories returns a copy.
 func RevolvingCategories() []ProductCategory {
 	return slices.Clone(revolvingCategories)
 }
 
-// LoanCategories gives the lending categories that are not revolving credit.
+// LoanCategories returns the lending categories that are not revolving credit.
 func LoanCategories() []ProductCategory {
 	return slices.DeleteFunc(slices.Clone(productCategories), func(c ProductCategory) bool {
 		return c.IsDeposit() || c.IsRevolving()
@@ -311,7 +311,7 @@ var loanPurposes = []LoanPurpose{
 	PurposeInvestment, PurposeOther, PurposeOwnerOccupied, PurposeUnconstrained,
 }
 
-// ProductEnumerations gives the values of each enumeration of a product, by the name of its type.
+// ProductEnumerations returns the values of each enumeration of a product, by the name of its type.
 func ProductEnumerations() map[string][]string {
 	return map[string][]string{
 		"ProductCategory": values(productCategories),

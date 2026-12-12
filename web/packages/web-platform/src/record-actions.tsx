@@ -16,9 +16,9 @@ export type ActionDialog = {
 };
 
 export type RecordActionsProps<A extends { action: string }> = {
-  // The accessible name of the group of the actions.
+  // The accessible name of the action group.
   label: string;
-  // Only the actions that the console API permits now.
+  // Only the actions that the console API currently permits.
   actions: A[];
   dialogOf: (action: A) => ActionDialog;
   // Throws a ProblemError when the service refuses the action.
@@ -36,7 +36,8 @@ export function RecordActions<A extends { action: string }>({
 }: RecordActionsProps<A>) {
   const toast = useToast();
   const group = useRef<HTMLFieldSetElement>(null);
-  // The refresh after a refused action can remove the action, so its dialog stays, as it was when it opened, until the operator closes it.
+  // The refresh after a refused action can remove the action, so its dialog stays, as it was when it opened, until the
+  // operator closes it.
   const [open, setOpen] = useState<{ action: A; dialog: ActionDialog }>();
   const shown = actions.map((action) => ({ action, dialog: dialogOf(action) }));
   if (open && !actions.some((a) => a.action === open.action.action)) shown.push(open);

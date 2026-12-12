@@ -54,7 +54,7 @@ func registerSecureGet(t *testing.T, cert tls.Certificate, path, token, version 
 	return body
 }
 
-// DataHolderBrand has the values of a brand that Get Data Holder Brands gives.
+// DataHolderBrand holds the values of a brand that Get Data Holder Brands returns.
 type DataHolderBrand struct {
 	DataHolderBrandID string `json:"dataHolderBrandId"`
 	BrandName         string `json:"brandName"`
@@ -109,7 +109,7 @@ func OpenIDConfiguration(t *testing.T, issuer string) map[string]any {
 	return configuration
 }
 
-// SoftwareStatement gets a new SSA of the software product from the Register.
+// SoftwareStatement gets a new SSA for the software product from the Register.
 func SoftwareStatement(
 	t *testing.T,
 	token string,
@@ -138,7 +138,7 @@ func SignJWT(t *testing.T, alg jose.SignatureAlgorithm, key crypto.Signer, keyID
 	return signed
 }
 
-// RegistrationClaims gives the claims of a valid registration request, which a test can change before it signs.
+// RegistrationClaims returns the claims of a valid registration request, which a test can change before it signs.
 func RegistrationClaims(softwareProductID, issuer, ssa string) map[string]any {
 	now := time.Now()
 	//nolint:gosec // G101 reads the protocol field token_endpoint_auth_method as a credential
@@ -161,7 +161,7 @@ func RegistrationClaims(softwareProductID, issuer, ssa string) map[string]any {
 	}
 }
 
-// PostRegistration gives a response whose body the caller must close.
+// PostRegistration returns a response whose body the caller must close.
 func PostRegistration(t *testing.T, endpoint string, cert tls.Certificate, contentType, body string) *http.Response {
 	t.Helper()
 

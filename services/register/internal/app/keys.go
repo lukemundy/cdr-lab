@@ -25,7 +25,7 @@ var (
 	ErrKeySetChanged       = errors.New("the key set is not at the expected version")
 )
 
-// KeyAction is a step of a key change, with the same name as in the paths of the operator interface.
+// KeyAction is a step of a key change, with the same name as in the operator interface paths.
 type KeyAction string
 
 const (
@@ -35,16 +35,16 @@ const (
 
 var KeyActions = []KeyAction{PublishNext, ActivateNext}
 
-// KeyChanger changes the signing key of a key set in two steps, so that each party
-// sees the new key in the JWKS before the Register signs with it. Each step changes the version of the key set.
+// KeyChanger changes a key set's signing key in two steps, so that every party sees the new key in the JWKS before the
+// Register signs with it. Each step changes the key set's version.
 type KeyChanger interface {
-	// PublishNextKey gives ErrKeyChangeInProgress when the key set has a next key.
+	// PublishNextKey returns ErrKeyChangeInProgress when the key set has a next key.
 	PublishNextKey(ctx context.Context, set KeySet) error
-	// ActivateNextKey gives ErrNoNextKey when the key set has no next key.
+	// ActivateNextKey returns ErrNoNextKey when the key set has no next key.
 	ActivateNextKey(ctx context.Context, set KeySet) error
 }
 
-// KeyChange is a change of a key that exists. To is empty when the key leaves the JWKS and the Register deletes it.
+// KeyChange is a change to an existing key. To is empty when the key leaves the JWKS and the Register deletes it.
 type KeyChange struct {
 	KeyID string
 	From  KeyState
@@ -56,8 +56,8 @@ type KeyActionPlan struct {
 	Changes []KeyChange
 }
 
-// PlanKeyChange gives the changes of the keys in the sequence in which they must occur. A publish also adds a new
-// next key, which is not in the changes because it does not exist yet.
+// PlanKeyChange returns the key changes in the order in which they must occur. A publish also adds a new next key,
+// which is not in the changes because it does not exist yet.
 func PlanKeyChange(keys []Key, action KeyAction) ([]KeyChange, error) {
 	changes := []KeyChange{}
 
@@ -76,7 +76,7 @@ func PlanKeyChange(keys []Key, action KeyAction) ([]KeyChange, error) {
 		if !hasState(keys, KeyNext) {
 			return nil, ErrNoNextKey
 		}
-		// A key set can have only one key that signs, so the key that signs changes first.
+		// A key set can have only one signing key, so the signing key changes first.
 		for _, from := range []KeyState{KeySigning, KeyNext} {
 			for _, k := range keys {
 				if k.State == from {
@@ -113,7 +113,7 @@ func hasState(keys []Key, state KeyState) bool {
 	return false
 }
 
-// KeyState is the role of a key in its key set. The JWKS publishes the keys in each state.
+// KeyState is the role of a key in its key set. The JWKS publishes the keys in every state.
 type KeyState string
 
 const (
@@ -130,7 +130,7 @@ type Key struct {
 	CreatedAt time.Time
 }
 
-// KeySetState has the keys with the key that signs first, then the next key, then the previous key.
+// KeySetState lists the keys with the signing key first, then the next key, then the previous key.
 type KeySetState struct {
 	Version int64
 	Keys    []Key

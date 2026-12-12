@@ -19,7 +19,7 @@ import (
 
 const signedIn = "00000001"
 
-// accounts gives the accounts of the customer signedIn, and keeps the last page of a transaction request.
+// accounts returns the accounts of the customer signedIn, and keeps the last page of a transaction request.
 type accounts struct {
 	list         []app.AccountDetail
 	arrangements []domain.ArrangementState
@@ -291,7 +291,7 @@ func TestAFailureOfTheAccountDataIsAServerError(t *testing.T) {
 	}
 }
 
-// The operator interface has no removal of a customer, but a session must not outlive its customer in each case.
+// The operator interface cannot remove a customer, but a session must never outlive its customer.
 // Verifies: DH-1744
 func TestASessionOfACustomerThatTheDataHolderNoLongerHasEnds(t *testing.T) {
 	for _, target := range []string{

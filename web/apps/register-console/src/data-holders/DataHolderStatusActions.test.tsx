@@ -87,7 +87,7 @@ const removed: DataHolderDetail = {
   ],
 };
 
-// The detail depends on the action requests, not on the count of reads, because a read of a previous
+// The detail depends on the action requests, not on the count of reads, because a read from a previous
 // test can arrive late.
 function serveDetails(before: DataHolderDetail, after: DataHolderDetail = before) {
   const requests: unknown[] = [];

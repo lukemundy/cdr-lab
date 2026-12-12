@@ -7,8 +7,8 @@ export type FormContextValue = {
 
 export const FormContext = createContext<FormContextValue | undefined>(undefined);
 
-// In a form, the name of a field is the JSON Pointer path of its value in the request body, for example
-// "endpointDetail/publicBaseUri". The form gives the field its id and its errors from the server by that name.
+// In a form, a field's name is the JSON Pointer path of its value in the request body, for example
+// "endpointDetail/publicBaseUri". The form uses that name to assign the field its id and its server errors.
 export function useFormBinding(
   name: string | undefined,
   error: string | undefined,

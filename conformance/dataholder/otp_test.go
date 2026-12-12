@@ -17,7 +17,7 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// account is a customer of the bank with its own email address, in the browser of that customer.
+// account is a customer of the bank with their own email address, in that customer's browser.
 type account struct {
 	t        *testing.T
 	customer labtest.BankCustomer
@@ -34,13 +34,13 @@ func newAccount(t *testing.T) account {
 
 var accountNumbers atomic.Int64
 
-// newAccountNumber gives a different account number at each call. The other tests use account numbers that do not
+// newAccountNumber returns a different account number at each call. The other tests use account numbers that do not
 // start with 8.
 func newAccountNumber() string {
 	return strconv.FormatInt(80_000_000+accountNumbers.Add(1), 10)
 }
 
-// newEligibleAccount gives a customer with an open account, because a customer with no open account cannot give a
+// newEligibleAccount returns a customer with an open account, because a customer without an open account cannot give
 // consent.
 func newEligibleAccount(t *testing.T) account {
 	t.Helper()
@@ -51,14 +51,14 @@ func newEligibleAccount(t *testing.T) account {
 	return customer
 }
 
-// identify starts a flow of the software product and gives the customer number. It gives the OTP page.
+// identify starts a software product flow, submits the customer number and returns the OTP page.
 func (a account) identify(client registeredClient, claims map[string]any) labtest.WebPage {
 	a.t.Helper()
 
 	return a.identifyWith(client, claims, a.customer.CustomerNumber)
 }
 
-// identifyWith starts a flow of the software product and gives the identifier. It gives the OTP page.
+// identifyWith starts a software product flow, submits the identifier and returns the OTP page.
 func (a account) identifyWith(client registeredClient, claims map[string]any, identifier string) labtest.WebPage {
 	a.t.Helper()
 
@@ -71,7 +71,8 @@ func (a account) identifyWith(client registeredClient, claims map[string]any, id
 	return otpPage
 }
 
-// otps gives the OTP of each email to the customer, the oldest first, when the customer has the number of emails.
+// otps returns the OTP from each email to the customer, oldest first, once the customer has the expected number of
+// emails.
 func (a account) otps(want int) []string {
 	a.t.Helper()
 
@@ -197,7 +198,7 @@ func TestAnIdentifierThatNoCustomerHasGetsTheSameOTPPageAndNoEmail(t *testing.T)
 	customer.otps(1)
 
 	for name, identifier := range map[string]string{
-		// The data holder creates only customer numbers of 8 digits.
+		// The data holder creates only 8-digit customer numbers.
 		"customer number": "000000000",
 		"email address":   "nobody." + strings.ToLower(rand.Text()) + "@mail.test",
 	} {
@@ -222,7 +223,7 @@ func TestTheThirdIncorrectOTPGivesTheSoftwareProductAnAccessDeniedResponse(t *te
 	customer := newAccount(t)
 	claims := client.requestObjectClaims()
 	page := customer.identify(client, claims)
-	// An entry of 5 digits is never the OTP.
+	// A 5-digit entry is never the OTP.
 	wrong := url.Values{"otp": {"00000"}}
 
 	page = customer.browser.Submit(page, "continue", wrong)

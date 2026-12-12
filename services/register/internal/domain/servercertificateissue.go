@@ -9,7 +9,7 @@ import (
 // IssueServerCertificate records a server certificate that the mock CDR intermediate issued for a data holder brand.
 type IssueServerCertificate struct {
 	BrandID string
-	// Thumbprint has the format of the RFC 8705 x5t#S256 value.
+	// Thumbprint uses the format of the RFC 8705 x5t#S256 value.
 	Thumbprint string
 }
 
@@ -49,7 +49,7 @@ func PermittedServerCertificateActions(b DataHolderBrand) []ServerCertificateAct
 	return []ServerCertificateAction{IssueServerCertificateAction}
 }
 
-// serverCertificateRule refuses a brand with no dataHolderBrandId, because it shares only product data and has no
+// serverCertificateRule refuses a brand without a dataHolderBrandId, because it shares only product data and has no
 // mTLS endpoint.
 func serverCertificateRule(b DataHolderBrand) error {
 	brand := record{kind: "data holder brand", id: b.ID()}
@@ -67,7 +67,7 @@ func serverCertificateRule(b DataHolderBrand) error {
 	}
 }
 
-// ServerCertificateSubjectRules gives the CSR rules that only the Register can check, or an error when the brand
+// ServerCertificateSubjectRules returns the CSR rules that only the Register can check, or an error when the brand
 // cannot get a certificate.
 func ServerCertificateSubjectRules(state DataHolderState, brandID string, subject pkix.Name) ([]string, error) {
 	if !state.Imported {

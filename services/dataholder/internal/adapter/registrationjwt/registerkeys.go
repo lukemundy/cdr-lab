@@ -15,15 +15,14 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/authserver"
 )
 
-// MinRefreshInterval limits the requests to the Register that SSAs with invented key IDs can cause.
+// MinRefreshInterval limits the requests to the Register that SSAs with invented key IDs can trigger.
 const MinRefreshInterval = time.Second
 
 const maxJWKSBytes = 1 << 20
 
 var errKeyNotFound = errors.New("the JWKS has no key with the key ID")
 
-// RegisterKeys keeps a copy of the Register JWKS, and gets it again when an SSA has a key ID that the copy does not
-// have.
+// RegisterKeys keeps a copy of the Register JWKS, and fetches it again when an SSA has a key ID that the copy lacks.
 type RegisterKeys struct {
 	Now func() time.Time
 
@@ -38,7 +37,7 @@ func NewRegisterKeys(url string, transport http.RoundTripper) *RegisterKeys {
 	return &RegisterKeys{Now: time.Now, url: url, client: authserver.NewJWKSClient(transport)}
 }
 
-// key holds the lock during the request, so that concurrent registrations load the JWKS one time.
+// key holds the lock during the request, so that concurrent registrations load the JWKS once.
 func (r *RegisterKeys) key(ctx context.Context, keyID string) (jose.JSONWebKey, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()

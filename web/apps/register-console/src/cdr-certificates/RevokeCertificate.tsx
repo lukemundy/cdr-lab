@@ -52,7 +52,7 @@ export function RevokeCertificate({ check, revoke, refresh, showNewest }: Revoke
   const [busy, setBusy] = useState(false);
   const [certificate, setCertificate] = useState("");
   const [reason, setReason] = useState("");
-  // The count gives the summary a new key at each refusal, so that the summary gets the focus again.
+  // The count assigns the summary a new key at each refusal, so the summary receives focus again.
   const [refusal, setRefusal] = useState<{ value: FormRefusal; count: number }>();
   const [checked, setChecked] = useState<Checked>();
 
@@ -112,7 +112,7 @@ export function RevokeCertificate({ check, revoke, refresh, showNewest }: Revoke
       await refresh();
       return refusalOf(error).problem;
     }
-    // The list goes to its first page first, so that the refresh gets only that page.
+    // The list goes to its first page first, so the refresh fetches only that page.
     await showNewest();
     await refresh();
     setOpen(false);

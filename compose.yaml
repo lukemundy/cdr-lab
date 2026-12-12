@@ -4,20 +4,19 @@ name: cdr-lab
 x-telemetry-environment: &telemetry-environment
   OTEL_EXPORTER_OTLP_ENDPOINT: ${LAB_OTLP_ENDPOINT-http://lgtm:4318}
 
-# A search domain of the host can resolve a bare service name before the compose DNS does, for example to a tailnet host.
+# A host search domain can resolve a bare service name before the compose DNS does, for example to a tailnet host.
 x-lab-dns: &lab-dns
   dns_search: ["."]
 
-# The release mode of cdrlab up sets CDRLAB_REGISTER_IMAGE, CDRLAB_DATAHOLDER_IMAGE and CDRLAB_DATARECIPIENT_IMAGE to
-# the release images, and Compose pulls them. With no value, each built service has the image name that Compose gives
-# it.
+# cdrlab up in release mode sets CDRLAB_REGISTER_IMAGE, CDRLAB_DATAHOLDER_IMAGE and CDRLAB_DATARECIPIENT_IMAGE to the
+# release images, and Compose pulls them. With no value, each built service uses the image name that Compose assigns it.
 x-build-args: &build-args
   BUILD_COMMIT: ${BUILD_COMMIT:-unknown}
   BUILD_COMMIT_SHORT: ${BUILD_COMMIT_SHORT:-unknown}
   BUILD_TIME: ${BUILD_TIME:-unknown}
   BUILD_ID: ${BUILD_ID:-local}
 
-# The data holder image and the settings that are the same for each preset bank.
+# The data holder image and the settings that every preset bank shares.
 x-dataholder-build: &dataholder-build
   context: .
   dockerfile: services/dataholder/Dockerfile
@@ -39,17 +38,17 @@ x-dataholder-environment: &dataholder-environment
   SECURE_TLS_CERT_FILE: /tls/secure.crt
   SECURE_TLS_KEY_FILE: /tls/secure.key
   CDR_CA_BUNDLE_FILE: /pki/cdr-ca-bundle.pem
-  # The data holder loads the CRL at each check, so that a conformance test sees a revocation with no wait.
+  # The data holder loads the CRL at each check, so that a conformance test sees a revocation without waiting.
   CRL_MAX_AGE: 0s
   REGISTER_JWKS_URL: https://register:8081/cdr-register/v1/jwks
   REGISTER_PUBLIC_BASE_URL: https://register:8081
-  # Short, so that the conformance tests see a status change quickly. The conformance tests get the same value.
+  # Short, so that the conformance tests see a status change quickly. The conformance tests receive the same value.
   REGISTER_STATUS_INTERVAL: &dataholder-status-interval 5s
   OPERATOR_TOKEN: lab-operator-token
   # The mail sink keeps each email, and delivers none.
   SMTP_ADDRESS: mail:1025
-  # The data holder gets the Register JWKS and the JWKS of each software product from a lab host, which has a
-  # certificate from the mock public CA.
+  # The data holder fetches the Register JWKS and each software product's JWKS from a lab host with a certificate from
+  # the mock public CA.
   SSL_CERT_FILE: /pki/public-root.crt
   CONSOLE_ENABLED: "true"
   # The online bank site of each bank (lab-only).
@@ -58,7 +57,7 @@ x-dataholder-environment: &dataholder-environment
 services:
   register:
     <<: *lab-dns
-    # A lab user can serve the JWKS of a software product on the host, at https://host.docker.internal:<port>.
+    # A lab user can serve a software product's JWKS on the host, at https://host.docker.internal:<port>.
     extra_hosts: ["host.docker.internal:host-gateway"]
     image: ${CDRLAB_REGISTER_IMAGE:-cdr-lab-register}
     build: &register-build
@@ -86,7 +85,7 @@ services:
       CDR_INTERMEDIATE_CERT_FILE: /pki/cdr-intermediate.crt
       CDR_INTERMEDIATE_KEY_FILE: /pki/cdr-intermediate.key
       CDR_INTERMEDIATE_CRL_URL: http://register:8080/crl/cdr-intermediate.crl
-      # The Register gets the JWKS of each software product from a lab host, which has a certificate from the mock public CA.
+      # The Register fetches each software product's JWKS from a lab host with a certificate from the mock public CA.
       SSL_CERT_FILE: /pki/public-root.crt
       OPERATOR_TOKEN: lab-operator-token
       # The operator interface and the console refuse other Host values, so that DNS rebinding cannot reach them.
@@ -134,7 +133,7 @@ services:
       postgres-grants:
         condition: service_completed_successfully
 
-  # The default preset bank. The Register gives the service name of each bank as the host of the base URIs of its brand.
+  # The default preset bank. The Register uses each bank's service name as the host of its brand's base URIs.
   wattle-bank:
     <<: *lab-dns
     extra_hosts: ["host.docker.internal:host-gateway"]
@@ -150,14 +149,14 @@ services:
       # A preset brand (services/dataholder/brands). Its brand name is the brandName on the Register.
       DATA_HOLDER_BRAND: wattle-bank
       PUBLIC_BASE_URL: https://wattle-bank:8081
-      # The openid-conformance task sets the issuer, because the browser of the OpenID suite is on the network.
+      # The openid-conformance task sets the issuer, because the OpenID suite's browser is on the network.
       BROWSER_BASE_URL: ${WATTLE_BANK_BROWSER_BASE_URL:-https://localhost:8181}
       SECURE_BASE_URL: https://wattle-bank:8083
       # The operator interface and the console refuse other Host values, so that DNS rebinding cannot reach them. Clients
       # on the compose network use port 8080, and the host uses port 8180.
       INTERNAL_ALLOWED_HOSTS: wattle-bank:8080,127.0.0.1:8180,localhost:8180
       MAIL_FROM: no-reply@wattlebank.test
-      # The browser of the OpenID conformance suite cannot read the mail sink.
+      # The OpenID conformance suite's browser cannot read the mail sink.
       FIXED_OTPS: openid@mail.test:111111
       BANK_SITE_ALLOWED_HOSTS: 127.0.0.1:8185,localhost:8185
     ports:
@@ -172,7 +171,7 @@ services:
     depends_on:
       wattle-bank-seed:
         condition: service_completed_successfully
-      # The data holder is ready only after it gets the statuses of the software products from the Register.
+      # The data holder is ready only after it receives the software product statuses from the Register.
       register:
         condition: service_started
 
@@ -191,7 +190,7 @@ services:
       postgres:
         condition: service_healthy
 
-  # Loads the product catalogue of the brand.
+  # Loads the brand's product catalogue.
   wattle-bank-seed:
     <<: *lab-dns
     image: ${CDRLAB_DATAHOLDER_IMAGE:-cdr-lab-wattle-bank-seed}
@@ -412,7 +411,7 @@ services:
       postgres-grants:
         condition: service_completed_successfully
 
-  # The default preset brand of the data recipient (services/datarecipient/design/deployment.md).
+  # The data recipient's default preset brand (services/datarecipient/design/deployment.md).
   sorrel:
     <<: *lab-dns
     image: ${CDRLAB_DATARECIPIENT_IMAGE:-cdr-lab-sorrel}
@@ -431,9 +430,9 @@ services:
       PGPASSWORD: sorrel
       PGDATABASE: sorrel
       DATA_RECIPIENT_BRAND: sorrel
-      # The brand ID on the Register. It names the session cookie of the web app.
+      # The brand ID on the Register. It names the web app's session cookie.
       DATA_RECIPIENT_BRAND_ID: dbf04ed4-2e24-4899-80ba-b63a9b09e1c6
-      # The links of each email open in a browser on the host.
+      # The links in each email open in a browser on the host.
       WEB_APP_BASE_URI: https://localhost:8585
       # The web app refuses other Host values, so that DNS rebinding cannot reach it.
       WEB_APP_ALLOWED_HOSTS: localhost:8585,127.0.0.1:8585
@@ -444,17 +443,17 @@ services:
       MAIL_FROM: no-reply@sorrel.test
       # Nobody reads an email to the contact address (docs/production-gaps.md).
       CDR_CONTACT_EMAIL: cdr@sorrel.test
-      # The software product of Sorrel in services/register/seed/example.json.
+      # Sorrel's software product in services/register/seed/example.json.
       SOFTWARE_PRODUCT_ID: 721450c3-5659-4316-aa02-934606b0f20c
       REGISTER_PUBLIC_BASE_URI: https://register:8081
       REGISTER_SECURE_BASE_URI: https://register:8083
-      # Short, so that a bank that a lab user adds shows in the web app within 1 minute.
+      # Short, so that a bank that a lab user adds appears in the web app within 1 minute.
       REGISTER_CACHE_INTERVAL: &datarecipient-register-cache-interval 1m
-      # cdrlab up gets the client certificate from the Register (lab/certificates.json).
+      # cdrlab up obtains the client certificate from the Register (lab/certificates.json).
       CLIENT_TLS_CERT_FILE: /tls/client.crt
       CLIENT_TLS_KEY_FILE: /tls/client.key
       CDR_CA_BUNDLE_FILE: /pki/cdr-ca-bundle.pem
-      # The public listener has the certificate of the web app, whose names include the compose service name.
+      # The public listener uses the web app's certificate, whose names include the compose service name.
       PUBLIC_TLS_CERT_FILE: /tls/public.crt
       PUBLIC_TLS_KEY_FILE: /tls/public.key
       # The Register and the banks have certificates from the mock public CA.
@@ -470,10 +469,10 @@ services:
     depends_on: &datarecipient-depends-on
       postgres-grants:
         condition: service_completed_successfully
-      # The data recipient gets its copy of the Register at start-up, and tries again until the Register answers.
+      # The data recipient fetches its copy of the Register at start-up, and retries until the Register answers.
       register:
         condition: service_started
-      # After the copy of the Register, the data recipient registers at each bank.
+      # After it copies the Register, the data recipient registers at each bank.
       wattle-bank:
         condition: service_started
       # A sign-up sends its email in the request.
@@ -497,7 +496,7 @@ services:
       postgres:
         condition: service_healthy
 
-  # The other preset brand of the data recipient has the same settings as sorrel, with its own names and ports.
+  # The data recipient's other preset brand has the same settings as sorrel, with its own names and ports.
   basalt:
     <<: *lab-dns
     profiles: [all-recipients]
@@ -514,7 +513,7 @@ services:
       WEB_APP_ALLOWED_HOSTS: localhost:8685,127.0.0.1:8685
       MAIL_FROM: no-reply@basalt.test
       CDR_CONTACT_EMAIL: cdr@basalt.test
-      # The software product of Basalt in services/register/seed/example.json.
+      # Basalt's software product in services/register/seed/example.json.
       SOFTWARE_PRODUCT_ID: 0102a42c-3dca-4db4-af30-3c4b3fe87413
     ports:
       - 127.0.0.1:8680:8080
@@ -526,7 +525,7 @@ services:
       - ./.lab/pki/public/root.crt:/pki/public-root.crt:ro,z
     depends_on:
       <<: *datarecipient-depends-on
-      # postgres-grants waits for the migrations of sorrel only, because basalt has a profile.
+      # postgres-grants waits for sorrel's migrations only, because basalt has a profile.
       basalt-migrate:
         condition: service_completed_successfully
 
@@ -563,23 +562,23 @@ services:
       DATAHOLDER_INTERNAL_URL: http://wattle-bank:8080
       DATAHOLDER_OPERATOR_TOKEN: lab-operator-token
       DATAHOLDER_STATUS_INTERVAL: *dataholder-status-interval
-      # The BROWSER_BASE_URL of wattle-bank. The suite cannot reach it, and sends the browser requests to the issuer.
+      # wattle-bank's BROWSER_BASE_URL. The suite cannot reach it, so it sends browser requests to the issuer.
       DATAHOLDER_BROWSER_BASE_URL: https://localhost:8181
       MAIL_SINK_URL: http://mail:8025
-      # The issuer of wattle-bank on the network. The suite sends the browser requests of a data recipient to it.
+      # wattle-bank's issuer on the network. The suite sends a data recipient's browser requests to it.
       DATAHOLDER_ISSUER: https://wattle-bank:8081
       # The Wattle Bank brand of services/register/seed/example.json.
       DATAHOLDER_BRAND_ID: d7385786-d8b1-4d4b-bb80-b21616df1a4d
-      # The legal entity and the software product of Sorrel in services/register/seed/example.json.
+      # Sorrel's legal entity and software product in services/register/seed/example.json.
       DATARECIPIENT_LEGAL_ENTITY_ID: 2f99074e-10b2-4f8c-9a7b-e813478d225c
       DATARECIPIENT_SOFTWARE_PRODUCT_ID: 721450c3-5659-4316-aa02-934606b0f20c
-      # The public listener and the web app listener of sorrel on the network. The suite sends each web app request
-      # with the Host of the redirect URI.
+      # sorrel's public listener and web app listener on the network. The suite sends each web app request with the
+      # redirect URI's Host.
       DATARECIPIENT_PUBLIC_URL: https://sorrel:8081
       DATARECIPIENT_WEB_APP_URL: https://sorrel:8085
-      # The limit of the poll for the test data holder brand in the copy of the Register of sorrel (CONF-0074).
+      # The limit of the poll for the test data holder brand in sorrel's copy of the Register (CONF-0074).
       DATARECIPIENT_REGISTER_CACHE_INTERVAL: *datarecipient-register-cache-interval
-      # The seed file has the records of all four preset brands, also when the all-banks profile is off.
+      # The seed file has the records of all four preset brands, even when the all-banks profile is off.
       REGISTER_PRESET_BRANDS: wattle-bank,redgum-bank,harbour-bank,kestrel-bank
       PKI_CA_BUNDLE: /src/.lab/pki/cdr/ca-bundle.pem
       PKI_PUBLIC_ROOT: /src/.lab/pki/public/root.crt
@@ -597,13 +596,13 @@ services:
       PKI_STATUS_CLIENT_KEY: /src/.lab/pki/conformance/status.key
       PKI_REGISTRATION_CLIENT_CERT: /src/.lab/pki/conformance/registration.crt
       PKI_REGISTRATION_CLIENT_KEY: /src/.lab/pki/conformance/registration.key
-      # The seed file gives https://conformance:8443 as the JWKS host of the token test software products.
+      # The seed file sets https://conformance:8443 as the JWKS host of the token test software products.
       JWKS_LISTEN_ADDRESS: :8443
-      # The seed file gives https://conformance:8444 as the JWKS host of the software products of the data holder tests,
-      # and as the recipient base URI of one of them.
+      # The seed file sets https://conformance:8444 as the JWKS host of the data holder tests' software products, and as
+      # the recipient base URI of one of them.
       DATAHOLDER_JWKS_LISTEN_ADDRESS: :8444
-      # The seed file gives https://conformance:8445 as the JWKS host of the test data holder brand of the data recipient
-      # tests.
+      # The seed file sets https://conformance:8445 as the JWKS host of the data recipient tests' test data holder
+      # brand.
       DATARECIPIENT_JWKS_LISTEN_ADDRESS: :8445
       JWKS_TLS_CERT: /src/.lab/pki/conformance/jwks.crt
       JWKS_TLS_KEY: /src/.lab/pki/conformance/jwks.key
@@ -649,7 +648,7 @@ services:
       PKI_CLIENT_1_KEY: /src/.lab/pki/openid/client-1.key
       PKI_CLIENT_2_CERT: /src/.lab/pki/openid/client-2.crt
       PKI_CLIENT_2_KEY: /src/.lab/pki/openid/client-2.key
-      # The seed file gives https://openid-runner:8443 as the JWKS host of the two clients.
+      # The seed file sets https://openid-runner:8443 as the JWKS host of the two clients.
       JWKS_LISTEN_ADDRESS: :8443
       JWKS_TLS_CERT: /src/.lab/pki/openid/jwks.crt
       JWKS_TLS_KEY: /src/.lab/pki/openid/jwks.key
@@ -664,7 +663,7 @@ services:
       register:
         condition: service_started
 
-  # The TLS front of the suite. The seed file gives https://openid:8443 as the host of the redirect URI of the clients.
+  # The suite's TLS front. The seed file sets https://openid:8443 as the host of the clients' redirect URI.
   openid:
     <<: *lab-dns
     profiles: [openid]
@@ -691,14 +690,14 @@ services:
     environment:
       BASE_URL: https://openid:8443
       MONGODB_HOST: openid-mongodb
-      # The dev profile permits the API with no login.
+      # The dev profile permits the API without login.
       SPRING_PROFILES_ACTIVE: dev
       # The suite does not start without the clients of its login providers. The dev profile does not use them.
       OIDC_GOOGLE_CLIENTID: unused
       OIDC_GOOGLE_SECRET: unused
       OIDC_GITLAB_CLIENTID: unused
       OIDC_GITLAB_SECRET: unused
-      # The browser of the suite verifies the TLS certificates of the data holder and of the TLS front.
+      # The suite's browser verifies the TLS certificates of the data holder and the TLS front.
       JAVA_EXTRA_ARGS: >-
         -Djavax.net.ssl.trustStore=/pki/truststore.p12
         -Djavax.net.ssl.trustStoreType=PKCS12
@@ -715,7 +714,7 @@ services:
     profiles: [openid]
     image: docker.io/library/mongo:6.0.28@sha256:8b6d8f5bbedb25cb73517b65cf99f13aeb75ad5b157a56c479287a840bbad3ac
 
-  # The mail sink of the lab: it accepts each email of a service over SMTP, keeps it in memory and delivers none.
+  # The lab's mail sink: it accepts each service email over SMTP, keeps it in memory and delivers none.
   mail:
     <<: *lab-dns
     image: docker.io/axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
@@ -734,7 +733,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    # No durable writes: the lab data has no value, and the disk writes take most of the time of the database tests.
+    # No durable writes: the lab data has no value, and disk writes take most of the database tests' time.
     command: [postgres, -c, fsync=off, -c, synchronous_commit=off, -c, full_page_writes=off]
     healthcheck:
       # TCP, because the temporary server that initialises the database listens on the socket only.
@@ -747,10 +746,10 @@ services:
     volumes:
       # PostgreSQL 18 images keep the data in a version directory below this path.
       - postgres-data:/var/lib/postgresql
-      # The image runs this file one time, when the volume is empty.
+      # The image runs this file once, when the volume is empty.
       - ./lab/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro,z
 
-  # Makes each service user a member of the roles that the migrations of its service create.
+  # Makes each service user a member of the roles that its service's migrations create.
   postgres-grants:
     <<: *lab-dns
     image: *postgres-image

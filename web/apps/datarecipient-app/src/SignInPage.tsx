@@ -49,7 +49,7 @@ export function SignInPage() {
       return refusalOf(error);
     }
     clearSessionEnded(queryClient);
-    // The details of a member who signed in before in this browser are not the details of this member.
+    // The details of a member who signed in earlier in this browser are not this member's details.
     queryClient.removeQueries({ queryKey: memberDetailsKey });
     await queryClient.invalidateQueries({ queryKey: sessionKey });
     await navigate({ to: "/home" });

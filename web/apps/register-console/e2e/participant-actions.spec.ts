@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 import { publicURL, showAllBrands } from "./lab";
 
-// Only this test changes these records of services/register/seed/example.json, and it gives back their statuses.
+// Only this test changes these records of services/register/seed/example.json, and it restores their statuses.
 const recipient = { name: "Console Test Pty Ltd", id: "7c89d9d4-4f19-4bb3-90c3-b2d5b95520c4" };
 const web = { name: "Console Test Web", id: "f408f354-ef53-4342-93df-5266601ff735" };
 const mobile = { name: "Console Test Mobile", id: "3b9f04e2-c47b-4573-bbc5-797616237370" };

@@ -23,7 +23,7 @@ const (
 	ChangeClientDeleted    ChangeKind = "CLIENT_DELETED"
 )
 
-// Change has no name, email address, display name or account number of a customer, so that the overview shows no
+// Change has no customer name, email address, display name or account number, so that the overview shows no
 // personal information.
 type Change struct {
 	Time time.Time

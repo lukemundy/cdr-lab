@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 
-// The seed file of the lab (services/register/seed/example.json). The conformance suite does not change its status.
+// The lab's seed file (services/register/seed/example.json). The conformance suite does not change its status.
 const seeded = "Mock Budgeting Pty Ltd";
 
 test("the operator finds a data recipient of the seed file, and a reload shows the same list", async ({
@@ -44,7 +44,7 @@ test("the operator sorts the data recipients by the number of software products,
   await page.goto("/data-recipients");
   const table = page.getByRole("table", { name: "Data recipients" });
   await expect(table.getByRole("cell", { name: seeded, exact: true })).toBeVisible();
-  // A poll waits for the rows of the new sort.
+  // A poll waits for the new sort's rows.
   const sorted = (direction: 1 | -1) => async () => {
     const counts = (await table.locator("tbody tr td:last-child").allTextContents()).map(Number);
     return (

@@ -7,14 +7,14 @@ import { page } from "vitest/browser";
 import { AppShell } from "../shell";
 import { createQueryClient } from "../query";
 
-// Each console makes its own MSW worker, because the types of a second copy of msw do not agree.
+// Each console creates its own MSW worker, because the types of a second copy of msw do not agree.
 export type MockWorker = {
   start(options: { quiet: boolean }): Promise<unknown>;
   resetHandlers(): void;
 };
 
 export function setUpConsoleTests(worker: MockWorker) {
-  // No worker.stop() after the file: in Firefox, it also stops the mocks of the next test file.
+  // No worker.stop() after the file: in Firefox, it stops the mocks of the next test file too.
   beforeAll(async () => {
     await worker.start({ quiet: true });
   });
@@ -25,7 +25,7 @@ export function setUpConsoleTests(worker: MockWorker) {
   afterEach(() => worker.resetHandlers());
 }
 
-// The query client of the apps with no delay between the retries, so that an error state shows at once.
+// The apps' query client, with no delay between retries, so an error state shows at once.
 export function createTestQueryClient(): QueryClient {
   const client = createQueryClient();
   const defaults = client.getDefaultOptions();

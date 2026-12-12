@@ -233,7 +233,7 @@ export function CustomerPage() {
   const detail = useQuery(customerQuery(customerNumber));
   const focusTitle = useLocation({ select: (location) => location.state.focusTitle ?? false });
   const queryClient = useQueryClient();
-  // The list of the customers has the count of the open accounts and of the current arrangements.
+  // The customer list shows the count of open accounts and of current arrangements.
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ["customer", customerNumber] }),

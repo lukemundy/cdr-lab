@@ -1,4 +1,4 @@
-// Command release gives the facts that the publications from main and the releases need, and checks a release. Run it
+// Command release reports the facts that the publications from main and the releases need, and checks a release. Run it
 // from the root of the repository.
 //
 //	go run ./tools/release image-commit -service register -image ghcr.io/lukemundy/cdr-lab/register

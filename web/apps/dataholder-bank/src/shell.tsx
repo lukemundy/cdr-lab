@@ -2,14 +2,14 @@ import { useRef, type ReactNode } from "react";
 
 import { useBrand } from "./brand";
 
-// The shell has no "Secure" label, no data recipient and no step, so that it does not look like the CDR authentication.
+// The shell has no "Secure" label, no data recipient and no step, so it does not look like the CDR authentication.
 export function BankShell({
   home,
   navigation,
   footer,
   children,
 }: {
-  // The link of the logo to the home page, with BankLogo in it.
+  // The logo's link to the home page, containing BankLogo.
   home: ReactNode;
   navigation: ReactNode;
   footer: ReactNode;
@@ -22,7 +22,7 @@ export function BankShell({
     <div data-density="comfortable" data-layout={layout} className="bank">
       <a
         href="#main-content"
-        // The handler moves the focus itself, so that a router does not act on the fragment.
+        // The handler moves the focus itself, so the router does not act on the fragment.
         onClick={(event) => {
           event.preventDefault();
           main.current?.focus();
@@ -52,7 +52,7 @@ export function BankLogo() {
   return <img className="bank-logo" src="/brand/logo.svg" alt={name} />;
 }
 
-// WithPhoto shows the hero photo of the brand next to a page, for example the sign-in page.
+// WithPhoto shows the brand's hero photo next to a page, for example the sign-in page.
 export function WithPhoto({ children, photo }: { children: ReactNode; photo: ReactNode }) {
   return (
     <div className="with-photo">

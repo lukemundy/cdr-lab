@@ -18,7 +18,7 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// This participant of services/register/seed/example.json has https://conformance:8444/jwks as its JWKS URI.
+// This participant in services/register/seed/example.json has https://conformance:8444/jwks as its JWKS URI.
 const (
 	registrationTestRecipient = "6f1d2a57-0c5e-4b0e-9d0a-3f6c1b7e8a41"
 	registrationTestProduct   = "d4f6a8c0-2e4b-4c6d-9e8f-0a1b2c3d4e5f"
@@ -29,7 +29,7 @@ const (
 	minimumRSABits   = 2048
 )
 
-// softwareProductOf registers the client certificate of the tests for the software product, and gives the certificate.
+// softwareProductOf registers the tests' client certificate for the software product and returns the certificate.
 func softwareProductOf(t *testing.T, softwareProductID string) tls.Certificate {
 	t.Helper()
 
@@ -61,7 +61,7 @@ func brandOnTheRegister(t *testing.T) labtest.DataHolderBrand {
 	return labtest.RegisteredDataHolderBrand(t, token, cert)
 }
 
-// bankName is the brand name of the data holder on the Register, which its pages and its products give.
+// bankName is the data holder's brand name in the Register, which its pages and products show.
 func bankName(t *testing.T) string {
 	t.Helper()
 

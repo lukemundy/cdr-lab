@@ -69,8 +69,8 @@ func (ca testCA) issue(t *testing.T, usage x509.ExtKeyUsage, names ...string) tl
 	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}
 }
 
-// mutualTLSRequest gives the error of one request, because a TLS 1.3 client learns
-// that the server refused its certificate only when it reads.
+// mutualTLSRequest returns the error of one request, because a TLS 1.3 client learns that the server refused its
+// certificate only when it reads.
 func mutualTLSRequest(
 	t *testing.T,
 	ca testCA,

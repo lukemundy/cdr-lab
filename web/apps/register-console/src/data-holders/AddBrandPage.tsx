@@ -16,7 +16,7 @@ const route = getRouteApi("/data-holders/$legalEntityId/add-brand");
 
 const publicDetailsOnly = "A brand with no brand ID needs only its public details.";
 
-// The form keeps the version that it loaded, also when the query gets the data holder again.
+// The form keeps the version that it loaded, even when the query fetches the data holder again.
 function BrandForm(props: { legalEntityId: string; version: number }) {
   const [{ legalEntityId, version }] = useState(props);
   const [brandId] = useState(() => crypto.randomUUID());

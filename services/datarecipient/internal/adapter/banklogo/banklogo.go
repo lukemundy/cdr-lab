@@ -1,4 +1,4 @@
-// Package banklogo gets the logo of a bank from the logoUri of its brand on the Register.
+// Package banklogo fetches a bank's logo from the logoUri of its brand on the Register.
 package banklogo
 
 import (
@@ -19,8 +19,8 @@ const responseTimeout = 10 * time.Second
 
 var _ app.LogoSource = Source{}
 
-// NewClient gives a client that does not follow a redirect, because a redirect could send the request to a host that
-// the Register does not name. A nil transport is http.DefaultTransport.
+// NewClient returns a client that does not follow redirects, because a redirect could send the request to a host that
+// the Register does not name. A nil transport means http.DefaultTransport.
 func NewClient(transport http.RoundTripper) *http.Client {
 	if transport == nil {
 		transport = http.DefaultTransport

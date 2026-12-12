@@ -8,7 +8,7 @@ import { http, registration, renderApp, worker } from "../test/app";
 const clientId = "5f0c2a8e-1b7d-4c3e-9a6f-2d8e4b1c7a90";
 const otherId = "a3d9e6b1-7c4f-4e2a-8b5d-0f1e9c3a6b72";
 
-// Each request of the page, as the search of its URL.
+// Each page request, as the search string of its URL.
 function serve(data: Registration[]) {
   const requests: string[] = [];
   worker.use(

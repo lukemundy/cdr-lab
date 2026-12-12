@@ -30,7 +30,7 @@ func (f uriField) importWith(value string) error {
 	return err
 }
 
-// want gives the error of the field. The error of a list is about one of its values.
+// want returns the field's error. A list's error is about one of its values.
 func (f uriField) want(problem string) string {
 	if f.field == "redirectUris" {
 		return fmt.Sprintf("%s: %s has a value that %s", f.record, f.field, problem)

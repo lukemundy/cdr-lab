@@ -45,7 +45,7 @@ type detailActions struct {
 	} `json:"arrangements"`
 }
 
-// withCloses gives the ports the use cases of the operator interface, so that a close and a withdrawal have the same
+// withCloses wires the operator interface use cases into the ports, so that a close and a withdrawal follow the same
 // rules.
 func (r records) withCloses() records {
 	clock := func() time.Time { return now }
@@ -150,7 +150,7 @@ func TestTheCloseOfTheLastOpenAccountEndsEachArrangementThatItsConfirmationNamed
 	assert.Equal(t, "CONSUMER_NOT_ELIGIBLE", detail.Arrangements[0].EndReason)
 }
 
-// Two tabs show the detail with two open accounts. Each close ends no arrangement in the confirmation.
+// Two tabs show the detail with two open accounts. Neither close ends an arrangement in the confirmation.
 // Verifies: DH-1651
 func TestACloseThatADifferentCloseMadeTheLastIsAConflictAndChangesNothing(t *testing.T) {
 	r := twoAccountsAndAnArrangement(t)

@@ -22,7 +22,7 @@ var notices = struct {
 	responses map[string]int
 }{received: map[string][]Notice{}, responses: map[string]int{}}
 
-// RespondToNotices sets the status of the response to each notice for the arrangement. The default is 204.
+// RespondToNotices sets the response status for each notice about the arrangement. The default is 204.
 func RespondToNotices(arrangementID string, status int) {
 	notices.mu.Lock()
 	defer notices.mu.Unlock()
@@ -30,7 +30,7 @@ func RespondToNotices(arrangementID string, status int) {
 	notices.responses[arrangementID] = status
 }
 
-// NoticesFor gives the notices that the JWKS server got for the arrangement, in the sequence of their arrival.
+// NoticesFor returns the notices that the JWKS server received for the arrangement, in arrival order.
 func NoticesFor(arrangementID string) []Notice {
 	notices.mu.Lock()
 	defer notices.mu.Unlock()
@@ -38,7 +38,7 @@ func NoticesFor(arrangementID string) []Notice {
 	return append([]Notice(nil), notices.received[arrangementID]...)
 }
 
-// receiveNotice finds the arrangement in the cdr_arrangement_jwt with no check of its signature: the test checks it.
+// receiveNotice finds the arrangement in the cdr_arrangement_jwt without checking its signature: the test checks it.
 func receiveNotice(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
 		w.WriteHeader(http.StatusBadRequest)

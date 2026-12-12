@@ -15,7 +15,7 @@ export function ProductsPage() {
   const products = useProducts();
   const hash = useLocation({ select: (location) => location.hash });
 
-  // The link of a category on the home page goes to its group, which shows only when the products load.
+  // A category's link on the home page goes to its group, which shows only once the products load.
   useEffect(() => {
     if (products.data && hash) document.getElementById(hash)?.scrollIntoView();
   }, [products.data, hash]);

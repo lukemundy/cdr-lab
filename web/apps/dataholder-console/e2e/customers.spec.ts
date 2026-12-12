@@ -8,7 +8,7 @@ import {
   uniqueName,
 } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 
-// The brandName of the Wattle Bank brand in services/register/seed/example.json, which compose.yaml gives.
+// The brandName of the Wattle Bank brand in services/register/seed/example.json, which compose.yaml sets.
 const brandName = "Wattle Bank";
 
 // Verifies: DH-1466, DH-1468, DH-1470, DH-1472, DH-1485
@@ -19,7 +19,7 @@ test("the console gives the brand in the shell and the tab", async ({ page }) =>
   const banner = page.getByRole("banner");
   const logo = banner.getByRole("img", { name: brandName });
   await expect(logo).toHaveAttribute("src", "/brand/logo.svg");
-  // The CSP of the console permits the logo, so the browser loads it.
+  // The console's CSP permits the logo, so the browser loads it.
   await expect
     .poll(() => logo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth))
     .toBeGreaterThan(0);
@@ -60,7 +60,7 @@ test("the operator finds a customer by a part of each field, with no difference 
   });
   const table = page.getByRole("table", { name: "Customers" });
 
-  // A part of the customer number can also be in the numbers of the customers of other tests.
+  // Part of the customer number can also appear in the customer numbers of other tests.
   const partOfNumber = found.customerNumber.slice(2, 7);
   async function search(text: string, { onlyFound = true } = {}) {
     await searchbox.fill(text);
@@ -98,7 +98,7 @@ test("the search, the sort and the page of the list stay the same after a reload
     ),
   );
   const numbers = created.map((customer) => customer.customerNumber);
-  // The last page of a sort by the customer number, newest first, has the lowest number.
+  // The last page when sorting by customer number, newest first, has the lowest number.
   const lowest = numbers.toSorted()[0]!;
   const table = page.getByRole("table", { name: "Customers" });
 
@@ -194,7 +194,7 @@ test("the list of customers passes the automated accessibility checks", async ({
   await expectNoAxeViolations(page);
 });
 
-// The computed colour of a role of console.css, as the browser gives it.
+// The computed colour of a console.css role, as the browser reports it.
 async function computedColour(page: Page, css: string, role: string): Promise<string> {
   const value = new RegExp(`--ds-color-${role}: ([^;]+);`).exec(css)?.[1];
   expect(value, role).toBeDefined();

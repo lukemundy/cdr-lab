@@ -10,7 +10,7 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 )
 
-// The customers, accounts and transactions are invented, with values that telemetry has no other reason to contain.
+// The customers, accounts and transactions are invented, and telemetry has no other reason to contain their values.
 const telemetryLoad = `{"customers": [
 	{"firstName": "Quenda", "lastName": "Bettong", "emailAddress": "pademelon@mail.test", "accounts": [
 		{"productId": "everyday", "accountNumber": "73519246", "displayName": "Cassowary Saver",
@@ -39,7 +39,7 @@ func TestACustomerLoadPutsNoCustomerAccountOrTransactionDataInTheSpansMetricsOrL
 	results := l.loaded(t, telemetryLoad)
 	l.loaded(t, telemetryLoad)
 
-	// A load with an invalid record, a load with an account number in use, and a load of a product that the brand
+	// A load with an invalid record, a load with an account number in use, and a load with a product that the brand
 	// does not have.
 	invalid := strings.Replace(telemetryLoad, `"age": "P2DT3H"`, `"age": "P2W"`, 1)
 	invalid = strings.Replace(invalid, "pademelon@", "potoroo@", 1)

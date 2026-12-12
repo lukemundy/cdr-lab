@@ -28,7 +28,7 @@ type fakeNotices struct {
 	result app.NoticeAttemptResult
 	err    error
 
-	// mu guards recorded, which a River worker writes in a different goroutine.
+	// mu guards recorded, which a River worker writes from a different goroutine.
 	mu       sync.Mutex
 	recorded []recorded
 }

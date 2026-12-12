@@ -43,7 +43,7 @@ func query(t *testing.T, sql string, arg any) (tracetest.SpanStubs, error) {
 	return spans.GetSpans(), queryErr
 }
 
-// querySpan returns the span of the query. The span of its prepare has a statement name.
+// querySpan returns the query's span. The span of its prepare has a statement name.
 func querySpan(t *testing.T, spans tracetest.SpanStubs, sql string) tracetest.SpanStub {
 	t.Helper()
 

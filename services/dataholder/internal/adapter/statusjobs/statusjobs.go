@@ -1,4 +1,4 @@
-// Package statusjobs refreshes the statuses of the Register as a periodic River job.
+// Package statusjobs refreshes the Register's statuses as a periodic River job.
 package statusjobs
 
 import (
@@ -20,7 +20,7 @@ type Args struct{}
 
 func (Args) Kind() string { return "register_statuses" }
 
-// InsertOpts has no retry and no unique completed state, so that the next interval runs the job again.
+// InsertOpts disables retries and uniqueness on the completed state, so that the next interval runs the job again.
 func (Args) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{MaxAttempts: 1, UniqueOpts: river.UniqueOpts{ByArgs: true, ByState: []rivertype.JobState{
 		rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRunning,
@@ -44,7 +44,7 @@ type Worker struct {
 
 func (w Worker) Work(ctx context.Context, _ *river.Job[Args]) error {
 	if err := w.Statuses.Refresh(ctx); err != nil {
-		// River keeps the text in the job and in telemetry, and an error can contain a part of the response.
+		// River keeps the text in the job and in telemetry, and an error can contain part of the response.
 		slog.ErrorContext(ctx, "the statuses were not refreshed", "error.type", fmt.Sprintf("%T", err))
 
 		return errors.New("the statuses were not refreshed")

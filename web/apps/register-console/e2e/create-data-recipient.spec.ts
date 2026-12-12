@@ -23,7 +23,7 @@ async function cdrName(request: APIRequestContext, id: string): Promise<string |
   return body.data.find((d) => d.legalEntityId === id)?.legalEntityName;
 }
 
-// Each run makes a new data recipient with the UUID of the form, so the test passes again on the same lab. The name
+// Each run creates a new data recipient with the form's UUID, so the test passes again on the same lab. The name
 // sorts after the seed data recipients that the other tests find on the first page of the list.
 test("the operator creates a data recipient, and the CDR APIs and the history show it", async ({
   page,

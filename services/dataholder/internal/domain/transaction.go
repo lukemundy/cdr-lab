@@ -66,7 +66,7 @@ type NPPPayload struct {
 	ServiceVersion      string     `json:"serviceVersion"`
 }
 
-// Transaction has a TransactionID that the data holder creates and that a data recipient does not get.
+// Transaction has a TransactionID that the data holder creates and that a data recipient does not receive.
 type Transaction struct {
 	TransactionID        string            `json:"transactionId"`
 	Type                 TransactionType   `json:"type"`
@@ -109,7 +109,7 @@ func (t Transaction) IsDetailAvailable() bool {
 	return t.ExtendedData != nil
 }
 
-// Validate gives a ValidationError, and does not examine the TransactionID.
+// Validate returns a ValidationError, and does not examine the TransactionID.
 func (t Transaction) Validate() error {
 	var rules fieldProblems
 
@@ -164,7 +164,7 @@ func (t Transaction) Validate() error {
 	return rules.validationError()
 }
 
-// AccountEnumerations gives the values of each enumeration of an account and of a transaction, by the name of its
+// AccountEnumerations returns the values of each enumeration of an account and of a transaction, by the name of its
 // type.
 func AccountEnumerations() map[string][]string {
 	return map[string][]string{

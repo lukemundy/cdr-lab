@@ -21,7 +21,7 @@ export function Pagination({ page, pageCount, rowCount, onPageChange }: Paginati
       aria-label="Pagination"
       className="flex flex-wrap items-center justify-between gap-4 pt-4 text-sm text-fg-muted"
     >
-      {/* A status message, so that a screen reader announces the result of a new search or filter. */}
+      {/* A status message, so a screen reader announces the result of a new search or filter. */}
       <output className="tabular-nums">
         {numberFormat.format(rowCount)} {plural.select(rowCount) === "one" ? "record" : "records"}
       </output>

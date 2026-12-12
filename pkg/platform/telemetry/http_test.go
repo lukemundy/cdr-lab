@@ -85,7 +85,7 @@ func TestHTTPHandlerRedactsPathWithNoRoute(t *testing.T) {
 	assertNoSecret(t, span)
 }
 
-// The test gives the span the attribute itself, so that the result does not change with the version of otelhttp.
+// The test sets the span's attribute itself, so that the result does not change with the otelhttp version.
 // Verifies: TELE-0007
 func TestTheRedactorReplacesTheQueryString(t *testing.T) {
 	spans := tracetest.NewInMemoryExporter()

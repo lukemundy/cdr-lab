@@ -1,5 +1,5 @@
-// Package buildinfo holds build facts that the build sets with -ldflags -X. When the build sets no commit or no
-// version, it uses the Go build information of the binary.
+// Package buildinfo holds build facts that the build sets with -ldflags -X. When the build sets no commit or version,
+// it uses the binary's Go build information.
 package buildinfo
 
 import (
@@ -8,7 +8,7 @@ import (
 )
 
 var (
-	// version is only for the cdrlab CLI. The services give the commit as their version.
+	// version is only for the cdrlab CLI. The services use the commit as their version.
 	version     = "dev"
 	commit      = "unknown"
 	commitShort = "unknown"
@@ -19,7 +19,7 @@ var (
 type Info struct {
 	// Version is a version that the build sets, or a release version of the Go module, or "dev".
 	Version string
-	// Commit and CommitShort end in "-dirty" when the working tree had changes that were not committed.
+	// Commit and CommitShort end in "-dirty" when the working tree had uncommitted changes.
 	Commit      string
 	CommitShort string
 	Time        string
@@ -43,7 +43,7 @@ func IsReleaseVersion(v string) bool {
 	return releaseVersion.MatchString(v)
 }
 
-// shortLength is the length of an abbreviated commit of git describe.
+// shortLength is the length of git describe's abbreviated commit.
 const shortLength = 7
 
 func resolve(v values, bi *debug.BuildInfo) Info {

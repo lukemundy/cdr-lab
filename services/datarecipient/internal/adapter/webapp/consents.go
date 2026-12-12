@@ -18,7 +18,7 @@ const (
 	bankNotAvailable = "We cannot connect this bank now. Try again later."
 	callbackNotValid = "This link does not work. It is not valid, it was used, or it is older than 30 minutes. " +
 		"Connect your bank again."
-	// unknownBankName names the bank of a connection when the Register no longer offers it.
+	// unknownBankName names a connection's bank when the Register no longer offers it.
 	unknownBankName = "Your bank"
 )
 
@@ -257,7 +257,7 @@ func requestCollectionRun(consents Consents, details MemberDetails, s sessions) 
 	}
 }
 
-// customerOf gives the values of the request of the member for a call to a bank that the member is present for.
+// customerOf returns the member's request values for a call to a bank that the member is present for.
 func customerOf(r *http.Request) cdrclient.CustomerPresent {
 	return cdrclient.CustomerPresent{
 		IPAddress: clientIP(r), UserAgent: r.UserAgent(), Accept: r.Header.Get("Accept"),
@@ -265,7 +265,7 @@ func customerOf(r *http.Request) cdrclient.CustomerPresent {
 	}
 }
 
-// clientIP is the address of the peer. Behind a gateway of a cluster, it is the address of the gateway.
+// clientIP is the peer's address. Behind a cluster gateway, it is the gateway's address.
 func clientIP(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {

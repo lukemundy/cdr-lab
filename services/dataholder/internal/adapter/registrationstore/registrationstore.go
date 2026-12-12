@@ -1,4 +1,4 @@
-// Package registrationstore keeps the read model of the client registrations in PostgreSQL and queries it.
+// Package registrationstore stores the client registrations read model in PostgreSQL and queries it.
 package registrationstore
 
 import (
@@ -24,7 +24,7 @@ func Projections() []eventstore.Projection {
 	return []eventstore.Projection{{StreamType: app.ClientRegistrationType.StreamType, Project: project}}
 }
 
-// project gets the stream of one software product, whose stream ID is its software_id.
+// project reads the stream of one software product, whose stream ID is its software_id.
 func project(ctx context.Context, tx pgx.Tx, softwareID string, recorded []eventsourcing.RecordedEvent) error {
 	state, _, err := app.ClientRegistrationType.Fold(softwareID, recorded)
 	if err != nil {
@@ -40,7 +40,7 @@ func project(ctx context.Context, tx pgx.Tx, softwareID string, recorded []event
 		return err
 	}
 
-	// The arrangement projection also writes this count, so the sequence of the projections has no effect.
+	// The arrangement projection also writes this count, so the order of the projections does not matter.
 	_, err = tx.Exec(
 		ctx,
 		`INSERT INTO registrations (client_id, software_id, registration, registered_at, updated_at, arrangement_count)
@@ -51,7 +51,7 @@ func project(ctx context.Context, tx pgx.Tx, softwareID string, recorded []event
 	return err
 }
 
-// writeChanges writes one change for each event, with the client_name of the registration at that event, and gives the
+// writeChanges writes one change for each event, with the registration's client_name at that event, and returns the
 // time of the last registration.
 func writeChanges(
 	ctx context.Context,
@@ -122,7 +122,7 @@ func (q Queries) Registration(ctx context.Context, clientID string) (domain.Regi
 	return registration, err
 }
 
-// The count of the arrangements that did not end uses the rule of the customer list.
+// The count of arrangements that did not end follows the customer list's rule.
 const records = `SELECT r.registration, r.registered_at, r.updated_at, coalesce(s.status, ''), r.arrangement_count,
 		(SELECT count(*) FROM arrangements a WHERE a.client_id = r.client_id AND a.ends_at > $1)
 	FROM registrations r LEFT JOIN software_product_statuses s ON s.software_product_id = r.software_id`
@@ -201,7 +201,7 @@ func scanRecord(row pgx.CollectableRow) (app.RegistrationRecord, error) {
 	return record, err
 }
 
-// Clients gives the authorisation server each registration as a client.
+// Clients provides each registration to the authorisation server as a client.
 type Clients struct {
 	Reader app.RegistrationReader
 }

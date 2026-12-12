@@ -11,7 +11,7 @@ import {
 
 const payerError = "extendedData.payer must be present for a positive amount";
 
-// The test makes its customer and accounts with the operator interface, so it needs no other data in the lab. All
+// The test creates its customer and accounts through the operator interface, so it needs no other data in the lab. All
 // data is invented.
 test("the operator creates a transaction for an open account, and the data holder refuses a value of the extended data first", async ({
   page,

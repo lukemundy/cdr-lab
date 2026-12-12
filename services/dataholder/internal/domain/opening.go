@@ -14,7 +14,7 @@ type Opening struct {
 	LoanAmount  Amount
 }
 
-// ValueNotForProductError has no value of the request, because the text can go to telemetry.
+// ValueNotForProductError omits request values, because the text can go to telemetry.
 type ValueNotForProductError struct {
 	Field string
 }
@@ -23,7 +23,7 @@ func (e ValueNotForProductError) Error() string {
 	return e.Field + " is not a value of a product of this category"
 }
 
-// Opening gives a ValueNotForProductError for a value that the category does not have, and a ValidationError for the
+// Opening returns a ValueNotForProductError for a value that the category does not have, and a ValidationError for the
 // value that it has.
 func (o OpeningInput) Opening(category ProductCategory) (Opening, error) {
 	if o.CreditLimit != nil && !category.IsRevolving() {

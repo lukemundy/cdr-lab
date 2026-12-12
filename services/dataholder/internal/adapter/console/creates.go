@@ -12,10 +12,9 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// Creator gives a domain.ValidationError for a record that is not valid. Create also gives app.ErrEmailAddressUsed.
-// AddAccount also gives
-// app.ErrCustomerNotFound and app.ErrAccountExists. AddTransaction also gives app.ErrCustomerNotFound,
-// app.ErrAccountNotFound and domain.ErrAccountClosed.
+// Creator returns a domain.ValidationError for a record that is not valid. Create can also return
+// app.ErrEmailAddressUsed. AddAccount can also return app.ErrCustomerNotFound and app.ErrAccountExists.
+// AddTransaction can also return app.ErrCustomerNotFound, app.ErrAccountNotFound and domain.ErrAccountClosed.
 type Creator interface {
 	Create(ctx context.Context, customer domain.Customer) (domain.Customer, error)
 	AddAccount(ctx context.Context, customerNumber string, account domain.Account) (domain.Account, error)
@@ -31,7 +30,7 @@ const (
 	badAccountBody     = "The request body must be a JSON object with only the fields of the account."
 )
 
-// The data holder creates the customer number, so a request does not have it.
+// The data holder creates the customer number, so a request has none.
 type customerCreate struct {
 	FirstName    string `json:"firstName"`
 	LastName     string `json:"lastName"`

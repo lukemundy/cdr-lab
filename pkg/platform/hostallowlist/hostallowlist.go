@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/problem"
 )
 
-// Parse gives the values in lower case. A client sends a host with no port for the default port of its scheme.
+// Parse returns the values in lower case. A client sends a host without a port for its scheme's default port.
 func Parse(value string) ([]string, error) {
 	if strings.TrimSpace(value) == "" {
 		return nil, errors.New("the value is empty")

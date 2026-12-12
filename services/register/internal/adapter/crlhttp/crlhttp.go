@@ -1,4 +1,4 @@
-// Package crlhttp serves the CRL of the mock CDR intermediate to each relying party, with no authentication.
+// Package crlhttp serves the mock CDR intermediate's CRL to every relying party, without authentication.
 package crlhttp
 
 import (
@@ -16,7 +16,8 @@ type Source interface {
 	CurrentCRL(ctx context.Context) (app.CRL, error)
 }
 
-// Register serves each path under /crl/, so that a catch-all route of a different group on mux does not get them.
+// Register serves every path under /crl/, so that a catch-all route from a different group on mux does not capture
+// them.
 func Register(mux *http.ServeMux, crls Source) {
 	mux.Handle("/crl/", http.NotFoundHandler())
 	mux.Handle("/crl/cdr-intermediate.crl", httpserver.GetOnly(currentCRL(crls)))

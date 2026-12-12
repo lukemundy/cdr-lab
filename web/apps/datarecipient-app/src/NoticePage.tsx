@@ -11,7 +11,7 @@ import { browser } from "./navigation";
 type NoticeProps = { bankBrandId: string; consentId: string };
 
 // The redirection notice, before the browser goes to the bank (services/datarecipient/design/consent.md, DR-0824 to
-// DR-0826). The data recipient pushes the request only when the member continues, so that it does not expire while
+// DR-0826). The data recipient pushes the request only when the member continues, so it does not expire while
 // the member reads (DR-0855).
 export function NoticePage({ bankBrandId, consentId }: NoticeProps) {
   usePageTitle("Go to your bank");

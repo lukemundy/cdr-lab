@@ -263,7 +263,7 @@ test("a collapsed card is only as tall as its title bar", () => {
 
   const card = page.getByRole("region", { name: "Mock Brand" }).element();
   const bar = card.firstElementChild!;
-  // The card has a border of 1 CSS px at the top and at the bottom.
+  // The card has a 1 CSS px border at the top and bottom.
   expect(card.getBoundingClientRect().height).toBeLessThanOrEqual(
     bar.getBoundingClientRect().height + 2,
   );

@@ -62,7 +62,7 @@ function extendedDataOf(data: FormData): TransactionCreate["extendedData"] {
   };
 }
 
-// An optional field or group with no value is not in the request.
+// An optional field or group with no value is left out of the request.
 function transactionOf(data: FormData): TransactionCreate {
   const create: TransactionCreate = {
     type: choiceOf(transactionTypeValues, data, "type"),
@@ -106,7 +106,7 @@ export function CreateTransactionPage() {
     } catch (error) {
       return refusalOf(error);
     }
-    // The balances of the account change with the transaction.
+    // The account's balances change with the transaction.
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["transactions", customerNumber, accountId] }),
       queryClient.invalidateQueries({ queryKey: ["customer", customerNumber] }),

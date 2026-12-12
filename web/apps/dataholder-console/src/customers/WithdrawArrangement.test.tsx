@@ -38,7 +38,7 @@ const conflict = {
   detail: "The arrangement ended. The data holder changed nothing.",
 } as const;
 
-// The detail depends on the withdraw requests, not on the count of reads, because a read of a previous test can
+// The detail depends on the withdraw requests, not on the count of reads, because a read from a previous test can
 // arrive late.
 function serve(before: CustomerDetail, after: CustomerDetail, result: "success" | "conflict") {
   const requests: { arrangementId: string; body: string }[] = [];

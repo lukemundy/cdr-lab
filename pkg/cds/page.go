@@ -65,7 +65,7 @@ func ReadPage(params url.Values) (Page, error) {
 	return page, nil
 }
 
-// ParsePage writes the error response and gives false when page or page-size is not valid.
+// ParsePage writes the error response and returns false when page or page-size is not valid.
 func ParsePage(w http.ResponseWriter, r *http.Request) (Page, bool) {
 	page, err := ReadPage(r.URL.Query())
 	if pageErr, ok := errors.AsType[PageError](err); ok {
@@ -101,7 +101,7 @@ type metaPaginatedTransactionJSON struct {
 	IsQueryParamUnsupported bool `json:"isQueryParamUnsupported"`
 }
 
-// WritePage writes the error response when page is out of range, and each link has filters.
+// WritePage writes the error response when page is out of range, and puts the filters in each link.
 func WritePage[T any](
 	w http.ResponseWriter,
 	r *http.Request,

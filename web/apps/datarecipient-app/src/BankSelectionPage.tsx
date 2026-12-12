@@ -6,9 +6,9 @@ import { type Bank, listConnections } from "./api/client";
 import { useBanks } from "./banks";
 import { usePageTitle } from "./brand";
 
-// The bank selection page lists each bank that the web app offers, in the sequence that the API gives, and each bank
+// The bank selection page lists each bank that the web app offers, in the order that the API returns, and each bank
 // opens its consent page (services/datarecipient/design/consent.md, DR-0801 and DR-0802). The "Connected" label uses
-// the query of the home page, so that it shows the same connections (DR-0839).
+// the home page query, so it shows the same connections (DR-0839).
 export function BankSelectionPage() {
   usePageTitle("Connect a bank");
   const banks = useBanks();
@@ -54,8 +54,8 @@ export function BankSelectionPage() {
   );
 }
 
-// The name of the bank is next to the logo, so the logo has no text alternative of its own. With no copy of the
-// logo, the initial of the name is in its place (services/datarecipient/design/participation.md, DR-0723).
+// The bank name is next to the logo, so the logo has no text alternative of its own. With no copy of the
+// logo, the name's initial replaces it (services/datarecipient/design/participation.md, DR-0723).
 export function BankLogo({ bank }: { bank: Pick<Bank, "brandName" | "logoPath"> }) {
   if (bank.logoPath) return <img className="bank-logo" src={bank.logoPath} alt="" />;
   return (

@@ -21,14 +21,14 @@ const (
 
 type WithdrawalResult struct {
 	Revocation RevocationOutcome
-	// EndError is a failure after the record of the withdrawal, which the end of consents tries again (DR-0922).
+	// EndError is a failure after the withdrawal is recorded, which the end of consents retries (DR-0922).
 	EndError error
-	// ReceiptError is a CDR receipt that did not go, which the job sends later (DR-1286, DR-1287).
+	// ReceiptError is a CDR receipt that failed to send, which the job sends later (DR-1286, DR-1287).
 	ReceiptError error
 }
 
-// Withdraw gives domain.ErrConsentNotFound for a consent of a different member, domain.ErrConsentEnded for a
-// consent that ended or whose callback is in progress, and no error after the record of the withdrawal (DR-1200).
+// Withdraw returns domain.ErrConsentNotFound for a consent of a different member, domain.ErrConsentEnded for a consent
+// that ended or whose callback is in progress, and no error once the withdrawal is recorded (DR-1200).
 func (e ConsentEnds) Withdraw(ctx context.Context, memberID int64, consentID string) (WithdrawalResult, error) {
 	state, _, err := ConsentType.Load(ctx, e.Store, consentID)
 	if err != nil {
@@ -41,7 +41,7 @@ func (e ConsentEnds) Withdraw(ctx context.Context, memberID int64, consentID str
 
 	now := e.Now()
 
-	// The end of the flow refuses its callback. A flow that ended before is a callback in progress (DR-1201).
+	// Ending the flow rejects its callback. A flow that ended before is a callback in progress (DR-1201).
 	if state.Outcome == domain.ConsentPending && !state.Withdrawn {
 		ended, err := e.Flows.EndFlow(ctx, consentID, now)
 		if err != nil {
@@ -56,7 +56,7 @@ func (e ConsentEnds) Withdraw(ctx context.Context, memberID int64, consentID str
 	return e.withdraw(ctx, consentID, domain.WithdrawConsent{Method: domain.WithdrawnOnDashboard, At: now})
 }
 
-// WithdrawReplaced gives each failure in EndError, because the end of consents records the withdrawal again.
+// WithdrawReplaced returns each failure in EndError, because the end of consents records the withdrawal again.
 func (e ConsentEnds) WithdrawReplaced(
 	ctx context.Context, consentID, replacedBy string, at time.Time,
 ) WithdrawalResult {
@@ -70,9 +70,9 @@ func (e ConsentEnds) WithdrawReplaced(
 	return result
 }
 
-// withdraw records the withdrawal, and ends the arrangement of an authorised consent in the same request (DR-1198).
-// A second request that records first gives domain.ErrConsentEnded. A different append at the same time does not
-// refuse the withdrawal (DR-1344).
+// withdraw records the withdrawal, and ends the arrangement of an authorised consent in the same request (DR-1198). A
+// second request that records first returns domain.ErrConsentEnded. A different append at the same time does not refuse
+// the withdrawal (DR-1344).
 func (e ConsentEnds) withdraw(
 	ctx context.Context, consentID string, withdrawal domain.WithdrawConsent,
 ) (WithdrawalResult, error) {
@@ -94,15 +94,15 @@ func (e ConsentEnds) withdraw(
 		result.Revocation, result.EndError = e.endArrangement(ctx, consentID, state, withdrawal.At)
 	}
 
-	// The receipt goes after the end of the arrangement, so that a slow mail server does not delay the end
-	// (DR-1263, DR-1286).
+	// The receipt goes after the arrangement ends, so that a slow mail server does not delay the end (DR-1263,
+	// DR-1286).
 	result.ReceiptError = e.Receipts.SendDue(ctx, consentID)
 
 	return result, nil
 }
 
-// EndWithdrawals gives the number of withdrawals that it found. It can run again after a failure: it records only
-// the facts that the stream does not have.
+// EndWithdrawals returns the number of withdrawals that it found. It can run again after a failure: it records only the
+// facts that the stream lacks.
 func (e ConsentEnds) EndWithdrawals(ctx context.Context) (int, error) {
 	withdrawals, err := e.Ends.Withdrawals(ctx)
 	if err != nil {
@@ -144,8 +144,8 @@ func (e ConsentEnds) endWithdrawal(ctx context.Context, w Withdrawal) error {
 	return err
 }
 
-// endArrangement revokes the arrangement and then deletes the data and the tokens. A failed revocation keeps them
-// until RevocationRetry after the withdrawal, and then they are deleted with no revocation (DR-0922).
+// endArrangement revokes the arrangement and then deletes the data and the tokens. A failed revocation keeps them until
+// RevocationRetry after the withdrawal, and then they are deleted without revocation (DR-0922).
 func (e ConsentEnds) endArrangement(
 	ctx context.Context, consentID string, state domain.ConsentState, withdrawnAt time.Time,
 ) (RevocationOutcome, error) {
@@ -182,7 +182,7 @@ func (e ConsentEnds) deleteData(ctx context.Context, consentID string) error {
 	return nil
 }
 
-// revoke gives nil for a 422, because the bank has no arrangement to end (DR-1198).
+// revoke returns nil for a 422, because the bank has no arrangement to end (DR-1198).
 func (e ConsentEnds) revoke(ctx context.Context, state domain.ConsentState) error {
 	bank, ok := e.Banks.Bank(state.Choices.BankBrandID)
 	if !ok {

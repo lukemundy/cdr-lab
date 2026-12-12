@@ -25,7 +25,7 @@ const csp = [
 const pem = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n";
 
 const root = join(import.meta.dirname, "test-page");
-// The browser tests run at the same time on the CI runner, so a step can take some seconds there.
+// The browser tests run at the same time on the CI runner, so a step can take several seconds there.
 const stepTimeout = 10_000;
 const testTimeout = 30_000;
 let outDir = "";
@@ -68,7 +68,7 @@ async function violationsOf(page: Page): Promise<unknown> {
   return page.evaluate(() => Reflect.get(window, "violations"));
 }
 
-// The init script runs before the scripts of the page, so it records each violation from the start of the load.
+// The init script runs before the page's scripts, so it records each violation from the start of the load.
 async function open(browser: Browser): Promise<{ page: Page; errors: string[] }> {
   const page = await browser.newPage();
   // A step that fails names itself before the test timeout.

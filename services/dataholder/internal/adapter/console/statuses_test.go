@@ -142,7 +142,7 @@ func readStatuses(t *testing.T, ports console.Ports) statusBody {
 	return body
 }
 
-// The interval of the refresh is at most 4 minutes (root config), so each refresh here stands for one interval.
+// The refresh interval is at most 4 minutes (root config), so each refresh here stands for one interval.
 func TestAStatusChangeOnTheRegisterShowsAfterTheNextRefresh(t *testing.T) {
 	pool := databasetest.New(t)
 	require.NoError(t, database.Migrate(t.Context(), pool, migrations.FS))

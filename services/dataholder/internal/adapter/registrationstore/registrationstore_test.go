@@ -235,7 +235,7 @@ func TestARegistrationHasTheNumberOfAllTheArrangementsOfItsClientAndOfTheArrange
 	require.NoError(t, app.ArrangementType.Execute(t.Context(), store, "ended", domain.WithdrawArrangement{
 		WithdrawnAt: at.Add(-time.Minute), Method: domain.WithdrawalMethodAlternative,
 	}))
-	// The sharing ends at the time of the request, so the arrangement ended with no event.
+	// The sharing ends at the time of the request, so the arrangement ended without an event.
 	createArrangement(t, store, arrangement("expired", "client-1", at.Add(-time.Hour), time.Hour))
 	createArrangement(t, store, arrangement("other", "client-3", at.Add(-time.Hour), 24*time.Hour))
 
@@ -294,7 +294,7 @@ func TestTheListSortsByEachKeyInBothDirectionsAndThenByTheClientID(t *testing.T)
 	pool := newPool(t)
 	store := eventstore.New(pool, projections()...)
 
-	// client-b and client-c have the same name in a different case, and the same numbers of arrangements.
+	// client-b and client-c have the same name in a different case, and the same number of arrangements.
 	for _, r := range []struct{ clientID, name string }{
 		{"client-c", "beta web"}, {"client-a", "Zulu Web"}, {"client-b", "Beta Web"},
 	} {

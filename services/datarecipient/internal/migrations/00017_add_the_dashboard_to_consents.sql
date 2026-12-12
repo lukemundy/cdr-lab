@@ -1,5 +1,5 @@
 -- +goose Up
--- The details of each consent for the consumer dashboard (services/datarecipient/design/consumer-dashboard.md).
+-- Each consent's details for the consumer dashboard (services/datarecipient/design/consumer-dashboard.md).
 ALTER TABLE consents
   ADD COLUMN sharing_days integer NOT NULL DEFAULT 0,
   ADD COLUMN consent_version integer NOT NULL DEFAULT 0,

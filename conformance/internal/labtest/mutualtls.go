@@ -42,8 +42,8 @@ type secureResponse struct {
 	serverCert *x509.Certificate
 }
 
-// secureGet makes one request, because a TLS 1.3 client learns that the
-// server refused its certificate only when it reads.
+// secureGet makes one request, because a TLS 1.3 client learns that the server refused its certificate only when it
+// reads.
 func secureGet(t *testing.T, cfg *tls.Config, target string) (secureResponse, error) {
 	t.Helper()
 
@@ -68,7 +68,7 @@ func secureGet(t *testing.T, cfg *tls.Config, target string) (secureResponse, er
 	return secureResponse{resp.StatusCode, resp.Header, string(body), resp.TLS.PeerCertificates[0]}, nil
 }
 
-// AssertAcceptsAClientCertificateFromTheCDRCA also checks the response of the mTLS listener for an unknown path.
+// AssertAcceptsAClientCertificateFromTheCDRCA also checks the mTLS listener's response for an unknown path.
 func AssertAcceptsAClientCertificateFromTheCDRCA(t *testing.T, baseURL string, client tls.Certificate) {
 	t.Helper()
 

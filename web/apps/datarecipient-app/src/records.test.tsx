@@ -17,7 +17,7 @@ import {
   worker,
 } from "./test/app";
 
-// An invented copy, as the data recipient gives it. The tests run in Australia/Perth (vitest.config.ts).
+// An invented copy, as the data recipient returns it. The tests run in Australia/Perth (vitest.config.ts).
 const copy: RecordsCopy = {
   formatVersion: 1,
   brandName: "Fernleaf",
@@ -349,7 +349,7 @@ test("on paper, the printable page has no header, no footer and no action", asyn
   ];
   expect(hidden).not.toContain(null);
   expect(hidden.length).toBeGreaterThan(3);
-  // The media query of the print rules applies at a print of the page only, so the test reads the rules.
+  // The print rules' media query applies only when the page is printed, so the test reads the rules.
   const rules = [...document.styleSheets].flatMap((sheet) => Array.from(sheet.cssRules));
   const print = rules.filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule);
   const printText = print

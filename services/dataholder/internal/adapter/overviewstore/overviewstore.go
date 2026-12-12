@@ -1,4 +1,4 @@
-// Package overviewstore reads the overview of the operator console from the read models in PostgreSQL.
+// Package overviewstore reads the operator console overview from the read models in PostgreSQL.
 package overviewstore
 
 import (
@@ -32,8 +32,8 @@ const counts = `SELECT
 		JOIN software_product_statuses s ON s.software_product_id = r.software_id
 		WHERE s.status <> 'ACTIVE')`
 
-// Each part gives its own newest rows first, so that the sort of the union reads few rows. The key makes the order of
-// changes at the same time stable.
+// Each part returns its own newest rows first, so that sorting the union reads few rows. The key keeps the order of
+// simultaneous changes stable.
 const changes = `SELECT c.at, c.kind, c.customer_number, c.client_id, c.client_name,
 	EXISTS (SELECT FROM registrations r WHERE r.client_id = c.client_id), c.product_name, c.sharing_ends_at,
 	c.end_reason, c.withdrawal_method

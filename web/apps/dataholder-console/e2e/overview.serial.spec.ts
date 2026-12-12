@@ -9,7 +9,7 @@ import {
   uniqueName,
 } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 
-// playwright.config.ts runs this file after the other tests of the data holder, so that no other test changes the
+// playwright.config.ts runs this file after the other data holder tests, so no other test changes the
 // counts while it runs.
 
 async function countOf(page: Page, term: string): Promise<number> {
@@ -58,7 +58,7 @@ test("each count of the overview agrees with the records that the operator inter
     closed: before.closed + 1,
   });
 
-  // The newest changes are the changes of this test, newest first, with no name or email address.
+  // The newest changes are this test's changes, newest first, with no name or email address.
   const rows = page.getByRole("table", { name: "Newest changes" }).getByRole("row");
   await expect(rows.nth(1)).toContainText("Account closed");
   await expect(rows.nth(1).getByRole("link", { name: customer.customerNumber })).toBeVisible();

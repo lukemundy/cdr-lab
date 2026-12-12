@@ -78,7 +78,7 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 		return err
 	}
 
-	// A migration can add a read model, which then has no rows for the streams that exist.
+	// A migration can add a read model, which then has no rows for the existing streams.
 	if err := newEventStore(pool).ProjectAll(ctx); err != nil {
 		return fmt.Errorf("project all streams: %w", err)
 	}

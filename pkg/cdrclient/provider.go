@@ -52,7 +52,7 @@ func (p *providerCache) entry(issuer string) *providerEntry {
 	return e
 }
 
-// After a failed fetch, the next fetch is after providerMinRetry, also when the copy is older than providerMaxAge.
+// After a failed fetch, the next fetch is after providerMinRetry, even when the copy is older than providerMaxAge.
 func (c *Client) provider(ctx context.Context, issuer string) (*providerConfiguration, error) {
 	e := c.providers.entry(issuer)
 

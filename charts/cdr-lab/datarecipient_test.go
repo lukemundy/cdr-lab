@@ -81,7 +81,7 @@ func TestTheDataRecipientCallsTheRegisterAtItsServiceName(t *testing.T) {
 	assert.Contains(t, err.Error(), "dataRecipients.registerCacheInterval")
 }
 
-// seedRecipients gives the data recipient records of the Register seed of the release, by legal entity name.
+// seedRecipients returns the release's Register seed data recipient records, by legal entity name.
 func seedRecipients(t *testing.T, objects []object) map[string]map[string]any {
 	t.Helper()
 
@@ -159,7 +159,7 @@ func TestTheSeedHasTheRecordOfEachPresetBrandWithTheURIsOfItsListeners(t *testin
 	}
 }
 
-// A data holder gives a different pairwise sub for each host of a sector identifier URI (DH-0509, DH-0510).
+// A data holder issues a different pairwise sub for each host in a sector identifier URI (DH-0509, DH-0510).
 //
 // Verifies: DR-0730
 func TestThePresetBrandsOfAReleaseHaveSectorIdentifierURIsOnDifferentHosts(t *testing.T) {

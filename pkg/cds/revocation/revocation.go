@@ -1,4 +1,4 @@
-// Package revocation checks the revocation status of a certificate with the CRL that the certificate gives.
+// Package revocation checks a certificate's revocation status with the CRL that the certificate names.
 package revocation
 
 import (
@@ -22,11 +22,11 @@ var (
 )
 
 const (
-	// DefaultMaxAge is the time between two loads of a CRL: short, because a revocation must take effect quickly,
-	// and long enough that a burst of connections causes one load.
+	// DefaultMaxAge is the time between two CRL loads: short, because a revocation must take effect quickly, and long
+	// enough that a burst of connections causes one load.
 	DefaultMaxAge = time.Minute
-	// RetryInterval is the time after a failed load before the next load, also when the maximum age is shorter, so
-	// that a CRL server that does not reply does not delay each handshake.
+	// RetryInterval is the time after a failed load before the next load, even when the maximum age is shorter, so that
+	// a CRL server that does not reply does not delay each handshake.
 	RetryInterval = time.Minute
 )
 
@@ -109,8 +109,8 @@ func (c *Checker) issuer(cert *x509.Certificate) *x509.Certificate {
 	return nil
 }
 
-// currentCRL holds the lock during the request, so that concurrent handshakes load the CRL one time.
-// When a load fails, it uses the last CRL until the next update of that CRL (RFC 5280, section 5.1.2.5).
+// currentCRL holds the lock during the request, so that concurrent handshakes load the CRL once. When a load fails, it
+// uses the last CRL until that CRL's next update (RFC 5280, section 5.1.2.5).
 func (c *Checker) currentCRL(
 	ctx context.Context,
 	crlURL string,

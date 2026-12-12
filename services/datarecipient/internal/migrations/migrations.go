@@ -1,4 +1,4 @@
-// Package migrations contains the goose SQL migrations of the data recipient database.
+// Package migrations contains the goose SQL migrations for the data recipient database.
 package migrations
 
 import "embed"

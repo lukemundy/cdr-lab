@@ -188,7 +188,7 @@ export function Section({
       )}
     >
       {header}
-      {/* A body with hidden="until-found" keeps its box, so the padding is on the element in it. */}
+      {/* A body with hidden="until-found" keeps its box, so the padding is on the element inside it. */}
       <div ref={body} id={bodyId}>
         <div className="flex flex-col gap-4 p-4">{content}</div>
       </div>

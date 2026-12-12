@@ -26,7 +26,7 @@ const noBrand = {
 
 type BrandFormProps = { legalEntityId: string; version: number; loaded: DataRecipientBrand };
 
-// The form keeps the values and the version that it loaded, also when the query gets the data recipient again.
+// The form keeps the values and the version that it loaded, even when the query fetches the data recipient again.
 function BrandForm(props: BrandFormProps) {
   const [{ legalEntityId, version, loaded }] = useState(props);
   const brandId = loaded.dataRecipientBrandId;

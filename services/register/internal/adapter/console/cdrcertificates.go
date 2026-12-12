@@ -83,7 +83,7 @@ func registerCDRCertificates(routes *httproute.Routes, authority CertificateAuth
 		}))
 }
 
-// serialNumber has the format of `openssl x509 -serial`.
+// serialNumber uses the format of `openssl x509 -serial`.
 func serialNumber(serial *big.Int) string {
 	return fmt.Sprintf("%X", serial.Bytes())
 }

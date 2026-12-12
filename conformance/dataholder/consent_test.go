@@ -19,9 +19,9 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// These values of services/register/seed/example.json are those of the Registration Test software products.
+// These values come from the Registration Test software products in services/register/seed/example.json.
 const (
-	// allScopesProduct has each data scope that the data holder supports.
+	// allScopesProduct has every data scope that the data holder supports.
 	allScopesProduct         = "0b3d5f71-8e2a-4c4d-a6f8-6a7b8c9d0eb5"
 	allScopesProductName     = "Registration Test All Scopes"
 	recipientLegalEntityName = "Registration Test Pty Ltd"
@@ -32,7 +32,7 @@ const (
 	dateFormat      = "2 January 2006"
 )
 
-// The data cluster language and the permission language of the CDS, word for word.
+// The CDS data cluster language and permission language, word for word.
 var (
 	clusterCustomer = cluster{name: "Name and occupation", permissions: []string{"Name", "Occupation"}}
 	clusterBasic    = cluster{
@@ -75,7 +75,7 @@ var (
 	)
 )
 
-// clustersOf gives the data clusters of a consent page, in the sequence of the page.
+// clustersOf returns the data clusters of a consent page, in page order.
 func clustersOf(p labtest.WebPage) []cluster {
 	clusters := []cluster{}
 
@@ -91,7 +91,7 @@ func clustersOf(p labtest.WebPage) []cluster {
 	return clusters
 }
 
-// choicesOf gives the label of each account that a consent page lets the consumer select, by its form value.
+// choicesOf returns the label of each account that a consent page lets the consumer select, keyed by form value.
 func choicesOf(p labtest.WebPage) map[string]string {
 	choices := map[string]string{}
 	for _, choice := range accountChoice.FindAllStringSubmatch(p.Body, -1) {
@@ -115,7 +115,7 @@ func canConfirm(p labtest.WebPage) bool {
 	return strings.Contains(p.Body, `value="confirm"`)
 }
 
-// claimsFor gives the claims of a request object with the scopes, and with the sharing duration when it is not nil.
+// claimsFor returns the claims of a request object with the scopes, and with the sharing duration when it is not nil.
 func (c registeredClient) claimsFor(scope string, sharingDuration any) map[string]any {
 	claims := c.requestObjectClaims()
 	claims["scope"] = scope
@@ -127,7 +127,7 @@ func (c registeredClient) claimsFor(scope string, sharingDuration any) map[strin
 	return claims
 }
 
-// addAccount creates an account of the customer with the operator interface.
+// addAccount creates an account for the customer through the operator interface.
 func (a account) addAccount(displayName, accountNumber string) labtest.BankAccount {
 	a.t.Helper()
 
@@ -140,7 +140,7 @@ func (a account) addAccount(displayName, accountNumber string) labtest.BankAccou
 	})
 }
 
-// authenticate starts a flow, gives the customer number and the OTP, and gives the consent page.
+// authenticate starts a flow, submits the customer number and the OTP, and returns the consent page.
 func (a account) authenticate(client registeredClient, claims map[string]any) labtest.WebPage {
 	a.t.Helper()
 
@@ -310,7 +310,7 @@ func TestAConfirmationThatBreaksAnAccountRuleIsRefusedAndTheFlowContinues(t *tes
 	other := newAccount(t)
 	otherAccount := other.addAccount("Other Everyday", "20000004")
 
-	// selected has the accounts of the form, in addition to the account of the customer when withOwn is true.
+	// selected holds the accounts of the form, plus the customer's own account when withOwn is true.
 	tests := map[string]struct {
 		withOwn  bool
 		selected []string

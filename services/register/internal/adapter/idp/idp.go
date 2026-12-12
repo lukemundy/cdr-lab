@@ -15,7 +15,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// jtiRetention is longer than the maximum lifetime of a client assertion that the authorisation server accepts.
+// jtiRetention is longer than the maximum lifetime of any client assertion that the authorisation server accepts.
 const jtiRetention = time.Hour
 
 type Clients struct {
@@ -62,7 +62,7 @@ var (
 	_ app.KeyReader  = (*Store)(nil)
 )
 
-// jwksOrder sorts the keys of a set as the JWKS gives them: the key that signs first.
+// jwksOrder sorts a set's keys as the JWKS returns them: the signing key first.
 const jwksOrder = "ORDER BY CASE status WHEN 'signing' THEN 0 WHEN 'next' THEN 1 ELSE 2 END, key_id"
 
 func newKey() (id string, der []byte, err error) {
@@ -88,7 +88,7 @@ func (s *Store) EnsureSigningKey(ctx context.Context, set app.KeySet) error {
 			return err
 		}
 
-		// The lock makes sure that two instances that start together create one key.
+		// The lock ensures that two instances that start together create one key.
 		_, err := tx.Exec(ctx, `
 			WITH lock AS (SELECT pg_advisory_xact_lock(hashtext('signing_keys')))
 			INSERT INTO signing_keys (key_id, key_set, private_key, status)
@@ -100,7 +100,7 @@ func (s *Store) EnsureSigningKey(ctx context.Context, set app.KeySet) error {
 	})
 }
 
-// PublishNextKey also removes the previous key of the last key change.
+// PublishNextKey also removes the previous key from the last key change.
 func (s *Store) PublishNextKey(ctx context.Context, set app.KeySet) error {
 	return s.changeKey(ctx, set, app.PublishNext, nil)
 }
@@ -127,7 +127,7 @@ func (s *Store) changeKey(ctx context.Context, set app.KeySet, action app.KeyAct
 	}
 
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		// The update locks the row of the key set, so the steps of one key set occur one at a time.
+		// The update locks the key set's row, so the steps of one key set run one at a time.
 		tag, err := tx.Exec(ctx, `
 			UPDATE key_sets SET version = version + 1
 			WHERE key_set = $1 AND ($2::bigint IS NULL OR version = $2)`, set, version)
@@ -178,7 +178,7 @@ func applyKeyChange(ctx context.Context, tx pgx.Tx, change app.KeyChange) error 
 	return err
 }
 
-// SigningKeys gives a function that reads the keys of the set, with the key that signs first.
+// SigningKeys returns a function that reads the set's keys, with the signing key first.
 func (s *Store) SigningKeys(set app.KeySet) func(context.Context) ([]authserver.SigningKey, error) {
 	return func(ctx context.Context) ([]authserver.SigningKey, error) { return s.signingKeys(ctx, set) }
 }
@@ -203,7 +203,7 @@ func (s *Store) signingKeys(ctx context.Context, set app.KeySet) ([]authserver.S
 	})
 }
 
-// KeySet reads no key material. One query gives the version and the keys, so that they agree.
+// KeySet reads no key material. One query returns the version and the keys, so that they agree.
 func (s *Store) KeySet(ctx context.Context, set app.KeySet) (app.KeySetState, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT v.version, k.key_id, k.status, k.created_at

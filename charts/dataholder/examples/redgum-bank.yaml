@@ -1,5 +1,5 @@
-# The values of the preset brand Redgum Bank that agree with its record in services/register/seed/preset-banks.json.
-# A deployment adds the other values, and changes the base URLs here and in the seed to the hosts of the deployment.
+# The values of the preset brand Redgum Bank that match its record in services/register/seed/preset-banks.json. A
+# deployment adds the other values and changes the base URLs, here and in the seed, to the deployment's hosts.
 brand:
   preset: redgum-bank
   id: 4967dd80-2cd2-43c3-8b13-f6faafb684ad

@@ -1,5 +1,5 @@
-# The values of the preset brand Wattle Bank that agree with its record in services/register/seed/preset-banks.json.
-# A deployment adds the other values, and changes the base URLs here and in the seed to the hosts of the deployment.
+# The values of the preset brand Wattle Bank that match its record in services/register/seed/preset-banks.json. A
+# deployment adds the other values and changes the base URLs, here and in the seed, to the deployment's hosts.
 brand:
   preset: wattle-bank
   id: d7385786-d8b1-4d4b-bb80-b21616df1a4d

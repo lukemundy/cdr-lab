@@ -13,14 +13,14 @@ import (
 var ErrInvalidArrangement = errors.New("the bank has no current arrangement with the ID")
 
 type NoticeStore interface {
-	// ConsentOfArrangement finds the consent also after the deletion of its tokens (DR-1230).
+	// ConsentOfArrangement finds the consent even after its tokens are deleted (DR-1230).
 	ConsentOfArrangement(ctx context.Context, bankBrandID, arrangementID string) (string, bool, error)
-	// DeleteTokensOfEndedCollections deletes the tokens of each consent with a notice, and gives their number.
+	// DeleteTokensOfEndedCollections deletes the tokens of each consent with a notice, and returns their count.
 	DeleteTokensOfEndedCollections(ctx context.Context) (int, error)
 }
 
-// ReceiveNotice records the notice of the bank before it returns, and deletes nothing (DR-1232, DR-1242). Only the
-// state of the consent refuses a notice (DR-1344), so the second of two notices gives ErrInvalidArrangement (DR-1233).
+// ReceiveNotice records the bank's notice before it returns, and deletes nothing (DR-1232, DR-1242). Only the consent's
+// state refuses a notice (DR-1344), so the second of two notices returns ErrInvalidArrangement (DR-1233).
 func (e ConsentEnds) ReceiveNotice(ctx context.Context, bankBrandID, arrangementID string) error {
 	consentID, ok, err := e.Notices.ConsentOfArrangement(ctx, bankBrandID, arrangementID)
 	if err != nil {

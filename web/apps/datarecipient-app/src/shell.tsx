@@ -7,7 +7,7 @@ import { signOut } from "./api/client";
 import { useBrand } from "./brand";
 import { memberDetailsKey, sessionKey, useSession } from "./session";
 
-// The header and the footer of each page (services/datarecipient/design/web-app.md, Presentation and Statements).
+// The header and footer of each page (services/datarecipient/design/web-app.md, Presentation and Statements).
 export function Shell({ children }: { children: ReactNode }) {
   const { name } = useBrand();
   const main = useRef<HTMLElement>(null);
@@ -16,7 +16,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div data-density="comfortable" className="app">
       <a
         href="#main-content"
-        // The handler moves the focus itself, so that the router does not act on the fragment.
+        // The handler moves the focus itself, so the router does not act on the fragment.
         onClick={(event) => {
           event.preventDefault();
           main.current?.focus();
@@ -61,8 +61,8 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-// When the member is signed in, the header has the home page, the consumer dashboard, the member details page and the
-// sign-out control (services/datarecipient/design/web-app.md, DR-0221).
+// When the member is signed in, the header shows the home page, the consumer dashboard, the member details page and
+// the sign-out control (services/datarecipient/design/web-app.md, DR-0221).
 function SessionNavItems() {
   const session = useSession();
   const queryClient = useQueryClient();
@@ -72,7 +72,7 @@ function SessionNavItems() {
     return <ConsumerNavItem render={<Link to="/sign-in" />}>Sign in</ConsumerNavItem>;
   }
 
-  // After a failed sign-out, the session can still be valid, and the new query of the session shows it.
+  // After a failed sign-out, the session can still be valid, and the new session query shows it.
   async function end() {
     const signedOut = await signOut().then(
       () => true,

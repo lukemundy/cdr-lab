@@ -176,7 +176,7 @@ const conflict = {
     "The data recipient changed after the version in the request. The Register changed nothing.",
 } as const;
 
-// The detail depends on the action requests, not on the count of reads, because a read of a previous
+// The detail depends on the action requests, not on the count of reads, because a read from a previous
 // test can arrive late.
 function serveDetails(before: DataRecipientDetail, after: DataRecipientDetail = before) {
   const requests: unknown[] = [];
@@ -250,7 +250,7 @@ describe("the status actions of a data recipient", () => {
       .toBeVisible();
     await expect.element(region("Legal entity").getByText("SUSPENDED")).toBeVisible();
     expect(buttonNames("Console Test Pty Ltd")).toEqual(["Reinstate"]);
-    // The Suspend button does not exist now, so the focus goes into its group.
+    // The Suspend button no longer exists, so the focus goes into its group.
     await expect
       .poll(() => document.activeElement)
       .toBe(actionsOf("Console Test Pty Ltd").getByRole("button", { name: "Reinstate" }).element());

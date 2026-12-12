@@ -1,8 +1,8 @@
 -- +goose Up
--- The time of the last sign-in is the x-fapi-auth-date of each call of a collection run.
+-- The last sign-in time is the x-fapi-auth-date of each call in a collection run.
 ALTER TABLE members ADD COLUMN last_signed_in_at timestamptz;
 
--- The headers of the member that the first collection run sends as x-cds-client-headers.
+-- The member's headers, which the first collection run sends as x-cds-client-headers.
 ALTER TABLE authorisation_flows
   ADD COLUMN user_agent text NOT NULL DEFAULT '',
   ADD COLUMN accept text NOT NULL DEFAULT '',
@@ -13,15 +13,15 @@ ALTER TABLE consents
   ADD COLUMN last_collected_at timestamptz,
   ADD COLUMN needs_attention_at timestamptz;
 
--- The collected data of each consent. Only the event of a successful run changes it, in the append transaction.
--- account_id is the ID of the data recipient for an account, so that the API does not show the ID of the bank.
+-- Each consent's collected data. Only the event of a successful run changes it, in the append transaction. account_id
+-- is the data recipient's ID for an account, so that the API does not expose the bank's ID.
 CREATE TABLE collected_accounts (
   account_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   consent_id uuid NOT NULL,
   bank_account_id text NOT NULL,
   display_name text NOT NULL,
   product_category text NOT NULL,
-  -- The balance columns are null when the bank gave no balance for the account.
+  -- The balance columns are null when the bank returned no balance for the account.
   current_balance numeric,
   available_balance numeric,
   currency text,

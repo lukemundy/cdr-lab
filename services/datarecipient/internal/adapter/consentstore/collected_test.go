@@ -292,7 +292,7 @@ func TestAConsentStreamOf1000EventsLoadsEachRun(t *testing.T) {
 	assert.Equal(t, 998, state.Collection.Runs)
 }
 
-// No limit: run it when the consent events change, to see the cost of a load with no snapshot.
+// No limit: run it when the consent events change, to see the cost of loading without a snapshot.
 func BenchmarkTheLoadOfAConsentStreamOf1000Events(b *testing.B) {
 	events := consentStreamOf1000Events(b)
 

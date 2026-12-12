@@ -102,7 +102,7 @@ func TestAChangeWithAVersionThatIsNotCurrentChangesNothingAndHasNoFieldErrors(t 
 	ports := seedForActions(t)
 	require.Equal(t, http.StatusNoContent, post(t, ports, changeDetails, newDetailsRequest).status)
 
-	// The values are not valid too, but the version comes first.
+	// The values are also invalid, but the version check comes first.
 	resp := post(t, ports, changeDetails, `{"version": 1, "legalEntityName": ""}`)
 
 	require.Equal(t, http.StatusConflict, resp.status)
@@ -190,7 +190,7 @@ const (
 	changeBrand    = "/api/data-recipients/dr-1/brands/dr-1-b1/change"
 	changeProduct  = "/api/data-recipients/dr-1/software-products/sp-1/change"
 	newBrandFields = `"brandName": "Alpha Budgeting", "logoUri": "https://recipient.example/alpha.png"`
-	// The request has no sectorIdentifierUri, tosUri or policyUri, so the change removes them.
+	// The request omits sectorIdentifierUri, tosUri and policyUri, so the change removes them.
 	newProductFields = `"softwareProductName": "Alpha App", "softwareProductDescription": "A new description",
 		"logoUri": "https://alpha.example/logo.png", "clientUri": "https://alpha.example",
 		"redirectUris": ["https://alpha.example/cb1", "https://alpha.example/cb2"],

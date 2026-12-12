@@ -38,7 +38,7 @@ function AccountForm({ customerNumber }: { customerNumber: string }) {
     } catch (error) {
       return refusalOf(error);
     }
-    // The list of the customers has the count of the open accounts.
+    // The customer list shows the count of open accounts.
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["customer", customerNumber] }),
       queryClient.invalidateQueries({ queryKey: ["customers"] }),

@@ -23,7 +23,7 @@ import (
 
 const testIssuer = "https://id.bank.example"
 
-// verifiedJWTs gives a valid SSA and a valid request, each with a new jti for each request JWT.
+// verifiedJWTs returns a valid SSA and a valid request, with a new jti for each request JWT.
 type verifiedJWTs struct{ now time.Time }
 
 func (verifiedJWTs) SoftwareStatement(requestJWT string) (string, error) {
@@ -70,7 +70,7 @@ func (j verifiedJWTs) VerifyRequest(_ context.Context, requestJWT, _ string) (do
 	}, nil
 }
 
-// startedRegistrar gives a registrar with new stores, as a start of the data holder makes it.
+// startedRegistrar returns a registrar with new stores, as starting the data holder creates it.
 func startedRegistrar(t *testing.T, pool *pgxpool.Pool) app.Registrar {
 	t.Helper()
 

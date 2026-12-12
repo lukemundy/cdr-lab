@@ -10,7 +10,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// ConsentWithdrawer gives app.ErrCustomerNotFound, domain.ErrArrangementNotFound for an arrangement of a different
+// ConsentWithdrawer returns app.ErrCustomerNotFound, domain.ErrArrangementNotFound for an arrangement of a different
 // customer, and domain.ErrArrangementEnded.
 type ConsentWithdrawer interface {
 	WithdrawByConsumer(

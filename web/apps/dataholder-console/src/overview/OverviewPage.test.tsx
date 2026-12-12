@@ -115,7 +115,7 @@ test("the newest changes give the time, the change, the customer number, the sof
 
   const ended = rowOf("2:40:07 pm UTC+8");
   await expect.element(ended.getByText("Arrangement ended")).toBeVisible();
-  // A registration that does not exist now has no link.
+  // A registration that no longer exists has no link.
   await expect.element(ended.getByText("Recipient Beta")).toBeVisible();
   await expect.element(ended.getByRole("link", { name: "Recipient Beta" })).not.toBeInTheDocument();
   await expect.element(ended.getByText("WITHDRAWN_BY_CONSUMER, CONSUMER_DASHBOARD")).toBeVisible();

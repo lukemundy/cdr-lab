@@ -83,8 +83,8 @@ func (c registeredClient) readRegistration(
 	return c.manageRegistration(t, http.MethodGet, cert, clientID, token, "")
 }
 
-// manageRegistration sends requestJWT as the body when it is not empty, and validates each response with a status that
-// the pinned specification documents.
+// manageRegistration sends requestJWT as the body when it is not empty, and validates each response whose status the
+// pinned specification documents.
 func (c registeredClient) manageRegistration(
 	t *testing.T,
 	method string,

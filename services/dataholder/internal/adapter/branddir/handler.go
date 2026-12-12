@@ -5,7 +5,7 @@ import (
 	shared "github.com/lukemundy/cdr-lab/pkg/platform/branddir"
 )
 
-// consoleProperties are the only roles of the brand in the console: the roles of the console shell, the link and the
+// consoleProperties are the only brand roles in the console: the roles of the console shell, the link and the
 // primary action (web/packages/ui/design/tokens-and-brands.md, UI-0035). The console uses the lab brand for the rest.
 var consoleProperties = []string{
 	"--ds-color-brand", "--ds-color-fg-on-brand", "--ds-color-hero", "--ds-color-fg-on-hero", "--ds-color-accent",
@@ -13,7 +13,7 @@ var consoleProperties = []string{
 	"--ds-color-primary-pressed", "--ds-color-fg-on-primary",
 }
 
-// RegisterSite adds the assets of the pages and the photos of the online bank site.
+// RegisterSite adds the page assets and the online bank site photos.
 func (b Brand) RegisterSite(routes shared.Routes) {
 	b.Register(routes)
 
@@ -22,7 +22,7 @@ func (b Brand) RegisterSite(routes shared.Routes) {
 	}
 }
 
-// RegisterConsole adds the brand assets of the console, because the console has a different origin from the pages.
+// RegisterConsole adds the console's brand assets, because the console has a different origin from the pages.
 func (b Brand) RegisterConsole(routes shared.Routes) {
 	b.RegisterImages(routes)
 	routes.Handle("GET /brand/console.css", asset.Handler("text/css; charset=utf-8", b.StylesOf(consoleProperties), ""))

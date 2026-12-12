@@ -18,7 +18,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// fakeSignUps gives the error of each call, and keeps the arguments.
+// fakeSignUps returns the configured error from each call, and records the arguments.
 type fakeSignUps struct {
 	signUpErr, verifyErr error
 	address              string
@@ -37,7 +37,7 @@ func (f *fakeSignUps) Verify(_ context.Context, verification app.Verification) e
 	return f.verifyErr
 }
 
-// post validates the response against the OpenAPI document, and gives the attributes of the span of the request.
+// post validates the response against the OpenAPI document, and returns the attributes of the request's span.
 func post(t *testing.T, signUps *fakeSignUps, path, body string) (*httptest.ResponseRecorder, map[string]string) {
 	t.Helper()
 

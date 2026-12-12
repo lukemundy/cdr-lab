@@ -57,8 +57,8 @@ func arrangementIDOf(t *testing.T, tokens map[string]any) string {
 	return tokens["cdr_arrangement_id"].(string)
 }
 
-// This test is the full sequence of a revocation: a different client cannot end the consent, the software product
-// ends it, each token of the consent stops, and a second revocation is refused.
+// This test runs the full sequence of a revocation: a different client cannot end the consent, the software product
+// ends it, every token of the consent stops working, and a second revocation is refused.
 func TestASoftwareProductEndsAConsent(t *testing.T) {
 	client := registered(t, allScopesProduct)
 	other := registered(t, registrationTestProduct)

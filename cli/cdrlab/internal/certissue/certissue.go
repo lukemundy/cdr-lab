@@ -1,4 +1,4 @@
-// Package certissue gets a CDR certificate through the Register issue path and writes it to an output, a TLS Secret
+// Package certissue obtains a CDR certificate through the Register issue path and writes it to an output, a TLS Secret
 // or files, only when the output has no current certificate.
 package certissue
 
@@ -24,22 +24,22 @@ type Config struct {
 	CommonName   string
 	Organisation string
 	DNSNames     []string
-	// CSR is a PEM CSR from the user. The command then sends it as it is, takes the subject and the DNS names from
-	// it, and writes no key.
+	// CSR is a PEM CSR from the user. The command then sends it unchanged, takes the subject and the DNS names from it,
+	// and writes no key.
 	CSR         []byte
 	RenewBefore time.Duration
 	Now         func() time.Time
 }
 
 type Output interface {
-	// Load gives no chain when the output has no certificate that the command can read. The key is nil when the
-	// output has no key that the command can read.
+	// Load returns no chain when the output has no readable certificate. The key is nil when the output has no readable
+	// key.
 	Load(ctx context.Context) (chain []*x509.Certificate, key crypto.PublicKey, err error)
-	// Save gets no key when the user gave the CSR.
+	// Save receives no key when the user supplied the CSR.
 	Save(ctx context.Context, chain []*x509.Certificate, keyPEM []byte, bundle []*x509.Certificate) error
 }
 
-// Run gives the new certificate, or nil when the output has a current certificate.
+// Run returns the new certificate, or nil when the output has a current certificate.
 func Run(ctx context.Context, out Output, reg *register.Client, cfg Config) (*x509.Certificate, error) {
 	cfg, csrKey, err := withCSRNames(cfg)
 	if err != nil {
@@ -81,8 +81,8 @@ func Run(ctx context.Context, out Output, reg *register.Client, cfg Config) (*x5
 	return chain[0], nil
 }
 
-// withCSRNames gives cfg with the subject and the DNS names of the CSR of the user, and the key of the CSR. With no
-// CSR, it gives cfg and no key.
+// withCSRNames returns cfg with the subject and DNS names from the user's CSR, and the CSR's key. With no CSR, it
+// returns cfg and no key.
 func withCSRNames(cfg Config) (Config, crypto.PublicKey, error) {
 	if cfg.CSR == nil {
 		return cfg, nil, nil
@@ -101,7 +101,7 @@ func withCSRNames(cfg Config) (Config, crypto.PublicKey, error) {
 	return cfg, csr.PublicKey, nil
 }
 
-// request gives the CSR of the user, or a CSR and the PEM of a new key.
+// request returns the user's CSR, or a CSR and the PEM of a new key.
 func request(cfg Config) (csr, keyPEM []byte, err error) {
 	if cfg.CSR != nil {
 		return cfg.CSR, nil, nil
@@ -130,8 +130,7 @@ func issue(ctx context.Context, reg *register.Client, cfg Config, csr []byte) ([
 	return reg.IssueClient(ctx, cfg.LegalEntityID, cfg.RecordID, csr)
 }
 
-// want has the CN of a server certificate also as a DNS name, because the CA adds the CN of a server CSR to its DNS
-// names.
+// want lists a server certificate's CN as a DNS name too, because the CA adds a server CSR's CN to its DNS names.
 func want(cfg Config, key crypto.PublicKey) certcheck.Want {
 	w := certcheck.Want{
 		Usage:        x509.ExtKeyUsageClientAuth,

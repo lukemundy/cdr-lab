@@ -19,7 +19,7 @@ func TLSConfig(cert *ServerCertificate) *tls.Config {
 	}
 }
 
-// CipherSuites gives the TLS 1.2 suites that the CDS permits, for a server or a client.
+// CipherSuites returns the TLS 1.2 suites that the CDS permits, for a server or a client.
 func CipherSuites() []uint16 {
 	return []uint16{
 		tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
@@ -29,8 +29,8 @@ func CipherSuites() []uint16 {
 
 const revocationCheckTimeout = 5 * time.Second
 
-// MutualTLSConfig stops the revocation checks that are in progress at the end
-// of ctx, because a TLS handshake has no context of its own.
+// MutualTLSConfig stops the revocation checks in progress when ctx ends, because a TLS handshake has no context of its
+// own.
 func MutualTLSConfig(
 	ctx context.Context,
 	cert *ServerCertificate,

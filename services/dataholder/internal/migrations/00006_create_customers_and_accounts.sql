@@ -7,7 +7,7 @@ CREATE TABLE customers (
 );
 
 CREATE TABLE accounts (
-    -- Gives the sequence of creation. It is not an identifier of the account for a client.
+    -- Records the order of creation. It is not an identifier of the account for a client.
     account_sequence bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     customer_number text NOT NULL,
     display_name text NOT NULL,

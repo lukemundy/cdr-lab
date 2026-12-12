@@ -51,7 +51,7 @@ func TestANoticeFromTheBankNeedsOneCollectionExpiryNotification(t *testing.T) {
 	}
 }
 
-// The use consent is not current from its expiry time, also before the stream records the expiry (DR-1249).
+// The use consent is not current from its expiry time, even before the stream records the expiry (DR-1249).
 //
 // Verifies: DR-1343, DR-1249
 func TestNoCollectionExpiryNotificationGoesFromTheExpiryTimeOfTheUseConsent(t *testing.T) {

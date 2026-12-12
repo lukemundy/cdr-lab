@@ -1,4 +1,4 @@
-// Package dataholder calls the customer load of the data holder operator interface.
+// Package dataholder calls the data holder operator interface's customer load.
 package dataholder
 
 import (
@@ -22,7 +22,7 @@ type CustomerLoad struct {
 	Created, Existed int
 }
 
-// LoadCustomers sends the customer load file with no change.
+// LoadCustomers sends the customer load file unchanged.
 func (c *Client) LoadCustomers(ctx context.Context, file []byte) (CustomerLoad, error) {
 	var response struct {
 		Customers []struct {

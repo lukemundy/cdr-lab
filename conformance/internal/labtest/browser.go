@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Browser is the browser of one consumer or member. It keeps cookies, and it does not follow a redirect, so that a
-// test can read each redirect.
+// Browser is the browser of one consumer or member. It keeps cookies and does not follow redirects, so that a test can
+// read each one.
 type Browser struct {
 	t      *testing.T
 	client *http.Client
@@ -74,7 +74,7 @@ var (
 	formToken  = regexp.MustCompile(`<input type="hidden" name="csrf_token" value="([^"]+)">`)
 )
 
-// Form gives the URL and the token of the forms of a page of the data holder, which all have the same two values.
+// Form returns the URL and the token of the forms on a data holder page, which all have the same two values.
 func (p WebPage) Form(t *testing.T) (action *url.URL, token string) {
 	t.Helper()
 
@@ -89,12 +89,12 @@ func (p WebPage) Form(t *testing.T) (action *url.URL, token string) {
 	return action, tokenMatch[1]
 }
 
-// WithoutFormValues removes the two values of a page of the data holder that are different for each flow.
+// WithoutFormValues removes the two values on a data holder page that differ for each flow.
 func WithoutFormValues(body string) string {
 	return formToken.ReplaceAllString(formAction.ReplaceAllString(body, ""), "")
 }
 
-// Submit sends a form of the page with the fields, as the button with the action does.
+// Submit sends a form on the page with the fields, as the button with the action does.
 func (b *Browser) Submit(from WebPage, action string, fields url.Values) WebPage {
 	b.t.Helper()
 

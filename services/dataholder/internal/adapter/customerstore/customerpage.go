@@ -12,18 +12,18 @@ import (
 
 var _ app.CustomerPageReader = (*Store)(nil)
 
-// The "C" collation gives the same order in each database locale.
+// The "C" collation sorts the same way in every database locale.
 var customerSortColumns = map[app.CustomerSort]string{
 	app.SortByLastName:       `lower(last_name) COLLATE "C"`,
 	app.SortByCustomerNumber: `customer_number COLLATE "C"`,
 	app.SortByLastUpdated:    "last_updated",
-	// Names of the select list: no table has these columns.
+	// Names in the select list: no table has these columns.
 	app.SortByOpenAccountCount:        "open_account_count",
 	app.SortByCurrentArrangementCount: "current_arrangement_count",
 }
 
-// strpos, not LIKE, so that % and _ in the search are text. The search is an argument, because the database spans
-// contain the SQL text and not the arguments.
+// strpos, not LIKE, so that % and _ in the search are literal text. The search is an argument, because the database
+// spans contain the SQL text but not the arguments.
 const customerPage = `FROM customers
 	WHERE strpos(customer_number, $1) > 0
 	OR strpos(lower(first_name), lower($1)) > 0

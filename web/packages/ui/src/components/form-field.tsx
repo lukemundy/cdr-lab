@@ -15,10 +15,10 @@ export const controlClasses = cn(
 export type FormFieldProps = {
   label: string;
   description?: ReactNode;
-  // A text that the UI shows when a value is possibly a mistake, but not an error. The field stays valid.
+  // Text that the UI shows when a value might be a mistake but is not an error. The field stays valid.
   warning?: string | undefined;
   // An error from the app or from the server for the value. The field is invalid while it is set. In a form, the
-  // field also gets the error of its name from the server.
+  // field also receives the error for its name from the server.
   error?: string | undefined;
   disabled?: boolean | undefined;
   className?: string | undefined;
@@ -102,7 +102,7 @@ export type PasswordFieldProps = FieldTextProps &
     autoComplete: "new-password" | "current-password";
   };
 
-// The control after the field shows the password as text, so that the user can check it
+// The control after the field shows the password as text, so the user can check it
 // (web/packages/ui/design/forms-and-dialogs.md).
 export function PasswordField({
   label,
@@ -195,7 +195,7 @@ export type SelectOption = { value: string; label: string };
 export type SelectProps = FieldTextProps &
   Omit<ComponentProps<"select">, "className" | "disabled" | "children" | "multiple"> & {
     options: readonly SelectOption[];
-    // The text of an empty first option, so that the user and not the UI chooses the value.
+    // The text of an empty first option, so the user, not the UI, chooses the value.
     placeholder?: string | undefined;
   };
 

@@ -75,7 +75,7 @@ func (l siteLab) getAccounts(t *testing.T, token string, cert *x509.Certificate)
 	return rec.Code
 }
 
-// A refresh of a revoked grant gives invalid_grant: pkg/authserver,
+// A refresh of a revoked grant returns invalid_grant: pkg/authserver,
 // TestARevocationOfAnArrangementOfTheClientGivesNoContentAndEndsEachToken.
 // Verifies: DH-1919, DH-1930
 func TestTheDashboardShowsTheDisclosuresOfAConsentAndAWithdrawalOnTheDashboardStopsItsTokens(t *testing.T) {

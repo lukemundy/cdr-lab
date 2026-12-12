@@ -2,7 +2,7 @@ package domain
 
 import "slices"
 
-// ParticipantLoad gives the IDs of the records of a load file in the sequence of the file.
+// ParticipantLoad holds the IDs of a load file's records in file order.
 type ParticipantLoad struct {
 	Added    []string
 	Existing []string
@@ -13,8 +13,8 @@ func (l *ParticipantLoad) Append(other ParticipantLoad) {
 	l.Existing = append(l.Existing, other.Existing...)
 }
 
-// DataHolderLoad gives the commands that add the records of dh that the data holder does not have. A brand exists when
-// the data holder has a brand with its ID.
+// DataHolderLoad returns the commands that add the records of dh that the data holder lacks. A brand exists when the
+// data holder has a brand with its ID.
 func DataHolderLoad(state DataHolderState, dh DataHolder) ([]DataHolderCommand, ParticipantLoad) {
 	var load ParticipantLoad
 
@@ -44,8 +44,8 @@ func DataHolderLoad(state DataHolderState, dh DataHolder) ([]DataHolderCommand, 
 	return commands, load
 }
 
-// DataRecipientLoad gives the commands that add the records of dr that the data recipient does not have. A software
-// product exists when a brand of the data recipient has it, also a different brand than in dr.
+// DataRecipientLoad returns the commands that add the records of dr that the data recipient lacks. A software product
+// exists when any brand of the data recipient has it, even a different brand than in dr.
 func DataRecipientLoad(state DataRecipientState, dr DataRecipient) ([]DataRecipientCommand, ParticipantLoad) {
 	var load ParticipantLoad
 

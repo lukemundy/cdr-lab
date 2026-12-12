@@ -1,5 +1,5 @@
-// The formats of CDS values in a UI, in Australian English (packages/ui/design/content.md). A value that is not in its
-// format shows as it is, so that the page never hides data.
+// CDS value formats for a UI, in Australian English (packages/ui/design/content.md). A value that does not match its
+// format shows as it is, so the page never hides data.
 
 const locale = "en-AU";
 
@@ -24,7 +24,7 @@ export function formatAmount(amount: string): string {
   return isDecimal(amount) ? amountFormat.format(amount) : amount;
 }
 
-// The amount of a transaction also has a plus sign for money in.
+// A transaction amount also carries a plus sign for money in.
 export function formatSignedAmount(amount: string): string {
   return isDecimal(amount) ? signedFormat.format(amount) : amount;
 }
@@ -44,8 +44,8 @@ export type ProductCategory =
   | "RESIDENTIAL_MORTGAGES"
   | "TRADE_FINANCE";
 
-// A label in plain language for each category, from the meaning that the CDS gives (CDS: Product Categories). The
-// Record type makes the build fail when a category has no label.
+// A plain-language label for each category, based on the meaning that the CDS defines (CDS: Product Categories). The
+// Record type fails the build when a category has no label.
 export const categoryLabels: Record<ProductCategory, string> = {
   REGULATED_TRUST_ACCOUNTS: "Trust accounts for regulated businesses",
   TERM_DEPOSITS: "Term deposits",
@@ -66,7 +66,7 @@ function isProductCategory(category: string): category is ProductCategory {
   return Object.hasOwn(categoryLabels, category);
 }
 
-// categoryLabel gives the value of the bank for a category that the CDS does not have.
+// categoryLabel returns the bank's value for a category that the CDS does not define.
 export function categoryLabel(category: string): string {
   return isProductCategory(category) ? categoryLabels[category] : category;
 }

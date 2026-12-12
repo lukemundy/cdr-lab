@@ -9,12 +9,13 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// ErrNotSignedIn is one error for an unknown address and an incorrect password, so that a sign-in hides the members.
+// ErrNotSignedIn is one error for an unknown address and an incorrect password, so that sign-in does not reveal who is
+// a member.
 var ErrNotSignedIn = errors.New("the email address or the password is not correct")
 
 type MemberFinder interface {
 	Member(ctx context.Context, emailKey string) (domain.Member, bool, error)
-	// RecordSignIn keeps the time of the sign-in for the x-fapi-auth-date of the collection runs (DR-1007).
+	// RecordSignIn stores the sign-in time for the x-fapi-auth-date of the collection runs (DR-1007).
 	RecordSignIn(ctx context.Context, memberID int64, at time.Time) error
 }
 
@@ -22,12 +23,12 @@ type SignIns struct {
 	Members MemberFinder
 	Now     func() time.Time
 	Hasher  PasswordHasher
-	// DummyHash is a hash with the parameters of Hasher. A sign-in with no member verifies it, so that its time is
-	// the time of an incorrect password.
+	// DummyHash is a hash with Hasher's parameters. A sign-in with no member verifies against it, so that its duration
+	// matches that of an incorrect password.
 	DummyHash string
 }
 
-// SignIn gives the ID of the member, or ErrNotSignedIn.
+// SignIn returns the member's ID, or ErrNotSignedIn.
 func (s SignIns) SignIn(ctx context.Context, address, password string) (int64, error) {
 	member, found, err := s.member(ctx, address)
 	if err != nil {

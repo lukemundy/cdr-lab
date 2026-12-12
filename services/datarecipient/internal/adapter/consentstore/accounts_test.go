@@ -17,7 +17,7 @@ var everyday = domain.Account{
 	BankAccountID: "acc-1", DisplayName: "Everyday", ProductCategory: "TRANS_AND_SAVINGS_ACCOUNTS",
 }
 
-// connectWithTransactions connects the first consent with the transaction cluster.
+// connectWithTransactions connects the first consent, with the transaction cluster.
 func connectWithTransactions(t *testing.T, events *eventstore.Store) {
 	t.Helper()
 
@@ -173,7 +173,7 @@ func TestTheTransactionsOfAnAccountAreInPagesInTheSequenceOfTheirEffectiveTime(t
 	assert.Zero(t, other.TotalRecords)
 }
 
-// normalised gives the effective time in UTC, so that a comparison does not depend on the time zone of the database.
+// normalised returns the effective time in UTC, so that a comparison does not depend on the database's time zone.
 func normalised(t app.CollectedTransaction) app.CollectedTransaction {
 	t.EffectiveTime = t.EffectiveTime.UTC()
 

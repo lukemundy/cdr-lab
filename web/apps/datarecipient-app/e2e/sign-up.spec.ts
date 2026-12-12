@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const password = "a quiet orange kayak on the river";
 
-// Each test makes its own member, with an address that is unique to the test run (DR-0621). All data is invented.
+// Each test creates its own member, with an address that is unique to the test run (DR-0621). All data is invented.
 function newAddress() {
   return `e2e-${randomUUID()}@example.test`;
 }

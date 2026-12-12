@@ -11,8 +11,8 @@ import (
 
 var errSessionStoreFull = errors.New("authserver: the session store has no place for a new authorisation session")
 
-// sessionStore keeps authorisation sessions in memory, so it is for one instance and loses them at a restart. A full
-// store refuses a new session, so that a client with many requests cannot remove the session of a different client.
+// sessionStore keeps authorisation sessions in memory, so it suits one instance and loses them on restart. A full store
+// refuses a new session, so that a client with many requests cannot remove another client's session.
 type sessionStore struct {
 	mu       sync.Mutex
 	sessions map[string]*goidc.AuthnSession
@@ -43,7 +43,7 @@ func (s *sessionStore) SaveSession(_ context.Context, session *goidc.AuthnSessio
 	return nil
 }
 
-// full removes the expired sessions before it gives its answer.
+// full removes the expired sessions before it answers.
 func (s *sessionStore) full() bool {
 	if len(s.sessions) < s.limit {
 		return false

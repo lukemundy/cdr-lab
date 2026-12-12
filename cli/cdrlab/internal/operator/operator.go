@@ -30,7 +30,7 @@ type Request struct {
 	Body                              []byte
 }
 
-// Do gives the body of a 200 response. Each other status is an error.
+// Do returns the body of a 200 response. Any other status is an error.
 func (c *Client) Do(ctx context.Context, r Request) ([]byte, error) {
 	var body io.Reader = http.NoBody
 	if r.Body != nil {
@@ -85,7 +85,7 @@ func (c *Client) PostJSON(ctx context.Context, path string, body []byte, into an
 	return nil
 }
 
-// refusal gives the status and the detail of an RFC 9457 problem.
+// refusal returns the status and the detail of an RFC 9457 problem.
 func (c *Client) refusal(resp *http.Response, data []byte) error {
 	var p struct {
 		Detail string `json:"detail"`

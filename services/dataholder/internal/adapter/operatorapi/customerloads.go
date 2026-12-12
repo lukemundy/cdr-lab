@@ -8,7 +8,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// A load is one request for all the seed customers of a brand, which a Kubernetes ConfigMap of 1 MiB holds.
+// A load is one request for all of a brand's seed customers, which fit in a 1 MiB Kubernetes ConfigMap.
 const maxLoadBytes = 1 << 20
 
 type loadResponse struct {

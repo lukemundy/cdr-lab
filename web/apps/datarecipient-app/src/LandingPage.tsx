@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useBrand, usePageTitle } from "./brand";
 import { BrandPhoto } from "./photo";
 
-// The landing page says what the app does before the consumer gives personal information
+// The landing page says what the app does before the consumer provides personal information
 // (services/datarecipient/design/web-app.md, DR-0214). It shows no account data.
 export function LandingPage() {
   usePageTitle("Home");

@@ -12,7 +12,7 @@ var otpPattern = regexp.MustCompile(fmt.Sprintf(`^[0-9]{%d}$`, otpDigits))
 // in place of a random OTP, so that browser automation can authenticate. The keys are in lower case.
 type FixedOTPs map[string]string
 
-// ParseFixedOTPs reads entries of the form address:otp, separated by commas. An error gives the entry number and no
+// ParseFixedOTPs reads entries of the form address:otp, separated by commas. An error names the entry number and no
 // value, because an email address is personal information.
 func ParseFixedOTPs(text string) (FixedOTPs, error) {
 	fixed := FixedOTPs{}

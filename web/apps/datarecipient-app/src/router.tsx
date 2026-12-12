@@ -26,7 +26,7 @@ import { SignInPage } from "./SignInPage";
 import { CheckEmailPage, SignUpPage } from "./SignUpPage";
 import { VerifyEmailPage } from "./VerifyEmailPage";
 
-// The pages of the web app (services/datarecipient/design/web-app.md) are routes below the root.
+// The web app pages (services/datarecipient/design/web-app.md) are routes below the root.
 const rootRoute = createRootRoute({
   component: () => (
     <Shell>
@@ -129,7 +129,7 @@ const recordsRoute = createRoute({
   ),
 });
 
-// A page number that is not a whole number of 1 or more is the first page.
+// A page number that is not a whole number of 1 or more means the first page.
 function pageOf(value: unknown): number | undefined {
   const page = typeof value === "string" || typeof value === "number" ? Number(value) : Number.NaN;
   return Number.isInteger(page) && page >= 1 ? page : undefined;
@@ -192,7 +192,7 @@ const noticeRoute = createRoute({
   },
 });
 
-// The redirect URI of the software product (services/datarecipient/design/participation.md, DR-0702).
+// The software product's redirect URI (services/datarecipient/design/participation.md, DR-0702).
 const callbackRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/connect/callback",

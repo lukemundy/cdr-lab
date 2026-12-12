@@ -35,11 +35,11 @@ const (
 	endpoint = "https://sorrel:8581/arrangements/revoke"
 )
 
-// The JTI store deletes by the database time, thus a fixed date in the past makes each JTI expire immediately.
+// The JTI store deletes by the database time, so a fixed date in the past makes each JTI expire immediately.
 var requestTime = time.Now().UTC().Truncate(time.Second)
 
-// bank is a data holder brand with a JWKS server. It signs as the data holder does: PS256, typ JWT, an aud string,
-// iat and an exp after 5 minutes.
+// bank is a data holder brand with a JWKS server. It signs as a data holder does: PS256, typ JWT, an aud string, iat
+// and an exp after 5 minutes.
 type bank struct {
 	id      string
 	key     crypto.Signer
@@ -158,7 +158,7 @@ func newHarness(t *testing.T, banks ...*bank) *harness {
 	return h
 }
 
-// verifier uses the store of the database, as the service does, so that a new verifier is a restart.
+// verifier uses the database store, as the service does, so that a new verifier is a restart.
 func (h *harness) verifier(t *testing.T) *banknotice.Verifier {
 	t.Helper()
 

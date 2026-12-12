@@ -8,12 +8,12 @@ import { readMemberDetails, readSession, sessionEndedType } from "./api/client";
 
 export const sessionKey = ["session"];
 
-// The API gives 403 with no valid session, so the query does not try again (createQueryClient).
+// The API returns 403 with no valid session, so the query does not retry (createQueryClient).
 export function useSession() {
   return useQuery({ queryKey: sessionKey, queryFn: ({ signal }) => readSession(signal) });
 }
 
-// The data recipient gives a problem type of its own when the session of the browser ended.
+// The data recipient returns its own problem type when the browser's session ended.
 export function isSessionEnded(error: unknown): boolean {
   return (
     error instanceof ProblemError &&
@@ -46,7 +46,7 @@ export function useSessionEndedRecord(): boolean {
 
 export const memberDetailsKey = ["member-details"];
 
-// The data is null when the member has not given the member details.
+// The data is null when the member has not provided the member details.
 export function useMemberDetails() {
   return useQuery({
     queryKey: memberDetailsKey,
@@ -56,12 +56,12 @@ export function useMemberDetails() {
 
 type SignedInProps = {
   children: ReactNode;
-  // False only for the member details page, which the member sees before they give the details.
+  // False only for the member details page, which the member sees before they provide the details.
   needsDetails?: boolean;
 };
 
-// A page with the data of a member needs a session. With no valid session, the web app shows the sign-in page
-// (services/datarecipient/design/sign-in.md, DR-0412). Until the member gives the member details, the web app shows
+// A page with a member's data needs a session. With no valid session, the web app shows the sign-in page
+// (services/datarecipient/design/sign-in.md, DR-0412). Until the member provides the member details, the web app shows
 // the member details page (services/datarecipient/design/sign-up.md, DR-0321).
 export function SignedIn({ children, needsDetails = true }: SignedInProps) {
   const session = useSession();

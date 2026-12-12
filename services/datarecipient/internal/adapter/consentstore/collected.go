@@ -9,8 +9,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// replace makes the stored accounts and balances those of the run, and replaces the transactions of each account in
-// the window of the run (services/datarecipient/design/data-collection.md, DR-1017 and DR-1018).
+// replace makes the stored accounts and balances match the run's, and replaces each account's transactions in the run's
+// window (services/datarecipient/design/data-collection.md, DR-1017 and DR-1018).
 func replace(ctx context.Context, tx pgx.Tx, consentID string, data domain.CollectedData) error {
 	bankIDs := make([]string, 0, len(data.Accounts))
 	for _, a := range data.Accounts {
@@ -77,7 +77,7 @@ func replace(ctx context.Context, tx pgx.Tx, consentID string, data domain.Colle
 	return err
 }
 
-// nullString is null for an empty value, for example the balance of an account that the bank gave no balance for.
+// nullString is null for an empty value, for example the balance of an account that the bank returned no balance for.
 func nullString(value string) *string {
 	if value == "" {
 		return nil

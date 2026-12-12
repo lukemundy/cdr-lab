@@ -18,7 +18,7 @@ import (
 
 const baseURL = "https://bank.example"
 
-// The zone is not UTC, to prove that the responses give times in UTC.
+// The zone is not UTC, to prove that the responses use UTC times.
 var requestTime = time.Date(2026, 10, 8, 21, 30, 15, 0, time.FixedZone("AWST", 8*60*60))
 
 func xv(version string) http.Header { return http.Header{"X-V": {version}} }

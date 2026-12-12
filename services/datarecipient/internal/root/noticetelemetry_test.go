@@ -29,7 +29,7 @@ import (
 
 const noticeBaseURI = "https://sorrel:8081"
 
-// The values are invented, with values that a span has no other reason to contain.
+// The values are invented, so that a span has no other reason to contain them.
 //
 //nolint:gosec // G101 reads the invented JWT IDs as credentials
 const (
@@ -42,7 +42,7 @@ type noticeBrands struct{ bank domain.Bank }
 
 func (n noticeBrands) Brand(id string) (domain.Bank, bool) { return n.bank, id == n.bank.BrandID }
 
-// fixedNotices gives err for each notice.
+// fixedNotices returns err for each notice.
 type fixedNotices struct{ err error }
 
 func (f fixedNotices) ReceiveNotice(context.Context, string, string) error { return f.err }

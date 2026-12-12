@@ -13,7 +13,7 @@ export type Customer = {
   emailAddress: string;
 };
 
-// The operator interface of the data holder of the console under test, or of a different instance.
+// The operator interface of the data holder behind the console under test, or of a different instance.
 async function operatorPost(
   path: string,
   body: unknown,
@@ -40,7 +40,7 @@ function stringField(body: unknown, name: string): string {
   return value;
 }
 
-// The lab has no seed customers, so each test creates its own with the operator interface. All data is invented.
+// The lab has no seed customers, so each test creates its own through the operator interface. All data is invented.
 export async function createCustomer(
   customer: Omit<Customer, "customerNumber">,
   operatorURL?: string,
@@ -58,7 +58,7 @@ export type Account = {
   creditLimit?: string;
 };
 
-// Gives the accountId.
+// Returns the accountId.
 export async function createAccount(
   customerNumber: string,
   account: Account,
@@ -101,18 +101,18 @@ export async function closeAccount(customerNumber: string, accountId: string): P
   await operatorPost(`/v1/customers/${customerNumber}/accounts/${accountId}/close`, undefined, 200);
 }
 
-// An account number that no other test run has, with the 8 digits of an account number of a bank.
+// An account number that no other test run has, with the 8 digits of a bank account number.
 export function uniqueAccountNumber(): string {
   return String(randomInt(10_000_000, 100_000_000));
 }
 
-// A name that no other test run has, with letters only, as in a name of a person.
+// A name that no other test run has, with letters only, as in a person's name.
 export function uniqueName(): string {
   const letters = "abcdefghijklmnopqrstuvwxyz";
   return Array.from({ length: 10 }, () => letters[randomInt(letters.length)]).join("");
 }
 
-// runs tells if a lab service answers at the URL. A test of a service that the lab does not run is skipped.
+// runs tells whether a lab service answers at the URL. A test of a service that the lab does not run is skipped.
 export async function runs(url: string): Promise<boolean> {
   try {
     return (await fetch(url)).ok;

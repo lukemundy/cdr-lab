@@ -39,15 +39,15 @@ type keySet struct {
 	Actions []keyAction `json:"actions"`
 }
 
-// key must have no key material: the JWKS endpoints give the public keys.
+// key must have no key material: the JWKS endpoints serve the public keys.
 type key struct {
 	KeyID     string       `json:"keyId"`
 	State     app.KeyState `json:"state"`
 	CreatedAt time.Time    `json:"createdAt"`
 }
 
-// Each key step is irreversible: an activation changes the key that participants must trust, and a publish
-// deletes the previous key.
+// Each key step is irreversible: an activation changes the key that participants must trust, and a publish deletes the
+// previous key.
 type keyAction struct {
 	Action       app.KeyAction `json:"action"`
 	Irreversible bool          `json:"irreversible"`

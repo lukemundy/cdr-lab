@@ -13,11 +13,11 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// FlowLifetime is the longest time from the consent to the callback (services/datarecipient/design/consent.md,
+// FlowLifetime is the longest time between the consent and the callback (services/datarecipient/design/consent.md,
 // DR-0837).
 const FlowLifetime = 30 * time.Minute
 
-// ConsentType has one stream for each consent, whose stream ID is the consent ID.
+// ConsentType has one stream per consent, with the consent ID as the stream ID.
 var ConsentType = eventsourcing.AggregateType[domain.ConsentState, domain.ConsentCommand, domain.ConsentEvent]{
 	StreamType: "consent",
 	Handle:     domain.HandleConsent,
@@ -43,11 +43,12 @@ func consentCodec() *eventsourcing.JSONCodec[domain.ConsentEvent] {
 
 var (
 	ErrBankNotOffered = errors.New("the web app does not offer the bank")
-	// ErrNotReplaceable is a consent to replace that is not a connection of the member that needs attention.
+	// ErrNotReplaceable means the consent to replace is not a connection of the member that needs attention.
 	ErrNotReplaceable = errors.New("the member has no connection to replace with the ID")
-	// ErrBankNotAvailable is a registration or a pushed authorisation request that failed.
+	// ErrBankNotAvailable means a registration or a pushed authorisation request failed.
 	ErrBankNotAvailable = errors.New("the bank cannot be connected now")
-	// ErrInvalidCallback is a callback that completes no flow: not valid, not of the session, used or too late.
+	// ErrInvalidCallback means a callback completes no flow: it is not valid, not from the session, already used or too
+	// late.
 	ErrInvalidCallback = errors.New("the callback completes no authorisation flow")
 )
 
@@ -55,14 +56,14 @@ var (
 type FlowRecord struct {
 	ConsentID string
 	MemberID  int64
-	// Customer has the client IP of the record, and the headers of the member for the first collection run.
+	// Customer holds the record's client IP, and the member's headers for the first collection run.
 	Customer    cdrclient.CustomerPresent
 	Scopes      []string
 	SharingDays int
 	StartedAt   time.Time
 }
 
-// FlowSecrets are the values of a flow that the browser does not get. The hashes are SHA-256.
+// FlowSecrets are the values of a flow that the browser never sees. The hashes are SHA-256.
 type FlowSecrets struct {
 	SessionHash  []byte
 	StateHash    []byte
@@ -80,9 +81,10 @@ type Flow struct {
 type FlowStore interface {
 	RecordFlow(ctx context.Context, record FlowRecord) error
 	SaveFlowSecrets(ctx context.Context, consentID string, secrets FlowSecrets) error
-	// OpenFlow gives the flow with the state hash that has not ended.
+	// OpenFlow returns the flow with the state hash that has not ended.
 	OpenFlow(ctx context.Context, stateHash []byte) (Flow, bool, error)
-	// EndFlow removes the secrets. It gives false when the flow ended before, so that one callback only completes it.
+	// EndFlow removes the secrets. It returns false when the flow already ended, so that one callback only completes
+	// it.
 	EndFlow(ctx context.Context, consentID string, at time.Time) (bool, error)
 }
 
@@ -108,10 +110,10 @@ type Connection struct {
 	LastCollectedAt *time.Time
 	// LastRunAt is the end of the last run with either outcome, and nil before the first run.
 	LastRunAt *time.Time
-	// Collecting is true until the first run of the connection ends (DR-1103), or until a notice of the bank.
+	// Collecting is true until the connection's first run ends (DR-1103), or until a notice from the bank.
 	Collecting     bool
 	NeedsAttention bool
-	// EndedByBank is true after a notice of the bank, which ends the collection consent only (DR-1258).
+	// EndedByBank is true after a notice from the bank, which ends only the collection consent (DR-1258).
 	EndedByBank        bool
 	LastRunFailed      bool
 	TransactionsShared bool
@@ -119,15 +121,14 @@ type Connection struct {
 }
 
 type ConnectionReader interface {
-	// Connections gives the current connections of the member at the time, the newest first, each with its
-	// collected accounts.
+	// Connections returns the member's current connections at the time, newest first, each with its collected accounts.
 	Connections(ctx context.Context, memberID int64, at time.Time) ([]Connection, error)
-	// Account gives false for an account that is not of a current connection of the member at the time.
+	// Account returns false for an account that does not belong to a current connection of the member at the time.
 	Account(ctx context.Context, memberID int64, at time.Time, accountID string) (CollectedAccount, bool, error)
 	Transactions(
 		ctx context.Context, memberID int64, at time.Time, accountID string, page PageRequest,
 	) (TransactionPage, error)
-	// ConsentRecords gives each consent of the member, current and ended, the newest time of the consent first.
+	// ConsentRecords returns each of the member's consents, current and ended, newest consent time first.
 	ConsentRecords(ctx context.Context, memberID int64) ([]ConsentRecord, error)
 }
 
@@ -164,7 +165,7 @@ type CallbackResult struct {
 	BankBrandID string
 	// Withdrawal is the end of the connection that the new connection replaces, or zero.
 	Withdrawal WithdrawalResult
-	// ReceiptError is a CDR receipt that did not go, which the job sends later (DR-1286, DR-1287).
+	// ReceiptError is a CDR receipt that failed to send, which the job sends later (DR-1286, DR-1287).
 	ReceiptError error
 }
 
@@ -199,8 +200,8 @@ type Consents struct {
 	Now           func() time.Time
 }
 
-// Give records the consent and the record of its flow, and gives the consent ID. It gives a domain.ValidationError
-// for choices that do not obey the rules, ErrBankNotOffered and ErrNotReplaceable.
+// Give records the consent and its flow record, and returns the consent ID. It returns a domain.ValidationError for
+// choices that break the rules, ErrBankNotOffered and ErrNotReplaceable.
 func (c Consents) Give(
 	ctx context.Context, memberID int64, customer cdrclient.CustomerPresent, form domain.ConsentForm,
 ) (string, error) {
@@ -251,7 +252,7 @@ func (c Consents) checkReplaceable(ctx context.Context, memberID int64, form dom
 	return nil
 }
 
-// Start pushes the authorisation request of the consent, and gives the URL of the authorisation endpoint. It gives
+// Start pushes the consent's authorisation request, and returns the URL of the authorisation endpoint. It returns
 // domain.ErrConsentNotFound for a consent of a different member or with an outcome, and ErrBankNotAvailable.
 func (c Consents) Start(ctx context.Context, session Session, consentID string) (string, error) {
 	state, err := c.pendingConsent(ctx, session.MemberID, consentID)
@@ -300,7 +301,7 @@ func (c Consents) pendingConsent(ctx context.Context, memberID int64, consentID 
 	return state, nil
 }
 
-// notAvailable records the flow with no authorisation, and gives ErrBankNotAvailable with the cause.
+// notAvailable records the flow with no authorisation, and returns ErrBankNotAvailable with the cause.
 func (c Consents) notAvailable(ctx context.Context, consentID, code string, cause error) error {
 	if err := c.refuse(ctx, consentID, code); err != nil {
 		return err
@@ -317,8 +318,8 @@ func (c Consents) refuse(ctx context.Context, consentID, code string) error {
 	return nil
 }
 
-// Complete validates the authorisation response of the callback and completes its flow. It gives ErrInvalidCallback
-// for a callback that completes no flow.
+// Complete validates the callback's authorisation response and completes its flow. It returns ErrInvalidCallback for a
+// callback that completes no flow.
 func (c Consents) Complete(ctx context.Context, session Session, response string) (CallbackResult, error) {
 	flow, flowState, err := c.flowOf(ctx, session, response)
 	if err != nil {
@@ -367,8 +368,8 @@ func (c Consents) Complete(ctx context.Context, session Session, response string
 	return c.connect(ctx, flow, state, result.Code)
 }
 
-// flowOf finds the open flow of the state of the response, in the session that started it, within FlowLifetime.
-// It also gives the state.
+// flowOf finds the open flow for the response's state, in the session that started it, within FlowLifetime. It also
+// gives the state.
 func (c Consents) flowOf(ctx context.Context, session Session, response string) (Flow, string, error) {
 	state, err := cdrclient.ResponseState(response)
 	if err != nil {
@@ -392,7 +393,7 @@ func (c Consents) flowOf(ctx context.Context, session Session, response string) 
 	return flow, state, nil
 }
 
-// connect does not stop when the browser cancels the request, because the bank accepts the code one time only.
+// connect does not stop when the browser cancels the request, because the bank accepts the code only once.
 func (c Consents) connect(
 	ctx context.Context, flow Flow, state domain.ConsentState, code string,
 ) (CallbackResult, error) {
@@ -411,7 +412,7 @@ func (c Consents) connect(
 		return failed, c.refuse(ctx, flow.ConsentID, domain.FlowTokenFailed)
 	}
 
-	// The token response has no expiry of the refresh token, so the end of the consent is its expiry.
+	// The token response has no refresh token expiry, so the consent's end is its expiry.
 	expires := c.Now().Add(state.Choices.SharingDuration())
 
 	if err := c.Tokens.SaveTokens(ctx, flow.ConsentID, ConnectionTokens{
@@ -435,7 +436,7 @@ func (c Consents) connect(
 		ReceiptError: c.Receipts.SendDue(ctx, flow.ConsentID),
 	}
 
-	// The new connection withdraws the connection that it replaces in the request (DR-0920, DR-1198).
+	// The new connection withdraws the connection that it replaces, in the same request (DR-0920, DR-1198).
 	if state.Replaces != "" {
 		result.Withdrawal = c.Withdrawals.WithdrawReplaced(ctx, state.Replaces, flow.ConsentID, c.Now())
 	}

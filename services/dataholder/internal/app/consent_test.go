@@ -22,7 +22,7 @@ func openAccount(id string) domain.Account {
 	return domain.Account{AccountID: id, OpenStatus: domain.OpenStatusOpen}
 }
 
-// newConsents gives a customer with two open accounts and a closed account, and a second customer with one account.
+// newConsents returns a customer with two open accounts and a closed account, and a second customer with one account.
 func newConsents(t *testing.T) (app.Consents, *memoryStore) {
 	t.Helper()
 

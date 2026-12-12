@@ -222,7 +222,7 @@ func TestKeyChangeStepsThatAreNotValid(t *testing.T) {
 	assert.Equal(t, before, keyIDs(t, store, app.SSAKeys), "a refused step changes nothing")
 }
 
-// createdAt gives the creation time of each key of the set, in the order of the JWKS.
+// createdAt returns the creation time of each key in the set, in JWKS order.
 func createdAt(t *testing.T, pool *pgxpool.Pool, set app.KeySet) []time.Time {
 	t.Helper()
 
@@ -342,7 +342,7 @@ func TestAKeyChangeAtAVersionThatIsNotCurrentChangesNothing(t *testing.T) {
 	require.NoError(t, err)
 
 	for _, v := range []int64{1, 3} {
-		// The rules also refuse a publish now, but the version comes first.
+		// The rules also refuse a publish now, but the version check comes first.
 		for _, action := range app.KeyActions {
 			err := store.ChangeKeyAt(t.Context(), app.SSAKeys, action, v)
 

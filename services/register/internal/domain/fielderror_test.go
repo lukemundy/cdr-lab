@@ -92,7 +92,7 @@ func TestFieldErrorsOfNoErrorIsEmpty(t *testing.T) {
 	assert.Empty(t, others)
 }
 
-// withoutText keeps the fields that the test compares: the text of the error is the text of the operator interface.
+// withoutText keeps the fields that the test compares: the error text is the operator interface's text.
 func withoutText(fields []domain.FieldError) []domain.FieldError {
 	out := make([]domain.FieldError, 0, len(fields))
 	for _, f := range fields {

@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-// readInputs reads the git pathspecs of the image inputs of each service, by service directory name.
+// readInputs reads each service's image-input git pathspecs, by service directory name.
 func readInputs(path string) (map[string][]string, error) {
 	data, err := os.ReadFile(path) //nolint:gosec // The path is a flag of a repository tool that a maintainer runs.
 	if err != nil {
@@ -22,9 +22,8 @@ func readInputs(path string) (map[string][]string, error) {
 	return inputs, nil
 }
 
-// imageCommit walks the first-parent history back from rev, and gives the first commit that has a published image.
-// It refuses when a commit after the image commit changes an input of the image, because the image of that commit
-// is not published.
+// imageCommit walks the first-parent history back from rev, and returns the first commit that has a published image. It
+// refuses when a commit after the image commit changes an image input, because that commit's image is not published.
 func imageCommit(ctx context.Context, repo gitRepo, published func(commit string) (bool, error), rev string,
 	pathspecs []string,
 ) (string, error) {

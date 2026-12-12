@@ -31,7 +31,7 @@ const LeafKeyBits = 2048
 // maxCommonNameLength is the upper bound of a CN in RFC 5280, Appendix A.
 const maxCommonNameLength = 64
 
-// maxHostNameLength is the upper bound of a name in RFC 1035, section 2.3.4, in its text form with no last dot.
+// maxHostNameLength is the upper bound of a name in RFC 1035, section 2.3.4, in text form without the last dot.
 const maxHostNameLength = 253
 
 var (
@@ -39,7 +39,7 @@ var (
 	countryCode = regexp.MustCompile(`^[A-Z]{2}$`)
 )
 
-// hostNameRules gives an error for each host name rule of the PKI DESIGN.md that name breaks, with field in the text.
+// hostNameRules returns an error for each host name rule of the PKI DESIGN.md that name breaks, with field in the text.
 func hostNameRules(field, name string, maxLength int) []error {
 	var errs []error
 
@@ -66,8 +66,8 @@ func isIPAddress(name string) bool {
 	return err == nil
 }
 
-// ValidateCSR applies the CDS Certificate Signing Request Profile, and
-// gives an error for each rule that the CSR breaks.
+// ValidateCSR applies the CDS Certificate Signing Request Profile, and returns an error for each rule that the CSR
+// breaks.
 func ValidateCSR(csr *x509.CertificateRequest, kind Kind) error {
 	var errs []error
 
@@ -140,7 +140,7 @@ func keyName(k any) string {
 	}
 }
 
-// NewCSR gives a PEM CSR with the CDS profile, for the subject O and CN. It refuses a CSR that ValidateCSR refuses.
+// NewCSR returns a PEM CSR in the CDS profile, for the subject O and CN. It refuses a CSR that ValidateCSR refuses.
 func NewCSR(key crypto.Signer, kind Kind, commonName, organisation string, dnsNames []string) ([]byte, error) {
 	der, err := x509.CreateCertificateRequest(rand.Reader, &x509.CertificateRequest{
 		Subject: pkix.Name{

@@ -25,7 +25,7 @@ type Operator interface {
 	app.DataRecipientDetailReader
 }
 
-// CertificateIssuer gives the certificate and then the certificate of its issuer.
+// CertificateIssuer returns the certificate, then its issuer's certificate.
 type CertificateIssuer interface {
 	IssueClient(
 		ctx context.Context,
@@ -53,7 +53,7 @@ func Register(
 	access operatorhttp.Config,
 ) {
 	routes := httproute.New(mux)
-	// The checks apply to each route, not to the mux, so that the telemetry of a refused request has its route.
+	// The checks apply to each route, not to the mux, so that the telemetry of a refused request includes its route.
 	routes.Use(operatorhttp.Guard(access))
 
 	routes.Handle("POST /v1/key-sets/{keySet}/publish-next", changeKey(keys.PublishNextKey))
@@ -166,7 +166,7 @@ func registerCertificate(operator Operator) http.Handler {
 // maxCSRBytes is more than the size of a PEM CSR with an RSA 4096 key and a long subject.
 const maxCSRBytes = 16 << 10
 
-// recordID is the path value of the record, and participant names the aggregate in the detail of a version conflict.
+// recordID is the record's path value, and participant names the aggregate in a version conflict's detail.
 func issueCertificate(issue issueFunc, recordID, participant string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxCSRBytes))
@@ -225,7 +225,7 @@ func executeCommand(
 
 func noContent(w http.ResponseWriter) { w.WriteHeader(http.StatusNoContent) }
 
-// writeResult gives the response of a command. participant names the aggregate in the detail of a version conflict.
+// writeResult writes a command's response. participant names the aggregate in a version conflict's detail.
 func writeResult(
 	w http.ResponseWriter,
 	r *http.Request,

@@ -43,7 +43,7 @@ func arrangementCodec() eventsourcing.Codec[domain.ArrangementEvent] {
 
 // SubjectStore keeps the pairwise sub of each customer for each sector identifier.
 type SubjectStore interface {
-	// Subject gives the sub of the pair. When the pair has none, it keeps candidate as the sub and gives it.
+	// Subject returns the sub of the pair. When the pair has none, it keeps candidate as the sub and returns it.
 	Subject(ctx context.Context, customerNumber, sectorIdentifier, candidate string) (string, error)
 }
 
@@ -51,10 +51,10 @@ type Consents struct {
 	Customers CustomerStore
 	Subjects  SubjectStore
 	Store     eventsourcing.Store
-	// NewID gives a random version 4 UUID, for a cdr_arrangement_id or a sub.
+	// NewID returns a random version 4 UUID, for a cdr_arrangement_id or a sub.
 	NewID func() string
 	Now   func() time.Time
-	// AccessTokenLifetime is that of the authorisation server, and also the sharing of a once-off arrangement.
+	// AccessTokenLifetime is the authorisation server's, and is also the sharing duration of a once-off arrangement.
 	AccessTokenLifetime time.Duration
 }
 
@@ -64,7 +64,7 @@ type Confirmation struct {
 	Subject string
 }
 
-// Accounts gives each account of the customer, also a closed account, or ErrCustomerNotFound.
+// Accounts returns each of the customer's accounts, including a closed account, or ErrCustomerNotFound.
 func (c Consents) Accounts(ctx context.Context, customerNumber string) ([]domain.Account, error) {
 	record, err := c.Customers.Customer(ctx, customerNumber)
 	if err != nil {
@@ -74,7 +74,7 @@ func (c Consents) Accounts(ctx context.Context, customerNumber string) ([]domain
 	return record.Accounts, nil
 }
 
-// Confirm creates the arrangement, or gives the errors of domain.NewArrangement and of Accounts.
+// Confirm creates the arrangement, or returns the errors of domain.NewArrangement and of Accounts.
 func (c Consents) Confirm(
 	ctx context.Context,
 	request domain.ConsentRequest,

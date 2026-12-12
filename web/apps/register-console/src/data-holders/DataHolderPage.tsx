@@ -89,7 +89,7 @@ function Brand({ brand, detail, refresh, opened }: BrandProps) {
   const of = brand.brandName;
   const brandId = brandIdOf(brand);
   const endpoints = brand.endpointDetail;
-  // An optional value that is not set gives undefined, which the description list shows as "Not set".
+  // An optional value that is not set is undefined, which the description list shows as "Not set".
   const identifier = (value: string | undefined, name: string) =>
     value && <Identifier value={value} label={`${name} of ${of}`} />;
 

@@ -1,4 +1,4 @@
-// Package crljobs renews the CRL of the mock CDR intermediate as a periodic River job.
+// Package crljobs renews the mock CDR intermediate's CRL as a periodic River job.
 package crljobs
 
 import (
@@ -20,7 +20,7 @@ type Args struct{}
 
 func (Args) Kind() string { return "cdr_crl_renewal" }
 
-// InsertOpts has no retry and no unique completed state, so that the next interval runs the job again.
+// InsertOpts sets no retry and no unique completed state, so that the next interval runs the job again.
 func (Args) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{MaxAttempts: 1, UniqueOpts: river.UniqueOpts{ByArgs: true, ByState: []rivertype.JobState{
 		rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRunning,

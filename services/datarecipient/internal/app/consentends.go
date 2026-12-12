@@ -11,7 +11,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// RevocationRetry is the time after a withdrawal in which a failed revocation keeps the data of the consent
+// RevocationRetry is how long after a withdrawal a failed revocation keeps the consent's data
 // (services/datarecipient/design/consent.md, DR-0922).
 const RevocationRetry = time.Hour
 
@@ -20,8 +20,8 @@ type OpenFlow struct {
 	StartedAt time.Time
 }
 
-// Withdrawal is a withdrawn consent with an arrangement to end, or a replaced connection with no record of its
-// withdrawal, which has ReplacedBy.
+// Withdrawal is a withdrawn consent with an arrangement to end, or a replaced connection whose withdrawal is not
+// recorded, which has ReplacedBy.
 type Withdrawal struct {
 	ConsentID   string
 	WithdrawnAt time.Time
@@ -34,16 +34,16 @@ type ArrangementRevoker interface {
 
 type ConsentEndStore interface {
 	OpenFlowsStartedBefore(ctx context.Context, before time.Time) ([]OpenFlow, error)
-	// ConsentsToEnd gives the authorised consents whose sharing period ended by the time, with data not deleted.
+	// ConsentsToEnd returns the authorised consents whose sharing period ended by the time, with data not yet deleted.
 	ConsentsToEnd(ctx context.Context, at time.Time) ([]string, error)
 	Withdrawals(ctx context.Context) ([]Withdrawal, error)
-	// DeleteConnectionData deletes the collected data and the tokens of the consent.
+	// DeleteConnectionData deletes the consent's collected data and tokens.
 	DeleteConnectionData(ctx context.Context, consentID string) error
 }
 
-// ConsentEnds ends each flow with no authorisation after FlowLifetime, each consent at the end of its sharing
-// period (services/datarecipient/design/consent.md, DR-0834 to DR-0837), and the arrangement of each withdrawn
-// consent (DR-1196 to DR-1201, and authorisation.md, DR-0920).
+// ConsentEnds ends each flow with no authorisation after FlowLifetime, each consent at the end of its sharing period
+// (services/datarecipient/design/consent.md, DR-0834 to DR-0837), and the arrangement of each withdrawn consent
+// (DR-1196 to DR-1201, and authorisation.md, DR-0920).
 type ConsentEnds struct {
 	Store         eventsourcing.Store
 	Ends          ConsentEndStore

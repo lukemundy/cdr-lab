@@ -28,7 +28,7 @@ const (
 	arrangement1 = "arrangement-1"
 )
 
-// fakeJWTs accepts bearerJWT as a JWT of bank, and noticeJWT as a JWT of bank for arrangement1.
+// fakeJWTs accepts bearerJWT as a JWT from bank, and noticeJWT as a JWT from bank for arrangement1.
 type fakeJWTs struct{ err error }
 
 func (f fakeJWTs) VerifyBearer(_ context.Context, token string) (string, bool, error) {

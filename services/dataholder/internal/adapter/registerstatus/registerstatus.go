@@ -29,7 +29,7 @@ type Client struct {
 	HTTP    *http.Client
 }
 
-// NewClient gives a client that does not follow a redirect, because a redirect could send the request to a host that
+// NewClient returns a client that does not follow a redirect, because a redirect could send the request to a host that
 // is not the Register.
 func NewClient(baseURL string, transport http.RoundTripper) Client {
 	return Client{

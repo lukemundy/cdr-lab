@@ -12,7 +12,7 @@ import {
   worker,
 } from "../test/app";
 
-// The golden page of the data holder: the customer number page of the CDR authentication
+// The data holder's golden page: the customer number page of the CDR authentication
 // (services/dataholder/internal/adapter/consumerpages/golden_test.go).
 const cdrPages = import.meta.glob<string>(
   "../../../../../services/dataholder/internal/adapter/consumerpages/testdata/pages/customer-number.html",

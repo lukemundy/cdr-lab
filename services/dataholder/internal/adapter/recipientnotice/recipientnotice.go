@@ -1,5 +1,5 @@
-// Package recipientnotice sends the notice of the end of an arrangement to the CDR arrangement revocation endpoint
-// of a software product.
+// Package recipientnotice notifies a software product's CDR arrangement revocation endpoint when an arrangement
+// ends.
 package recipientnotice
 
 import (
@@ -30,7 +30,7 @@ const (
 
 var _ app.NoticeSender = Sender{}
 
-// NewClient gives a client that does not follow a redirect, because a redirect could send the notice to a host that
+// NewClient returns a client that does not follow a redirect, because a redirect could send the notice to a host that
 // the registration does not name.
 func NewClient(transport http.RoundTripper) *http.Client {
 	return &http.Client{
@@ -42,7 +42,7 @@ func NewClient(transport http.RoundTripper) *http.Client {
 
 type Sender struct {
 	BrandID string
-	// Keys gives the keys of the data holder JWKS. The first key signs.
+	// Keys returns the keys in the data holder JWKS. The first key signs.
 	Keys   func(context.Context) ([]authserver.SigningKey, error)
 	Client *http.Client
 	NewID  func() string

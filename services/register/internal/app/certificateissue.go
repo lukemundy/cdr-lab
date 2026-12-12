@@ -23,7 +23,7 @@ func NewCertificateIssuer(store eventsourcing.Store, authority ca.Authority, now
 	return CertificateIssuer{store: store, authority: authority, now: now}
 }
 
-// IssueClient gives the certificate and then the intermediate, or no certificate when the record changes during the
+// IssueClient returns the certificate, then the intermediate, or no certificate when the record changes during the
 // request.
 func (i CertificateIssuer) IssueClient(
 	ctx context.Context,
@@ -33,7 +33,7 @@ func (i CertificateIssuer) IssueClient(
 	return i.issueClient(ctx, legalEntityID, nil, softwareProductID, csr)
 }
 
-// IssueClientAt signs nothing and gives eventsourcing.ErrVersionConflict when the data recipient has a different
+// IssueClientAt signs nothing and returns eventsourcing.ErrVersionConflict when the data recipient has a different
 // version.
 func (i CertificateIssuer) IssueClientAt(
 	ctx context.Context,
@@ -66,7 +66,7 @@ func (i CertificateIssuer) issueClient(
 	})
 }
 
-// IssueServer gives the certificate and then the intermediate, or no certificate when the record changes during the
+// IssueServer returns the certificate, then the intermediate, or no certificate when the record changes during the
 // request.
 func (i CertificateIssuer) IssueServer(
 	ctx context.Context,
@@ -76,7 +76,8 @@ func (i CertificateIssuer) IssueServer(
 	return i.issueServer(ctx, legalEntityID, nil, brandID, csr)
 }
 
-// IssueServerAt signs nothing and gives eventsourcing.ErrVersionConflict when the data holder has a different version.
+// IssueServerAt signs nothing and returns eventsourcing.ErrVersionConflict when the data holder has a different
+// version.
 func (i CertificateIssuer) IssueServerAt(
 	ctx context.Context,
 	legalEntityID string,

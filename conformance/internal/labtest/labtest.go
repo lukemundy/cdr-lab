@@ -1,4 +1,4 @@
-// Package labtest has the helpers that the conformance tests of all components share.
+// Package labtest holds the helpers that the conformance tests of all components share.
 package labtest
 
 import (
@@ -12,10 +12,10 @@ import (
 	"time"
 )
 
-// No CDR timing rule is under test, so these limits allow for a stop of the lab of up to 15 s on a loaded CI node.
+// No CDR timing rule is under test, so these limits allow for the lab to stall for up to 15 s on a loaded CI node.
 const (
 	RequestTimeout = 30 * time.Second
-	// PollLimit is the limit of a poll for which no requirement or lab configuration gives a time.
+	// PollLimit is the limit for a poll whose time no requirement or lab configuration sets.
 	PollLimit = 15 * time.Second
 )
 
@@ -41,7 +41,7 @@ func CDRCABundle(t *testing.T) *x509.CertPool {
 	return certPool(t, "PKI_CA_BUNDLE")
 }
 
-// ClientCertificate loads a certificate and its key from the files that two environment variables give.
+// ClientCertificate loads a certificate and its key from the files that two environment variables name.
 func ClientCertificate(t *testing.T, certVariable, keyVariable string) tls.Certificate {
 	t.Helper()
 
@@ -71,7 +71,7 @@ func certPool(t *testing.T, variable string) *x509.CertPool {
 	return pool
 }
 
-// Env fails and does not skip, so that a missing configuration cannot pass in CI.
+// Env fails instead of skipping, so that a missing configuration cannot pass in CI.
 func Env(t *testing.T, variable string) string {
 	t.Helper()
 

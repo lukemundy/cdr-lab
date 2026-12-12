@@ -23,12 +23,12 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// These participants of services/register/seed/example.json have https://conformance:8444/jwks as their JWKS URI.
+// These participants in services/register/seed/example.json have https://conformance:8444/jwks as their JWKS URI.
 const (
 	registrationTestBrand = "b2c4e6a8-1d3f-4a5b-8c7d-9e0f1a2b3c4d"
 	// minimalProduct has the scope bank:payees:read, which the data holder does not support.
 	minimalProduct = "e5a7b9c1-3f5d-4d7e-8f9a-1b2c3d4e5f60"
-	// dataOnlyProduct does not have the scope cdr:registration.
+	// dataOnlyProduct lacks the scope cdr:registration.
 	dataOnlyProduct = "a7c9d1e3-5b7f-4f9a-8b1c-3d4e5f6a7b82"
 	// noConsentProduct registers with no grant type for consent.
 	noConsentProduct = "c9e1f3a5-7d9b-4b1c-8d3e-5f6a7b8c9da4"
@@ -36,7 +36,7 @@ const (
 
 const (
 	jwtMediaType = "application/jwt"
-	// The pinned specification has the registration endpoint at this path.
+	// The pinned specification puts the registration endpoint at this path.
 	specRegistrationPath = "/register"
 )
 
@@ -46,7 +46,7 @@ var dcrSpec = sync.OnceValues(LoadDCRSpec)
 type registrant struct {
 	productID string
 	cert      tls.Certificate
-	// ssa is a new SSA of the software product from the Register.
+	// ssa fetches a new SSA for the software product from the Register.
 	ssa      string
 	endpoint string
 	issuer   string
@@ -82,7 +82,7 @@ type registrationReply struct {
 	body   map[string]any
 }
 
-// post validates each response with a body against the pinned specification.
+// post validates each response that has a body against the pinned specification.
 func (r registrant) post(t *testing.T, contentType, body string) registrationReply {
 	t.Helper()
 
@@ -106,7 +106,7 @@ func (r registrant) post(t *testing.T, contentType, body string) registrationRep
 	return reply
 }
 
-// validateAtSpecPath is necessary because a data holder can have its registration endpoint at a different path.
+// validateAtSpecPath is necessary because a data holder can put its registration endpoint at a different path.
 func validateAtSpecPath(validate func(*http.Response) error, resp *http.Response, specPath string) error {
 	original := resp.Request
 	atSpecPath := original.Clone(original.Context())
@@ -124,8 +124,8 @@ func (r registrant) register(t *testing.T, claims map[string]any) registrationRe
 	return r.post(t, jwtMediaType, labtest.SignJWT(t, jose.PS256, recipientKeys(t).RSA, "rsa", claims))
 }
 
-// registeredClient is the one registration of a software product, which all tests of the package share: a software
-// product registers one time, and the data holder has no way to delete a registration.
+// registeredClient is the single registration of a software product that all tests in the package share: a software
+// product registers once, and the data holder cannot delete a registration.
 type registeredClient struct {
 	registrant
 
@@ -167,8 +167,8 @@ func registered(t *testing.T, productID string) registeredClient {
 	return client
 }
 
-// registrationClaimsOf gives minimalProduct a request with only the claims that the CDS requires, and with claims that
-// the data holder does not support.
+// registrationClaimsOf returns a request for minimalProduct with only the claims that the CDS requires, plus claims
+// that the data holder does not support.
 func registrationClaimsOf(r registrant) map[string]any {
 	claims := r.claims()
 
@@ -267,8 +267,8 @@ func TestASoftwareProductRegistersOneTimeWithAnSSAFromTheRegister(t *testing.T) 
 		assert.NotContains(t, reply.body, "registration_client_uri")
 	})
 
-	// The next requests have a new SSA. The SSA of the registration can be from a key that the Register removed,
-	// because the Register tests change the SSA key two times while these tests run.
+	// The next requests use a new SSA. The registration's SSA can come from a key that the Register has since removed,
+	// because the Register tests change the SSA key twice while these tests run.
 	t.Run("a second registration of the software product is refused", func(t *testing.T) {
 		again := newRegistrant(t, registrationTestProduct)
 

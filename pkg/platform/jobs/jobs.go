@@ -19,8 +19,8 @@ import (
 const (
 	// A job that needs more time sets its own Timeout.
 	jobTimeout = 30 * time.Second
-	// A job that runs at a hard stop of the process gets its next attempt after this time, which River requires to be
-	// longer than jobTimeout.
+	// A job that is running at a hard stop gets its next attempt after this time, which River requires to be longer
+	// than jobTimeout.
 	rescueStuckJobsAfter = time.Minute
 	// A hard stop cancels each running job at once, so the client stops quickly.
 	stopTimeout = 2 * time.Second

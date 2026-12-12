@@ -10,8 +10,7 @@ import (
 
 const signingAlg = "PS256"
 
-// RegisterWith gives a *ResponseError with the error code of the response when the data holder refuses the
-// registration.
+// RegisterWith returns a *ResponseError with the response's error code when the data holder refuses the registration.
 func (c *Client) RegisterWith(ctx context.Context, issuer string, redirectURIs []string) (string, error) {
 	provider, err := c.provider(ctx, issuer)
 	if err != nil {

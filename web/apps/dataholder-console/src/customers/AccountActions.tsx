@@ -43,7 +43,7 @@ export type AccountActionsProps = {
   refresh: () => Promise<unknown>;
 };
 
-// The create of a transaction is a form, so it is a link on the transactions of the account, not a dialog here.
+// Creating a transaction uses a form, so it is a link on the account's transactions, not a dialog here.
 export function AccountActions({ customerNumber, account, refresh }: AccountActionsProps) {
   return (
     <RecordActions

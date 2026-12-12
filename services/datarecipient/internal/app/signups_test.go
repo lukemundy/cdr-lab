@@ -15,12 +15,12 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// memoryStore has the rules of the PostgreSQL store, for one goroutine.
+// memoryStore follows the rules of the PostgreSQL store, for one goroutine.
 type memoryStore struct {
 	members map[string]domain.Member
 	pending []domain.PendingSignUp
 	resets  []domain.PasswordReset
-	// signIns has the time of the last sign-in of each member.
+	// signIns has each member's last sign-in time.
 	signIns map[int64]time.Time
 }
 
@@ -133,9 +133,9 @@ func (m *memoryMail) Send(_ context.Context, to string, email domain.Email) erro
 	return nil
 }
 
-// prefixHasher is not a password hash: it keeps the tests fast and shows the password that it got.
+// prefixHasher is not a password hash: it keeps the tests fast and shows the password that it received.
 type prefixHasher struct {
-	// verified has the hash of each Verify call.
+	// verified has the hash from each Verify call.
 	verified *[]string
 }
 
@@ -181,7 +181,7 @@ func newFixture() *fixture {
 
 const password = "correct horse battery staple"
 
-// tokenOf gives the token of the link of the last email.
+// tokenOf returns the token from the last email's link.
 func (f *fixture) tokenOf(t *testing.T) string {
 	t.Helper()
 	require.NotEmpty(t, f.mail.sent)

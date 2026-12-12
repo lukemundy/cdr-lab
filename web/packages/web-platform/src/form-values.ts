@@ -1,4 +1,4 @@
-// The console removes the white space at the start and at the end of each value.
+// The console removes the white space at the start and end of each value.
 export function textOf(data: FormData, name: string): string {
   const value = data.get(name);
   return typeof value === "string" ? value.trim() : "";

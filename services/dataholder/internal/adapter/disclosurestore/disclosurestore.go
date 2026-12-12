@@ -1,4 +1,4 @@
-// Package disclosurestore keeps the record of disclosures of the data holder in PostgreSQL.
+// Package disclosurestore stores the data holder's disclosure record in PostgreSQL.
 package disclosurestore
 
 import (

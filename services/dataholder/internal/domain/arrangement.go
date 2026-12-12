@@ -17,7 +17,7 @@ var (
 	ErrUnknownWithdrawalMethod = errors.New("the withdrawal has no known method")
 )
 
-// EndReason is the event that ended an arrangement before the end of its sharing.
+// EndReason is the event that ended an arrangement before its sharing ended.
 type EndReason string
 
 const (
@@ -42,13 +42,13 @@ func (m WithdrawalMethod) known() bool {
 	return m == WithdrawalMethodConsumerDashboard || m == WithdrawalMethodAlternative
 }
 
-// ConsentRequest is the part of an authorisation request that an authenticated customer gives consent to.
+// ConsentRequest is the part of an authorisation request that an authenticated customer consents to.
 type ConsentRequest struct {
 	CustomerNumber string
 	ClientID       string
-	// SoftwareID is that of the registration of the client, and selects the resource identifiers.
+	// SoftwareID comes from the client's registration, and selects the resource identifiers.
 	SoftwareID string
-	// ClientName, OrgName, LegalEntityName and RecipientBaseURI are those of the registration of the client at the
+	// ClientName, OrgName, LegalEntityName and RecipientBaseURI come from the client's registration at the time of the
 	// consent.
 	ClientName       string
 	OrgName          string
@@ -57,7 +57,7 @@ type ConsentRequest struct {
 	Scopes           []string
 	// SharingDuration is zero when the software product asks for none.
 	SharingDuration time.Duration
-	// SectorIdentifier is that of the registration of the client. It selects the sub of the customer.
+	// SectorIdentifier comes from the client's registration. It selects the customer's sub.
 	SectorIdentifier string
 }
 
@@ -68,7 +68,7 @@ type Arrangement struct {
 	ClientID       string `json:"clientId"`
 	SoftwareID     string `json:"softwareId"`
 	ClientName     string `json:"clientName"`
-	// OrgName and LegalEntityName are the names of the data recipient that the consent page showed.
+	// OrgName and LegalEntityName are the data recipient names that the consent page showed.
 	OrgName         string `json:"orgName"`
 	LegalEntityName string `json:"legalEntityName,omitempty"`
 	// RecipientBaseURI is the target of a notice when the client has no registration.
@@ -78,12 +78,12 @@ type Arrangement struct {
 	AccountIDs             []string  `json:"accountIds"`
 	ConfirmedAt            time.Time `json:"confirmedAt"`
 	SharingDurationSeconds int64     `json:"sharingDurationSeconds"`
-	// OnceOffSharingSeconds is the access token lifetime when SharingDurationSeconds is 0, because the sharing of a
+	// OnceOffSharingSeconds is the access token lifetime when SharingDurationSeconds is 0, because sharing in a
 	// once-off arrangement ends when its only access token expires.
 	OnceOffSharingSeconds int64 `json:"onceOffSharingSeconds,omitempty"`
 }
 
-// NewArrangement gives ErrConsumerNotEligible when accounts has no open account, ErrNoAccountSelected, and
+// NewArrangement returns ErrConsumerNotEligible when accounts has no open account, ErrNoAccountSelected, and
 // ErrAccountNotOfCustomer for a selected identifier that is not in accounts.
 func NewArrangement(
 	id string,
@@ -145,7 +145,7 @@ type ArrangementState struct {
 	Created bool
 	// Arrangement is valid only when Created is true.
 	Arrangement Arrangement
-	// EndedAt and EndReason are zero until an event ends the arrangement before the end of its sharing.
+	// EndedAt and EndReason are zero until an event ends the arrangement before its sharing ends.
 	EndedAt          time.Time
 	EndReason        EndReason
 	WithdrawalMethod WithdrawalMethod
@@ -154,7 +154,7 @@ type ArrangementState struct {
 	NoticeAttempts []NoticeAttempt
 }
 
-// EndsAt gives the time of the event that ended the arrangement, or else the end of its sharing.
+// EndsAt returns the time of the event that ended the arrangement, or else the time its sharing ends.
 func (s ArrangementState) EndsAt() time.Time {
 	if !s.EndedAt.IsZero() {
 		return s.EndedAt

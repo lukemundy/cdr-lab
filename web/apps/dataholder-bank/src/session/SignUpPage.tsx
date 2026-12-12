@@ -25,7 +25,7 @@ export function SignUpPage() {
         lastName: textOf(data, "lastName"),
         emailAddress: textOf(data, "emailAddress"),
       });
-      // A sign-up starts a session, so the customer of the session is the new customer.
+      // A sign-up starts a session, so the session's customer is the new customer.
       queryClient.setQueryData(sessionKey, customer);
       clearSessionEnded(queryClient);
     } catch (error) {

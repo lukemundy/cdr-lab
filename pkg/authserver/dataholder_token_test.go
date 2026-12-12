@@ -33,7 +33,7 @@ const (
 )
 
 // bank is a data holder authorisation server over mTLS, with two registered clients that share a JWKS server. The
-// requests of the bank are those of the first client.
+// bank's requests come from the first client.
 type bank struct {
 	t          *testing.T
 	clients    dataHolderClients
@@ -41,16 +41,16 @@ type bank struct {
 	cfg        authserver.DataHolderConfig
 	grants     *grantStore
 	revoked    *revokedTokenStore
-	// revokedRefresh has the refresh token revocations that the service got.
+	// revokedRefresh holds the refresh token revocations that the service received.
 	revokedRefresh *refreshRevocations
-	// secure is the handler of the mTLS listener.
+	// secure is the mTLS listener's handler.
 	secure           http.Handler
 	tokenURL         string
 	parURL           string
 	introspectionURL string
 	revocationURL    string
 	arrangementURL   string
-	// publicURL is the base URL of the listener with the authorisation endpoint.
+	// publicURL is the base URL of the listener that has the authorisation endpoint.
 	publicURL   string
 	pages       *pages
 	statuses    *clientStatuses
@@ -174,7 +174,7 @@ func (b *bank) form(a assertion) url.Values {
 	}
 }
 
-// restart replaces the data holder with a new one that has only the stores of the first.
+// restart replaces the data holder with a new one that has only the first one's stores.
 func (b *bank) restart() {
 	b.t.Helper()
 
@@ -385,7 +385,7 @@ func TestAnAssertionWithAnAlgorithmThatTheClientDidNotRegisterIsRefusedAtEachEnd
 	b := newBank(t)
 	accessToken := b.accessToken()
 	arrangementID := b.authorise(hour).consent.ArrangementID
-	// The requests of the bank sign the assertion with PS256.
+	// The bank's requests sign the assertion with PS256.
 	b.registerSigningAlg("ES256")
 
 	tests := map[string]func() reply{

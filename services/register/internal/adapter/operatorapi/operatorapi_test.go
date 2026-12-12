@@ -32,7 +32,7 @@ import (
 
 const token = "test-operator-token"
 
-// httptest gives example.com as the host of a request.
+// httptest uses example.com as the host of a request.
 var access = operatorhttp.Config{Token: token, AllowedHosts: []string{"example.com"}}
 
 type fakeOperator struct {

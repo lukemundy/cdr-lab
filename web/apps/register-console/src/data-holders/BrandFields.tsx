@@ -22,8 +22,8 @@ function endpoint(label: string, name: Endpoint, loaded: DataHolderBrandChange |
   return uri(label, `endpointDetail/${name}`, loaded?.endpointDetail[name]);
 }
 
-// The fields that a change replaces, which are also the fields of an add except the identifiers and the status. The
-// name of each endpoint field is the JSON Pointer path of its value, so that its field error shows at the field.
+// The fields that a change replaces, which are also the add fields except the identifiers and the status. Each endpoint
+// field's name is the JSON Pointer path of its value, so its field error shows at the field.
 export function BrandFields({ loaded }: { loaded?: DataHolderBrandChange | undefined }) {
   return (
     <>
@@ -67,7 +67,7 @@ const optionalEndpoints = [
   "websiteUri",
 ] as const satisfies readonly Endpoint[];
 
-// An optional field with no value is not in the request, so it has no value after a change.
+// An optional field with no value is left out of the request, so it has no value after a change.
 export function brandDetailsOf(data: FormData): DataHolderBrandChange {
   const checked = data.getAll("industries");
   const brandGroup = textOf(data, "brandGroup");

@@ -1,5 +1,5 @@
-// Package kube reads and writes the Secrets of one namespace through the Kubernetes API, as the ServiceAccount of the
-// pod. It uses no Kubernetes client library, because the commands make only these calls.
+// Package kube reads and writes the Secrets of one namespace through the Kubernetes API, as the pod's ServiceAccount.
+// It uses no Kubernetes client library, because the commands make only these calls.
 package kube
 
 import (
@@ -22,7 +22,7 @@ import (
 
 const TLSType = "kubernetes.io/tls"
 
-// ServiceAccountDir is where Kubernetes mounts the token, the CA certificate and the namespace of the ServiceAccount.
+// ServiceAccountDir is where Kubernetes mounts the ServiceAccount's token, CA certificate and namespace.
 const ServiceAccountDir = "/var/run/secrets/kubernetes.io/serviceaccount"
 
 const (
@@ -34,7 +34,7 @@ type Secret struct {
 	Name string
 	Type string
 	Data map[string][]byte
-	// ResourceVersion is the version that Get gave. Update refuses a Secret that changed after it.
+	// ResourceVersion is the version that Get returned. Update refuses a Secret that changed after it.
 	ResourceVersion string
 }
 
@@ -49,7 +49,7 @@ func New(baseURL, namespace, tokenFile string, httpClient *http.Client) *Client 
 	return &Client{base: strings.TrimSuffix(baseURL, "/"), namespace: namespace, tokenFile: tokenFile, http: httpClient}
 }
 
-// InCluster gives a client for the namespace of the pod, with the ServiceAccount files in dir.
+// InCluster returns a client for the pod's namespace, using the ServiceAccount files in dir.
 func InCluster(dir string) (*Client, error) {
 	host, port := os.Getenv("KUBERNETES_SERVICE_HOST"), os.Getenv("KUBERNETES_SERVICE_PORT")
 	if host == "" || port == "" {
@@ -104,7 +104,7 @@ type object struct {
 	Data       map[string][]byte `json:"data,omitempty"`
 }
 
-// Get gives found false, and no error, when the Secret does not exist.
+// Get returns found false, and no error, when the Secret does not exist.
 func (c *Client) Get(ctx context.Context, name string) (s Secret, found bool, err error) {
 	var o object
 
@@ -159,7 +159,7 @@ func (c *Client) object(s Secret) object {
 	}
 }
 
-// do gives the status of the response, also with an error for a status that is not 2xx.
+// do returns the response status, with an error for a status that is not 2xx.
 func (c *Client) do(ctx context.Context, method, name string, body, out any) (int, error) {
 	target := c.base + "/api/v1/namespaces/" + url.PathEscape(c.namespace) + "/secrets"
 	if name != "" {
@@ -216,7 +216,7 @@ func (c *Client) do(ctx context.Context, method, name string, body, out any) (in
 	return resp.StatusCode, json.Unmarshal(data, out)
 }
 
-// statusError gives the message of the Status object of the API, which names the object but has none of its data.
+// statusError returns the message of the API's Status object, which names the object but holds none of its data.
 func statusError(resp *http.Response, data []byte) error {
 	var status struct {
 		Message string `json:"message"`

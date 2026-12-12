@@ -15,7 +15,7 @@ import {
   worker,
 } from "./test/app";
 
-// Invented consents, as the data recipient gives them. The tests run in Australia/Perth (vitest.config.ts).
+// Invented consents, as the data recipient returns them. The tests run in Australia/Perth (vitest.config.ts).
 const collected = {
   firstCollectedAt: "2026-11-29T00:00:05Z",
   lastCollectedAt: "2026-11-30T19:00:05Z",
@@ -69,7 +69,7 @@ function serveConsents(consents: ConsentSummary[]) {
 
 const main = () => page.getByRole("main");
 const card = (name: string) => main().getByRole("article", { name });
-// The value of the term in the description lists of the article, when it shows.
+// The value of the term in the article's description lists, when it shows.
 async function expectValue(within: Locator, term: string, expected: string | RegExp) {
   await expect.poll(() => definitionOf(within.element(), term).textContent).toMatch(expected);
 }
@@ -169,7 +169,7 @@ test("a consent that the bank ended says that the brand keeps the data until the
   const current = main().getByRole("region", { name: "Current consents" });
   const wattle = current.getByRole("article", { name: "Wattle Bank" });
   await expect.element(wattle).toBeVisible();
-  // The status badge is beside the name of the bank, and the time of the notice has the same term.
+  // The status badge is beside the bank's name, and the notice time has the same term.
   expect(wattle.element().querySelector(".connection-bank")?.textContent).toContain(
     "Ended by the bank",
   );

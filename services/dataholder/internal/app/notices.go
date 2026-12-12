@@ -12,7 +12,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// A NoticeSender gives one of these errors when it gets no response. Each text is the result of the attempt.
+// A NoticeSender returns one of these errors when it gets no response. Each text is the result of the attempt.
 var (
 	ErrNoticeTimeout      = errors.New("timeout")
 	ErrNoticeNoConnection = errors.New("no connection")
@@ -28,7 +28,7 @@ type Notice struct {
 }
 
 type NoticeSender interface {
-	// Send gives the status of the response.
+	// Send returns the status of the response.
 	Send(ctx context.Context, notice Notice) (int, error)
 }
 
@@ -45,7 +45,7 @@ type Notices struct {
 	Now           func() time.Time
 }
 
-// Attempt gives domain.ErrNoNoticePending, and sends nothing, when the arrangement has no pending notice.
+// Attempt returns domain.ErrNoNoticePending, and sends nothing, when the arrangement has no pending notice.
 func (n Notices) Attempt(ctx context.Context, arrangementID string, attempt int) (NoticeAttemptResult, error) {
 	state, _, err := ArrangementType.Load(ctx, n.Store, arrangementID)
 	if err != nil {

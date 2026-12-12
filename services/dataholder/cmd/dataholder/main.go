@@ -4,17 +4,17 @@
 //
 //	dataholder [serve]                        serve the APIs and work the background jobs
 //	dataholder api                            serve only the APIs
-//	dataholder worker                         work only the background jobs, and serve only the health probes
+//	dataholder worker                         run only the background jobs, and serve only the health probes
 //	dataholder migrate                        apply the database migrations, then stop
 //	dataholder seed [-if-empty] [<file.json>] load a full set of products into a data holder that has none, then stop:
-//	                                          the product catalogue of the brand, or the products of the file
+//	                                          the brand's product catalogue, or the products in the file
 //
 // Each subcommand reads the database connection from the libpq variables (PG*), and the telemetry settings from the
 // OpenTelemetry variables (OTEL_*). DATABASE_MIGRATE_ON_START is optional.
 //
 // The APIs (api and serve) and seed need exactly one of these settings, which selects the brand:
 //
-//	DATA_HOLDER_BRAND       the name of a preset brand of the data holder
+//	DATA_HOLDER_BRAND       the name of a preset data holder brand
 //	DATA_HOLDER_BRAND_DIR   the path of a brand directory (services/dataholder/brands/README.md)
 //
 // The APIs also need these settings:

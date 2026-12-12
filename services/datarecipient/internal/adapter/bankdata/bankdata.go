@@ -1,5 +1,5 @@
-// Package bankdata gets the accounts, the balances and the transactions of a connection from the CDS resource APIs
-// of a bank, through the CDR client library.
+// Package bankdata fetches a connection's accounts, balances and transactions from a bank's CDS resource APIs, through
+// the CDR client library.
 package bankdata
 
 import (
@@ -147,7 +147,7 @@ type transactionJSON struct {
 	ExecutionDateTime string `json:"executionDateTime"`
 }
 
-// transaction refuses a transaction with no effective time, because the pages of the web app sort by it.
+// transaction rejects a transaction with no effective time, because the web app's pages sort by it.
 func (t transactionJSON) transaction(bankAccountID string) (domain.Transaction, bool) {
 	posted, postedOK := optionalTime(t.PostingDateTime)
 	executed, executedOK := optionalTime(t.ExecutionDateTime)
@@ -188,7 +188,7 @@ func request(call app.BankCall, path, route, version string, query url.Values) c
 	}
 }
 
-// notValid names no value of the response, because the error text goes to the job row and to telemetry.
+// notValid names no value from the response, because the error text goes to the job row and to telemetry.
 func notValid(endpoint, part string) error {
 	return fmt.Errorf("%w: %s: %s", app.ErrResponseNotValid, endpoint, part)
 }

@@ -41,7 +41,7 @@ func (j *jwksCache) entry(issuer string) *jwksEntry {
 	return e
 }
 
-// verificationKey gets the JWKS again when the copy is older than providerMaxAge or has no key with the key ID, but
+// verificationKey fetches the JWKS again when the copy is older than providerMaxAge or has no key with the key ID, but
 // not within providerMinRetry of the last fetch.
 func (c *Client) verificationKey(ctx context.Context, issuer, keyID string) (*jose.JSONWebKey, error) {
 	e := c.jwks.entry(issuer)
@@ -116,12 +116,12 @@ func (c *Client) fetchJWKS(ctx context.Context, issuer string) (*jose.JSONWebKey
 	return &keys, nil
 }
 
-// expectedJWT is the issuer of the data holder and the client ID of the registration.
+// expectedJWT is the data holder's issuer and the registration's client ID.
 type expectedJWT struct {
 	issuer, clientID string
 }
 
-// verifyJWT wraps each fault of the JWT in invalid, so that a failure to get the JWKS is not a fault of the JWT.
+// verifyJWT wraps each fault in the JWT in invalid, so that a failure to fetch the JWKS is not a fault in the JWT.
 func (c *Client) verifyJWT(ctx context.Context, token string, expected expectedJWT, invalid error, into ...any) error {
 	if strings.Count(token, ".") == 4 {
 		return fmt.Errorf("%w: it is encrypted", invalid)

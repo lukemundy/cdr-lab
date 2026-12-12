@@ -24,7 +24,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// issueRoute is the route of one certificate kind, with the IDs of its path.
+// issueRoute is the route for one certificate kind, with the IDs in its path.
 type issueRoute struct {
 	path, kind, legalEntityID, recordID, participant string
 }

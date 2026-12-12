@@ -29,7 +29,7 @@ func (c *Client) CABundle(ctx context.Context) ([]*x509.Certificate, error) {
 	return certs, nil
 }
 
-// IssueServer gives the certificate and then the intermediate.
+// IssueServer returns the certificate and then the intermediate.
 func (c *Client) IssueServer(
 	ctx context.Context,
 	legalEntityID, brandID string,
@@ -38,7 +38,7 @@ func (c *Client) IssueServer(
 	return c.issue(ctx, "/v1/data-holders/"+url.PathEscape(legalEntityID)+"/brands/"+url.PathEscape(brandID), csr)
 }
 
-// IssueClient gives the certificate and then the intermediate.
+// IssueClient returns the certificate and then the intermediate.
 func (c *Client) IssueClient(
 	ctx context.Context, legalEntityID, softwareProductID string, csr []byte,
 ) ([]*x509.Certificate, error) {
@@ -53,13 +53,13 @@ func (c *Client) IssueClient(
 	)
 }
 
-// ParticipantLoad gives the identifiers of the file in the sequence of the file.
+// ParticipantLoad lists the file's identifiers in file order.
 type ParticipantLoad struct {
 	Added    []string `json:"added"`
 	Existing []string `json:"existing"`
 }
 
-// LoadParticipants sends the load file with no change.
+// LoadParticipants sends the load file unchanged.
 func (c *Client) LoadParticipants(ctx context.Context, file []byte) (ParticipantLoad, error) {
 	var load ParticipantLoad
 	if err := c.operator.PostJSON(ctx, "/v1/participant-loads", file, &load); err != nil {

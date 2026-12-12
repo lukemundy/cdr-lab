@@ -17,7 +17,7 @@ type historyPage struct {
 	TotalRecords int            `json:"totalRecords"`
 }
 
-// The OpenAPI document gives the fields of each event type.
+// The OpenAPI document lists the fields of each event type.
 type historyEntry struct {
 	StreamVersion       int64     `json:"streamVersion"`
 	EventType           string    `json:"eventType"`

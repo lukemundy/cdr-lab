@@ -20,7 +20,7 @@ const (
 	animated
 )
 
-// webp gives the header of a WebP file (RFC 9649) with the size of the image, and size bytes in all. The library
+// webp returns the header of a WebP file (RFC 9649) with the image size, and size bytes in all. The library
 // reads only the header.
 func webp(kind webpKind, width, height, size int) []byte {
 	var chunk []byte
@@ -67,7 +67,7 @@ func withPhotos(t *testing.T, photos map[string][]byte) fstest.MapFS {
 	return dir
 }
 
-// testdata/valid has the layout meadow, which has a hero photo of 4:3.
+// testdata/valid uses the layout meadow, which has a 4:3 hero photo.
 func TestLoadGivesTheLayoutAndThePhotosOfTheBrand(t *testing.T) {
 	dir := withPhotos(t, map[string][]byte{
 		"hero.webp":                   webp(extended, 1600, 1200, 1000),

@@ -15,7 +15,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/app"
 )
 
-// backstopDelay lets the request of the close end the arrangements first, so that the job and the request do not
+// backstopDelay lets the close request end the arrangements first, so that the job and the request do not
 // append to the same streams at the same time.
 const backstopDelay = time.Minute
 
@@ -30,7 +30,7 @@ func (Args) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{UniqueOpts: river.UniqueOpts{ByArgs: true}}
 }
 
-// Hook inserts the job in the transaction of the close.
+// Hook inserts the job in the close transaction.
 func Hook(inserter *river.Client[pgx.Tx]) func(context.Context, pgx.Tx, string, time.Time) error {
 	return func(ctx context.Context, tx pgx.Tx, customerNumber string, closedAt time.Time) error {
 		_, err := inserter.InsertTx(

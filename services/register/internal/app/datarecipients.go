@@ -9,22 +9,22 @@ import (
 
 type DataRecipientItem struct {
 	DataRecipient domain.DataRecipient
-	// LastUpdated is the time of the last event of the data recipient, which
-	// includes changes to its brands and software products.
+	// LastUpdated is the time of the data recipient's last event, which includes changes to its brands and software
+	// products.
 	LastUpdated time.Time
-	// Version is the stream version of the data recipient.
+	// Version is the data recipient's stream version.
 	Version int64
 }
 
-// DataRecipientReader gives each data recipient, in the order of their legal entity IDs.
+// DataRecipientReader returns every data recipient, ordered by legal entity ID.
 type DataRecipientReader interface {
 	DataRecipients(ctx context.Context) ([]DataRecipientItem, error)
 }
 
 type DataRecipientPageQuery struct {
-	// Status is nil for each status.
+	// Status is nil for all statuses.
 	Status *domain.DataRecipientStatus
-	// NameContains matches a part of the name with no difference for case. It is empty for each name.
+	// NameContains matches part of the name, ignoring case. It is empty to match every name.
 	NameContains string
 	Sort         ParticipantSort
 	Descending   bool
@@ -33,7 +33,7 @@ type DataRecipientPageQuery struct {
 	PageSize int
 }
 
-// DataRecipientPageReader sorts by the legal entity ID after the sort of the query, so that each page is stable.
+// DataRecipientPageReader sorts by legal entity ID after the query's sort, so that each page is stable.
 type DataRecipientPageReader interface {
 	DataRecipientPage(
 		ctx context.Context,
@@ -41,7 +41,7 @@ type DataRecipientPageReader interface {
 	) (page []DataRecipientItem, total int, err error)
 }
 
-// DataRecipientDetailReader gives an error that wraps domain.ErrNotFound when no data recipient has the legal entity
+// DataRecipientDetailReader returns an error that wraps domain.ErrNotFound when no data recipient has the legal entity
 // ID.
 type DataRecipientDetailReader interface {
 	DataRecipient(ctx context.Context, legalEntityID string) (DataRecipientItem, error)

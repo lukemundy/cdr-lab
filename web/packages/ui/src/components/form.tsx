@@ -15,24 +15,24 @@ import { Button } from "./button";
 import { Link } from "./link";
 import type { Problem } from "./states";
 
-// A field error of an RFC 9457 problem: a JSON Pointer to a value of the request body, in the URI fragment form.
+// A field error of an RFC 9457 problem: a JSON Pointer to a value in the request body, in URI fragment form.
 export type FieldErrorItem = { pointer: string; detail: string };
 
 export type FormRefusal = { problem: Problem; fieldErrors?: readonly FieldErrorItem[] | undefined };
 
-// design/forms-and-dialogs.md, UI-0332: a form that fails with no problem details.
+// design/forms-and-dialogs.md, UI-0332: a form that fails without problem details.
 const unexpectedProblem: Problem = {
   title: "The change did not complete",
   detail: "The change did not complete. Refresh the page to see the current state, then try again.",
 };
 
-// The error of an item of a list or of a value in a group shows at the field of the list or of the group.
+// The error for a list item or a value in a group shows at the list or group field.
 function belongsTo(pointer: string, name: string): boolean {
   const path = pointer.replace(/^#\//, "");
   return path === name || path.startsWith(`${name}/`);
 }
 
-// The first control whose value has the error, for the link of the error summary.
+// The first control whose value has the error, for the error summary link.
 function controlOf(form: HTMLFormElement, pointer: string): string | undefined {
   const control = [...form.elements].find(
     (element) =>
@@ -55,7 +55,7 @@ export type ErrorSummaryProps = {
   errors: readonly ErrorSummaryItem[];
 };
 
-// The fragment of the link stays out of the URL, which the router of the UI owns.
+// The link's fragment stays out of the URL, which the UI router owns.
 function moveFocus(event: MouseEvent<HTMLAnchorElement>, target: string) {
   const field = document.getElementById(target);
   if (!field) return;
@@ -112,7 +112,7 @@ export type FormProps = {
   label: string;
   // The name of the action, for example "Save changes".
   submitLabel: string;
-  // The element of the Cancel link, for example the link of a router, back to the page that opened the form.
+  // The element of the Cancel link, for example a router link, back to the page that opened the form.
   cancel: ReactElement;
   // Resolves with a refusal to keep the form, or with undefined after a success. The form does not check the values.
   onSubmit: (data: FormData) => Promise<FormRefusal | undefined>;
@@ -123,7 +123,7 @@ export function Form({ label, submitLabel, cancel, onSubmit, children }: FormPro
   const formId = useId();
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
-  // The count gives the summary a new key at each refusal, so that the summary gets the focus again.
+  // The count assigns the summary a new key at each refusal, so the summary receives focus again.
   const [shown, setShown] = useState<{
     refusal: FormRefusal;
     summary: ErrorSummaryItem[];

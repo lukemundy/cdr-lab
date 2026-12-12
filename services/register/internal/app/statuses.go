@@ -21,9 +21,10 @@ type SoftwareProductStatusItem struct {
 	Status            domain.Status
 }
 
-// StatusReader gives the current status of each participant, in the order of their IDs.
+// StatusReader returns the current status of each participant, ordered by ID.
 type StatusReader interface {
-	// DataHolderStatuses gives the data holders with a brand in the industry, or all data holders when industry is nil.
+	// DataHolderStatuses returns the data holders with a brand in the industry, or all data holders when industry is
+	// nil.
 	DataHolderStatuses(ctx context.Context, industry *domain.Industry) ([]DataHolderStatusItem, error)
 	DataRecipientStatuses(ctx context.Context) ([]DataRecipientStatusItem, error)
 	SoftwareProductStatuses(ctx context.Context) ([]SoftwareProductStatusItem, error)

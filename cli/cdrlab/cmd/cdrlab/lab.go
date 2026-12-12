@@ -43,7 +43,7 @@ func (l *labFlags) project(stdout io.Writer, env []string, d deps) compose.Proje
 
 const defaultImagePrefix = "ghcr.io/lukemundy/cdr-lab"
 
-// releaseImages gives, for each service image, the variable that sets its image in compose.yaml.
+// releaseImages lists, for each service image, the compose.yaml variable that sets it.
 var releaseImages = []struct{ name, variable string }{
 	{"register", "CDRLAB_REGISTER_IMAGE"},
 	{"dataholder", "CDRLAB_DATAHOLDER_IMAGE"},
@@ -157,8 +157,8 @@ func releaseImageEnv(version, prefix, tag string) ([]string, error) {
 	return env, nil
 }
 
-// builtImageEnv gives an empty value to each image variable, so that compose.yaml gives the names of the images that
-// Compose builds, also when the environment has a value.
+// builtImageEnv sets each image variable to empty, so that compose.yaml supplies the names of the images that Compose
+// builds, even when the environment has a value.
 func builtImageEnv() []string {
 	env := make([]string, 0, len(releaseImages))
 	for _, image := range releaseImages {
@@ -185,14 +185,14 @@ func composeEnv(environ []string, allBanks, allRecipients, noTelemetry bool) []s
 
 	set := []string{"COMPOSE_PROFILES=" + strings.Join(profiles, ",")}
 	if noTelemetry {
-		// An empty endpoint turns the telemetry export of each service off (compose.yaml).
+		// An empty endpoint turns off each service's telemetry export (compose.yaml).
 		set = append(set, "LAB_OTLP_ENDPOINT=")
 	}
 
 	return compose.SetEnv(environ, set...)
 }
 
-// makeCertificates does steps 2 and 3 of the start (CLI-0146).
+// makeCertificates performs steps 2 and 3 of the start (CLI-0146).
 func makeCertificates(ctx context.Context, labDir string, list certlist.List, stdout io.Writer, d deps) error {
 	pki := filepath.Join(labDir, pkiDir)
 
@@ -215,7 +215,7 @@ func makeCertificates(ctx context.Context, labDir string, list certlist.List, st
 	return nil
 }
 
-// issueCDRCertificates does step 5 of the start, with the flags of cert issue (CLI-0194).
+// issueCDRCertificates performs step 5 of the start, using the cert issue flags (CLI-0194).
 func issueCDRCertificates(ctx context.Context, labDir string, list certlist.List, stdout io.Writer, d deps) error {
 	getenv := d.getenv
 	d.getenv = func(key string) string {
@@ -268,7 +268,7 @@ func reset(ctx context.Context, args []string, stdout io.Writer, d deps) error {
 	return labproject.Remove(lab.dir, d.project)
 }
 
-// existingLab gives found false, and says so on stdout, when the lab directory has no compose file (CLI-0157).
+// existingLab returns found false, and says so on stdout, when the lab directory has no compose file (CLI-0157).
 func existingLab(name string, args []string, stdout io.Writer) (*labFlags, bool, error) {
 	lab, fs := newLabFlags(name)
 	if err := parse(fs, args, nil); err != nil {

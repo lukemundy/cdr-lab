@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// openListeners keeps each port bound until serve takes it, so that no other process can get the port.
+// openListeners keeps each port bound until serve takes it, so that no other process can take the port.
 func openListeners(t *testing.T, n int) ([]int, bindFunc) {
 	t.Helper()
 

@@ -1,4 +1,4 @@
-// Package arrangementstore keeps the read model of the CDR arrangements in PostgreSQL and queries it.
+// Package arrangementstore stores the CDR arrangements read model in PostgreSQL and queries it.
 package arrangementstore
 
 import (
@@ -18,7 +18,7 @@ func Projections() []eventstore.Projection {
 	return []eventstore.Projection{{StreamType: app.ArrangementType.StreamType, Project: project}}
 }
 
-// stateJSON keeps the times of the events with their full precision, which a timestamptz column does not.
+// stateJSON keeps the event times at full precision, which a timestamptz column does not.
 type stateJSON struct {
 	Arrangement      domain.Arrangement      `json:"arrangement"`
 	EndedAt          *time.Time              `json:"endedAt,omitempty"`
@@ -57,7 +57,7 @@ func project(ctx context.Context, tx pgx.Tx, arrangementID string, recorded []ev
 		return err
 	}
 
-	// The registration projection also writes this count, so the sequence of the projections has no effect.
+	// The registration projection also writes this count, so the order of the projections does not matter.
 	_, err = tx.Exec(ctx, `
 		UPDATE registrations SET arrangement_count = (SELECT count(*) FROM arrangements WHERE client_id = $1)
 		WHERE client_id = $1`, a.ClientID)
@@ -92,7 +92,7 @@ func (q Queries) ArrangementsOfSoftwareProduct(
 		ORDER BY confirmed_at, arrangement_id`, softwareID)
 }
 
-// ArrangementPageOfClient is newest first by the time of the confirmation, and then by the arrangement ID.
+// ArrangementPageOfClient is newest first by confirmation time, and then by arrangement ID.
 func (q Queries) ArrangementPageOfClient(
 	ctx context.Context,
 	clientID string,

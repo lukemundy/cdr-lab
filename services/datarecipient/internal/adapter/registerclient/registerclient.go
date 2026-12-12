@@ -1,4 +1,4 @@
-// Package registerclient gets the banks and the data recipients from the Register through the CDR client library.
+// Package registerclient fetches the banks and the data recipients from the Register through the CDR client library.
 package registerclient
 
 import (

@@ -94,7 +94,7 @@ func TestTheHTMLPartShowsTheLogoOfTheBrandFromAPartOfTheEmail(t *testing.T) {
 	assert.Contains(t, e.HTML, "background-color:#1d4ed8")
 }
 
-// The email refers to no other document and loads no content from a different location.
+// The email refers to no other document and loads no content from another location.
 // Verifies: DH-1251, DH-1256
 func TestTheHTMLPartHasNoLinkAndNoRemoteContent(t *testing.T) {
 	e := send(t, coastal, otpEmail)

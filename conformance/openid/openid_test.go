@@ -24,7 +24,7 @@ import (
 const (
 	planName   = "fapi1-advanced-final-test-plan"
 	suiteAlias = "cdr-lab"
-	// The FIXED_OTPS of wattle-bank in compose.yaml gives this OTP to the customer that the browser of the suite
+	// The FIXED_OTPS setting of wattle-bank in compose.yaml assigns this OTP to the customer that the suite's browser
 	// authenticates as.
 	customerEmail = "openid@mail.test"
 	fixedOTP      = "111111"
@@ -98,7 +98,8 @@ func configuration(t *testing.T, clients []*client, holder dataHolder, customerN
 		"description": "cdr-lab data holder",
 		"server": map[string]any{
 			"discoveryUrl": holder.issuer + "/.well-known/openid-configuration",
-			// The CDS requires this field (CDS: OpenID Provider Configuration endpoint), and RFC 8414 does not have it.
+			// The CDS requires this field (CDS: OpenID Provider Configuration endpoint), and RFC 8414 does not define
+			// it.
 			"allow_unexpected_metadata_fields": []string{"cdr_arrangement_revocation_endpoint"},
 		},
 		"client":  suiteClient(clients[0]),
@@ -129,7 +130,7 @@ func suiteClient(c *client) map[string]any {
 	}
 }
 
-// newCustomer creates the customer with the fixed OTP and one open account, for the account selection of the consent.
+// newCustomer creates the customer with the fixed OTP and one open account, for the consent's account selection.
 func newCustomer(t *testing.T) string {
 	t.Helper()
 

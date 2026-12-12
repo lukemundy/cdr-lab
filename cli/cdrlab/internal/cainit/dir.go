@@ -20,7 +20,7 @@ type dirFile struct {
 	perm os.FileMode
 }
 
-// dirFiles has no root key of the CDR CA, because no component needs it after the set-up.
+// dirFiles has no CDR CA root key, because no component needs it after the set-up.
 var dirFiles = []string{
 	"cdr/root.crt",
 	"cdr/intermediate.crt",
@@ -30,7 +30,7 @@ var dirFiles = []string{
 	"public/root.key",
 }
 
-// RunDir makes the mock CDR CA and the mock public CA in dir, only when none of their files exists. It gives
+// RunDir creates the mock CDR CA and the mock public CA in dir, only when none of their files exists. It returns
 // created false when all of them exist.
 func RunDir(dir string, keyBits int, now func() time.Time) (created bool, err error) {
 	var missing []string
@@ -106,7 +106,7 @@ func newDirCAs(keyBits int, now func() time.Time) ([]dirFile, error) {
 	}, nil
 }
 
-// write removes each file that it wrote when a write fails, because a part of the files is a broken state.
+// write removes each file that it wrote when a write fails, because a partial set of files is a broken state.
 func write(dir string, files []dirFile) error {
 	for i, f := range files {
 		err := pemfile.Write(filepath.Join(dir, f.name), f.data, f.perm)

@@ -11,7 +11,7 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// The Register signs the CRL, so a revocation needs no wait for a CRL that a relying party keeps.
+// The Register signs the CRL, so a revocation need not wait for a CRL that a relying party has cached.
 // Verifies: PKI-0053, REG-0725
 func TestARevokedCertificateIsOnTheCRLAndTheRegisterRefusesItAtOnce(t *testing.T) {
 	baseURL := labtest.Env(t, "REGISTER_SECURE_URL")

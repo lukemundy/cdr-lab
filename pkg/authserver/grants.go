@@ -13,18 +13,18 @@ import (
 
 var ErrGrantNotFound = errors.New("authserver: the grant does not exist")
 
-// Grant is the record of the authorisation code and the tokens of one consent; Code and RefreshToken are secrets.
+// Grant is the record of a consent's authorisation code and tokens; Code and RefreshToken are secrets.
 type Grant struct {
 	ID       string
 	ClientID string
-	// Subject is the sub of the consumer for the client.
+	// Subject is the consumer's sub for the client.
 	Subject       string
 	Scopes        []string
 	ArrangementID string
-	// SharingDuration is zero when the consent is for one data collection with no refresh token.
+	// SharingDuration is zero when the consent is for one data collection without a refresh token.
 	SharingDuration time.Duration
 	AuthenticatedAt time.Time
-	// SharingEndsAt is also the expiry of the refresh token.
+	// SharingEndsAt is also the refresh token's expiry.
 	SharingEndsAt time.Time
 	CreatedAt     time.Time
 	// RevokedAt is zero for a grant that is not revoked.
@@ -34,27 +34,27 @@ type Grant struct {
 	CodeExpiresAt time.Time
 	// CodeConsumedAt is zero until the client exchanges the code.
 	CodeConsumedAt time.Time
-	// RedirectURI, Nonce and CodeChallenge are those of the authorisation request.
+	// RedirectURI, Nonce and CodeChallenge come from the authorisation request.
 	RedirectURI   string
 	Nonce         string
 	CodeChallenge string
 
 	// RefreshToken is empty when the grant has none.
 	RefreshToken string
-	// CertificateThumbprint is the SHA-256 thumbprint of the client certificate of the last token request.
+	// CertificateThumbprint is the SHA-256 thumbprint of the client certificate from the last token request.
 	CertificateThumbprint string
 }
 
 type GrantStore interface {
-	// SaveGrant creates the grant, or replaces the grant that has the same ID.
+	// SaveGrant creates the grant, or replaces the grant with the same ID.
 	SaveGrant(ctx context.Context, grant Grant) error
-	// Grant, GrantByCode and GrantByRefreshToken give ErrGrantNotFound when the grant does not exist.
+	// Grant, GrantByCode and GrantByRefreshToken return ErrGrantNotFound when the grant does not exist.
 	Grant(ctx context.Context, id string) (Grant, error)
 	GrantByCode(ctx context.Context, code string) (Grant, error)
 	GrantByRefreshToken(ctx context.Context, refreshToken string) (Grant, error)
 }
 
-// libraryGrants gives the library the grants of a GrantStore.
+// libraryGrants exposes a GrantStore's grants to the library.
 type libraryGrants struct{ store GrantStore }
 
 var (
@@ -163,7 +163,7 @@ func toUnix(t time.Time) int {
 	return int(t.Unix())
 }
 
-// flows gives the library the sessions of the flows in progress, and the grants of the flows that ended.
+// flows supplies the library with the sessions of flows in progress and the grants of flows that ended.
 type flows struct {
 	*sessionStore
 	libraryGrants

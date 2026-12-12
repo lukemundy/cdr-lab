@@ -10,7 +10,7 @@ import {
 
 const pairError = "An account has this bsb and accountNumber.";
 
-// The test makes each record, so it needs no data in the lab. All data is invented.
+// The test creates each record, so it needs no data in the lab. All data is invented.
 test("the operator creates an account, and the data holder refuses the pair of a different account first", async ({
   page,
 }) => {

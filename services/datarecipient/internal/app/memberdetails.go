@@ -11,7 +11,7 @@ import (
 type MemberDetailsStore interface {
 	// MemberDetails returns false when the member has no member details.
 	MemberDetails(ctx context.Context, memberID int64) (domain.MemberDetails, bool, error)
-	// SaveMemberDetails adds the member details, or replaces the earlier details of the member.
+	// SaveMemberDetails adds the member details, or replaces the member's earlier details.
 	SaveMemberDetails(ctx context.Context, memberID int64, details domain.MemberDetails, now time.Time) error
 }
 
@@ -29,7 +29,7 @@ func (m MemberDetails) Read(ctx context.Context, memberID int64) (domain.MemberD
 	return details, found, nil
 }
 
-// Save returns a domain.ValidationError for details that do not obey the rules, and then keeps nothing.
+// Save returns a domain.ValidationError for details that break the rules, and then stores nothing.
 func (m MemberDetails) Save(ctx context.Context, memberID int64, form domain.MemberDetailsForm) error {
 	now := m.Now()
 

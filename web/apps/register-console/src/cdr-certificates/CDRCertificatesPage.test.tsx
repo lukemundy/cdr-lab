@@ -41,7 +41,7 @@ const fieldErrorsType =
 
 type Requests = { checks: unknown[]; revocations: unknown[]; pages: (string | null)[] };
 
-// The list depends on the revocation requests, not on the count of reads, because a read of a previous test can
+// The list depends on the revocation requests, not on the count of reads, because a read from a previous test can
 // arrive late.
 function serve(after: Revocation[] = [revoked, older]): Requests {
   const requests: Requests = { checks: [], revocations: [], pages: [] };

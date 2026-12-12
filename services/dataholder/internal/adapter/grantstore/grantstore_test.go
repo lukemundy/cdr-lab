@@ -26,7 +26,7 @@ func newPool(t *testing.T) *pgxpool.Pool {
 
 var confirmedAt = time.Date(2026, 10, 13, 9, 0, 0, 0, time.UTC)
 
-// grant gives a grant after the consent and before the code exchange.
+// grant returns a grant after the consent and before the code exchange.
 func grant(id string) authserver.Grant {
 	return authserver.Grant{
 		ID:              id,

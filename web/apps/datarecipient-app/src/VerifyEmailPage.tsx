@@ -18,7 +18,7 @@ declare module "@tanstack/react-router" {
   }
 }
 
-// The token is in the fragment of the link, which the browser does not send to the server
+// The token is in the link's fragment, which the browser does not send to the server
 // (services/datarecipient/design/sign-up.md, DR-0330 and DR-0333). The page sends no request before the submit.
 export function VerifyEmailPage() {
   usePageTitle("Set your password");

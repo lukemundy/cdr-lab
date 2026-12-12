@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	// keysMaxAge and keysMinRetry are the copy rules of the JWKS of a bank (DR-1225).
+	// keysMaxAge and keysMinRetry are the rules for caching a bank's JWKS (DR-1225).
 	keysMaxAge   = 5 * time.Minute
 	keysMinRetry = 10 * time.Second
 	maxJWKSBytes = 1 << 20
@@ -22,7 +22,7 @@ const (
 
 var errUnknownKey = errors.New("the JWKS of the bank has no key with the key ID of the signature")
 
-// keyCache keeps a copy of the JWKS of each bank, by the URL of its jwksEndpoint.
+// keyCache keeps a copy of each bank's JWKS, keyed by the URL of its jwksEndpoint.
 type keyCache struct {
 	client *http.Client
 	now    func() time.Time
@@ -50,9 +50,8 @@ func (c *keyCache) entry(url string) *keyEntry {
 	return e
 }
 
-// key gets the JWKS again when the copy is older than keysMaxAge or has no key with the key ID, but not within
-// keysMinRetry of the last attempt. It holds the lock of the bank during the request, so that notices at the same
-// time get the JWKS one time.
+// key fetches the JWKS again when the copy is older than keysMaxAge or lacks the key ID, but not within keysMinRetry of
+// the last attempt. It holds the bank's lock during the request, so that concurrent notices fetch the JWKS once.
 func (c *keyCache) key(ctx context.Context, url, keyID string) (*jose.JSONWebKey, error) {
 	e := c.entry(url)
 

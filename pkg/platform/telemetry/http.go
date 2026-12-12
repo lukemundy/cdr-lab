@@ -19,7 +19,7 @@ func NewHTTPHandler(mux *http.ServeMux) http.Handler {
 	return newHTTPHandler(mux, otel.GetTracerProvider(), ProcessMeterProvider())
 }
 
-// The traces give the duration and the status of each request, so otelhttp makes no metrics.
+// The traces show the duration and status of each request, so otelhttp creates no metrics.
 func newHTTPHandler(mux *http.ServeMux, tp trace.TracerProvider, mp metric.MeterProvider) http.Handler {
 	instrumented := otelhttp.NewHandler(mux, "",
 		otelhttp.WithTracerProvider(tp), otelhttp.WithMeterProvider(noop.NewMeterProvider()))

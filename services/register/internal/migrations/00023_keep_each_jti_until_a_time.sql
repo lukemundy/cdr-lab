@@ -1,5 +1,5 @@
 -- +goose Up
--- The JWT ID store of the authorisation server library keeps each JWT ID until a time
+-- The authorisation server library's JWT ID store keeps each JWT ID until a given time
 -- (pkg/authserver/design/client-authentication.md, AUTH-0256).
 DROP TABLE consumed_jtis;
 

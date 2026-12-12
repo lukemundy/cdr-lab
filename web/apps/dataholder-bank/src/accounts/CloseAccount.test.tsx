@@ -29,7 +29,7 @@ const lastAccount = () =>
     actions: [{ action: "close", ends: [budgetApp, taxApp] }],
   });
 
-// serveCloses gives each close to respond, which can change the accounts that the site API serves.
+// serveCloses takes a respond callback for each close. The callback can change the accounts that the site API serves.
 function serveCloses(
   accounts: Account[],
   respond: (accountId: string, ends: string[]) => Response,

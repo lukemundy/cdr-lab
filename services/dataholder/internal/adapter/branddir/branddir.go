@@ -1,8 +1,8 @@
-// Package branddir reads the brand directory of a data holder, and serves the brand to the pages, to the online bank
-// site and to the operator console. The shared files and rules are in pkg/platform/branddir. This package adds the
-// files and the rules of the data holder.
+// Package branddir reads a data holder's brand directory, and serves the brand to the pages, the online bank
+// site and the operator console. The shared files and rules are in pkg/platform/branddir. This package adds the
+// data holder's files and rules.
 //
-// ADR 0023 (docs/adr/0023-give-the-brand-of-a-data-holder-as-a-strict-brand-directory.md) gives the contract.
+// ADR 0023 (docs/adr/0023-give-the-brand-of-a-data-holder-as-a-strict-brand-directory.md) defines the contract.
 package branddir
 
 import (
@@ -23,7 +23,7 @@ const productsFile = "products.json"
 type Brand struct {
 	shared.Directory
 
-	// BSB is the bsb of the accounts that a consumer opens on the online bank site.
+	// BSB is the bsb of accounts that a consumer opens on the online bank site.
 	BSB string
 	// Layout is the layout of the online bank site.
 	Layout string
@@ -34,12 +34,12 @@ type Brand struct {
 	photos map[string][]byte
 }
 
-// Photos gives the file name of each photo of the brand, in order.
+// Photos returns the file name of each brand photo, in order.
 func (b Brand) Photos() []string {
 	return slices.Sorted(maps.Keys(b.photos))
 }
 
-// ProductCheck validates the products of the catalogue. Its error names each product and rule that fails.
+// ProductCheck validates the catalogue's products. Its error names each product and rule that fails.
 type ProductCheck func(products [][]byte) error
 
 type brandJSON struct {
@@ -49,7 +49,7 @@ type brandJSON struct {
 	Layout string `json:"layout"`
 }
 
-// Load validates each file of the directory at the root of dir, and gives one error that names each file and rule that
+// Load validates each file in the root of dir, and returns one error that names each file and rule that
 // fails.
 func Load(dir fs.FS, checkProducts ProductCheck) (Brand, error) {
 	var (
@@ -72,7 +72,7 @@ func Load(dir fs.FS, checkProducts ProductCheck) (Brand, error) {
 		Files:    map[string]shared.Limit{productsFile: shared.JSONLimit},
 		Optional: photoLimit,
 		Check: func(d shared.Directory) []error {
-			// A hero photo has no aspect ratio check when the brand file is not valid.
+			// A hero photo skips the aspect ratio check when the brand file is not valid.
 			layout := ""
 			if brandValid {
 				layout = fields.Layout

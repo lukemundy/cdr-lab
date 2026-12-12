@@ -97,7 +97,7 @@ func TestATransactionInputGivesAnErrorAtEachFieldWithNoValidFormat(t *testing.T)
 			input: noAmount,
 			want:  []domain.FieldError{{Field: "amount", Detail: "amount must be present"}},
 		},
-		// The rule that a POSTED transaction has a postingDateTime gives no second error at the field.
+		// The rule that a POSTED transaction has a postingDateTime produces no second error at the field.
 		"amount and times": {
 			input: badValues,
 			want: []domain.FieldError{

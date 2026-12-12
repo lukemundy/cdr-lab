@@ -4,8 +4,8 @@ import type { components } from "../api/schema.gen";
 
 type Schemas = components["schemas"];
 
-// The formats of CDS values for a consumer (CDS: Common Field Types), in Australian English
-// (packages/ui/design/content.md). A value that is not in its format shows as it is, so that the page never hides data.
+// Consumer-facing formats for CDS values (CDS: Common Field Types), in Australian English
+// (packages/ui/design/content.md). A value that does not match its format shows as it is, so the page never hides data.
 
 const locale = "en-AU";
 
@@ -20,7 +20,7 @@ const list = new Intl.ListFormat(locale, { type: "conjunction" });
 
 const decimal = /^-?\d+(\.\d+)?$/;
 const count = /^\d+$/;
-// ISO 8601 durations with no time part, for example P1Y6M or P55D.
+// ISO 8601 durations without a time part, for example P1Y6M or P55D.
 const duration = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$/;
 const units = ["year", "month", "week", "day"] as const;
 
@@ -28,7 +28,7 @@ export function formatRate(rate: string): string {
   return decimal.test(rate) ? percent.format(Number(rate)) : rate;
 }
 
-// The date of a date-time, in the time zone of the browser.
+// The date of a date-time, in the browser's time zone.
 export function formatDate(dateTime: string): string {
   return date.format(new Date(dateTime));
 }
@@ -80,7 +80,7 @@ const formatters: Record<Format, (value: string) => string> = {
   text: asText,
 };
 
-// The format of the additionalValue of each type that the CDS gives a format for. Each other type is text.
+// The format of additionalValue for each type that the CDS defines a format for. Other types show as text.
 const formats = {
   feature: {
     ADDITIONAL_CARDS: "count",

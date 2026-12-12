@@ -28,16 +28,16 @@ const (
 var ErrInvalidResponse = errors.New("cdrclient: the authorisation response is not valid")
 
 type AuthorisationRequest struct {
-	// Issuer is the infosecBaseUri of the data holder brand.
+	// Issuer is the data holder brand's infosecBaseUri.
 	Issuer      string
 	ClientID    string
 	RedirectURI string
-	// Scopes are all the scopes of the request object, with openid.
+	// Scopes are all the request object's scopes, with openid.
 	Scopes          []string
 	SharingDuration time.Duration
 }
 
-// AuthorisationFlow is a flow after the pushed authorisation request. The service keeps State, Nonce and CodeVerifier
+// AuthorisationFlow is a flow after the pushed authorisation request. The service stores State, Nonce and CodeVerifier
 // on the server, and sends the browser to AuthorisationURL.
 type AuthorisationFlow struct {
 	AuthorisationURL string
@@ -131,7 +131,7 @@ func (c *Client) requestObjectClaims(req AuthorisationRequest, flow Authorisatio
 	return claims
 }
 
-// codeVerifier gives 43 characters of base64url, from 256 random bits.
+// codeVerifier returns 43 base64url characters, from 256 random bits.
 func codeVerifier() (string, error) {
 	b := make([]byte, verifierBytes)
 	if _, err := rand.Read(b); err != nil {
@@ -141,7 +141,7 @@ func codeVerifier() (string, error) {
 	return base64.RawURLEncoding.EncodeToString(b), nil
 }
 
-// ResponseCheck is what the service kept of the flow that the response must match.
+// ResponseCheck is what the service stored about the flow, which the response must match.
 type ResponseCheck struct {
 	Issuer   string
 	ClientID string
@@ -155,8 +155,8 @@ type AuthorisationResponse struct {
 	ErrorDescription string
 }
 
-// ValidateAuthorisationResponse validates the response parameter of the redirect. Each fault of the response wraps
-// ErrInvalidResponse. Other errors are failures to get the JWKS of the data holder.
+// ValidateAuthorisationResponse validates the redirect's response parameter. Each fault in the response wraps
+// ErrInvalidResponse. Other errors are failures to fetch the data holder's JWKS.
 func (c *Client) ValidateAuthorisationResponse(
 	ctx context.Context, response string, check ResponseCheck,
 ) (AuthorisationResponse, error) {
@@ -182,7 +182,7 @@ func (c *Client) ValidateAuthorisationResponse(
 	return AuthorisationResponse{Code: claims.Code, Error: claims.Error, ErrorDescription: claims.ErrorDescription}, nil
 }
 
-// ResponseState gives the state of a response with no validation, so that the service can find its flow. The service
+// ResponseState returns a response's state without validating it, so that the service can find its flow. The service
 // must then validate the response with ValidateAuthorisationResponse.
 func ResponseState(response string) (string, error) {
 	parsed, err := jwt.ParseSigned(response, []jose.SignatureAlgorithm{jose.SignatureAlgorithm(signingAlg)})

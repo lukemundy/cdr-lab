@@ -17,8 +17,7 @@ import (
 
 const fieldErrorsType = "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0002"
 
-// opener opens the account opened for the customer signedIn into the list of reader, and keeps the product ID of the
-// request.
+// opener adds the account it opens for the customer signedIn to reader's list, and keeps the request's product ID.
 type opener struct {
 	reader    *accounts
 	opened    app.AccountDetail
@@ -213,7 +212,7 @@ func TestAnOpenForACustomerThatTheDataHolderNoLongerHasEndsTheSession(t *testing
 	assert.Equal(t, http.StatusForbidden, s.readSession(cookie).status, "the session ended")
 }
 
-// The UI gives the field of an open from these categories, so the document must give the rule of the data holder.
+// The UI derives the open form's fields from these categories, so the document must state the data holder's rule.
 // Verifies: DH-1732, DH-2213, DH-2214
 func TestTheDocumentGivesTheCategoriesOfACreditLimitAndOfALoanAmount(t *testing.T) {
 	document, err := openapi3.NewLoader().LoadFromFile("openapi.yaml")

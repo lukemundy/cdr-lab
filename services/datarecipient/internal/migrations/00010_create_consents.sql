@@ -13,8 +13,8 @@ CREATE TABLE consents (
 
 CREATE INDEX consents_member_id ON consents (member_id, authorised_at DESC);
 
--- One authorisation flow for each consent. The columns of the record of the flow stay after the flow ends, and the
--- columns of the secrets of the flow are null after it ends.
+-- One authorisation flow per consent. The flow record's columns stay after the flow ends, and the flow's secret columns
+-- are null after it ends.
 CREATE TABLE authorisation_flows (
   consent_id uuid PRIMARY KEY,
   member_id bigint NOT NULL,
@@ -32,7 +32,7 @@ CREATE TABLE authorisation_flows (
   ended_at timestamptz
 );
 
--- The tokens of each connection, which the data recipient deletes at the end of the consent.
+-- Each connection's tokens, which the data recipient deletes when the consent ends.
 CREATE TABLE connection_tokens (
   consent_id uuid PRIMARY KEY,
   cdr_arrangement_id text NOT NULL,

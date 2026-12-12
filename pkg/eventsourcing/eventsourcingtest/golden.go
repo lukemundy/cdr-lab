@@ -1,5 +1,5 @@
-// Package eventsourcingtest keeps the event golden file of a service: one encoded sample of each event type that the
-// codecs of the service register (tools/release/DESIGN.md, Event golden files).
+// Package eventsourcingtest keeps a service's event golden file: one encoded sample of each event type that the
+// service's codecs register (tools/release/DESIGN.md, Event golden files).
 package eventsourcingtest
 
 import (
@@ -37,7 +37,7 @@ func NewGolden(path string) *Golden {
 	return &Golden{path: path, entries: map[string]entry{}, checks: map[string]func(eventsourcing.EventData) error{}}
 }
 
-// Add needs exactly one sample of each event type that the codec of the aggregate type registers.
+// Add needs exactly one sample of each event type that the aggregate type's codec registers.
 func Add[S, C, E any](g *Golden, aggregate eventsourcing.AggregateType[S, C, E], samples ...E) {
 	lister, ok := aggregate.Codec.(interface{ EventTypes() []string })
 	if !ok {
@@ -195,8 +195,8 @@ var (
 	textMarshaler = reflect.TypeFor[encoding.TextMarshaler]()
 )
 
-// zeroFields gives the JSON path of each value in v that has the zero value, because the encoding can leave out such
-// a value, and then the golden file does not show its name and its type.
+// zeroFields returns the JSON path of each value in v that has the zero value, because the encoding can omit such a
+// value, and then the golden file does not show its name and type.
 func zeroFields(v reflect.Value, path string) []string {
 	if v.Type().Implements(jsonMarshaler) || v.Type().Implements(textMarshaler) {
 		if v.IsZero() {

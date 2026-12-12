@@ -7,7 +7,7 @@ import (
 
 type CreateDataHolder struct{ DataHolder DataHolder }
 
-// DataHolderDetails has the fields of a data holder legal entity that a change replaces.
+// DataHolderDetails holds the fields of a data holder legal entity that a change replaces.
 type DataHolderDetails struct {
 	LegalEntityName string `json:"legalEntityName"`
 	LogoURI         string `json:"logoUri"`
@@ -19,7 +19,7 @@ type RemoveDataHolder struct{}
 
 type AddDataHolderBrand struct{ Brand DataHolderBrand }
 
-// DataHolderBrandDetails has the fields of a data holder brand that a change replaces.
+// DataHolderBrandDetails holds the fields of a data holder brand that a change replaces.
 type DataHolderBrandDetails struct {
 	BrandName      string         `json:"brandName"`
 	BrandGroup     string         `json:"brandGroup,omitempty"`
@@ -29,8 +29,8 @@ type DataHolderBrandDetails struct {
 	JWKSEndpoint   string         `json:"jwksEndpoint"`
 }
 
-// ChangeDataHolderBrandDetails and the other brand commands have a BrandID that is the dataHolderBrandId or the
-// interimId of the brand.
+// ChangeDataHolderBrandDetails and the other brand commands take a BrandID that is the brand's dataHolderBrandId or
+// interimId.
 type ChangeDataHolderBrandDetails struct {
 	BrandID string
 	Details DataHolderBrandDetails
@@ -65,7 +65,7 @@ type DataHolderBrandAdded struct {
 	Brand DataHolderBrand `json:"brand"`
 }
 
-// DataHolderBrandDetailsChanged and the other brand events have a BrandID that is the value of DataHolderBrand.ID.
+// DataHolderBrandDetailsChanged and the other brand events carry a BrandID that is the value of DataHolderBrand.ID.
 type DataHolderBrandDetailsChanged struct {
 	BrandID string `json:"brandId"`
 	DataHolderBrandDetails
@@ -144,8 +144,8 @@ func handleRemoveDataHolder(state DataHolderState) ([]DataHolderEvent, error) {
 	return events, nil
 }
 
-// handleDataHolderBrandCommand gives handle the ID of DataHolderBrand.ID, also when the command has the interimId of a
-// brand that has a dataHolderBrandId.
+// handleDataHolderBrandCommand passes handle DataHolderBrand.ID, even when the command carries the interimId of a brand
+// that has a dataHolderBrandId.
 func handleDataHolderBrandCommand(
 	state DataHolderState,
 	id string,

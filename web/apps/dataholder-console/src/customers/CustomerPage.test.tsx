@@ -64,7 +64,7 @@ const detail = customerDetail("12345678", {
   ],
 });
 
-// Each request of the page, as the customer number of its path.
+// Each page request, as the customer number in its path.
 function serve(body: CustomerDetail) {
   const requests: string[] = [];
   worker.use(

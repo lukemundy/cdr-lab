@@ -234,7 +234,7 @@ func (p *problems) rate(field, rate string, applicationType ApplicationType, app
 	)
 }
 
-// ProductID gives the ID of a product that is possibly not valid, or an empty string when it has none.
+// ProductID returns the ID of a product that is possibly not valid, or an empty string when it has none.
 func ProductID(data []byte) string {
 	var p struct {
 		ProductID string `json:"productId"`
@@ -245,7 +245,7 @@ func ProductID(data []byte) string {
 	return p.ProductID
 }
 
-// DuplicateProductIDs gives each ID that is in ids more than one time, in the order of ids.
+// DuplicateProductIDs returns each ID that is in ids more than once, in the order of ids.
 func DuplicateProductIDs(ids []string) []string {
 	var duplicates []string
 

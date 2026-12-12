@@ -24,7 +24,7 @@ const (
 	accountID    = "8f2b6a39-4f0c-4f7e-9d5d-2b1c3e4f5a60"
 )
 
-// arrangementAccounts keeps the last query.
+// arrangementAccounts records the last query.
 type arrangementAccounts struct {
 	query app.AccountQuery
 }

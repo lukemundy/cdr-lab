@@ -23,7 +23,7 @@ const (
 	bumpMajor
 )
 
-// commitBump gives the part of the version that a Conventional Commit message changes. A message that is not a
+// commitBump returns the part of the version that a Conventional Commit message changes. A message that is not a
 // Conventional Commit, for example a merge commit, changes no part.
 func commitBump(message string) bump {
 	header, _, _ := strings.Cut(message, "\n")
@@ -44,7 +44,7 @@ func commitBump(message string) bump {
 	}
 }
 
-// previousVersion gives the highest version tag that is an ancestor of the commit, or "" when there is none.
+// previousVersion returns the highest version tag that is an ancestor of the commit, or "" when there is none.
 func previousVersion(ctx context.Context, repo gitRepo, commit string) (string, error) {
 	tags, err := repo.run(ctx, "tag", "--list", "--merged", commit, "v*")
 	if err != nil {

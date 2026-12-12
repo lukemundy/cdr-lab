@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// The suite calls the operator interface of the data holder only to set up a state for a test of the CDR, and the
-// data holder tests the interface itself. All customer, account and transaction data of the tests is invented.
+// The suite calls the data holder's operator interface only to set up state for a CDR test, and the data holder tests
+// the interface itself. All customer, account and transaction data in the tests is invented.
 
 type BankCustomer struct {
 	CustomerNumber string        `json:"customerNumber"`
@@ -81,7 +81,7 @@ func (r BankReply) Decode(t *testing.T, into any) {
 	require.NoError(t, json.Unmarshal(r.Body, into), string(r.Body))
 }
 
-// OperateBank sends a request to the operator interface of the default preset brand of the data holder.
+// OperateBank sends a request to the operator interface of the data holder's default preset brand.
 func OperateBank(t *testing.T, method, path string, body any) BankReply {
 	t.Helper()
 

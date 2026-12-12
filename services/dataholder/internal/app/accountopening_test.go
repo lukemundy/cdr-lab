@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// currentProduct gives the products of the query only when it is the current-product query of the site, at now.
+// currentProduct returns the products of the query only when it is the current-product query of the site, at now.
 type currentProduct struct {
 	products map[string]domain.Product
 	query    app.ProductQuery
@@ -52,7 +52,7 @@ func saver() domain.Product {
 	}
 }
 
-// numbersInUse gives ErrAccountExists for each account number in used.
+// numbersInUse returns ErrAccountExists for each account number in used.
 type numbersInUse struct {
 	*fakeCustomerStore
 	used map[string]bool

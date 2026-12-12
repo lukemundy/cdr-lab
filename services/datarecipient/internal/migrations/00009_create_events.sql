@@ -13,5 +13,5 @@ CREATE TABLE events (
     CONSTRAINT events_stream_version_key UNIQUE (stream_type, stream_id, stream_version)
 );
 
--- Events are a permanent record: the service only reads and appends them (services/datarecipient/design/consent.md).
+-- Events are a permanent record: the service only reads and appends to them (services/datarecipient/design/consent.md).
 REVOKE UPDATE, DELETE ON events FROM datarecipient_app;

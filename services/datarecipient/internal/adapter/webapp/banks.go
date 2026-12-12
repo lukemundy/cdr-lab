@@ -51,8 +51,8 @@ func listBanks(banks Banks, details MemberDetails, s sessions) http.HandlerFunc 
 	}
 }
 
-// A logo contains no data of a member, so it needs no session. The policy stops a script in an SVG when a browser
-// opens the URL directly.
+// A logo contains no member data, so it needs no session. The policy stops a script in an SVG when a browser opens the
+// URL directly.
 func bankLogo(banks Banks) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		logo, ok := banks.Logo(r.PathValue("bankBrandId"))

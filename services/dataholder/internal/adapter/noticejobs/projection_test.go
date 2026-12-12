@@ -84,7 +84,7 @@ func TestAnEndThatNeedsNoNoticeInsertsNoJob(t *testing.T) {
 	assert.Empty(t, noticeJobs(t, inserter))
 }
 
-// sequenceNotices tries again at the first attempt, and delivers at the second.
+// sequenceNotices retries at the first attempt, and delivers at the second.
 type sequenceNotices struct {
 	fakeNotices
 
@@ -138,7 +138,7 @@ func TestANoticeContinuesItsAttemptsAfterARestart(t *testing.T) {
 	requireAttempt(t, notices.attempted, 1)
 	require.NoError(t, first.Stop(t.Context()))
 
-	// The test does not wait 10 seconds for the second attempt, or for the River scheduler to make the job available.
+	// The test does not wait 10 seconds for the second attempt, or for the River scheduler to release the job.
 	tag, err := pool.Exec(t.Context(),
 		"UPDATE river_job SET state = 'available', scheduled_at = now() WHERE state = 'retryable' AND attempt = 1")
 	require.NoError(t, err)

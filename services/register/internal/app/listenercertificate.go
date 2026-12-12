@@ -28,7 +28,7 @@ type ListenerCertificate interface {
 	Replace(ctx context.Context, cert tls.Certificate) error
 }
 
-// ListenerCertificates records no event for a certificate of the mTLS listener.
+// ListenerCertificates records no event for the mTLS listener's certificate.
 type ListenerCertificates struct {
 	intermediate ca.Authority
 	dnsNames     []string
@@ -39,7 +39,7 @@ func NewListenerCertificates(intermediate ca.Authority, dnsNames []string, now f
 	return ListenerCertificates{intermediate: intermediate, dnsNames: dnsNames, now: now}
 }
 
-// Issue makes a new key, which is only in the memory of the process.
+// Issue creates a new key, which exists only in the process's memory.
 func (c ListenerCertificates) Issue() (tls.Certificate, error) {
 	if len(c.dnsNames) == 0 {
 		return tls.Certificate{}, errors.New("the certificate of the mTLS listener needs at least one DNS name")
@@ -53,7 +53,7 @@ func (c ListenerCertificates) Issue() (tls.Certificate, error) {
 	subject := registerSubject
 	subject.CommonName = c.dnsNames[0]
 
-	// A CSR gives the certificate the checks of the CDS CSR profile.
+	// Issuing through a CSR puts the certificate through the checks of the CDS CSR profile.
 	der, err := x509.CreateCertificateRequest(rand.Reader, &x509.CertificateRequest{
 		Subject:            subject,
 		DNSNames:           c.dnsNames,
@@ -94,7 +94,7 @@ func (c ListenerCertificates) Renew(ctx context.Context, listener ListenerCertif
 	return listener.Replace(ctx, cert)
 }
 
-// KeepRenewed compares wall-clock times, so the first check after a suspend of the host renews a due certificate.
+// KeepRenewed compares wall-clock times, so the first check after the host suspends renews a due certificate.
 func (c ListenerCertificates) KeepRenewed(ctx context.Context, listener ListenerCertificate, interval time.Duration) {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()

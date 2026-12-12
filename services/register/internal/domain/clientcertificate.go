@@ -29,7 +29,7 @@ const (
 
 type RegisterClientCertificate struct {
 	SoftwareProductID string
-	// Thumbprint has the format of the RFC 8705 x5t#S256 value.
+	// Thumbprint uses the format of the RFC 8705 x5t#S256 value.
 	Thumbprint string
 }
 
@@ -86,7 +86,8 @@ const (
 	RemoveCertificate   ClientCertificateAction = "remove"
 )
 
-// PermittedClientCertificateActions gives an issue with the rule of a registration, and a removal in each status.
+// PermittedClientCertificateActions permits a register and an issue unless the software product is REMOVED, and a
+// removal in every status.
 func PermittedClientCertificateActions(sp SoftwareProduct) []ClientCertificateAction {
 	if registrationRule(sp) != nil {
 		return []ClientCertificateAction{RemoveCertificate}
@@ -97,7 +98,7 @@ func PermittedClientCertificateActions(sp SoftwareProduct) []ClientCertificateAc
 
 type RemoveClientCertificate struct {
 	SoftwareProductID string
-	// Thumbprint has the format of the RFC 8705 x5t#S256 value.
+	// Thumbprint uses the format of the RFC 8705 x5t#S256 value.
 	Thumbprint string
 }
 
@@ -110,7 +111,7 @@ type ClientCertificateRemoved struct {
 
 func (ClientCertificateRemoved) isDataRecipientEvent() {}
 
-// A removal is permitted in each status, because it only takes trust away.
+// A removal is permitted in every status, because it only takes trust away.
 func handleRemoveClientCertificate(
 	state DataRecipientState,
 	c RemoveClientCertificate,
@@ -137,7 +138,7 @@ func thumbprintError(r record) error {
 	return notValidError{fmt.Errorf("%s: %s", r, thumbprintNotValid)}
 }
 
-// ClientCertificateThumbprint gives the RFC 8705 x5t#S256 value of data, which must be one PEM certificate and no
+// ClientCertificateThumbprint returns the RFC 8705 x5t#S256 value of data, which must be one PEM certificate and no
 // other text. The error does not contain data.
 func ClientCertificateThumbprint(data []byte) (string, error) {
 	notPEM := notValidError{errors.New("the text is not one PEM certificate")}
@@ -155,7 +156,7 @@ func ClientCertificateThumbprint(data []byte) (string, error) {
 	return CertificateThumbprint(cert), nil
 }
 
-// CertificateThumbprint gives the RFC 8705 x5t#S256 value of cert.
+// CertificateThumbprint returns the RFC 8705 x5t#S256 value of cert.
 func CertificateThumbprint(cert *x509.Certificate) string {
 	sum := sha256.Sum256(cert.Raw)
 

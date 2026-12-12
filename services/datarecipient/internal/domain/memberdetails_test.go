@@ -297,7 +297,7 @@ func TestAMemberDetailsRefusalHasNoValueOfTheForm(t *testing.T) {
 	}
 }
 
-// The error summary lists the errors in the sequence of the fields of the page.
+// The error summary lists the errors in page field order.
 // Verifies: DR-0344
 func TestTheFieldErrorsAreInTheSequenceOfThePage(t *testing.T) {
 	_, err := domain.CheckMemberDetails(domain.MemberDetailsForm{}, detailsNow)

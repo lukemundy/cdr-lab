@@ -33,7 +33,7 @@ import (
 
 const searchText = "zebracorn"
 
-// recordTelemetry has the span processors of the Register, so that the test checks the spans that the Register sends.
+// recordTelemetry installs the Register's span processors, so that the test checks the spans that the Register sends.
 func recordTelemetry(t *testing.T) (*tracetest.SpanRecorder, *bytes.Buffer) {
 	t.Helper()
 
@@ -75,7 +75,7 @@ func spanText(span sdktrace.ReadOnlySpan) string {
 func TestASearchOfTheConsolePutsNoSearchTextInTheSpansOrLogs(t *testing.T) {
 	spans, logs := recordTelemetry(t)
 
-	// The pool gets the tracer provider when it opens.
+	// The pool takes the tracer provider when it opens.
 	pool := databasetest.New(t)
 	require.NoError(t, database.Migrate(t.Context(), pool, migrations.FS))
 	require.NoError(t, app.Seed(t.Context(), eventstore.New(pool, readmodel.Projections()...),
@@ -105,7 +105,7 @@ func TestASearchOfTheConsolePutsNoSearchTextInTheSpansOrLogs(t *testing.T) {
 	consoleRoutes, err := testConsoleRoutes(ui, console.Ports{Readers: readmodel.NewQueries(pool)})
 	require.NoError(t, err)
 
-	// The spans of the seed also contain the table names, so only the spans of the requests are counted.
+	// The seed's spans also contain the table names, so only the request spans are counted.
 	seedSpans := len(spans.Ended())
 
 	var targets []string
@@ -301,7 +301,7 @@ func TestADetailOfTheConsolePutsNoLegalEntityIDInTheSpansOrLogs(t *testing.T) {
 	assert.NotContains(t, logs.String(), "zebracorn")
 }
 
-// The payloads of the events contain "zebracorn" in the IDs, the names and the thumbprint.
+// The event payloads contain "zebracorn" in the IDs, the names and the thumbprint.
 func TestAHistoryOfTheConsolePutsNoLegalEntityIDAndNoPayloadInTheSpansOrLogs(t *testing.T) {
 	const recipientID, holderID, unknownID = "zebracorn-recipient", "zebracorn-holder", "zebracorn-unknown"
 
@@ -529,16 +529,16 @@ func TestAChangeACreateOrAnAddOfTheConsolePutsNoRequestBodyInTheSpansOrLogs(t *t
 	create := `{"legalEntityId": "zebracorn-created", "status": "ACTIVE", ` + details + `}`
 	brand := `{"version": 3, "dataRecipientBrandId": "zebracorn-brand", "brandName": "Zebracorn Group",
 		"logoUri": "https://zebracorn.example/logo.png", "status": "ACTIVE"}`
-	// The test checks no span for the legal entity ID of the data holder, because the path of its change has it.
+	// The test checks no span for the data holder's legal entity ID, because the change path contains it.
 	holder := `{"legalEntityId": "zebracorn-holder", "legalEntityName": "Zebracorn Group",
 		"logoUri": "https://zebracorn.example/logo.png", "status": "ACTIVE"}`
-	// The test checks no span for the interim ID of the brand, because the path of its change has it.
+	// The test checks no span for the brand's interim ID, because the change path contains it.
 	holderBrand := func(version string) string {
 		return `{"version": ` + version + `, "interimId": "zebracorn-interim", "brandName": "Zebracorn Group",
 			"industries": ["banking"], "logoUri": "https://zebracorn.example/logo.png", "status": "ACTIVE",
 			"endpointDetail": {"publicBaseUri": "https://zebracorn.example"}}`
 	}
-	// The path has brand-1, because the test checks the path of each span for the values of the bodies.
+	// The path contains brand-1, because the test checks each span's path for the values in the bodies.
 	added := func(version string) string {
 		return `{"version": ` + version + `, "softwareProductId": "zebracorn-product", "status": "ACTIVE", ` +
 			product + `}`

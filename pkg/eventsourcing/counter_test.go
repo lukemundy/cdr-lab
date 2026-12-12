@@ -103,7 +103,7 @@ func (s *memoryStore) Read(_ context.Context, streamType, streamID string) ([]ev
 	return recorded, nil
 }
 
-// appendIncrement appends an increment with no read, as a different writer does.
+// appendIncrement appends an increment without a read, as a different writer does.
 func (s *memoryStore) appendIncrement(streamID string, by int) error {
 	data, err := newCounterType().Encode([]counterEvent{incremented{By: by}})
 	if err != nil {

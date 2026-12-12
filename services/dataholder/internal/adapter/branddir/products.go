@@ -10,7 +10,7 @@ type productFile struct {
 	Products []json.RawMessage `json:"products"`
 }
 
-// ReadProducts reads a file of the format of products.json, which is also the format of a product load file. It gives
+// ReadProducts reads a file in the products.json format, which is also the product load file format. It returns
 // each product as JSON text, and does not validate the products.
 func ReadProducts(r io.Reader) ([][]byte, error) {
 	var f productFile

@@ -24,7 +24,7 @@ const (
 		"productName": "Mock Everyday Account", "bsb": "654321", "accountNumber": "87654321", "creditLimit": "500.00"}`
 )
 
-// withCreates gives the ports the use case of the operator interface, so that a create has the same rules.
+// withCreates wires the operator interface use cases into the ports, so that a create follows the same rules.
 func (r records) withCreates() records {
 	r.ports.Customers = r.customers
 	r.ports.Creates = app.Customers{
@@ -304,7 +304,7 @@ func TestACreateOfAnAccountWithABodyThatIsNotValidIsABadRequestWithNoValue(t *te
 	assert.Empty(t, accountsOf(t, r.ports, "00000001").Accounts)
 }
 
-// The UI gives the operator the values of the document, so they must be the values of the CDS.
+// The UI offers the operator the values in the document, so they must match the CDS values.
 func TestTheProductCategoriesOfTheDocumentAreTheValuesOfBankingProductCategoryV2(t *testing.T) {
 	cds, err := os.ReadFile("../../../../../conformance/dataholder/spec/cds_banking.json")
 	require.NoError(t, err)

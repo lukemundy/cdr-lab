@@ -13,7 +13,7 @@ import { useSend } from "../use-change";
 
 const route = getRouteApi("/data-recipients/$legalEntityId/add-brand");
 
-// The form keeps the version that it loaded, also when the query gets the data recipient again.
+// The form keeps the version that it loaded, even when the query fetches the data recipient again.
 function BrandForm(props: { legalEntityId: string; version: number }) {
   const [{ legalEntityId, version }] = useState(props);
   const [brandId] = useState(() => crypto.randomUUID());

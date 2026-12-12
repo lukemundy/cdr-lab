@@ -12,14 +12,14 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 )
 
-// collectedData has the accounts and the connections of the member 42 only, as the access check of the store gives.
+// collectedData has the accounts and connections of member 42 only, as the store's access check returns.
 type collectedData struct {
 	connections []app.Connection
 	records     []app.ConsentRecord
 	accounts    map[string]app.CollectedAccount
 	err         error
 	pages       []app.PageRequest
-	// reads has the time of each read of the collected data, for the access check of the store.
+	// reads has the time of each read of collected data, for the access check of the store.
 	reads []time.Time
 }
 

@@ -22,7 +22,7 @@ func (r EndReason) NeedsNotice() bool {
 }
 
 // NoticeAttempt has a Result that the data holder classifies, for example "status 503" or "timeout", and that
-// contains no value of the response.
+// contains no response values.
 type NoticeAttempt struct {
 	Attempt int       `json:"attempt"`
 	At      time.Time `json:"at"`
@@ -51,7 +51,7 @@ type NoticeAttempted struct {
 
 func (NoticeAttempted) isArrangementEvent() {}
 
-// NoticeRecorded has each attempt of the notice, also those of the NoticeAttempted events before it, so that one
+// NoticeRecorded has each attempt of the notice, including those in the earlier NoticeAttempted events, so that one
 // event is the full record of the notice.
 type NoticeRecorded struct {
 	RecordedAt time.Time       `json:"recordedAt"`
@@ -116,7 +116,7 @@ const (
 	NoticeRefused
 )
 
-// NoticeResponseOutcome gives NoticeDelivered for 204 and 422, because the data recipient then knows that the
+// NoticeResponseOutcome returns NoticeDelivered for 204 and 422, because the data recipient then knows that the
 // arrangement ended.
 func NoticeResponseOutcome(status int) NoticeOutcome {
 	switch {

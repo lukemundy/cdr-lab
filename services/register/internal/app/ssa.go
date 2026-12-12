@@ -11,8 +11,8 @@ import (
 var ErrNotBrandOfSoftwareProduct = errors.New("the data recipient brand is not the brand of the software product")
 
 type SoftwareProductOwnerReader interface {
-	// DataRecipientOfSoftwareProduct gives an error that wraps domain.ErrNotFound
-	// when the software product does not exist.
+	// DataRecipientOfSoftwareProduct returns an error that wraps domain.ErrNotFound when the software product does not
+	// exist.
 	DataRecipientOfSoftwareProduct(ctx context.Context, softwareProductID string) (domain.DataRecipient, error)
 }
 
@@ -27,7 +27,7 @@ type SSAIssuer struct {
 	NewID  func() string
 }
 
-// Issue gives ErrNotBrandOfSoftwareProduct when dataRecipientBrandID is not the brand of the software product.
+// Issue returns ErrNotBrandOfSoftwareProduct when dataRecipientBrandID is not the software product's brand.
 func (i SSAIssuer) Issue(ctx context.Context, softwareProductID, dataRecipientBrandID string) (string, error) {
 	dr, err := i.Owners.DataRecipientOfSoftwareProduct(ctx, softwareProductID)
 	if err != nil {

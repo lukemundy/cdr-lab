@@ -30,10 +30,10 @@ import (
 
 const openBSB = "376100"
 
-// openScopes give Get Account Detail, the balances and the transactions.
+// openScopes grant Get Account Detail, the balances and the transactions.
 var openScopes = []string{"bank:accounts.basic:read", "bank:accounts.detail:read", "bank:transactions:read"}
 
-// detailToken gives the token of arrangement-1 with openScopes, for the value consentAccess.
+// detailToken returns the token of arrangement-1 with openScopes, for the value consentAccess.
 type detailToken struct{}
 
 func (detailToken) VerifyConsentToken(
@@ -50,12 +50,12 @@ func (detailToken) VerifyConsentToken(
 	}, nil
 }
 
-// openedAccount is a customer of the site, signed in, with one account that the customer opened on the site, and an
-// arrangement for that account: the next consent of the customer.
+// openedAccount is a signed-in customer of the site, with one account that the customer opened on the site, and an
+// arrangement for that account: the customer's next consent.
 type openedAccount struct {
 	accountData
 
-	// opened is the account in the response of the open.
+	// opened is the account in the open response.
 	opened record
 }
 
@@ -65,7 +65,7 @@ func everydayProduct() domain.Product {
 	}
 }
 
-// newOpenedAccount opens an account of the product on the site with the body, as a consumer does.
+// newOpenedAccount opens an account for the product on the site with the body, as a consumer does.
 func newOpenedAccount(t *testing.T, now time.Time, product domain.Product, body string) openedAccount {
 	t.Helper()
 
@@ -158,7 +158,7 @@ func (d accountData) sitePost(t *testing.T, path, body string) *httptest.Respons
 	return rec
 }
 
-// The site gives no BSB, so Get Account Detail shows it.
+// The site returns no BSB, so Get Account Detail shows it.
 // Verifies: DH-2225, DH-2232
 func TestAnAccountThatTheConsumerOpensOnTheSiteShowsOnTheSiteAndInTheAPIsOfTheNextConsent(t *testing.T) {
 	data := newOpenedAccount(t, time.Now().UTC().Truncate(time.Second), everydayProduct(), `{"productId": "everyday"}`)

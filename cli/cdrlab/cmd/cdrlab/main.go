@@ -1,6 +1,6 @@
-// Command cdrlab is the CLI of the lab. Its commands make the mock CDR CA and the mock public CA, get CDR
-// certificates from the Register and issue public TLS certificates, with Kubernetes Secrets or files as the output.
-// They also add participants to the Register and customers to a data holder brand (cli/cdrlab/design/README.md).
+// Command cdrlab is the lab CLI. Its commands create the mock CDR CA and the mock public CA, obtain CDR certificates
+// from the Register, and issue public TLS certificates, writing to Kubernetes Secrets or files. They also add
+// participants to the Register and customers to a data holder brand (cli/cdrlab/design/README.md).
 package main
 
 import (
@@ -77,7 +77,7 @@ commands:
 The compose commands run Docker Compose as "docker compose", or as the command in the variable CDRLAB_COMPOSE.
 `
 
-// requestTimeout is more than the time of a Register issue, which signs one certificate.
+// requestTimeout exceeds the time that a Register issue takes, which signs one certificate.
 const requestTimeout = 30 * time.Second
 
 type deps struct {
@@ -89,12 +89,12 @@ type deps struct {
 	environ    func() []string
 	compose    compose.Exec
 	stderr     io.Writer
-	// project is the compose project of the release mode, and version is the version of the binary.
+	// project is the release mode's compose project, and version is the binary's version.
 	project fs.FS
 	version string
 }
 
-// errUsage gives the exit status 2, as for a flag error.
+// errUsage makes the exit status 2, as for a flag error.
 var errUsage = errors.New("usage")
 
 func main() {
@@ -108,7 +108,7 @@ func main() {
 		compose:    compose.OSExec,
 		project:    cdrlab.ComposeProject,
 		version:    buildinfo.Get().Version,
-		// The size of the CA keys of the PKI specification (PKI-0003).
+		// The CA key size from the PKI specification (PKI-0003).
 		caKeyBits: 4096,
 	})
 
@@ -163,7 +163,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, d deps) i
 
 type command func(context.Context, []string, io.Writer, deps) error
 
-// commandName gives the command of one or two words at the start of args, and the other arguments.
+// commandName returns the one- or two-word command at the start of args, and the remaining arguments.
 func commandName(args []string, commands map[string]command) (string, []string) {
 	if len(args) >= 1 {
 		if _, ok := commands[args[0]]; ok {
@@ -544,7 +544,7 @@ func checkCertOutput(fs *flag.FlagSet, output certOutput, cn, org *string) error
 	}
 
 	if output.csr != "" {
-		// The CSR gives the subject and the DNS names, and the user keeps the key (CLI-0128).
+		// The CSR supplies the subject and the DNS names, and the user retains the key (CLI-0128).
 		return refuseFlags(fs, "-csr cannot go with", "cn", "o", "dns", "key", "key-readable-by-all")
 	}
 

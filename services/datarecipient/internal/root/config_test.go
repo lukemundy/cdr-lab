@@ -77,7 +77,7 @@ func serveSettings(t *testing.T) map[string]string {
 	}
 }
 
-// setServe sets each setting of serve, and clears the other brand setting.
+// setServe sets every serve setting, and clears the other brand setting.
 func setServe(t *testing.T) {
 	t.Helper()
 
@@ -114,7 +114,7 @@ func TestTheConfigurationLoadsWhenEachSettingIsPresent(t *testing.T) {
 
 // Verifies: DR-0011, DR-0102, DR-0206, DR-0207, DR-0500, DR-0700, DR-0701, DR-0712, DR-0716, DR-1206
 func TestServeDoesNotStartWithoutASettingAndTheErrorNamesIt(t *testing.T) {
-	// The error of a missing brand names the two brand settings.
+	// The error for a missing brand names the two brand settings.
 	tests := map[string]string{
 		"DATA_RECIPIENT_BRAND_DIR": "DATA_RECIPIENT_BRAND",
 		"DATA_RECIPIENT_BRAND_ID":  "DATA_RECIPIENT_BRAND_ID",

@@ -59,7 +59,7 @@ async function expectCreated(
   expect(response.status(), await response.text()).toBe(201);
 }
 
-// Each run makes its own data recipient, whose name sorts after the first page of the list, so the
+// Each run creates its own data recipient, whose name sorts after the first page of the list, so the
 // test can run again.
 test("the operator deactivates a brand, and the confirmation and the CDR APIs show its software products", async ({
   page,

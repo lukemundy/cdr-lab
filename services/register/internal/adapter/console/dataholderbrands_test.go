@@ -24,7 +24,7 @@ const (
 			"infosecBaseUri": "https://id.delta.example", "websiteUri": "https://delta.example"
 		},
 		"jwksEndpoint": "https://id.delta.example/jwks"`
-	// A brand with no dataHolderBrandId needs only its public details.
+	// A brand without a dataHolderBrandId needs only its public details.
 	publicHolderBrandFields = `"brandName": "Delta Products", "industries": ["banking"],
 		"logoUri": "https://delta.example/products.png",
 		"endpointDetail": {"publicBaseUri": "https://products.delta.example"}`
@@ -34,7 +34,7 @@ func newHolderBrandRequest(version, idFields string) string {
 	return `{"version": ` + version + `, ` + idFields + `, "status": "ACTIVE", ` + holderBrandFields + `}`
 }
 
-// seedForHolderBrands gives dh-1 with the brand dh-1-b1 and the brand with only the interim ID dh-1-i2, and dh-2,
+// seedForHolderBrands returns dh-1 with the brand dh-1-b1 and a brand with only the interim ID dh-1-i2, plus dh-2,
 // which is REMOVED. dr-1 is a data recipient with the brand dr-1-b1 and the software product sp-1.
 func seedForHolderBrands(t *testing.T) console.Ports {
 	t.Helper()
@@ -113,8 +113,8 @@ func TestAnAddOfADataHolderBrandWithOnlyAnInterimIDNeedsOnlyThePublicDetails(t *
 
 // Verifies: REG-1329
 func TestAnAddOfADataHolderBrandWithAnIdentifierThatADifferentRecordHasGivesAnErrorAtThatIdentifier(t *testing.T) {
-	// A data holder, a data holder brand, an interim ID, a data recipient, a brand and a software product have these
-	// IDs.
+	// These IDs belong to a data holder, a data holder brand, an interim ID, a data recipient, a brand and a software
+	// product.
 	for _, id := range []string{"dh-1", "dh-1-b1", "dh-1-i2", "dh-2", "dr-1", "dr-1-b1", "sp-1"} {
 		for _, add := range []struct{ idFields, field string }{
 			{idFields: `"dataHolderBrandId": "` + id + `"`, field: "dataHolderBrandId"},
@@ -204,7 +204,7 @@ func TestAnAddOrAChangeOfADataHolderBrandWithAVersionThatIsNotCurrentChangesNoth
 	ports := seedForHolderBrands(t)
 	require.Equal(t, http.StatusNoContent, post(t, ports, changeHolderDetails, newHolderDetailsRequest).status)
 
-	// The brand name is not valid too, but the version comes first.
+	// The brand name is also invalid, but the version check comes first.
 	for target, body := range map[string]string{
 		addHolderBrand: `{"version": 1, "dataHolderBrandId": "brand-new", "status": "ACTIVE", ` +
 			publicHolderBrandFields + `, "brandName": ""}`,
@@ -229,7 +229,7 @@ func TestAnAddOrAChangeOfADataHolderBrandThatDoesNotExistGivesNotFoundWithNoIden
 	ports := seedForHolderBrands(t)
 
 	newBrand := newHolderBrandRequest("1", `"dataHolderBrandId": "brand-new"`)
-	// dr-1 is a data recipient, not a data holder, and dr-1-b1 is a brand of a data recipient.
+	// dr-1 is a data recipient, not a data holder, and dr-1-b1 is a data recipient brand.
 	for target, body := range map[string]string{
 		"/api/data-holders/dh-unknown/brands":                newBrand,
 		"/api/data-holders/dr-1/brands":                      newBrand,
@@ -283,7 +283,7 @@ func TestAnAddOrAChangeOfADataHolderBrandRefusesABodyThatIsNotValid(t *testing.T
 func TestAChangeOfADataHolderBrandAtTheCurrentVersionReplacesEachField(t *testing.T) {
 	ports := seedForHolderBrands(t)
 
-	// The change has no brand group and no product base URI, so these have no value after the change.
+	// The change sets no brand group and no product base URI, so both are empty after it.
 	resp := post(t, ports, changeHolderBrand, `{"version": 1, "brandName": "Renamed Bank",
 		"industries": ["telco", "banking"], "logoUri": "https://holder.example/new.png",
 		"endpointDetail": {

@@ -15,7 +15,7 @@ async function computed(page: Page, property: "backgroundColor" | "fontFamily", 
   );
 }
 
-// expectBrandLook checks that the page at path uses the page colour, the body font and the mark of the brand.
+// expectBrandLook checks that the page at path uses the brand's page colour, body font and mark.
 export async function expectBrandLook(page: Page, path: string) {
   const styles = await page.request.get("/brand/styles.css");
   expect(styles.status()).toBe(200);

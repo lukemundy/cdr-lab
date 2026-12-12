@@ -102,7 +102,7 @@ type keySetList struct {
 	} `json:"data"`
 }
 
-// states gives the state of each key ID in each key set.
+// states returns the state of each key ID in each key set.
 func states(t *testing.T, resp response) map[app.KeySet]map[string]app.KeyState {
 	t.Helper()
 	require.Equal(t, http.StatusOK, resp.status)
@@ -135,7 +135,7 @@ func keyStore(t *testing.T) *idp.Store {
 	return store
 }
 
-// jwksKeyIDs gives the kid of each key in the JWKS of the set, which the JWKS endpoints serve.
+// jwksKeyIDs returns the kid of each key in the set's JWKS, which the JWKS endpoints serve.
 func jwksKeyIDs(t *testing.T, store *idp.Store, set app.KeySet) []string {
 	t.Helper()
 

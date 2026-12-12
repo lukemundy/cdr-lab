@@ -52,7 +52,7 @@ func TestAnArrangementThatDoesNotExistHasNoCustomer(t *testing.T) {
 	assert.ErrorIs(t, err, app.ErrArrangementNotFound)
 }
 
-// consentWithAccounts gives the consent data of a confirmation of two accounts of the consent customer. The first
+// consentWithAccounts returns the consent data of a confirmation of two accounts of the consent customer. The first
 // selected account is created last.
 func consentWithAccounts(t *testing.T) (app.ConsentData, string) {
 	t.Helper()

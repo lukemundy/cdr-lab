@@ -6,7 +6,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// SectorIdentifier gives the value that selects the sub of a customer (OpenID Connect Core, section 8.1).
+// SectorIdentifier returns the value that selects the sub of a customer (OpenID Connect Core, section 8.1).
 func SectorIdentifier(r domain.Registration) string {
 	if host := hostOf(r.SectorIdentifierURI); host != "" {
 		return host

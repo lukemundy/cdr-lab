@@ -33,8 +33,8 @@ func eventsOf(t *testing.T, pool *pgxpool.Pool, streamType, streamID string) []e
 	return events
 }
 
-// seedSuspendedRecipient gives a stream of 4 events: the import, the suspension, its cascade to sp-1, and a client
-// certificate of sp-2.
+// seedSuspendedRecipient returns a stream of 4 events: the import, the suspension, its cascade to sp-1, and a client
+// certificate for sp-2.
 func seedSuspendedRecipient(t *testing.T) (*readmodel.Queries, []eventsourcing.RecordedEvent) {
 	t.Helper()
 
@@ -127,7 +127,7 @@ func TestHistoryOfADataHolderGivesItsImport(t *testing.T) {
 	assert.Nil(t, got[0].SoftwareProduct)
 }
 
-// The events of a stream do not change, so the projection adds the rows of the new events only.
+// A stream's events do not change, so the projection adds rows for the new events only.
 func TestAnAppendDoesNotWriteTheHistoryRowsOfEarlierEventsAgain(t *testing.T) {
 	store, pool := newStore(t)
 	require.NoError(t, app.Seed(t.Context(), store, domain.Participants{DataRecipients: []domain.DataRecipient{

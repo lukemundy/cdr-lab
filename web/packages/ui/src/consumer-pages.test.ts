@@ -3,7 +3,7 @@ import { page as browserPage } from "vitest/browser";
 import consumerURL from "../dist/consumer-pages/consumer.css?url";
 import { expectNoAxeViolations } from "./test/checks.ts";
 
-// The golden files of the data holder: each consumer page, and the brand stylesheet of each preset brand
+// The data holder's golden files: each consumer page, and the brand stylesheet of each preset brand
 // (services/dataholder/internal/adapter/consumerpages/golden_test.go).
 const pages = import.meta.glob<string>(
   "../../../../services/dataholder/internal/adapter/consumerpages/testdata/pages/*.html",
@@ -22,7 +22,7 @@ const images = import.meta.glob<string>(
   },
 );
 
-// A consumer UI reflows with no horizontal scroll at 320 CSS px (design/layout.md, UI-0086).
+// A consumer UI reflows without horizontal scrolling at 320 CSS px (design/layout.md, UI-0086).
 const narrowWidth = 320;
 
 const baseName = (path: string) =>
@@ -54,7 +54,7 @@ function stylesheet(href: string) {
   });
 }
 
-// show puts the page in the document, as the data holder serves it, with the URLs of the test server.
+// show puts the page in the document, as the data holder serves it, with the test server's URLs.
 async function show(html: string, preset: (typeof presets)[number]) {
   const golden = new DOMParser().parseFromString(html, "text/html");
   for (const link of document.head.querySelectorAll("link[rel=stylesheet]")) link.remove();

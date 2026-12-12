@@ -76,7 +76,7 @@ const statusOptions = [
 ];
 
 export function DataHoldersPage() {
-  // The router keeps the search parameters of the URL that the route does not validate, so they are removed here.
+  // The router keeps URL search parameters that the route does not validate, so they are removed here.
   const search = validateDataHolderSearch(route.useSearch());
   const navigate = route.useNavigate();
   const list = useQuery({
@@ -110,7 +110,7 @@ export function DataHoldersPage() {
         label="Data holders"
         searchLabel="Search by legal entity or brand name"
         search={search.q ?? ""}
-        // A search applies while the operator types, so it replaces the history entry and does not add one for each pause.
+        // A search applies while the operator types, so it replaces the history entry instead of adding one for each pause.
         onSearch={(q) => update({ q: q || undefined }, { replace: true })}
       >
         <FilterSelect

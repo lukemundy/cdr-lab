@@ -1,5 +1,5 @@
-// Package consentstore keeps the read model of the consents, the authorisation flows and the tokens of each connection
-// in PostgreSQL.
+// Package consentstore keeps the read model of each connection's consents, authorisation flows and tokens in
+// PostgreSQL.
 package consentstore
 
 import (
@@ -29,8 +29,7 @@ var (
 	_ app.NotificationStore    = Store{}
 )
 
-// FirstRuns inserts the job of the first collection run of a connection. customer is nil for a connection with no
-// record of its flow.
+// FirstRuns inserts the first collection run job of a connection. customer is nil for a connection with no flow record.
 type FirstRuns interface {
 	InsertFirstRunTx(ctx context.Context, tx pgx.Tx, consentID string, customer *cdrclient.CustomerPresent) error
 }
@@ -43,7 +42,7 @@ type projection struct {
 	firstRuns FirstRuns
 }
 
-// project takes the time of each fact from the time when the store recorded its event.
+// project takes each fact's time from the time when the store recorded its event.
 func (p projection) project(
 	ctx context.Context, tx pgx.Tx, consentID string, recorded []eventsourcing.RecordedEvent,
 ) error {
@@ -107,8 +106,8 @@ func (p projection) project(
 		return err
 	}
 
-	// A connection with no recorded run needs its first run (DR-0916). The job is unique, so a later append before
-	// the end of the run inserts no second run.
+	// A connection with no recorded run needs its first run (DR-0916). The job is unique, so a later append before the
+	// run ends inserts no second run.
 	if !state.Collectable(recorded[len(recorded)-1].RecordedAt) || state.Collection.Runs > 0 {
 		return nil
 	}
@@ -116,7 +115,7 @@ func (p projection) project(
 	return p.insertFirstRun(ctx, tx, consentID)
 }
 
-// insertFirstRun gives the run the headers of the member from the record of the flow.
+// insertFirstRun copies the member's headers from the flow record to the run.
 func (p projection) insertFirstRun(ctx context.Context, tx pgx.Tx, consentID string) error {
 	var customer cdrclient.CustomerPresent
 
@@ -146,7 +145,7 @@ func withdrawalMethod(r eventsourcing.RecordedEvent) domain.WithdrawalMethod {
 	return withdrawn.Method
 }
 
-// flowEndTime is the end of a flow that expired from the event, or the time of the record.
+// flowEndTime is the end time of a flow that expired, taken from the event, or else the record time.
 func flowEndTime(r eventsourcing.RecordedEvent) *time.Time {
 	event, err := app.ConsentType.Codec.Decode(r.EventData)
 	if notGranted, ok := event.(domain.AuthorisationNotGranted); err == nil && ok && !notGranted.EndedAt.IsZero() {
@@ -283,7 +282,7 @@ func (s Store) ConsentsToEnd(ctx context.Context, at time.Time) ([]string, error
 	return pgx.CollectRows(rows, pgx.RowTo[string])
 }
 
-// DeleteConnectionData deletes the transactions with their accounts.
+// DeleteConnectionData deletes the transactions and their accounts.
 func (s Store) DeleteConnectionData(ctx context.Context, consentID string) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, "DELETE FROM collected_accounts WHERE consent_id = $1", consentID); err != nil {
@@ -325,8 +324,8 @@ func (s Store) WithReplacement(ctx context.Context, consentID string, data domai
 	})
 }
 
-// Withdrawals gives each withdrawn authorised consent with data not deleted, and the first authorised consent for a
-// connection that two new connections replace before the record of its withdrawal.
+// Withdrawals returns each withdrawn authorised consent whose data is not yet deleted, and the first authorised consent
+// of a connection that two new connections replace before its withdrawal is recorded.
 func (s Store) Withdrawals(ctx context.Context) ([]app.Withdrawal, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT consent_id::text, withdrawn_at, '' FROM consents
@@ -345,7 +344,7 @@ func (s Store) Withdrawals(ctx context.Context) ([]app.Withdrawal, error) {
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[app.Withdrawal])
 }
 
-// ConsentOfArrangement gives the newest consent when the bank gave the arrangement ID to more than one consent.
+// ConsentOfArrangement returns the newest consent when the bank issued the arrangement ID to more than one consent.
 func (s Store) ConsentOfArrangement(ctx context.Context, bankBrandID, arrangementID string) (string, bool, error) {
 	var consentID string
 

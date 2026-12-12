@@ -1,4 +1,4 @@
-// Package statusstore keeps the statuses of the software products in PostgreSQL.
+// Package statusstore stores the software product statuses in PostgreSQL.
 package statusstore
 
 import (
@@ -22,7 +22,7 @@ var (
 	_ app.StatusListReader = (*Store)(nil)
 )
 
-// RemovedHook runs in the transaction of the save of a status that becomes REMOVED.
+// RemovedHook runs in the transaction that saves a status that becomes REMOVED.
 type RemovedHook func(ctx context.Context, tx pgx.Tx, softwareProductID string, removedAt time.Time) error
 
 type Store struct {
@@ -30,7 +30,7 @@ type Store struct {
 	onRemoved RemovedHook
 }
 
-// New takes a nil onRemoved for a store that only reads the statuses.
+// New accepts a nil onRemoved for a store that only reads the statuses.
 func New(pool *pgxpool.Pool, onRemoved RemovedHook) *Store {
 	return &Store{pool: pool, onRemoved: onRemoved}
 }
@@ -87,7 +87,7 @@ func upsert(ctx context.Context, tx pgx.Tx, id string, status domain.SoftwarePro
 	return changed, err
 }
 
-// SaveNotModified changes saved_at, which is then the time of the last response, also with no change.
+// SaveNotModified updates saved_at, which is then the time of the last response, even when nothing changed.
 func (s *Store) SaveNotModified(ctx context.Context) error {
 	_, err := s.pool.Exec(ctx, "UPDATE software_product_statuses_response SET saved_at = $1", time.Now().UTC())
 
@@ -108,7 +108,7 @@ const statusRows = `SELECT s.software_product_id, s.status, r.registration
 	FROM software_product_statuses s LEFT JOIN registrations r ON r.software_id = s.software_product_id
 	WHERE $1::boolean IS NULL OR (r.client_id IS NOT NULL) = $1`
 
-// StatusList reads the time before the statuses, so that the statuses are never older than the time.
+// StatusList reads the time before the statuses, so that the statuses are never older than that time.
 func (s *Store) StatusList(ctx context.Context, query app.StatusListQuery) (app.StatusList, error) {
 	var list app.StatusList
 

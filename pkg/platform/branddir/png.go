@@ -10,9 +10,9 @@ import (
 )
 
 const (
-	// logoPNGHeight is 2 times the height of the logo in the email, for a screen with a pixel ratio of 2.
+	// logoPNGHeight is twice the logo's height in the email, for a screen with a pixel ratio of 2.
 	logoPNGHeight = 96
-	// maxLogoPNGWidth limits the memory that the decode of a logo can use.
+	// maxLogoPNGWidth limits the memory that decoding a logo can use.
 	maxLogoPNGWidth = 8 * logoPNGHeight
 	// aspectRatioTolerance permits the rounding of the width to a whole pixel.
 	aspectRatioTolerance = 0.02

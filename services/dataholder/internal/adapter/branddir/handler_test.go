@@ -67,8 +67,8 @@ func TestTheStylesSetTheCustomPropertiesOfTheDesignSystemForEachTokenOfTheBrand(
 	assert.Equal(t, "nosniff", rec.Header().Get("X-Content-Type-Options"))
 
 	css := rec.Body.String()
-	// The selector has a higher specificity than the :root of tokens.css, so the order of the stylesheets has no
-	// effect.
+	// The selector has a higher specificity than the :root in tokens.css, so the order of the stylesheets does not
+	// matter.
 	assert.Contains(t, css, ":root:root {\n")
 	assert.Contains(t, css, "  --ds-color-page: oklch(0.985 0.002 260);\n")
 	assert.Contains(t, css, "  --ds-color-backdrop: oklch(0.15 0.01 260 / 0.4);\n")
@@ -128,7 +128,7 @@ func TestTheConsoleGetsTheLogoAndTheMarkAsSVGFilesThatCannotRunAScript(t *testin
 	}
 }
 
-// The content of the console stays in the lab brand, so the stylesheet sets only the roles of the console shell, the
+// The console content stays in the lab brand, so the stylesheet sets only the roles of the console shell, the
 // link and the primary action (web/packages/ui/design/tokens-and-brands.md, UI-0035).
 // Verifies: DH-1486
 func TestTheConsoleStylesSetOnlyTheRolesThatTheConsoleUses(t *testing.T) {

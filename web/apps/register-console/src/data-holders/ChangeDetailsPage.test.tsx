@@ -22,7 +22,7 @@ const changed: DataHolderDetail = { ...loaded, legalEntityName: "Delta Group Ltd
 
 type Result = { status: 204 } | { status: 400 | 409; body: unknown };
 
-// The detail depends on the change requests, not on the count of reads, because a read of a previous
+// The detail depends on the change requests, not on the count of reads, because a read from a previous
 // test can arrive late.
 function serve(...results: Result[]) {
   const bodies: unknown[] = [];

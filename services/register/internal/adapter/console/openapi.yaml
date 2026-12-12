@@ -1,5 +1,5 @@
-# The Register does not read this document at runtime: its tests validate the responses against it, and the UI
-# generates its types from it. A test fails when an object schema does not set additionalProperties: false.
+# The Register does not read this document at runtime: its tests validate the responses against it, and the UI generates
+# its types from it. A test fails when an object schema does not set additionalProperties: false.
 openapi: 3.0.3
 info:
   title: Register console API

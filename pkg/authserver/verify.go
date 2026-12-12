@@ -15,7 +15,7 @@ import (
 	"github.com/go-jose/go-jose/v4/jwt"
 )
 
-// ErrInvalidToken wraps each cause that is the fault of the caller, and other errors are server failures.
+// ErrInvalidToken wraps each cause that is the caller's fault, and other errors are server failures.
 var ErrInvalidToken = errors.New("the access token is not valid")
 
 type AccessToken struct {

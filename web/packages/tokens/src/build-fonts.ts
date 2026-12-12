@@ -1,4 +1,4 @@
-// Only the latin and latin-ext subsets of the normal style, so that a service that embeds them stays small.
+// Only the latin and latin-ext subsets of the normal style, so a service that embeds them stays small.
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

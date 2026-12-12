@@ -5,7 +5,7 @@ import { expectNoAxeViolations, expectTargetSize, expectVisibleFocus } from "../
 import { render } from "../test/render";
 import { DateTimeField, utcOf } from "./date-time-field";
 
-// The tests run in more than one time zone, so the local parts of the UTC time must be the parts that the user typed.
+// The tests run in more than one time zone, so the local parts of the UTC time must match what the user typed.
 function localParts(utc: string): number[] {
   const date = new Date(utc);
   return [

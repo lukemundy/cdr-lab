@@ -1,4 +1,4 @@
-// Package revokedtokenstore keeps the IDs of the revoked access tokens in PostgreSQL.
+// Package revokedtokenstore stores the IDs of revoked access tokens in PostgreSQL.
 package revokedtokenstore
 
 import (

@@ -25,7 +25,7 @@ type authority struct {
 	t    *testing.T
 	cert *x509.Certificate
 	key  *rsa.PrivateKey
-	// crl is the response body of the CRL server. Nil gives 503.
+	// crl is the response body of the CRL server. Nil returns 503.
 	crl      atomic.Pointer[[]byte]
 	requests atomic.Int64
 	url      string
@@ -206,7 +206,7 @@ func TestTheCRLIsCachedForAShortTime(t *testing.T) {
 	assert.EqualValues(t, 2, a.requests.Load())
 }
 
-// checkerAt gives a checker with a controlled clock that has loaded the current CRL.
+// checkerAt returns a checker with a controlled clock that has loaded the current CRL.
 func (a *authority) checkerAt(now *time.Time, cert *x509.Certificate) *revocation.Checker {
 	a.t.Helper()
 

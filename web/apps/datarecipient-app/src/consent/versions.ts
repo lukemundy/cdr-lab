@@ -7,7 +7,7 @@ type DashboardText = Pick<
   "accountCluster" | "transactionCluster" | "sharingPeriods" | "Use"
 >;
 
-// The text of each version of the consent page, so that the dashboard shows the words that the member agreed to
+// The text of each consent page version, so the dashboard shows the words that the member agreed to
 // (services/datarecipient/design/consumer-dashboard.md, DR-1168 and DR-1169).
 const versions: Record<number, DashboardText> = { 1: v1, 2: v2, 3: v3 };
 

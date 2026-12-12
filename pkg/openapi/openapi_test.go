@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/openapi"
 )
 
-// The servers must not affect the match, so the specification gives servers that no test calls.
+// The servers must not affect the match, so the specification lists servers that no test calls.
 const specJSON = `{
   "openapi": "3.0.3",
   "info": {"title": "Test", "version": "1"},

@@ -22,7 +22,7 @@ import { NotFoundPage } from "./NotFoundPage";
 
 const notFound = 404;
 const needsAttention = 409;
-// After the member asks for new data, the page gets the account at this interval until the run ends, for at most
+// After the member asks for new data, the page fetches the account at this interval until the run ends, for at most
 // runWait (services/datarecipient/design/data-collection.md, DR-1004).
 const runPoll = 2000;
 const runWait = 60_000;
@@ -37,7 +37,7 @@ type Refresh =
 
 type AccountPageProps = { accountId: string; page: number };
 
-// The page of an account (services/datarecipient/design/accounts-and-transactions.md, DR-1107 to DR-1114).
+// The account page (services/datarecipient/design/accounts-and-transactions.md, DR-1107 to DR-1114).
 export function AccountPage({ accountId, page }: AccountPageProps) {
   const [refresh, setRefresh] = useState<Refresh>({ state: "idle" });
   const account = useQuery({
@@ -231,7 +231,7 @@ function Transactions({ accountId, page, bank }: TransactionsProps) {
     <>
       <ul className="transaction-list">
         {list.data.transactions.map((transaction, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- a transaction has no ID of the data recipient, and a page does not change order.
+          // oxlint-disable-next-line react/no-array-index-key -- a transaction has no data recipient ID, and a page does not change order.
           <TransactionItem key={index} transaction={transaction} />
         ))}
       </ul>
@@ -256,7 +256,7 @@ function TransactionItem({ transaction }: { transaction: Transaction }) {
   );
 }
 
-// The wait goes up to the next whole second, so that the page never tells the member to ask before the data recipient
+// The wait rounds up to the next whole second, so the page never tells the member to ask before the data recipient
 // permits it.
 function secondsUntil(time: string): number {
   return Math.max(1, Math.ceil((Date.parse(time) - Date.now()) / 1000));

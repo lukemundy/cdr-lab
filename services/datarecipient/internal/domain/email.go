@@ -35,8 +35,8 @@ type List struct {
 	After int
 }
 
-// EmailContext gives the brand name and the base URI of the links of an email. The notifications also need the
-// accreditation number and the contact address of the brand.
+// EmailContext holds the brand name and the base URI for an email's links. The notifications also need the brand's
+// accreditation number and contact address.
 type EmailContext struct {
 	BrandName string
 	// BaseURI is the base URI of the web app, with no trailing slash.
@@ -62,7 +62,7 @@ func (c EmailContext) VerificationEmail(token Token) Email {
 	}
 }
 
-// MemberEmail goes to an address that has a member, in place of the verification email.
+// MemberEmail goes to an address that has a member, instead of the verification email.
 func (c EmailContext) MemberEmail() Email {
 	brand, baseURI := c.BrandName, c.BaseURI
 
@@ -107,7 +107,7 @@ func (c EmailContext) PasswordChangedEmail() Email {
 	}
 }
 
-// PasswordStatement is the statement of the CDS that the footer of each page and each email has.
+// PasswordStatement is the statement of the CDS that the footer of each page and each email contains.
 func PasswordStatement(brand string) string {
 	return brand + " never needs your bank password. Never share your bank password with anyone."
 }

@@ -15,6 +15,6 @@ type SoftwareProductClient struct {
 }
 
 type SoftwareProductClientReader interface {
-	// SoftwareProductClient gives an error that wraps domain.ErrNotFound when the software product does not exist.
+	// SoftwareProductClient returns an error that wraps domain.ErrNotFound when the software product does not exist.
 	SoftwareProductClient(ctx context.Context, softwareProductID string) (SoftwareProductClient, error)
 }

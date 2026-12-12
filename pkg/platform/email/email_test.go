@@ -89,7 +89,7 @@ func TestABrandNameWithSpecialCharactersIsOneValidFromHeader(t *testing.T) {
 	}
 }
 
-// The brand directory is the only source of the display name of the sender.
+// The brand directory is the only source of the sender's display name.
 // Verifies: MAIL-0003
 func TestTheSenderAddressIsAnAddressOnly(t *testing.T) {
 	for _, from := range []string{

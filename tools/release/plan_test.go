@@ -49,7 +49,7 @@ func newFixture(t *testing.T) *fixture {
 	return f
 }
 
-// image commits a change to an input of the image, and publishes the image of that commit.
+// image commits a change to an image input, and publishes that commit's image.
 func (f *fixture) image(message string) string {
 	f.t.Helper()
 

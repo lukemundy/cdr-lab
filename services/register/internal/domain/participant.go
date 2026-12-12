@@ -12,7 +12,7 @@ import (
 const (
 	MaxIDLength   = 36
 	MaxNameLength = 200
-	// The LegalEntityDetail schema of Get Data Holder Brands gives a shorter limit than the other name fields.
+	// The LegalEntityDetail schema of Get Data Holder Brands sets a shorter limit than the other name fields.
 	MaxDataHolderLegalEntityNameLength = 36
 	MaxAccreditationNumberLength       = 100
 	MaxURILength                       = 1000
@@ -124,7 +124,7 @@ func (p *problems) requiredURIList(r record, field string, values []string) {
 	}
 }
 
-// uriProblem gives no problem for an empty value, so that the caller decides if the field is required.
+// uriProblem returns no problem for an empty value, so that the caller decides whether the field is required.
 func uriProblem(value string) string {
 	switch {
 	case value == "":
@@ -138,8 +138,8 @@ func uriProblem(value string) string {
 	}
 }
 
-// uriCharacters are the characters of RFC 3986, section 2. url.Parse also accepts some characters that are not in
-// this set, for example a space in the path.
+// uriCharacters are the characters of RFC 3986, section 2. url.Parse also accepts some characters outside this set, for
+// example a space in the path.
 const uriCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~:/?#[]@!$&'()*+,;=%"
 
 func isHTTPSURI(value string) bool {
@@ -178,7 +178,8 @@ func (p *problems) status(r record, s Status) bool {
 	return true
 }
 
-// err gives a StatusRuleError only when each problem is a broken status rule: the records are then valid alone.
+// err returns a StatusRuleError only when every problem is a broken status rule: the records are then valid on their
+// own.
 func (p *problems) err() error {
 	switch {
 	case len(p.errs) == 0:

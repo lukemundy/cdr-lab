@@ -1,4 +1,4 @@
-// Package authserver gives CDR authorisation servers, with an API that has no types of the OpenID Provider library.
+// Package authserver provides CDR authorisation servers, with an API that exposes no OpenID Provider library types.
 package authserver
 
 import (
@@ -34,7 +34,7 @@ const (
 	registerAssertionLifetimeSeconds = 600
 )
 
-// ClockLeeway is the clock difference that the authorisation server accepts in the time claims of a client JWT.
+// ClockLeeway is the clock difference that the authorisation server accepts in a client JWT's time claims.
 const ClockLeeway = 30 * time.Second
 
 const clockLeewaySeconds = int(ClockLeeway / time.Second)
@@ -48,17 +48,17 @@ type Client struct {
 	ID      string
 	JWKSURI string
 	Active  bool
-	// CertificateThumbprints have the format of the RFC 8705 x5t#S256 value.
+	// CertificateThumbprints use the format of the RFC 8705 x5t#S256 value.
 	CertificateThumbprints []string
 }
 
 type ClientStore interface {
-	// Client gives ErrClientNotFound when the client does not exist.
+	// Client returns ErrClientNotFound when the client does not exist.
 	Client(ctx context.Context, id string) (Client, error)
 }
 
 type JTIStore interface {
-	// Consume gives ErrJTIUsed when the JWT ID was consumed before.
+	// Consume returns ErrJTIUsed when the JWT ID was consumed before.
 	Consume(ctx context.Context, jti string) error
 }
 
@@ -72,7 +72,7 @@ type RegisterConfig struct {
 	SecureBaseURL string
 	Clients       ClientStore
 	JTIs          JTIStore
-	// SigningKeys gives the keys of the access tokens. The first key signs. The JWKS publishes all keys.
+	// SigningKeys returns the access token keys. The first key signs. The JWKS publishes all keys.
 	SigningKeys func(context.Context) ([]SigningKey, error)
 	// JWKSTransport is optional: nil is http.DefaultTransport.
 	JWKSTransport http.RoundTripper
@@ -111,8 +111,8 @@ func NewRegister(cfg RegisterConfig) (*Register, error) {
 		provider.WithTokenOptions(func(context.Context, *goidc.Grant, *goidc.Client) goidc.TokenOptions {
 			return goidc.NewJWTTokenOptions(goidc.SigAlgPS256, registerTokenLifetimeSeconds)
 		}),
-		// The library finds clients that are not static only through its DCR
-		// manager. RegisterSecure does not serve the DCR endpoint.
+		// The library finds non-static clients only through its DCR manager. RegisterSecure does not serve the DCR
+		// endpoint.
 		provider.WithDCR(softwareProducts{cfg.Clients}),
 		provider.WithGrantHandler(r.checkClient),
 		provider.WithJWTLifetime(registerAssertionLifetimeSeconds),
@@ -166,7 +166,7 @@ type tokenError struct {
 	Description string `json:"error_description,omitempty"`
 }
 
-// tokenHandler gives the token endpoint of provider the client certificate, and makes each response obey RFC 6749.
+// tokenHandler passes the client certificate to provider's token endpoint, and makes each response obey RFC 6749.
 func tokenHandler(provider http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		rec := &recorder{header: http.Header{}, status: http.StatusOK}
@@ -185,7 +185,7 @@ func withClientCert(req *http.Request) *http.Request {
 }
 
 func writeTokenResponse(w http.ResponseWriter, rec *recorder) {
-	// RFC 6749 section 5.1 requires these headers, also on errors (section 5.2).
+	// RFC 6749 section 5.1 requires these headers, even on errors (section 5.2).
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Pragma", "no-cache")
@@ -194,7 +194,7 @@ func writeTokenResponse(w http.ResponseWriter, rec *recorder) {
 		_, _ = w.Write(rec.body.Bytes())
 		return
 	}
-	// The library has error codes that RFC 6749 section 5.2 does not have.
+	// The library has error codes that RFC 6749 section 5.2 does not define.
 	var e tokenError
 
 	_ = json.Unmarshal(rec.body.Bytes(), &e)
@@ -205,7 +205,8 @@ func writeTokenResponse(w http.ResponseWriter, rec *recorder) {
 		status, e = http.StatusInternalServerError, tokenError{Code: "server_error"}
 	case !slices.Contains(tokenErrorCodes, e.Code):
 		status, e = http.StatusUnauthorized, tokenError{Code: "invalid_client", Description: "invalid client"}
-	// RFC 6749 section 5.2 gives 401 only for invalid_client, and the library also gives it for unauthorized_client.
+	// RFC 6749 section 5.2 specifies 401 only for invalid_client, and the library also returns it for
+	// unauthorized_client.
 	case e.Code != "invalid_client":
 		status = http.StatusBadRequest
 	}
@@ -291,14 +292,14 @@ func (softwareProducts) DeleteClient(context.Context, string) error {
 	return errors.New("authserver: the Register does not register clients")
 }
 
-// noGrants keeps nothing: the access tokens are JWTs, and the Register has no endpoint that reads a grant.
+// noGrants stores nothing: the access tokens are JWTs, and the Register has no endpoint that reads a grant.
 type noGrants struct{}
 
 func (noGrants) SaveGrant(context.Context, *goidc.Grant) error { return nil }
 
 func (noGrants) Grant(context.Context, string) (*goidc.Grant, error) { return nil, goidc.ErrNotFound }
 
-// privateJWKS gives the library the keys with their private parts: the first key signs.
+// privateJWKS passes the library the keys with their private parts: the first key signs.
 func privateJWKS(
 	signingKeys func(context.Context) ([]SigningKey, error),
 ) func(context.Context) (goidc.JSONWebKeySet, error) {
@@ -340,8 +341,8 @@ type configurationJSON struct {
 	TokenEndpointAuthSigningAlgs []string `json:"token_endpoint_auth_signing_alg_values_supported"`
 }
 
-// configuration writes the document here, because the library uses a
-// different path and omits fields that the CDS requires.
+// configuration writes the document here, because the library uses a different path and omits fields that the CDS
+// requires.
 func (r *Register) configuration(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, configurationJSON{
 		Issuer:                       r.issuer,

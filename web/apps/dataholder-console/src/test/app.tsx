@@ -19,7 +19,7 @@ import type { paths } from "../api/schema.gen";
 import { createAppRouter } from "../router";
 
 export const http = createOpenApiHttp<paths>();
-// The brand is an initial handler, so that a test can give a different one with worker.use.
+// The brand is an initial handler, so a test can supply a different one with worker.use.
 export const worker = setupWorker(
   http.get("/api/brand", ({ response }) => response(200).json({ brandName: "Example Bank" })),
 );

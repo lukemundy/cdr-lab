@@ -12,7 +12,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/banksite"
 )
 
-// bankSiteListeners gives the site the certificate and the TLS rules of the public listener.
+// bankSiteListeners gives the site the public listener's certificate and TLS rules.
 func bankSiteListeners(
 	cfg consolehttp.Config,
 	cert *cds.ServerCertificate,

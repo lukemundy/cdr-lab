@@ -8,8 +8,8 @@ import (
 	"time"
 )
 
-// crlValidityDays is the time from the issue of a CRL to its next update, the
-// same as the production CRL of the CDR Intermediate CA 2025.
+// crlValidityDays is the time from a CRL's issue to its next update, the same as the production CRL of the CDR
+// Intermediate CA 2025.
 const crlValidityDays = 7
 
 // Reason is an RFC 5280 CRL reason code.
@@ -64,7 +64,7 @@ type Revocation struct {
 	Reason Reason
 }
 
-// CRL gives a DER CRL that lists the revoked certificates.
+// CRL returns a DER CRL that lists the revoked certificates.
 func (a Authority) CRL(revoked []Revocation, number *big.Int, now time.Time) ([]byte, error) {
 	entries := make([]x509.RevocationListEntry, 0, len(revoked))
 	for _, r := range revoked {

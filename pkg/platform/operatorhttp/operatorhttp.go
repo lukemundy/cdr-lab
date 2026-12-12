@@ -1,4 +1,4 @@
-// Package operatorhttp has the HTTP rules that the operator interfaces of the services share.
+// Package operatorhttp holds the HTTP rules that the services' operator interfaces share.
 package operatorhttp
 
 import (
@@ -53,7 +53,7 @@ func Guard(cfg Config) httproute.Middleware {
 }
 
 func requireToken(token string) httproute.Middleware {
-	// Hashes have the same length, so that the comparison time does not show the length of the token.
+	// Hashes have the same length, so that the comparison time does not reveal the token's length.
 	want := sha256.Sum256([]byte(token))
 
 	return func(next http.Handler) http.Handler {

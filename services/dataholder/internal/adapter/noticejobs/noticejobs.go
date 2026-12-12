@@ -1,4 +1,4 @@
-// Package noticejobs sends the notices to data recipients as River jobs.
+// Package noticejobs sends notices to data recipients as River jobs.
 package noticejobs
 
 import (
@@ -19,7 +19,7 @@ import (
 
 const (
 	maxAttempts = 3
-	// The send has a timeout of 10 seconds, and the attempt also reads and writes the database.
+	// The send times out after 10 seconds, and the attempt also reads and writes the database.
 	attemptTimeout = 20 * time.Second
 )
 
@@ -42,8 +42,8 @@ func (Args) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{MaxAttempts: maxAttempts, UniqueOpts: river.UniqueOpts{ByArgs: true}}
 }
 
-// Projection inserts the job of a pending notice in the transaction of the event that ends the arrangement. A new
-// projection of a stream inserts no second job, because the job is unique and a recorded notice is not pending.
+// Projection inserts the job for a pending notice in the transaction of the event that ends the arrangement. Projecting
+// a stream again inserts no second job, because the job is unique and a recorded notice is not pending.
 func Projection(inserter *river.Client[pgx.Tx]) eventstore.Projection {
 	return eventstore.Projection{
 		StreamType: app.ArrangementType.StreamType,
@@ -90,7 +90,7 @@ func (w Worker) Work(ctx context.Context, job *river.Job[Args]) error {
 			return internalError(ctx, err)
 		}
 
-		// River keeps the text in the job. It contains no value of the response.
+		// River keeps the text in the job. It contains no response values.
 		return errors.New(result.Result)
 	default:
 		if err := w.Notices.Record(ctx, id, domain.NoticeFailed, result.NoticeAttempt); err != nil {
@@ -101,8 +101,8 @@ func (w Worker) Work(ctx context.Context, job *river.Job[Args]) error {
 	}
 }
 
-// internalError gives River an error with no text of err, because River keeps the text in the job and in telemetry,
-// and a database error can contain query arguments.
+// internalError returns River an error without the text of err, because River keeps the text in the job and in
+// telemetry, and a database error can contain query arguments.
 func internalError(ctx context.Context, err error) error {
 	slog.ErrorContext(ctx, "notice job failed", "error.type", fmt.Sprintf("%T", err))
 

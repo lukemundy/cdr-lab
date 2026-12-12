@@ -107,7 +107,7 @@ const timelineStates: { label: string; status: ListStatus }[] = [
   },
 ];
 
-// The action runs for a short time, so that the test sees the busy state.
+// The action runs for a short time, so the test sees the busy state.
 function later<T>(value: () => T): Promise<T> {
   return new Promise((resolve) => setTimeout(resolve, 300)).then(value);
 }
@@ -397,7 +397,7 @@ function TestPage() {
   );
 }
 
-// The consumer components, in a region of their own, because the shell has its own header and main.
+// The consumer components, in their own region, because the shell has its own header and main.
 function ConsumerTestPage() {
   return (
     <section aria-label="Consumer page">

@@ -1,5 +1,6 @@
 -- +goose Up
--- The defaults are only for rows that exist before this migration: the migrate command then projects each stream again.
+-- The defaults are only for rows that exist before this migration: the migrate command then projects every stream
+-- again.
 ALTER TABLE data_recipients
     ADD COLUMN brand_count integer NOT NULL DEFAULT 0,
     ADD COLUMN software_product_count integer NOT NULL DEFAULT 0;

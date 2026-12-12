@@ -19,7 +19,7 @@ type ArrangementAction string
 
 const ArrangementActionWithdraw ArrangementAction = "withdraw"
 
-// IneligibilityEnds gives each arrangement that a loss of eligibility at the time ends.
+// IneligibilityEnds returns each arrangement that losing eligibility at the time ends.
 func IneligibilityEnds(arrangements []ArrangementState, at time.Time) []ArrangementState {
 	ends := []ArrangementState{}
 
@@ -32,8 +32,8 @@ func IneligibilityEnds(arrangements []ArrangementState, at time.Time) []Arrangem
 	return ends
 }
 
-// PermittedAccountActions gives the actions of each account by its AccountID, with the rules of Account.Close and
-// Account.AcceptTransaction. A close of the last open account ends the arrangements that IneligibilityEnds gives.
+// PermittedAccountActions returns the actions of each account by its AccountID, with the rules of Account.Close and
+// Account.AcceptTransaction. A close of the last open account ends the arrangements that IneligibilityEnds returns.
 func PermittedAccountActions(
 	accounts []Account,
 	arrangements []ArrangementState,
@@ -66,7 +66,7 @@ func PermittedAccountActions(
 	return actions
 }
 
-// PermittedArrangementActions gives the actions of each arrangement by its ArrangementID, with the rules of
+// PermittedArrangementActions returns the actions of each arrangement by its ArrangementID, with the rules of
 // WithdrawArrangement.
 func PermittedArrangementActions(
 	arrangements []ArrangementState,

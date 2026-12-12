@@ -9,7 +9,7 @@ import (
 
 type DataHolderBrandItem struct {
 	Brand domain.DataHolderBrand
-	// LastUpdated is the time of the last event of the data holder of the brand.
+	// LastUpdated is the time of the last event of the brand's data holder.
 	LastUpdated time.Time
 }
 
@@ -23,7 +23,7 @@ type DataHolderLegalEntity struct {
 type RegisteredDataHolderBrandItem struct {
 	Brand       domain.DataHolderBrand
 	LegalEntity DataHolderLegalEntity
-	// LastUpdated is the time of the last event of the data holder of the brand.
+	// LastUpdated is the time of the last event of the brand's data holder.
 	LastUpdated time.Time
 }
 
@@ -37,17 +37,17 @@ type DataHolderBrandQuery struct {
 	PageSize int
 }
 
-// DataHolderBrandReader gives the brands in the order of their IDs.
+// DataHolderBrandReader returns the brands ordered by ID.
 type DataHolderBrandReader interface {
-	// DataHolderBrands gives the brands that are not REMOVED with the
+	// DataHolderBrands returns the brands that are not REMOVED with the
 	// industry, or with any industry when industry is nil.
 	DataHolderBrands(ctx context.Context, industry *domain.Industry) ([]DataHolderBrandItem, error)
 }
 
-// RegisteredDataHolderBrandReader gives the brands in the order of their IDs.
+// RegisteredDataHolderBrandReader returns the brands ordered by ID.
 type RegisteredDataHolderBrandReader interface {
-	// RegisteredDataHolderBrands gives one page of the brands that have a dataHolderBrandId,
-	// in each status, and the number of brands in all pages.
+	// RegisteredDataHolderBrands returns one page of the brands that have a dataHolderBrandId, in any status, and the
+	// total number of brands across all pages.
 	RegisteredDataHolderBrands(
 		ctx context.Context,
 		query DataHolderBrandQuery,
@@ -56,17 +56,17 @@ type RegisteredDataHolderBrandReader interface {
 
 type DataHolderItem struct {
 	DataHolder domain.DataHolder
-	// LastUpdated is the time of the last event of the data holder, which includes changes to its brands.
+	// LastUpdated is the time of the data holder's last event, which includes changes to its brands.
 	LastUpdated time.Time
-	// Version is the stream version of the data holder.
+	// Version is the data holder's stream version.
 	Version int64
 }
 
 type DataHolderPageQuery struct {
-	// Status is nil for each status.
+	// Status is nil for all statuses.
 	Status *domain.DataHolderStatus
-	// NameContains matches a part of the legal entity name or of a brand name, with no difference for case.
-	// It is empty for each name.
+	// NameContains matches part of the legal entity name or of a brand name, ignoring case. It is empty to match every
+	// name.
 	NameContains string
 	Sort         ParticipantSort
 	Descending   bool
@@ -75,12 +75,12 @@ type DataHolderPageQuery struct {
 	PageSize int
 }
 
-// DataHolderPageReader sorts by the legal entity ID after the sort of the query, so that each page is stable.
+// DataHolderPageReader sorts by legal entity ID after the query's sort, so that each page is stable.
 type DataHolderPageReader interface {
 	DataHolderPage(ctx context.Context, query DataHolderPageQuery) (page []DataHolderItem, total int, err error)
 }
 
-// DataHolderDetailReader gives an error that wraps domain.ErrNotFound when no data holder has the legal entity ID.
+// DataHolderDetailReader returns an error that wraps domain.ErrNotFound when no data holder has the legal entity ID.
 type DataHolderDetailReader interface {
 	DataHolder(ctx context.Context, legalEntityID string) (DataHolderItem, error)
 }

@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// acceptsJSON is true for an absent or empty Accept header, because the CDS then gives application/json.
+// acceptsJSON is true for an absent or empty Accept header, because the CDS then returns application/json.
 func acceptsJSON(r *http.Request) bool {
 	values := r.Header.Values("Accept")
 	if strings.TrimSpace(strings.Join(values, "")) == "" {

@@ -43,7 +43,7 @@ func newListeners(
 
 type listenerCertificates struct{ webApp, public *cds.ServerCertificate }
 
-// useCases share one store of members, one mailer and one store of sessions.
+// useCases share one member store, one mailer and one session store.
 type useCases struct {
 	signUps       app.SignUps
 	signIns       app.SignIns
@@ -53,7 +53,7 @@ type useCases struct {
 	mailer        smtpmail.Mailer
 }
 
-// newUseCases connects the use cases to the database and to the mail server of the configuration.
+// newUseCases connects the use cases to the database and to the configured mail server.
 func newUseCases(pool *pgxpool.Pool, cfg config) (useCases, error) {
 	header, headerText := smtpmail.HeaderColours(cfg.brand.Colours)
 
@@ -94,7 +94,7 @@ func newUseCases(pool *pgxpool.Pool, cfg config) (useCases, error) {
 	}, nil
 }
 
-// listeners has the internal listener, which serves only the health probes, the web app listener and the public
+// listeners holds the internal listener, which serves only the health probes, the web app listener and the public
 // listener.
 func listeners(
 	pool *pgxpool.Pool, cfg config, certs listenerCertificates, ui fs.FS, cases useCases, p participantPorts,
@@ -135,7 +135,7 @@ func listeners(
 
 	return []httpserver.Listener{
 		{Port: internalPort, Handler: telemetry.NewHTTPHandler(internal)},
-		// The web app has the TLS rules of a public listener, with a certificate from the public CA.
+		// The web app follows the TLS rules of a public listener, with a certificate from the public CA.
 		{Port: webAppPort, Handler: telemetry.NewHTTPHandler(web), TLSConfig: cds.TLSConfig(certs.webApp)},
 		// The public listener requests no client certificate.
 		{Port: publicPort, Handler: telemetry.NewHTTPHandler(public), TLSConfig: cds.TLSConfig(certs.public)},

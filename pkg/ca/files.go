@@ -92,7 +92,7 @@ func ReadKey(path string) (crypto.Signer, error) {
 	return key, nil
 }
 
-// ParseKey reads the first PEM PKCS #8 private key of data. Its error does not contain the text.
+// ParseKey reads the first PEM PKCS #8 private key in data. Its error does not contain the text.
 func ParseKey(data []byte) (crypto.Signer, error) {
 	blocks := pemBlocks(data, "PRIVATE KEY")
 	if len(blocks) == 0 {
@@ -112,7 +112,7 @@ func ParseKey(data []byte) (crypto.Signer, error) {
 	return signer, nil
 }
 
-// EncodeKey gives the key as a PEM PKCS #8 private key.
+// EncodeKey returns the key as a PEM PKCS #8 private key.
 func EncodeKey(key crypto.Signer) ([]byte, error) {
 	der, err := x509.MarshalPKCS8PrivateKey(key)
 	if err != nil {

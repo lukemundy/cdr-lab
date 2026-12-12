@@ -128,7 +128,7 @@ func TestTheCASetUpFailsAndChangesNothingWhenOnlySomeFilesExist(t *testing.T) {
 func TestAFailedWriteRemovesEachFileOfTheRun(t *testing.T) {
 	dir := t.TempDir()
 	public := filepath.Join(dir, "public")
-	// A directory that the owner cannot write makes the write of the public CA fail.
+	// A directory that the owner cannot write makes writing the public CA fail.
 	require.NoError(t, os.Mkdir(public, 0o500))
 
 	_, err := runDir(t, dir)

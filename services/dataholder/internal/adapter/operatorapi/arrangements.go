@@ -9,7 +9,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// Arrangements gives app.ErrCustomerNotFound, and for a withdrawal also domain.ErrArrangementNotFound and
+// Arrangements returns app.ErrCustomerNotFound, and for a withdrawal also domain.ErrArrangementNotFound and
 // domain.ErrArrangementEnded.
 type Arrangements interface {
 	OfCustomer(ctx context.Context, customerNumber string) ([]domain.ArrangementState, error)

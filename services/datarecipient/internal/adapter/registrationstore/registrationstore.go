@@ -1,4 +1,4 @@
-// Package registrationstore keeps the registration of the software product at each bank in PostgreSQL.
+// Package registrationstore keeps the software product's registration at each bank in PostgreSQL.
 package registrationstore
 
 import (

@@ -289,7 +289,7 @@ controllers:
   {{- $brandEnv := dict "DATA_HOLDER_BRAND" $name }}
   {{ $name }}:
     replicas: 1
-    # One pod at a time, because the sessions are in the memory of the process.
+    # One pod at a time, because the process holds the sessions in memory.
     strategy: Recreate
     # The library needs a ServiceAccount when the release has more than one. The pod has no API access.
     serviceAccount:
@@ -305,7 +305,7 @@ controllers:
           PGUSER: {{ include "cdrlab.secretKey" (list $b.dbOwner "username") | nindent 12 }}
           PGPASSWORD: {{ include "cdrlab.secretKey" (list $b.dbOwner "password") | nindent 12 }}
         securityContext: {{ include "cdrlab.containerSecurityContext" . | nindent 10 }}
-      # Loads the product catalogue of the brand when the data holder has no products.
+      # Loads the brand's product catalogue when the data holder has no products.
       seed:
         order: 2
         image: {{ toYaml $images.dataholder | nindent 10 }}
@@ -394,7 +394,7 @@ controllers:
   {{- range $name, $r := $recipients }}
   {{ $name }}:
     replicas: 1
-    # One pod at a time, because the sessions are in the memory of the process.
+    # One pod at a time, because the process holds the sessions in memory.
     strategy: Recreate
     # The library needs a ServiceAccount when the release has more than one. The pod has no API access.
     serviceAccount:
@@ -487,7 +487,8 @@ service:
   {{ $name }}:
     controller: {{ $name }}
     forceRename: {{ $name }}
-    # The Register gets the JWKS before the pod is ready, because the pod is ready only after a Register token.
+    # The Register fetches the JWKS before the pod is ready, because the pod becomes ready only after it obtains a
+    # Register token.
     publishNotReadyAddresses: true
     ports:
       internal: {port: 8080}
@@ -495,7 +496,7 @@ service:
       web-app: {port: 8085}
   {{- end }}
 
-# A change of a seed file restarts no pod, because the seed Jobs of each revision load the files.
+# Changing a seed file restarts no pod, because each revision's seed Jobs load the files.
 configMaps:
   seed:
     forceRename: {{ printf "%s-seed" $fullname | quote }}
@@ -512,7 +513,7 @@ configMaps:
   {{- end }}
   {{- end }}
 
-# Each Secret is a directory mount, with no subPath, so that each service gets a renewed Secret.
+# Each Secret is a directory mount, with no subPath, so that each service receives a renewed Secret.
 persistence:
   seed:
     type: configMap
@@ -678,7 +679,7 @@ that renews it. */ -}}
   type: job
   forceRename: {{ printf "%s-%s-cert-r%d" $.fullname $.name $.root.Release.Revision | quote }}
   job:
-    # The Register can start after the Job. The Job tries again, and it fails after 10 minutes.
+    # The Register can start after the Job. The Job retries, and it fails after 10 minutes.
     backoffLimit: 20
     activeDeadlineSeconds: 600
   {{- else }}

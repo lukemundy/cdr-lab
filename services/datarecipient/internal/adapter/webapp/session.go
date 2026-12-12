@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	// MaxSessions and SessionLifetime are the limits of the session store (sign-in.md).
+	// MaxSessions and SessionLifetime are the session store's limits (sign-in.md).
 	MaxSessions     = 10_000
 	SessionLifetime = 24 * time.Hour
 
@@ -26,7 +26,7 @@ const (
 	resetLinkNotValid = "This link does not work. It is not valid, it has expired or it was used. Ask for a new link."
 )
 
-// SignIns gives app.ErrNotSignedIn for an unknown address and for an incorrect password.
+// SignIns returns app.ErrNotSignedIn for an unknown address and for an incorrect password.
 type SignIns interface {
 	SignIn(ctx context.Context, address, password string) (int64, error)
 }
@@ -41,14 +41,14 @@ type signInRequest struct {
 	Password string `json:"password"`
 }
 
-// sessions joins the store to the session cookie of the brand. Cookies are not isolated by port, so the name has the
-// brand ID: a different brand on the same host has a cookie of its own.
+// sessions joins the store to the brand's session cookie. Cookies are not isolated by port, so the name includes the
+// brand ID: a different brand on the same host has its own cookie.
 type sessions struct {
 	websession.Sessions[int64]
 }
 
 func newSessions(store *websession.Store[int64], brandID string) sessions {
-	// Lax, so that the browser sends the cookie at the return from a data holder.
+	// Lax, so that the browser sends the cookie when it returns from a data holder.
 	return sessions{websession.New(store, "member-session-"+brandID, http.SameSiteLaxMode)}
 }
 
@@ -58,8 +58,9 @@ func (s sessions) session(r *http.Request) (app.Session, bool) {
 	return app.Session{MemberID: memberID, ID: id}, ok
 }
 
-// refuse gives 403 to a request with no valid session. With a session cookie, the problem has a type of its own, so
-// that the web app can say that the data recipient signed the member out, and the response expires the cookie.
+// refuse returns 403 to a request with no valid session. When the request has a session cookie, the problem has its own
+// type, so that the web app can tell the member that the data recipient signed them out, and the response expires the
+// cookie.
 func (s sessions) refuse(w http.ResponseWriter, r *http.Request) {
 	if !s.HasCookie(r) {
 		problem.Write(w, http.StatusForbidden, "Sign in to see this page.")
@@ -117,7 +118,7 @@ func readSession(s sessions) http.HandlerFunc {
 	}
 }
 
-// signOut needs no session: the member is signed out after it in each case.
+// signOut needs no session: the member is signed out afterwards in every case.
 func signOut(s sessions) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		s.EndOf(r)
@@ -183,8 +184,8 @@ func reset(resets Resets) http.HandlerFunc {
 	}
 }
 
-// mailFailed records an email that failed after the operation succeeded. The outcome stays the same for each
-// address, and the error status is for the operator (non-functional-requirements.md).
+// mailFailed records an email that failed after the operation succeeded. The outcome stays the same for every address,
+// and the error status is for the operator (non-functional-requirements.md).
 func mailFailed(r *http.Request, err error) {
 	setOutcome(r, outcomeSucceeded)
 

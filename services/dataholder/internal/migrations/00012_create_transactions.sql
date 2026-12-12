@@ -1,6 +1,6 @@
 -- +goose Up
 CREATE TABLE transactions (
-    -- Gives the sequence of creation. It is not an identifier of the transaction for a client.
+    -- Records the order of creation. It is not an identifier of the transaction for a client.
     transaction_sequence bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     transaction_id text NOT NULL,
     account_id text NOT NULL,

@@ -12,7 +12,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// The list maps each field explicitly, because the product also has the components that only the detail shows.
+// The list maps each field explicitly, because the product also has components that only the detail shows.
 type productJSON struct {
 	ProductID       string     `json:"productId"`
 	EffectiveFrom   *time.Time `json:"effectiveFrom,omitempty"`
@@ -72,7 +72,7 @@ func products(baseURL string, reader app.ProductReader, now func() time.Time) ht
 	})
 }
 
-// productQuery writes the error response and gives false when a filter is not valid.
+// productQuery writes the error response and returns false when a filter is not valid.
 func productQuery(w http.ResponseWriter, r *http.Request) (app.ProductQuery, url.Values, bool) {
 	params := r.URL.Query()
 	filters := url.Values{}

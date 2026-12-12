@@ -19,7 +19,7 @@ export type CopyButtonProps = {
 };
 
 export function CopyButton({ value, label, className }: CopyButtonProps) {
-  // Each copy gives a new object, so that the timer starts again.
+  // Each copy creates a new object, so the timer starts again.
   const [result, setResult] = useState<Result | null>(null);
 
   useEffect(() => {

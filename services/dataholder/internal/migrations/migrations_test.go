@@ -24,7 +24,7 @@ const (
 )
 
 func TestMigrationsGiveTheApplicationRoleDataAccessOnly(t *testing.T) {
-	// The role is global to the server, thus the migrations of the second database find it.
+	// The role is global to the server, so the migrations for the second database find it.
 	for range 2 {
 		pool := databasetest.New(t)
 		require.NoError(t, database.Migrate(t.Context(), pool, migrations.FS))

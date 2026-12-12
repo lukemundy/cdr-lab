@@ -44,7 +44,7 @@ func (h history) git(args ...string) string {
 	return strings.TrimSpace(string(out))
 }
 
-// commit writes the file and gives the full commit ID.
+// commit writes the file and returns the full commit ID.
 func (h history) commit(path string) string {
 	h.t.Helper()
 
@@ -57,7 +57,7 @@ func (h history) commit(path string) string {
 	return h.git("rev-parse", "HEAD")
 }
 
-// change writes the files, commits them with the message and gives the full commit ID. An empty content deletes the
+// change writes the files, commits them with the message and returns the full commit ID. An empty content deletes the
 // file.
 func (h history) change(message string, files map[string]string) string {
 	h.t.Helper()
@@ -194,7 +194,7 @@ func TestTheInputsOfTheCdrlabImageAreItsGoCodeTheLibrariesAndTheModuleFiles(t *t
 	inputs, err := readInputs("../../.github/image-inputs.json")
 	require.NoError(t, err)
 
-	// The binary also embeds the compose project of the release mode.
+	// The binary also embeds the release mode's compose project.
 	for _, input := range []string{
 		"cli/cdrlab", "pkg", "go.mod", "go.sum",
 		"composeproject.go", "compose.yaml", "lab", "services/register/seed/example.json",

@@ -69,7 +69,7 @@ func getBulkBalances(t *testing.T, client registeredClient, query, token string)
 	return page
 }
 
-// postBalances validates each response with a status that the pinned CDS banking OpenAPI specification documents.
+// postBalances validates each response whose status the pinned CDS banking OpenAPI specification documents.
 func postBalances(t *testing.T, client registeredClient, query, contentType, body, token string) response {
 	t.Helper()
 

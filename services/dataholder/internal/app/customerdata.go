@@ -9,8 +9,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// CustomerData gives the online bank site the account data of one customer with the functions of ConsentData, so
-// that the site and the APIs of a consent give the same values.
+// CustomerData provides the online bank site with one customer's account data, using the functions of ConsentData, so
+// that the site and the consent APIs return the same values.
 type CustomerData struct {
 	Customers        CustomerStore
 	TransactionStore TransactionStore
@@ -20,13 +20,13 @@ type CustomerData struct {
 }
 
 type CustomerAccounts struct {
-	// Accounts are in the sequence of Get Accounts.
+	// Accounts are in the order of Get Accounts.
 	Accounts []AccountDetail
-	// Arrangements are in the sequence of their confirmation.
+	// Arrangements are in the order of their confirmation.
 	Arrangements []domain.ArrangementState
 }
 
-// Accounts gives ErrCustomerNotFound.
+// Accounts returns ErrCustomerNotFound.
 func (d CustomerData) Accounts(ctx context.Context, customerNumber string) (CustomerAccounts, error) {
 	record, err := d.Customers.Customer(ctx, customerNumber)
 	if err != nil {
@@ -51,7 +51,7 @@ func (d CustomerData) Accounts(ctx context.Context, customerNumber string) (Cust
 	return CustomerAccounts{Accounts: accounts, Arrangements: arrangements}, nil
 }
 
-// Balance gives ErrCustomerNotFound, or ErrAccountNotFound when the account is not of the customer.
+// Balance returns ErrCustomerNotFound, or ErrAccountNotFound when the account is not of the customer.
 func (d CustomerData) Balance(ctx context.Context, customerNumber, accountID string) (domain.Balance, error) {
 	account, err := d.account(ctx, customerNumber, accountID)
 	if err != nil {
@@ -66,7 +66,7 @@ func (d CustomerData) Balance(ctx context.Context, customerNumber, accountID str
 	return balances[0], nil
 }
 
-// Transactions gives one page of Get Transactions For Account with no filter, and the count of all matches, or the
+// Transactions returns one page of Get Transactions For Account with no filter, and the count of all matches, or the
 // errors of Balance.
 func (d CustomerData) Transactions(
 	ctx context.Context,
@@ -94,7 +94,7 @@ func (d CustomerData) account(ctx context.Context, customerNumber, accountID str
 
 type Consent struct {
 	domain.ArrangementState
-	// Accounts are in the sequence of the arrangement.
+	// Accounts are in the order of the arrangement.
 	Accounts []domain.Account
 	Clusters []ClusterDisclosures
 }
@@ -105,7 +105,7 @@ type ClusterDisclosures struct {
 	Disclosed *DisclosurePeriod
 }
 
-// Consents gives each arrangement of the customer, newest confirmation first, or ErrCustomerNotFound.
+// Consents returns each arrangement of the customer, newest confirmation first, or ErrCustomerNotFound.
 func (d CustomerData) Consents(ctx context.Context, customerNumber string) ([]Consent, error) {
 	record, err := d.Customers.Customer(ctx, customerNumber)
 	if err != nil {

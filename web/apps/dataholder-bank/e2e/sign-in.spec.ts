@@ -9,14 +9,14 @@ import {
   uniqueAccountNumber,
 } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 
-// The journey makes its own customer, account and transaction, with invented values, because the lab has no seed
+// The journey creates its own customer, account and transaction with invented values, because the lab has no seed
 // customers.
 test("a consumer signs up, signs out, signs in with any password, and sees the account that the operator opens", async ({
   page,
   context,
 }) => {
   const lastName = `Quoll ${randomInt(1_000_000)}`;
-  // An email address identifies one customer of the bank.
+  // An email address identifies one bank customer.
   const emailAddress = `quoll.${randomUUID()}@example.test`;
 
   await page.goto("/");
@@ -72,7 +72,7 @@ test("a consumer signs up, signs out, signs in with any password, and sees the a
     description: "Corner Cafe",
     amount: "-4.50",
     reference: "Card",
-    // An hour ago, so that the time is in the default period of the transactions also with a small clock skew.
+    // An hour ago, so the time falls in the default transaction period even with a small clock skew.
     postingDateTime: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
   });
 
@@ -113,7 +113,7 @@ test("a sign-in with a customer number that does not exist is refused", async ({
   await page.getByLabel("Password").fill("any");
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  // The lab has no customer 00000000, because a random number of 8 digits is rarely 0.
+  // The lab has no customer 00000000, because a random 8-digit number is rarely 0.
   await expect(page.getByRole("alert")).toContainText(
     "We could not sign you in. Check your email address or customer number.",
   );

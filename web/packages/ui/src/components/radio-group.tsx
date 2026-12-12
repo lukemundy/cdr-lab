@@ -14,7 +14,7 @@ export type RadioGroupProps = {
   // With no default value, no option is selected (design/forms-and-dialogs.md, UI-0403).
   defaultValue?: string | undefined;
   description?: ReactNode;
-  // An error from the app or from the server for the value. In a form, the group also gets the error of its name.
+  // An error from the app or from the server for the value. In a form, the group also receives the error for its name.
   error?: string | undefined;
   onChange?: ((event: ChangeEvent<HTMLInputElement>) => void) | undefined;
   className?: string | undefined;

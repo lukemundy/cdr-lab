@@ -11,14 +11,14 @@ import (
 	"strings"
 )
 
-// fonts is the fixed font set, in the order of web/packages/tokens/fonts.json, which gives the font files.
+// fonts is the fixed font set, in the order of web/packages/tokens/fonts.json, which lists the font files.
 var fonts = []string{
 	"Inter Variable", "JetBrains Mono Variable", "Figtree Variable", "Public Sans Variable", "Geist Variable",
 	"DM Sans Variable", "Bricolage Grotesque Variable", "Source Serif 4 Variable", "Unbounded Variable",
 	"Fraunces Variable",
 }
 
-// genericFamilies are the CSS generic font families, which a font token can give after its font.
+// genericFamilies are the CSS generic font families, which a font token can name after its font.
 var genericFamilies = []string{
 	"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif",
 	"ui-monospace", "ui-rounded", "math", "emoji", "fangsong",
@@ -31,8 +31,8 @@ type tokenGroup struct {
 	toCSS  func(json.RawMessage) (string, error)
 }
 
-// contract has the groups and tokens of a brand of the design system (web/packages/tokens/tokens/brand/lab.json), in
-// the order of the stylesheet.
+// contract holds the groups and tokens of a design system brand (web/packages/tokens/tokens/brand/lab.json), in
+// stylesheet order.
 var contract = []tokenGroup{
 	{
 		name: "color", dtcg: "color", toCSS: colorCSS,
@@ -52,8 +52,8 @@ type declaration struct {
 	property, value string
 }
 
-// parseTokens gives the custom properties of the design system with the values of the brand, in the order of the
-// stylesheet. Each value comes only from numbers and fixed names, so a brand directory cannot add other CSS.
+// parseTokens returns the design system's custom properties with the brand's values, in stylesheet order. Each value
+// comes only from numbers and fixed names, so a brand directory cannot add other CSS.
 func parseTokens(data []byte) (declarations []declaration, errs []error) {
 	var groups map[string]json.RawMessage
 	if err := decodeStrict(data, &groups); err != nil {
@@ -86,7 +86,7 @@ func parseTokens(data []byte) (declarations []declaration, errs []error) {
 	return declarations, errs
 }
 
-// parseGroup gives the CSS value of each valid token of the group.
+// parseGroup returns the CSS value of each valid token in the group.
 func parseGroup(group tokenGroup, raw json.RawMessage) (map[string]string, []error) {
 	var members map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &members); err != nil {
@@ -208,8 +208,8 @@ func colorCSS(raw json.RawMessage) (string, error) {
 	return value + ")", nil
 }
 
-// gamutEpsilon is the tolerance of the inGamut function of colorjs.io, which the max-gamut lint of the design system
-// uses. Thus a colour that the lint accepts is also valid here.
+// gamutEpsilon is the tolerance of the inGamut function in colorjs.io, which the design system's max-gamut lint uses.
+// Thus a colour that the lint accepts is also valid here.
 const gamutEpsilon = 0.000075
 
 func inSRGBGamut(lightness, chroma, hue float64) bool {
@@ -223,7 +223,7 @@ func inSRGBGamut(lightness, chroma, hue float64) bool {
 }
 
 // oklchToSRGB converts the colour to gamma-encoded sRGB with the OKLab matrices of CSS Color 4. A channel of a colour
-// outside the gamut is less than 0 or more than 1.
+// outside the gamut is below 0 or above 1.
 func oklchToSRGB(lightness, chroma, hue float64) [3]float64 {
 	a := chroma * math.Cos(hue*math.Pi/180)
 	b := chroma * math.Sin(hue*math.Pi/180)
@@ -239,8 +239,8 @@ func oklchToSRGB(lightness, chroma, hue float64) [3]float64 {
 	}
 }
 
-// HexColours gives each opaque colour with a literal value of a tokens file in hex notation, for an email client that
-// does not support OKLCH. Each channel is clamped, because the gamut check permits a small tolerance.
+// HexColours returns each opaque colour with a literal value in a tokens file, in hex notation, for an email client
+// that does not support OKLCH. Each channel is clamped, because the gamut check permits a small tolerance.
 func HexColours(data []byte) map[string]string {
 	var tokens struct {
 		Color map[string]json.RawMessage `json:"color"`
@@ -269,7 +269,7 @@ func HexColours(data []byte) map[string]string {
 	return colours
 }
 
-// darkLightness is the OKLCH lightness of the page background below which a brand is a dark brand (UI-0037).
+// darkLightness is the OKLCH lightness of the page background below which a brand counts as dark (UI-0037).
 const darkLightness = 0.5
 
 func darkPage(data []byte) bool {
@@ -291,7 +291,7 @@ func channel(v float64) int { return int(math.Round(255 * min(max(v, 0), 1))) }
 
 func cube(v float64) float64 { return v * v * v }
 
-// gammaEncode is the sRGB transfer function (CSS Color 4), also for a negative value.
+// gammaEncode is the sRGB transfer function (CSS Color 4), including for a negative value.
 func gammaEncode(linear float64) float64 {
 	magnitude := math.Abs(linear)
 	if magnitude <= 0.0031308 {

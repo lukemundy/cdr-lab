@@ -15,7 +15,7 @@ export default defineConfig({
         { input: {}, prepare: (contents) => `:root {\n${contents}\n}` },
         {
           input: { density: "comfortable" },
-          // Only the tokens of the density modifier, so that the selector does not set the colours of a brand again.
+          // Only the density modifier's tokens, so the selector does not set a brand's colours again.
           include: ["size.*", "space.control-x", "space.cell-x", "space.cell-y"],
           prepare: (contents) => `[data-density="comfortable"] {\n${contents}\n}`,
         },

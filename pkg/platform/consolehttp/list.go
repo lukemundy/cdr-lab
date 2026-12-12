@@ -33,7 +33,7 @@ func ParsePage(v url.Values) (page, pageSize int, err error) {
 	return page, pageSize, nil
 }
 
-// ParseEnum gives nil when the parameter is absent, which is no filter.
+// ParseEnum returns nil when the parameter is absent, which means no filter.
 func ParseEnum[T ~string](v url.Values, name string, allowed []T) (*T, error) {
 	s := v.Get(name)
 	if s == "" {

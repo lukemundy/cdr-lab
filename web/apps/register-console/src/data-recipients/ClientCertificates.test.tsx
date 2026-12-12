@@ -64,7 +64,7 @@ function detailWith(...products: SoftwareProduct[]): DataRecipientDetail {
 
 const registered = detailWith({ ...web, clientCertificateThumbprints: [thumbprint] }, retired);
 
-// The detail depends on the action requests, not on the count of reads, because a read of a previous
+// The detail depends on the action requests, not on the count of reads, because a read from a previous
 // test can arrive late.
 function serveDetails(before: DataRecipientDetail, after: DataRecipientDetail = before) {
   const requests: unknown[] = [];

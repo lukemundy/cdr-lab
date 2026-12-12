@@ -24,7 +24,7 @@ func secondDataHolderBrand() domain.DataHolderBrand {
 	}
 }
 
-// handleAndApply gives the state after the events of the command.
+// handleAndApply returns the state after the command's events.
 func handleAndApply(
 	t *testing.T,
 	state domain.DataHolderState,

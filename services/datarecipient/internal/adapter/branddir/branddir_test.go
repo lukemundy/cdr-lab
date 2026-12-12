@@ -17,7 +17,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/branddir"
 )
 
-// validDir gives a copy of testdata/valid, which each test can change.
+// validDir returns a copy of testdata/valid, which each test can change.
 func validDir(t *testing.T) fstest.MapFS {
 	t.Helper()
 
@@ -36,7 +36,7 @@ func validDir(t *testing.T) fstest.MapFS {
 	return dir
 }
 
-// lossyWebP gives the header of a lossy WebP file (RFC 9649) with the size of the image, and size bytes in all.
+// lossyWebP returns the header of a lossy WebP file (RFC 9649) with the image size, and size bytes in all.
 func lossyWebP(width, height, size int) []byte {
 	data := []byte("RIFF\x00\x00\x00\x00WEBPVP8 \x0a\x00\x00\x00\x00\x00\x00\x9d\x01\x2a")
 	data = binary.LittleEndian.AppendUint16(data, uint16(width))

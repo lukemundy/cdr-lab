@@ -9,8 +9,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// HistoryEntry has only the fields that the table of the history in services/register/design/operator-console.md
-// gives, so that no payload gets to a reader.
+// HistoryEntry has only the fields that the history table in services/register/design/operator-console.md lists, so
+// that no payload reaches a reader.
 type HistoryEntry struct {
 	StreamVersion int64
 	EventType     string
@@ -24,7 +24,7 @@ type HistoryEntry struct {
 }
 
 type HistoryBrand struct {
-	// ID is the ID of domain.DataHolderBrand.ID for a data holder brand.
+	// ID is domain.DataHolderBrand.ID for a data holder brand.
 	ID string
 	// Name is the name at the time of the event.
 	Name string
@@ -43,14 +43,13 @@ type HistoryPageQuery struct {
 	PageSize int
 }
 
-// HistoryReader gives the entries of one stream, newest first. It gives an error that wraps domain.ErrNotFound when
+// HistoryReader returns the entries of one stream, newest first. It returns an error that wraps domain.ErrNotFound when
 // the stream has no events.
 type HistoryReader interface {
 	History(ctx context.Context, streamType string, query HistoryPageQuery) (page []HistoryEntry, total int, err error)
 }
 
-// HistoryOfDataRecipient gives an error for an event type that it does not know, so that a projection cannot skip an
-// event.
+// HistoryOfDataRecipient returns an error for an unknown event type, so that a projection cannot skip an event.
 func HistoryOfDataRecipient(streamID string, recorded []eventsourcing.RecordedEvent) ([]HistoryEntry, error) {
 	t := DataRecipientType
 	state := t.Initial
@@ -112,8 +111,7 @@ func HistoryOfDataRecipient(streamID string, recorded []eventsourcing.RecordedEv
 	return entries, nil
 }
 
-// HistoryOfDataHolder gives an error for an event type that it does not know, so that a projection cannot skip an
-// event.
+// HistoryOfDataHolder returns an error for an unknown event type, so that a projection cannot skip an event.
 func HistoryOfDataHolder(streamID string, recorded []eventsourcing.RecordedEvent) ([]HistoryEntry, error) {
 	t := DataHolderType
 	state := t.Initial

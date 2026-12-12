@@ -8,10 +8,10 @@ import { type Connection, listConnections } from "./api/client";
 import { BankLogo } from "./BankSelectionPage";
 import { useBrand, usePageTitle } from "./brand";
 
-// While the first run of a connection is in progress, the page gets the connections again at this interval.
+// While a connection's first run is in progress, the page fetches the connections again at this interval.
 const collectingPoll = 2000;
 
-// The home page shows the connections of the member, the newest first, each with its accounts, or says that the
+// The home page shows the member's connections, the newest first, each with its accounts, or says that the
 // member has no connected bank (services/datarecipient/design/accounts-and-transactions.md, DR-1100 to DR-1106). After
 // a new connection, it says that the brand is getting the data (services/datarecipient/design/authorisation.md,
 // DR-0917).
@@ -64,7 +64,7 @@ function ConnectionItem({ connection, brand }: { connection: Connection; brand: 
           {connection.brandName}
         </h2>
       </div>
-      {/* A notice also ends a connection that needs attention, and it gives no replacement (DR-1259). */}
+      {/* A notice also ends a connection that needs attention, and it offers no replacement (DR-1259). */}
       {connection.endedByBank ? (
         <EndedByBank connection={connection} brand={brand} />
       ) : (
@@ -91,7 +91,7 @@ function ConnectionItem({ connection, brand }: { connection: Connection; brand: 
   );
 }
 
-// After a notice, the brand keeps the data until the end of the use consent or its withdrawal (DR-1258).
+// After a notice, the brand keeps the data until the use consent ends or is withdrawn (DR-1258).
 function EndedByBank({ connection, brand }: { connection: Connection; brand: string }) {
   return (
     <div className="connection-attention">
@@ -106,7 +106,7 @@ function EndedByBank({ connection, brand }: { connection: Connection; brand: str
   );
 }
 
-// The bank ended the sharing with no notice, and the member can connect the bank again (DR-1022, DR-0919).
+// The bank ended the sharing without notice, and the member can connect the bank again (DR-1022, DR-0919).
 function NeedsAttention({ connection, brand }: { connection: Connection; brand: string }) {
   return (
     <div className="connection-attention">

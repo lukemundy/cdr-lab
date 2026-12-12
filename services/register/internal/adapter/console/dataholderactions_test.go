@@ -83,12 +83,12 @@ func TestEachDataHolderBrandActionChangesTheBrand(t *testing.T) {
 	ports := seedForHolderBrands(t)
 	queries := ports.Readers.(*readmodel.Queries)
 
-	// The interim ID is in the path of a brand that has no dataHolderBrandId.
+	// The path of a brand that has no dataHolderBrandId contains its interim ID.
 	for _, brand := range []struct {
 		id    string
 		index int
 	}{{id: "dh-1-b1", index: 0}, {id: "dh-1-i2", index: 1}} {
-		// Get Data Holder Brands Summary has no REMOVED brand.
+		// Get Data Holder Brands Summary lists no REMOVED brand.
 		for _, step := range []struct {
 			action, want string
 			summary      domain.Status
@@ -158,7 +158,7 @@ func TestADataHolderActionWithAVersionThatIsNotCurrentChangesNothing(t *testing.
 	for _, target := range []string{
 		"/api/data-holders/dh-1/remove",
 		"/api/data-holders/dh-1/brands/dh-1-i2/deactivate",
-		// The status rules also refuse this change, but the version comes first.
+		// The status rules also refuse this change, but the version check comes first.
 		"/api/data-holders/dh-1/brands/dh-1-b1/deactivate",
 	} {
 		resp := post(t, ports, target, `{"version": 1}`)

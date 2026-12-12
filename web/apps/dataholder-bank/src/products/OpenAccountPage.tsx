@@ -47,7 +47,7 @@ function OpenOfProduct() {
   );
 }
 
-// The page is the confirmation of the open, because an account cannot be removed (WCAG 2.2, SC 3.3.4).
+// The page itself confirms the opening, because an account cannot be removed (WCAG 2.2, SC 3.3.4).
 function Confirmation({ product }: { product: ProductDetail }) {
   usePageTitle(`Open ${product.name}`);
   const { name } = useBrand();

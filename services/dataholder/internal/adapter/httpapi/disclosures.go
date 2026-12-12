@@ -15,8 +15,8 @@ type DisclosureRecorder interface {
 	RecordDisclosure(ctx context.Context, arrangementID, scope string) error
 }
 
-// userInfoScope gives no scope for a token with no profile, because the response then discloses only the sub, which
-// is in no data cluster.
+// userInfoScope returns no scope for a token without a profile, because the response then discloses only the sub,
+// which is in no data cluster.
 func userInfoScope(token authserver.ConsentToken) string {
 	if slices.Contains(token.Scopes, scopeProfile) {
 		return scopeProfile
@@ -25,8 +25,9 @@ func userInfoScope(token authserver.ConsentToken) string {
 	return ""
 }
 
-// recordDisclosure keeps the response until the record of a 2xx response is written, so that no data leaves with no
-// record; scopeOf gives "" for a response that discloses no data cluster, and a HEAD response has no body to disclose.
+// recordDisclosure holds the response until the record of a 2xx response is written, so that no data leaves without a
+// record; scopeOf returns "" for a response that discloses no data cluster, and a HEAD response has no body to
+// disclose.
 func recordDisclosure(
 	recorder DisclosureRecorder,
 	scopeOf func(authserver.ConsentToken) string,
@@ -41,7 +42,7 @@ func recordDisclosure(
 				return
 			}
 
-			// The held response writes to the header of w, which goes to the client only at the WriteHeader of w.
+			// The held response writes to w's header, which reaches the client only at w's WriteHeader.
 			response := &heldResponse{header: w.Header()}
 			next.ServeHTTP(response, r)
 
@@ -60,7 +61,7 @@ func recordDisclosure(
 	}
 }
 
-// heldResponse keeps a response in memory, which is small because a response of a consent is at most one CDS page.
+// heldResponse holds a response in memory, which is small because a consent response is at most one CDS page.
 type heldResponse struct {
 	header http.Header
 	status int

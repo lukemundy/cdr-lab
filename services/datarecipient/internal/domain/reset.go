@@ -5,10 +5,10 @@ import (
 	"time"
 )
 
-// ResetValidity is the time for which a reset link is valid, after the request.
+// ResetValidity is how long a reset link is valid, after the request.
 const ResetValidity = 30 * time.Minute
 
-// PasswordReset is the reset link of a member. A member has one at most: a new request replaces it.
+// PasswordReset is the reset link of a member. A member has at most one: a new request replaces it.
 type PasswordReset struct {
 	MemberID  int64
 	TokenHash [sha256.Size]byte

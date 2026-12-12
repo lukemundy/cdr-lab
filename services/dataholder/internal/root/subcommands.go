@@ -27,7 +27,7 @@ import (
 
 const seedUsage = "usage: dataholder seed [-if-empty] [<file.json>]"
 
-// seed loads the product catalogue of the brand, or the products of a file of the same format.
+// seed loads the brand's product catalogue, or the products in a file of the same format.
 func seed(ctx context.Context, pool *pgxpool.Pool, args []string) error {
 	flags := flag.NewFlagSet("seed", flag.ContinueOnError)
 
@@ -112,7 +112,7 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 		return fmt.Errorf("create the job inserter: %w", err)
 	}
 
-	// A migration can add a read model, which then has no rows for the streams that exist.
+	// A migration can add a read model, which then has no rows for the existing streams.
 	if err := newEventStore(pool, inserter).ProjectAll(ctx); err != nil {
 		return fmt.Errorf("project all streams: %w", err)
 	}

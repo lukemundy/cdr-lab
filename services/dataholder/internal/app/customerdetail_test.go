@@ -24,7 +24,7 @@ func (f fixedArrangements) ArrangementsOfSoftwareProduct(
 	return nil, nil
 }
 
-// customerDetails gives the customer 00000001 with account-1 (credit limit 100.00) and account-2, and a second
+// customerDetails returns the customer 00000001 with account-1 (credit limit 100.00) and account-2, and a second
 // customer 00000002 with no accounts.
 func customerDetails(t *testing.T, transactions ...domain.Transaction) app.CustomerDetails {
 	t.Helper()

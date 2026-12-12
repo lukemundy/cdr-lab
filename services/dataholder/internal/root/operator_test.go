@@ -24,7 +24,7 @@ import (
 
 // All customer, account, transaction and arrangement data in this file is invented.
 
-// The data holder creates only customer numbers of 8 digits.
+// The data holder creates only 8-digit customer numbers.
 const unknownCustomerNumber = "000000000"
 
 type operatorLab struct {
@@ -500,7 +500,7 @@ func TestTheOperatorCreatesAndReadsTheTransactionsOfAnAccount(t *testing.T) {
 	})
 }
 
-// newArrangement makes the arrangement that a confirmed consent makes.
+// newArrangement creates the arrangement that a confirmed consent creates.
 func (l operatorLab) newArrangement(
 	t *testing.T,
 	customerNumber string,

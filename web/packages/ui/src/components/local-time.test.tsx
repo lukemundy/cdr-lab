@@ -37,7 +37,7 @@ test("the datetime value is the exact instant in UTC", () => {
   expect(renderTime("2026-10-24T08:05:07+08:00").dateTime).toBe("2026-10-24T00:05:07.000Z");
 });
 
-// HTML permits 3 fractional digits or fewer in datetime, and Go gives up to 9.
+// HTML permits 3 fractional digits or fewer in datetime, and Go produces up to 9.
 test("a time with nanoseconds gives a valid datetime", () => {
   expect(renderTime("2026-10-23T14:05:07.123456789Z").dateTime).toBe("2026-10-23T14:05:07.123Z");
 });
@@ -98,7 +98,7 @@ describe.runIf(zone === "Australia/Sydney")("in Australia/Sydney", () => {
     );
   });
 
-  // Daylight saving ends on 5 April 2026 at 3:00 am, when the clock goes back to 2:00 am, so 2:30 am occurs two times.
+  // Daylight saving ends on 5 April 2026 at 3:00 am, when the clock goes back to 2:00 am, so 2:30 am occurs twice.
   // Verifies: UI-0147
   test("the two times of a repeated hour at the end of daylight saving have different offsets", () => {
     const first = renderTime("2026-04-04T15:30:00Z");

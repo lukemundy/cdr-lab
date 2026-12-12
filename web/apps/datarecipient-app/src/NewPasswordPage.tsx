@@ -13,7 +13,7 @@ import { usePageTitle } from "./brand";
 import { useLinkToken } from "./link-token";
 import { sessionKey } from "./session";
 
-// The token is in the fragment of the reset link, which the browser does not send to the server
+// The token is in the reset link's fragment, which the browser does not send to the server
 // (services/datarecipient/design/sign-in.md, DR-0444). The page sends no request before the submit.
 export function NewPasswordPage() {
   usePageTitle("Choose a new password");
@@ -31,7 +31,7 @@ export function NewPasswordPage() {
       }
       return refusalOf(error);
     }
-    // The reset ended each session of the member, also a session of this browser.
+    // The reset ended all of the member's sessions, including this browser's.
     queryClient.removeQueries({ queryKey: sessionKey });
     await navigate({ to: "/sign-in", state: (state) => ({ ...state, passwordChanged: true }) });
     return undefined;

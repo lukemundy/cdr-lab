@@ -24,7 +24,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/branddir"
 )
 
-// validDir gives a copy of testdata/valid, which each test can change.
+// validDir returns a copy of testdata/valid that each test can change.
 func validDir(t *testing.T) fstest.MapFS {
 	t.Helper()
 
@@ -82,7 +82,7 @@ func TestLoadReadsADirectoryOnDisk(t *testing.T) {
 	assert.Equal(t, "Coastal", brand.Name)
 }
 
-// The contract has the token names of the design system, so a brand directory gives each role that the UIs use.
+// The contract holds the design system's token names, so a brand directory supplies each role that the UIs use.
 // Verifies: BRAND-0001, BRAND-0008
 func TestTheTokensOfTheContractAreTheTokensOfABrandOfTheDesignSystem(t *testing.T) {
 	designSystem, err := os.ReadFile("../../../web/packages/tokens/tokens/brand/lab.json")
@@ -241,7 +241,7 @@ func TestLoadRefusesAFileAboveItsSizeLimitBeforeItReadsTheFile(t *testing.T) {
 	assert.ElementsMatch(t, []string{"logo.png", "mark.svg"}, recorder.read)
 }
 
-// The directory is then also at its limit of 1 MiB in all.
+// The directory is then also at its 1 MiB total limit.
 func TestAFileCanBeAtItsSizeLimit(t *testing.T) {
 	dir := validDir(t)
 	others := 0
@@ -495,8 +495,8 @@ func TestEachFontIsAFontOfTheDesignSystemWithOnlyGenericFallbacks(t *testing.T) 
 	}
 }
 
-// The design system builds the font files of the families in fonts.json, so a service serves each font that a
-// brand can give.
+// The design system builds the font files for the families in fonts.json, so a service serves each font that a brand
+// can supply.
 func TestTheFontsOfTheLibraryAreTheFontsOfTheDesignSystem(t *testing.T) {
 	data, err := os.ReadFile("../../../web/packages/tokens/fonts.json")
 	require.NoError(t, err)
@@ -637,7 +637,7 @@ func TestAnSVGFileCanHaveADoctypeAndCanBe100KiB(t *testing.T) {
 	}
 }
 
-// paddedSVG gives a valid SVG file of size bytes.
+// paddedSVG returns a valid SVG file of size bytes.
 func paddedSVG(size int) string {
 	start, end := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 2">`, `</svg>`
 
@@ -669,7 +669,7 @@ func TestTheDirectoryCanBeTheRootOfAnEmbeddedFileSystem(t *testing.T) {
 	assert.Equal(t, "Coastal", brand.Name)
 }
 
-// A line break in the brand name can start a new header field of an email.
+// A line break in the brand name can start a new email header field.
 // Verifies: BRAND-0007
 func TestTheBrandNameHasNoControlCharacters(t *testing.T) {
 	for name, brandName := range map[string]string{
@@ -693,7 +693,7 @@ func TestTheBrandNameHasNoControlCharacters(t *testing.T) {
 	}
 }
 
-// pngOf gives a valid PNG image of the size.
+// pngOf returns a valid PNG image of the given size.
 func pngOf(t *testing.T, width, height int) []byte {
 	t.Helper()
 
@@ -750,7 +750,7 @@ func TestTheLogoPNGIsAValidPNG96PixelsHighWithTheAspectRatioOfTheSVGLogo(t *test
 	}
 }
 
-// The tolerance of 2 % permits the rounding of the width to a whole pixel.
+// The 2 % tolerance permits rounding the width to a whole pixel.
 // Verifies: BRAND-0017
 func TestTheAspectRatioOfTheLogoPNGCanDifferBy2Percent(t *testing.T) {
 	for _, width := range []int{471, 489} {
@@ -773,7 +773,7 @@ func TestTheLogoPNGIs100KiBOrLess(t *testing.T) {
 	require.ErrorContains(t, err, "logo.png: the file is more than 100 KiB")
 }
 
-// An SVG logo that is not valid has no aspect ratio, so its error is the only error.
+// An invalid SVG logo has no aspect ratio, so its error is the only error.
 func TestTheLogoPNGHasNoAspectRatioErrorWhenTheSVGLogoIsNotValid(t *testing.T) {
 	dir := validDir(t)
 	dir["logo.svg"] = &fstest.MapFile{Data: []byte(`<svg xmlns="http://www.w3.org/2000/svg"/>`)}
@@ -810,7 +810,8 @@ func TestLoadGivesEachOpaqueColourInHexNotation(t *testing.T) {
 	}
 }
 
-// declaredSize gives the PNG with a different size in its header and a valid checksum, but with the same image data.
+// declaredSize returns a PNG whose header declares a different size and has a valid checksum, but whose image data is
+// unchanged.
 func declaredSize(t *testing.T, data []byte, width, height uint32) []byte {
 	t.Helper()
 
@@ -865,7 +866,7 @@ func TestTheLogoPNGCanBe768PixelsWide(t *testing.T) {
 	require.NoError(t, err)
 }
 
-// serviceBrandFile is the brand file of a service with one field more than the shared brand file.
+// serviceBrandFile is a service's brand file, with one more field than the shared brand file.
 type serviceBrandFile struct {
 	branddir.BrandFields
 
@@ -984,7 +985,7 @@ func TestFileErrorIsNilForNoError(t *testing.T) {
 	assert.NoError(t, branddir.FileError("brand.json", nil))
 }
 
-// A brand directory can be one ConfigMap, which is at most 1 MiB. The files of the service count.
+// A brand directory can be one ConfigMap, which holds at most 1 MiB. The service's files count toward that limit.
 // Verifies: BRAND-0021
 func TestTheBrandDirectoryIs1MiBOrLessInAll(t *testing.T) {
 	dir := serviceDir(t)

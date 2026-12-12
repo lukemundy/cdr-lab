@@ -37,7 +37,7 @@ type accountPage struct {
 	Meta  map[string]int    `json:"meta"`
 }
 
-// bankingResource validates each response with a status that the pinned CDS banking OpenAPI specification documents.
+// bankingResource validates each response whose status the pinned CDS banking OpenAPI specification documents.
 func bankingResource(t *testing.T, cert tls.Certificate, path, version, token string) response {
 	t.Helper()
 
@@ -268,7 +268,7 @@ func TestAResourceIDIsTheSameForOneSoftwareProductAndDifferentForAnother(t *test
 	everyday := customer.addAccount("Everyday", "30000010")
 	addTransaction(t, customer.customer.CustomerNumber, everyday.AccountID, posted("Coffee", "-4.50", time.Now()))
 
-	// ids gives the accountId and the transactionId of the consent.
+	// ids returns the consent's accountId and transactionId.
 	ids := func(c registeredClient, tokens map[string]any) [2]string {
 		t.Helper()
 

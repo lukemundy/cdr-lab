@@ -28,7 +28,7 @@ const (
 	sessionEndedType = "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010"
 )
 
-// fakeSignIns signs in each address with the password "correct", as the member memberID.
+// fakeSignIns signs in each address with the password "correct", as member memberID.
 type fakeSignIns struct {
 	err      error
 	address  string
@@ -83,8 +83,8 @@ type result struct {
 	span map[string]string
 }
 
-// do validates the response against the OpenAPI document, and gives the attributes of the span of the request.
-// browserAgent is the User-Agent of each request of a test.
+// do validates the response against the OpenAPI document, and returns the attributes of the request's span.
+// browserAgent is the User-Agent of each test request.
 const browserAgent = "Mozilla/5.0 (X11; Linux x86_64) Firefox/146.0"
 
 func (s site) do(t *testing.T, method, path, body string, cookies ...*http.Cookie) result {

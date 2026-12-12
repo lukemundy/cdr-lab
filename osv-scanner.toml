@@ -1,4 +1,4 @@
-# Each ignore gives its reason and an end date, so that the scan reports the advisory again if no fix comes.
+# Each ignore states its reason and an end date, so that the scan reports the advisory again if no fix arrives.
 
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"

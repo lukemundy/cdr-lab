@@ -20,7 +20,7 @@ function requiredEnv(name: string): string {
   return value;
 }
 
-// Node trusts the lab public CA, so these calls verify the TLS certificate of the public listener.
+// Node trusts the lab public CA, so these calls verify the public listener's TLS certificate.
 async function cds<T>(path: string, version: string): Promise<T> {
   const response = await fetch(
     new URL(`/cds-au/v1/banking${path}`, requiredEnv("DATAHOLDER_PUBLIC_URL")),
@@ -29,7 +29,7 @@ async function cds<T>(path: string, version: string): Promise<T> {
     },
   );
   if (!response.ok) throw new Error(`${path} gave ${response.status}: ${await response.text()}`);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the CDS OpenAPI document gives the shape, and the test fails when the page does not show it.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the CDS OpenAPI document defines the shape, and the test fails when the page does not show it.
   return ((await response.json()) as { data: T }).data;
 }
 

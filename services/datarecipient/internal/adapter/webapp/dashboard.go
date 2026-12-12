@@ -69,8 +69,8 @@ func listConsents(consents Consents, banks Banks, details MemberDetails, s sessi
 	}
 }
 
-// recordDashboardUse keeps the response, because access to the dashboard is more important than a 90-day notification
-// that is not necessary (services/datarecipient/design/notifications.md, DR-1278).
+// recordDashboardUse keeps the response, because access to the dashboard matters more than an unnecessary 90-day
+// notification (services/datarecipient/design/notifications.md, DR-1278).
 func recordDashboardUse(r *http.Request, err error) {
 	if err == nil {
 		return
@@ -80,8 +80,8 @@ func recordDashboardUse(r *http.Request, err error) {
 	slog.WarnContext(r.Context(), "the use of the dashboard was not recorded", "error.type", problem.ErrorTypes(err))
 }
 
-// dashboardConsentOf gives each data cluster the same collections, because each successful run gets each data cluster
-// of the consent.
+// dashboardConsentOf gives each data cluster the same collections, because each successful run collects every data
+// cluster of the consent.
 func dashboardConsentOf(c app.ConsentSummary, offered map[string]app.SelectableBank) dashboardConsentBody {
 	body := dashboardConsentBody{
 		ConsentID: c.ConsentID, BankBrandID: c.BankBrandID, BrandName: unknownBankName, Status: c.Status,

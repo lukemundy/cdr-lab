@@ -1,10 +1,10 @@
 /*
- * The styles of the consumer pages of the data holder, which are Go pages with no script
+ * The styles of the data holder's consumer pages, which are Go pages with no script
  * (services/dataholder/internal/adapter/consumerpages/templates). The build puts tokens.css and fonts.css before this
- * file, and the data holder serves /brand/styles.css after it with the values of the brand. design/consumer-pages.md
- * gives the rules.
+ * file, and the data holder serves /brand/styles.css after it with the brand's values. design/consumer-pages.md
+ * sets out the rules.
  *
- * The class names and the element structure of the templates are the contract with this file. The conformance suite
+ * The templates' class names and element structure are the contract with this file. The conformance suite
  * reads the forms, the data clusters and the accounts with patterns, so those elements have no class.
  */
 
@@ -33,7 +33,7 @@ body {
   block-size: 1.25em;
 }
 
-/* Header: the logo of the bank on the brand colour. */
+/* Header: the bank's logo on the brand colour. */
 .cp-header {
   display: flex;
   align-items: center;
@@ -133,7 +133,7 @@ body {
   margin-block-end: 0;
 }
 
-/* Step: the text gives the step, and the bar is decoration. */
+/* Step: the text states the step, and the bar is decoration. */
 .cp-step {
   margin: 0;
   color: var(--ds-color-fg-muted);
@@ -318,7 +318,7 @@ fieldset {
   cursor: pointer;
 }
 
-/* An account that the consumer cannot select has the size of a choice, but no border that shows a control. */
+/* An account that the consumer cannot select has the size of a choice, but no border that implies a control. */
 .cp-closed-accounts {
   margin: 0 0 var(--ds-space-4);
   padding: 0;

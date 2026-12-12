@@ -64,8 +64,8 @@ const conflict = {
   detail: "The key set changed after the version in the request. The Register changed nothing.",
 } as const;
 
-// The key sets depend on the step requests, not on the count of reads, because a read of a
-// previous test can arrive late.
+// The key sets depend on the step requests, not on the count of reads, because a read from a previous
+// test can arrive late.
 function serveKeySets(before: KeySet, after: KeySet = before) {
   const requests: unknown[] = [];
   worker.use(

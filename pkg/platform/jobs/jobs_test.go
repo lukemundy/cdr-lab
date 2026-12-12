@@ -126,7 +126,7 @@ func TestRunCancelsARunningJobAndKeepsItForANewAttempt(t *testing.T) {
 	cancel()
 	require.NoError(t, <-done)
 
-	// A stop before River records the attempt leaves the job running, and the rescue then gives the next attempt.
+	// A stop before River records the attempt leaves the job running, and the rescue then schedules the next attempt.
 	assert.Nil(t, job(t, client, inserted.Job.ID).FinalizedAt)
 }
 

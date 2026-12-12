@@ -24,8 +24,8 @@ export function StopSharing({ consent }: { consent: Consent }) {
   const { name } = useBrand();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  // A refused withdrawal loads the consents when the dialog closes, so that the dialog stays while the consumer reads
-  // the refusal.
+  // A refused withdrawal loads the consents when the dialog closes, so the dialog stays while the consumer reads the
+  // refusal.
   const [refused, setRefused] = useState(false);
 
   async function confirm() {

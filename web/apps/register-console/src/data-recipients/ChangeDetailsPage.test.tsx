@@ -29,7 +29,7 @@ const changed: DataRecipientDetail = {
 
 type Result = { status: 204 } | { status: 400 | 409; body: unknown } | { status: 500 };
 
-// The detail depends on the change requests, not on the count of reads, because a read of a previous
+// The detail depends on the change requests, not on the count of reads, because a read from a previous
 // test can arrive late.
 function serve(...results: Result[]) {
   const bodies: unknown[] = [];
@@ -129,7 +129,7 @@ describe("the change of the details of a data recipient", () => {
 
   // Verifies: REG-1436, REG-1439, REG-1440, REG-1441
   test("shows each refused value at its field and in the error summary, and keeps the values and the version", async () => {
-    // The Register gives a new version after the refusal, for example after a change in a different tab.
+    // The Register returns a new version after the refusal, for example after a change in a different tab.
     const bodies = serve(
       { status: 400, body: refusedValues },
       { status: 400, body: refusedValues },

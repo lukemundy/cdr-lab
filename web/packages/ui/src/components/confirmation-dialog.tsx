@@ -21,9 +21,10 @@ export type ConfirmationDialogProps = {
   action: string;
   effects: ReactNode[];
   irreversible?: boolean;
-  // Resolve with a problem to keep the dialog open, or with undefined only when the views show the new state, so that the focus can go back to a control that still exists.
+  // Resolve with a problem to keep the dialog open, or with undefined only when the views show the new state, so the
+  // focus can go back to a control that still exists.
   onConfirm: () => Promise<Problem | undefined>;
-  // The element that gets the focus when the trigger does not exist after the action.
+  // The element that receives focus when the trigger does not exist after the action.
   returnFocus?: RefObject<HTMLElement | null>;
   // For example, to keep a trigger that the views no longer offer until the operator closes its refused action.
   onOpenChange?: (open: boolean) => void;
@@ -47,7 +48,7 @@ export function ConfirmationDialog({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | undefined>();
   const cancel = useRef<HTMLButtonElement>(null);
-  // The problem of an earlier action does not show when the confirmation opens again, also when the UI opens it.
+  // An earlier action's problem does not show when the confirmation opens again, even when the UI opens it.
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) setProblem(undefined);

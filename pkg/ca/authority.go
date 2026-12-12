@@ -3,7 +3,7 @@ package ca
 import (
 	"crypto"
 	"crypto/rand"
-	"crypto/sha1" //nolint:gosec // RFC 5280 gives SHA-1 for the subject key identifier, not for security.
+	"crypto/sha1" //nolint:gosec // RFC 5280 specifies SHA-1 for the subject key identifier, not for security.
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"
@@ -24,7 +24,7 @@ const (
 type Authority struct {
 	Certificate *x509.Certificate
 	Key         crypto.Signer
-	// CRLURL is the URL of the CRL of this authority, which each certificate that it issues gives.
+	// CRLURL is the URL of this authority's CRL, which each certificate that it issues includes.
 	CRLURL string
 }
 
@@ -72,7 +72,7 @@ func NewLab(keys LabKeys, now time.Time) (Lab, error) {
 	return Lab{CDRRoot: cdrRoot, CDRIntermediate: cdrIntermediate, PublicRoot: publicRoot}, nil
 }
 
-// NewCDR gives the mock CDR root and the mock CDR intermediate that it signs.
+// NewCDR returns the mock CDR root and the mock CDR intermediate that it signs.
 func NewCDR(rootKey, intermediateKey crypto.Signer, now time.Time) (root, intermediate Authority, err error) {
 	root, err = newRoot(cdrRootSubject, rootKey, now)
 	if err != nil {
@@ -109,7 +109,7 @@ func newRoot(subject pkix.Name, key crypto.Signer, now time.Time) (Authority, er
 	return Authority{Certificate: cert, Key: key}, err
 }
 
-// Issue gives a CDR certificate for a CSR that follows the CDS profile.
+// Issue returns a CDR certificate for a CSR that follows the CDS profile.
 func (a Authority) Issue(csr *x509.CertificateRequest, kind Kind, now time.Time) (*x509.Certificate, error) {
 	if err := ValidateCSR(csr, kind); err != nil {
 		return nil, err
@@ -132,7 +132,7 @@ func (a Authority) Issue(csr *x509.CertificateRequest, kind Kind, now time.Time)
 	return a.issue(tmpl, csr.PublicKey)
 }
 
-// subjectKeyID gives the SHA-1 hash of the subject public key (RFC 5280, section 4.2.1.2, method 1).
+// subjectKeyID returns the SHA-1 hash of the subject public key (RFC 5280, section 4.2.1.2, method 1).
 func subjectKeyID(pub crypto.PublicKey) ([]byte, error) {
 	der, err := x509.MarshalPKIXPublicKey(pub)
 	if err != nil {
@@ -152,7 +152,7 @@ func subjectKeyID(pub crypto.PublicKey) ([]byte, error) {
 	return sum[:], nil
 }
 
-// IssuePublicServer gives a TLS server certificate for lab hosts, with the first name as the subject CN.
+// IssuePublicServer returns a TLS server certificate for lab hosts, with the first name as the subject CN.
 func (a Authority) IssuePublicServer(key crypto.PublicKey, names []string, now time.Time) (*x509.Certificate, error) {
 	if len(names) == 0 {
 		return nil, errors.New("at least one DNS name is required")
@@ -205,7 +205,7 @@ func (a Authority) leaf(subject pkix.Name, kind Kind, names []string, now time.T
 	}
 }
 
-// issue signs tmpl with the key of a, or self-signs it when a has no certificate.
+// issue signs tmpl with a's key, or self-signs it when a has no certificate.
 func (a Authority) issue(tmpl *x509.Certificate, pub crypto.PublicKey) (*x509.Certificate, error) {
 	serial, err := serialNumber()
 	if err != nil {
@@ -227,7 +227,7 @@ func (a Authority) issue(tmpl *x509.Certificate, pub crypto.PublicKey) (*x509.Ce
 	return x509.ParseCertificate(der)
 }
 
-// serialNumber gives 126 random bits (the CA/Browser Forum requires 64) in a positive number of a constant length.
+// serialNumber returns 126 random bits (the CA/Browser Forum requires 64) as a positive number of constant length.
 func serialNumber() (*big.Int, error) {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {

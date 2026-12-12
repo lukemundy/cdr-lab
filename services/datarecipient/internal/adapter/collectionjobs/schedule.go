@@ -13,7 +13,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// ScheduleInterval starts a scheduled run within 5 minutes of its time.
+// ScheduleInterval starts a scheduled run within 5 minutes of its due time.
 const ScheduleInterval = 5 * time.Minute
 
 type Schedule interface {
@@ -24,7 +24,7 @@ type ScheduleArgs struct{}
 
 func (ScheduleArgs) Kind() string { return "collection_schedule" }
 
-// InsertOpts has no retry and no unique completed state, so that the next interval runs the job again.
+// InsertOpts sets no retry and no unique completed state, so that the next interval runs the job again.
 func (ScheduleArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{MaxAttempts: 1, UniqueOpts: river.UniqueOpts{ByArgs: true, ByState: []rivertype.JobState{
 		rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRunning,
@@ -51,7 +51,7 @@ func (w ScheduleWorker) Work(ctx context.Context, _ *river.Job[ScheduleArgs]) er
 	trace.SpanFromContext(ctx).SetAttributes(attribute.Int("app.collection.started.count", started))
 
 	if err != nil {
-		// River keeps the text in the job and in telemetry, and a database error can contain query arguments.
+		// River stores the text in the job and in telemetry, and a database error can contain query arguments.
 		slog.ErrorContext(ctx, "the scheduled runs did not start", "error.type", fmt.Sprintf("%T", err))
 
 		return errors.New("the scheduled runs did not start")

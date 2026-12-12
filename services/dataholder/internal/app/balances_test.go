@@ -10,8 +10,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// consentWithBalances gives the consent data of a consent of account-2 and account-1. Only account-1 has transactions,
-// and it is closed.
+// consentWithBalances returns the consent data for a consent of account-2 and account-1. Only account-1 has
+// transactions, and it is closed.
 func consentWithBalances(t *testing.T) (app.ConsentData, string) {
 	t.Helper()
 

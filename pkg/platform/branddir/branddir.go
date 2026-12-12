@@ -1,6 +1,5 @@
-// Package branddir reads the brand directory of a lab service, and serves the logo, the mark and the styles of the
-// brand. It validates the files that each brand directory has. The service gives its own files and their rules in a
-// Spec.
+// Package branddir reads a lab service's brand directory and serves the brand's logo, mark and styles. It validates the
+// files that every brand directory contains. The service supplies its own files and their rules in a Spec.
 //
 // The specification is pkg/platform/branddir/DESIGN.md.
 package branddir
@@ -29,14 +28,14 @@ const (
 	maxBrandNameLength = 200
 )
 
-// Limit is the size limit of a file. Text gives the limit in an error, for example "1 MiB".
+// Limit is a file size limit. Text formats the limit for an error, for example "1 MiB".
 type Limit struct {
 	Bytes int64
 	Text  string
 }
 
-// JSONLimit is the limit of each JSON file. It and the limit of the full directory are the size of a ConfigMap, which
-// can hold a brand directory.
+// JSONLimit is the limit for each JSON file. It and the limit for the whole directory equal the size of a ConfigMap,
+// which can hold a brand directory.
 var JSONLimit = Limit{Bytes: 1 << 20, Text: "1 MiB"}
 
 var (
@@ -49,46 +48,46 @@ var sharedFiles = map[string]Limit{
 	BrandFile: JSONLimit, TokensFile: JSONLimit, LogoFile: imageLimit, LogoPNGFile: imageLimit, MarkFile: imageLimit,
 }
 
-// BrandFields are the fields of brand.json that each brand directory has. The brand file of a service embeds them.
+// BrandFields are the fields of brand.json that every brand directory contains. A service's brand file embeds them.
 type BrandFields struct {
-	// BrandName is the brandName of the brand on the Register.
+	// BrandName is the brand's brandName on the Register.
 	BrandName string `json:"brandName"`
 }
 
 func (f *BrandFields) brandFields() *BrandFields { return f }
 
-// Fields is a pointer to the brand file of a service: a struct that embeds BrandFields.
+// Fields is a pointer to a service's brand file: a struct that embeds BrandFields.
 type Fields interface {
 	brandFields() *BrandFields
 }
 
-// Spec gives the files of a service and their rules. Each field is optional.
+// Spec describes a service's files and their rules. Each field is optional.
 type Spec struct {
-	// BrandFile gets the fields of brand.json. Load refuses a field that it does not have. When it is nil, brand.json
-	// has only the fields of BrandFields.
+	// BrandFile receives the fields of brand.json. Load refuses a field that it lacks. When it is nil, brand.json holds
+	// only the fields of BrandFields.
 	BrandFile Fields
-	// CheckBrandFile gives the error of a rule of the service for the fields of BrandFile. Load calls it only when the
+	// CheckBrandFile returns the error for a service rule on the fields of BrandFile. Load calls it only when the
 	// shared rules of brand.json pass.
 	CheckBrandFile func() error
-	// Files has each required file of the service, with its size limit.
+	// Files lists each required file of the service, with its size limit.
 	Files map[string]Limit
-	// Optional gives the size limit of an optional file of the service, and false for a name that the service does
-	// not give.
+	// Optional returns the size limit of an optional service file, and false for a name that the service does not
+	// define.
 	Optional func(name string) (Limit, bool)
-	// Check gives an error for each rule of the files of the service that fails. Make each error with FileError.
+	// Check returns an error for each service file rule that fails. Build each error with FileError.
 	Check func(d Directory) []error
 }
 
 type Directory struct {
-	// Name is the brandName of the brand on the Register.
+	// Name is the brand's brandName on the Register.
 	Name string
 	// LogoPNG is the logo for clients that do not show SVG, for example email clients.
 	LogoPNG []byte
-	// Colours has each opaque colour role of the tokens, in hex notation, for example "#1d4ed8".
+	// Colours holds each opaque colour role of the tokens, in hex notation, for example "#1d4ed8".
 	Colours map[string]string
 	// Dark is true when the OKLCH lightness of the page background is less than 0.5.
 	Dark bool
-	// Files has the content of each file of the service that the directory has, by file name.
+	// Files holds the content of each service file that the directory contains, by file name.
 	Files map[string][]byte
 
 	logo         []byte
@@ -96,8 +95,7 @@ type Directory struct {
 	declarations []declaration
 }
 
-// Load validates each file of the directory at the root of dir, and gives one error that names each file and rule that
-// fails.
+// Load validates each file in the root of dir, and returns one error that names each file and rule that fails.
 func Load(dir fs.FS, spec Spec) (Directory, error) {
 	files, errs := readFiles(dir, spec)
 
@@ -159,7 +157,7 @@ func Load(dir fs.FS, spec Spec) (Directory, error) {
 	return d, nil
 }
 
-// FileError gives err with the name of the file, or nil when err is nil.
+// FileError returns err prefixed with the file name, or nil when err is nil.
 func FileError(file string, err error) error {
 	if err == nil {
 		return nil
@@ -176,8 +174,8 @@ func appendFileError(errs []error, file string, err error) []error {
 	return errs
 }
 
-// readFiles reads each file of the contract, and gives an error for each file that is missing or that the contract does
-// not name.
+// readFiles reads each file of the contract, and returns an error for each file that is missing or that the contract
+// does not name.
 func readFiles(dir fs.FS, spec Spec) (map[string][]byte, []error) {
 	entries, err := fs.ReadDir(dir, ".")
 	if err != nil {
@@ -196,7 +194,7 @@ func readFiles(dir fs.FS, spec Spec) (map[string][]byte, []error) {
 
 	for _, entry := range entries {
 		name := entry.Name()
-		// A Kubernetes ConfigMap volume adds entries with these names, and they are not files of the brand.
+		// A Kubernetes ConfigMap volume adds entries with these names, and they are not brand files.
 		if strings.HasPrefix(name, "..") {
 			continue
 		}
@@ -251,7 +249,7 @@ func optionalLimit(name string, spec Spec) (Limit, bool) {
 	return spec.Optional(name)
 }
 
-// readFile accepts a symbolic link to a file, which a ConfigMap volume gives for each file.
+// readFile accepts a symbolic link to a file, which a ConfigMap volume creates for each file.
 func readFile(dir fs.FS, name string, limit Limit) ([]byte, error) {
 	info, err := fs.Stat(dir, name)
 	if err != nil {
@@ -269,7 +267,7 @@ func readFile(dir fs.FS, name string, limit Limit) ([]byte, error) {
 	return fs.ReadFile(dir, name)
 }
 
-// parseBrandFile gives the brand name when each rule of the brand file passes.
+// parseBrandFile returns the brand name when every rule of the brand file passes.
 func parseBrandFile(data []byte, spec Spec) (string, error) {
 	file := spec.BrandFile
 	if file == nil {
@@ -299,7 +297,7 @@ func checkBrandName(name string) error {
 		return fmt.Errorf("brandName: give 1 to %d characters, and not only white space", maxBrandNameLength)
 	}
 
-	// The name goes into the From header of an email, where a line break can start a new header field.
+	// The name goes into an email's From header, where a line break can start a new header field.
 	if strings.ContainsFunc(name, unicode.IsControl) {
 		return errors.New("brandName: give no control characters")
 	}
@@ -307,7 +305,7 @@ func checkBrandName(name string) error {
 	return nil
 }
 
-// decodeStrict refuses a field that v does not have, and data after the JSON value.
+// decodeStrict refuses a field that v lacks, and data after the JSON value.
 func decodeStrict(data []byte, v any) error {
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()

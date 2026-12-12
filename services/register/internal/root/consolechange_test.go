@@ -32,7 +32,7 @@ func (s *claimsSigner) SignSSA(_ context.Context, claims domain.SSAClaims) (stri
 	return "signed-ssa", nil
 }
 
-// The lab browser test cannot get an SSA, because only the conformance suite serves a JWKS that the Register can get.
+// The lab browser test cannot get an SSA, because only the conformance suite serves a JWKS that the Register can fetch.
 func TestTheNextSSAOfASoftwareProductHasTheRedirectURIsOfAChangeInTheConsole(t *testing.T) {
 	pool := databasetest.New(t)
 	require.NoError(t, database.Migrate(t.Context(), pool, migrations.FS))
@@ -125,7 +125,7 @@ func TestASoftwareProductThatTheOperatorAddsInTheConsoleGetsAnSSA(t *testing.T) 
 	assert.Equal(t, "https://recipient.example/jwks", signer.claims[0].JWKSURI)
 }
 
-// callerToken gives each token to the software product, with the scope of the Register APIs.
+// callerToken returns a token for the software product, with the scope of the Register APIs.
 type callerToken string
 
 func (c callerToken) VerifyAccessToken(context.Context, string, *x509.Certificate) (authserver.AccessToken, error) {
@@ -133,7 +133,7 @@ func (c callerToken) VerifyAccessToken(context.Context, string, *x509.Certificat
 }
 
 // The lab browser test cannot call Get Data Holder Brands, because only the conformance suite serves a JWKS that the
-// Register can get for the token.
+// Register can fetch for the token.
 type holderBrandsTest struct {
 	console http.Handler
 	secure  *http.ServeMux
@@ -249,7 +249,7 @@ func TestGetDataHolderBrandsGivesTheStatusAfterEachConsoleAction(t *testing.T) {
 	require.Len(t, brands, 1)
 	assert.Equal(t, "INACTIVE", brands[0].Status)
 
-	// Get Data Holder Brands also gives REMOVED brands.
+	// Get Data Holder Brands also returns REMOVED brands.
 	h.post(t, "/api/data-holders/dh-1/remove", `{"version": 3}`, http.StatusNoContent)
 
 	brands = h.dataHolderBrands(t)

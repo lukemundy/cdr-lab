@@ -5,7 +5,8 @@ export function useReturnFocus(returnFocus: RefObject<HTMLElement | null> | unde
   // React sets a ref to null before it removes the element, so this keeps the last element.
   const popup = useRef<HTMLElement | null>(null);
 
-  // The layout effect cleanup runs before React removes the elements, so it finds the focus in a dialog that the UI removes with its trigger.
+  // The layout effect cleanup runs before React removes the elements, so it finds the focus in a dialog that the UI
+  // removes with its trigger.
   useLayoutEffect(
     () => () => {
       const active = document.activeElement;

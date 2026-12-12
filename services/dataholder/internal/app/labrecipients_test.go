@@ -12,7 +12,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// labRegistration gives the registration that a software product of the lab seed makes at a bank.
+// labRegistration returns the registration that a software product of the lab seed makes at a bank.
 func labRegistration(t *testing.T, softwareProductID string) domain.Registration {
 	t.Helper()
 

@@ -1,4 +1,4 @@
-// Package app contains the use cases of the data recipient and the ports that the adapters implement.
+// Package app contains the data recipient's use cases and the ports that the adapters implement.
 package app
 
 import (
@@ -12,12 +12,12 @@ import (
 )
 
 var (
-	// ErrMailNotSent is the error of an email that the mail server did not take. A sign-up then kept nothing.
+	// ErrMailNotSent is the error for an email that the mail server did not accept. A sign-up then stored nothing.
 	ErrMailNotSent = errors.New("the email was not sent")
 	// ErrLinkNotValid is one error for a link that is not valid, has expired or was used, and for an address that
-	// got a member after the sign-up.
+	// became a member after the sign-up.
 	ErrLinkNotValid = errors.New("the link does not work")
-	// ErrMemberExists is the error of MemberStore.AddMember for an address that has a member.
+	// ErrMemberExists is the error that MemberStore.AddMember returns for an address that has a member.
 	ErrMemberExists = errors.New("the email address has a member")
 )
 
@@ -28,10 +28,10 @@ type MemberStore interface {
 	// PendingSignUp returns false when no pending sign-up that ends after now has the token hash.
 	PendingSignUp(ctx context.Context, tokenHash [sha256.Size]byte, now time.Time) (domain.PendingSignUp, bool, error)
 	// AddMember adds the member and ends each pending sign-up of its address, in one transaction, when the pending
-	// sign-up of tokenHash ends after now. It returns ErrLinkNotValid when it does not, and ErrMemberExists when the
+	// sign-up for tokenHash ends after now. It returns ErrLinkNotValid when it does not, and ErrMemberExists when the
 	// address has a member.
 	AddMember(ctx context.Context, member domain.Member, tokenHash [sha256.Size]byte, now time.Time) error
-	// DeleteEndedSignUps deletes each pending sign-up that ended at or before now, and returns their number.
+	// DeleteEndedSignUps deletes each pending sign-up that ended at or before now, and returns their count.
 	DeleteEndedSignUps(ctx context.Context, now time.Time) (int64, error)
 }
 
@@ -57,8 +57,8 @@ type SignUps struct {
 	Random func(b []byte)
 }
 
-// SignUp returns a domain.ValidationError for an address that is not valid, and ErrMailNotSent. For each other
-// address, the result does not show if the address has a member.
+// SignUp returns a domain.ValidationError for an invalid address, and ErrMailNotSent. For any other address, the result
+// does not reveal whether the address has a member.
 func (s SignUps) SignUp(ctx context.Context, address string) error {
 	email, err := domain.ParseEmailAddress(address)
 	if err != nil {
@@ -86,7 +86,7 @@ func (s SignUps) SignUp(ctx context.Context, address string) error {
 	}
 
 	if err := s.send(ctx, email, links.VerificationEmail(token)); err != nil {
-		// The deletion runs also when the consumer leaves, so that a failed send keeps no pending sign-up (DR-0502).
+		// The deletion runs even when the consumer leaves, so that a failed send leaves no pending sign-up (DR-0502).
 		if deleteErr := s.Members.DeletePendingSignUp(context.WithoutCancel(ctx), pending.TokenHash); deleteErr != nil {
 			return errors.Join(err, fmt.Errorf("delete the pending sign-up: %w", deleteErr))
 		}
@@ -109,14 +109,14 @@ func send(ctx context.Context, mail Mailer, email domain.EmailAddress, message d
 	return nil
 }
 
-// Verification is the token of the link of a pending sign-up and the password that the consumer sets on its page.
+// Verification is the token from a pending sign-up's link and the password that the consumer sets on its page.
 type Verification struct {
 	Token    string
 	Password string
 }
 
-// Verify makes the member of the pending sign-up of the token, with the password. It returns ErrLinkNotValid, or a
-// domain.ValidationError for a password that does not obey the rules.
+// Verify creates the member from the token's pending sign-up, with the password. It returns ErrLinkNotValid, or a
+// domain.ValidationError for a password that breaks the rules.
 func (s SignUps) Verify(ctx context.Context, verification Verification) error {
 	hash, ok := domain.HashToken(verification.Token)
 	if !ok {

@@ -111,7 +111,7 @@ func TestAddMemberForAnAddressWithAMemberIsAnErrorAndKeepsThePendingSignUp(t *te
 	require.ErrorIs(t, err, app.ErrMemberExists)
 }
 
-// Two links of one address submitted at the same time make one member, and the other link gives ErrLinkNotValid.
+// Two links of one address submitted at the same time make one member, and the other link returns ErrLinkNotValid.
 // Verifies: DR-0335
 func TestOfTwoLinksSubmittedAtTheSameTimeOnlyOneMakesTheMember(t *testing.T) {
 	store, pool := newStore(t)

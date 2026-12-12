@@ -12,7 +12,7 @@ const createUrl = `/customers/${number}/accounts/${accountId}/create-transaction
 
 type Result = { status: 201 } | { status: 400 | 409; body: unknown };
 
-// The list has the new transaction after a create.
+// The list has the new transaction after the create.
 function serve(results: Result[] = [], openStatus: "OPEN" | "CLOSED" = "OPEN") {
   const bodies: unknown[] = [];
   const listed: Transaction[] = [];
@@ -151,7 +151,7 @@ describe("the create of a transaction", () => {
     const router = renderApp(createUrl);
 
     await fillRequired();
-    // The browser of the tests is in Australia/Perth, UTC+8.
+    // The test browser is in Australia/Perth, UTC+8.
     await userEvent.fill(time("Posting time (optional)"), "2026-10-26T14:05:30");
     await userEvent.fill(field("Merchant name (optional)"), " Example Mart");
     await create().click();

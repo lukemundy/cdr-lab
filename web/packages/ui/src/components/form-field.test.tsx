@@ -89,7 +89,7 @@ test("the error shows above the control, after the label and the help text", () 
   }
 });
 
-// The error of the server comes after the user typed the value, so the error prop changes on a field that exists.
+// The server's error comes after the user typed the value, so the error prop changes on a field that exists.
 function ServerErrorForm() {
   const [error, setError] = useState<string | undefined>();
   return (

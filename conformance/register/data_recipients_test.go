@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// The specification permits other fields, so response validation does not
-// find SSA metadata that must not be in the response.
+// The specification permits other fields, so response validation does not detect SSA metadata that must not appear in
+// the response.
 var (
 	dataRecipientFields = []string{
 		"legalEntityId", "legalEntityName", "accreditationNumber", "accreditationLevel", "logoUri",

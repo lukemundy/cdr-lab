@@ -16,7 +16,7 @@ const (
 	noTransactions       = `{"data": [], "totalRecords": 0}`
 )
 
-// withTransactionCreates gives the ports the use case of the operator interface, so that a create has the same rules.
+// withTransactionCreates wires the operator interface use case into the ports, so that a create follows the same rules.
 func (r records) withTransactionCreates() records {
 	r.ports.Creates = app.Customers{
 		Store: r.customers, Transactions: r.transactions, NewID: func() string { return "transaction/new" },

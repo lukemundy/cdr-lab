@@ -103,7 +103,7 @@ func settingsOf(t *testing.T, m mode) map[string]string {
 	return settings
 }
 
-// setOnly sets the settings of the mode, and clears the settings of the other modes.
+// setOnly sets the mode's settings, and clears the settings of the other modes.
 func setOnly(t *testing.T, m mode) {
 	t.Helper()
 
@@ -376,7 +376,7 @@ func TestADirectoryThatBreaksTheContractStopsTheStartAndTheErrorNamesTheFileAndT
 	assert.Contains(t, message, `brand is mandatory`)
 }
 
-// The brand directory is the only source of the display name of the sender.
+// The brand directory is the only source of the sender's display name.
 // Verifies: MAIL-0003
 func TestTheSenderAddressIsAnAddressOnly(t *testing.T) {
 	for _, from := range []string{

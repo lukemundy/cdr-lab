@@ -14,7 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/branddir"
 )
 
-// validDir gives a copy of testdata/valid, which each test can change.
+// validDir returns a copy of testdata/valid, which each test can change.
 func validDir(t *testing.T) fstest.MapFS {
 	t.Helper()
 
@@ -110,7 +110,7 @@ func TestLoadGivesTheSharedPartsOfTheBrand(t *testing.T) {
 	assert.NotEmpty(t, brand.Colours["brand"])
 }
 
-// The bsb has the rule of a bsb of an account in the operator interface.
+// The bsb follows the same rule as an account bsb in the operator interface.
 // Verifies: DH-0334
 func TestTheBrandFileHasABSBOf6Digits(t *testing.T) {
 	for name, file := range map[string]string{

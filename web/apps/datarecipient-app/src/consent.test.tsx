@@ -146,7 +146,7 @@ test("the consent page gives each item of rule 4.11(3), and selects no sharing p
 test("a sharing period shows the date on which the consent expires", async () => {
   serveSession();
   serveBanks();
-  // Only Date is fake. The actions and expect.element move it by some milliseconds, which do not change the date.
+  // Only Date is fake. The actions and expect.element move it by a few milliseconds, which do not change the date.
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-29T08:00:00Z") });
   onTestFinished(() => {
     vi.useRealTimers();

@@ -26,7 +26,7 @@ var (
 		BrandID: "wattle", Name: "Wattle Bank", Issuer: bankIssuer, ResourceBaseURI: resourceBaseURI,
 	}
 	lastSignIn = startTime.Add(-time.Hour)
-	// consentExpiresAt is the end of the sharing period of the consent of newCollectionsTest.
+	// consentExpiresAt is the end of the sharing period of newCollectionsTest's consent.
 	consentExpiresAt = startTime.Add(90 * 24 * time.Hour)
 )
 
@@ -42,12 +42,12 @@ func (c *clock) Wait(ctx context.Context, d time.Duration) error {
 
 type dataKey struct{}
 
-// collectingEvents keeps the collected data of an append that has it, as the event store does in the transaction.
+// collectingEvents keeps the collected data of an append that carries it, as the event store does in the transaction.
 type collectingEvents struct {
 	*memoryEvents
 
 	collected map[string]domain.CollectedData
-	// beforeAppend runs one time before the next append, as an append of a different request does.
+	// beforeAppend runs once before the next append, as an append from a different request does.
 	beforeAppend func()
 }
 
@@ -116,7 +116,7 @@ type signIns struct{}
 
 func (signIns) LastSignIn(context.Context, int64) (time.Time, error) { return lastSignIn, nil }
 
-// bankData is the bank. Each method asks for the access token one time for each page that it has.
+// bankData is the bank. Each method asks for the access token once for each page that it returns.
 type bankData struct {
 	accounts     []domain.Account
 	balances     []domain.Balance

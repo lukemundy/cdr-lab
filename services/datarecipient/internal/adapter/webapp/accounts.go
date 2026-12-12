@@ -11,7 +11,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 )
 
-// The page sizes of the transactions (services/datarecipient/design/accounts-and-transactions.md, DR-1116).
+// The transaction page sizes (services/datarecipient/design/accounts-and-transactions.md, DR-1116).
 const (
 	defaultPageSize = 25
 	maxPageSize     = 100
@@ -162,7 +162,7 @@ func pageOf(r *http.Request) (app.PageRequest, bool) {
 	return app.PageRequest{Page: page, Size: size}, pageOK && sizeOK && size <= maxPageSize
 }
 
-// positive gives the default for an empty value.
+// positive returns the default for an empty value.
 func positive(value string, byDefault int) (int, bool) {
 	if value == "" {
 		return byDefault, true

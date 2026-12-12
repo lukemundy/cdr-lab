@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 import { showAllBrands } from "./lab";
 
-// Only this test changes this record of services/register/seed/example.json, and it gives back its redirect URIs.
+// Only this test changes this record of services/register/seed/example.json, and it restores its redirect URIs.
 const recipientId = "38ec0d0d-dde5-45c2-a3e1-7db8994a50d5";
 const productName = "Console Product Change Test Web";
 const seededURI = "https://console-product-change-test.example/callback";

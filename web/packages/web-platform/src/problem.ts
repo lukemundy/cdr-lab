@@ -31,7 +31,7 @@ export class ProblemError extends Error {
   }
 }
 
-// An error that is not a problem goes to the form, which shows a failure with no problem details.
+// An error that is not a problem goes to the form, which shows a failure without problem details.
 export function refusalOf(error: unknown): FormRefusal {
   if (!(error instanceof ProblemError)) throw error;
   return { problem: error.problem, fieldErrors: error.fieldErrors };
@@ -45,7 +45,7 @@ export function consoleReadFailure(service: string): Problem {
   };
 }
 
-// The failure is the problem to show for an error with no problem details, for example a network error.
+// The failure is the problem to show for an error without problem details, for example a network error.
 export function problemOf(error: unknown, failure: Problem): Problem {
   return error instanceof ProblemError ? error.problem : failure;
 }

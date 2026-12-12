@@ -1,4 +1,4 @@
-// Package linkjobs deletes the pending sign-ups and the password resets that ended, as a periodic River job.
+// Package linkjobs deletes ended pending sign-ups and password resets, as a periodic River job.
 package linkjobs
 
 import (
@@ -14,7 +14,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// Interval is much shorter than the 24 hours in which a pending sign-up or a reset that ended must be deleted.
+// Interval is much shorter than the 24 hours within which an ended pending sign-up or reset must be deleted.
 const Interval = time.Hour
 
 type SignUpDeleter interface {
@@ -29,7 +29,7 @@ type Args struct{}
 
 func (Args) Kind() string { return "ended_link_deletion" }
 
-// InsertOpts has no retry and no unique completed state, so that the next interval runs the job again.
+// InsertOpts sets no retry and no unique completed state, so that the next interval runs the job again.
 func (Args) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{MaxAttempts: 1, UniqueOpts: river.UniqueOpts{ByArgs: true, ByState: []rivertype.JobState{
 		rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRunning,
@@ -52,7 +52,7 @@ type Worker struct {
 	Resets  ResetDeleter
 }
 
-// Work deletes the resets also when the deletion of the sign-ups fails.
+// Work deletes the resets even when deleting the sign-ups fails.
 func (w Worker) Work(ctx context.Context, _ *river.Job[Args]) error {
 	signUpErr := deleteEnded(ctx, "sign_up", w.SignUps.DeleteEndedSignUps)
 	resetErr := deleteEnded(ctx, "password_reset", w.Resets.DeleteEndedPasswordResets)
@@ -63,7 +63,7 @@ func (w Worker) Work(ctx context.Context, _ *river.Job[Args]) error {
 func deleteEnded(ctx context.Context, kind string, remove func(context.Context) (int64, error)) error {
 	deleted, err := remove(ctx)
 	if err != nil {
-		// River keeps the text in the job and in telemetry, and a database error can contain query arguments.
+		// River stores the text in the job and in telemetry, and a database error can contain query arguments.
 		slog.ErrorContext(ctx, "the ended links were not deleted", "app.link.kind", kind,
 			"error.type", fmt.Sprintf("%T", err))
 

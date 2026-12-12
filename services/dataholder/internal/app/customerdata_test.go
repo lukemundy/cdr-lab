@@ -11,7 +11,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// customerData gives the customer 00000001 with account-1 (credit limit 100.00) and a closed account-2, and a second
+// customerData returns the customer 00000001 with account-1 (credit limit 100.00) and a closed account-2, and a second
 // customer 00000002 with account-3. The transactions are on account-1. The first customer has arrangement-1.
 func customerData(t *testing.T, transactions ...domain.Transaction) app.CustomerData {
 	t.Helper()

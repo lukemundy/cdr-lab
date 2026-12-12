@@ -15,10 +15,10 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// The kubelet sends the IP address of the pod as the Host of a probe.
+// The kubelet sends the pod's IP address as the Host of a probe.
 const podHost = "10.1.2.3:8080"
 
-// internalListener gives the handler of the internal listener of a data holder with the console on.
+// internalListener returns the internal listener's handler for a data holder with the console on.
 func internalListener(t *testing.T, m mode) http.Handler {
 	t.Helper()
 

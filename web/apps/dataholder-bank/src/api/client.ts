@@ -63,7 +63,7 @@ export async function signUp(body: SignUp) {
   return data;
 }
 
-// The body has no password: the data holder refuses it, and the consumer can type a real password from habit.
+// The body has no password, because the data holder refuses one and a consumer might type a real password from habit.
 // identifier is the email address or the customer number.
 export async function signIn(identifier: string) {
   const { error, response } = await api.POST("/api/session", { body: { identifier } });
@@ -105,7 +105,7 @@ export async function listTransactions(accountId: string, page: number, signal: 
   return data;
 }
 
-// ends has the arrangementId of each consent that the confirmation named.
+// ends lists the arrangementId of each consent that the confirmation named.
 export async function closeAccount(accountId: string, ends: string[]) {
   const { error, response } = await api.POST("/api/accounts/{accountId}/close", {
     params: { path: { accountId } },
