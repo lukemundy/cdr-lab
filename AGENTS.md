@@ -80,7 +80,7 @@ Do the work for each milestone of a project in this sequence:
 - Send telemetry through `pkg/platform/telemetry`. Never put CDR data or personal information in telemetry, also when the data is mocked. The client IP address is the only exception ([ADR 0006](docs/adr/0006-telemetry.md)).
 - Use Conventional Commits, with the component directory name as the scope ([ADR 0007](docs/adr/0007-conventional-commits.md), `cog.toml`).
 - Do not weaken the npm supply-chain controls in `web/pnpm-workspace.yaml` ([ADR 0015](docs/adr/0015-web-toolchain-and-npm-supply-chain-controls.md)). A dependency with a build script needs an `allowBuilds` entry with a reason. A person reviews each major update.
-- Write `README.md` in plain language. Write the specifications, the ADRs, the comments, the commit messages and the steps of a procedure in ASD-STE100 Simplified Technical English.
+- Write all prose in plain language (ISO 24495-1): documentation, specifications, ADRs, comments, UI text, error and log messages, and commit messages. Write the steps of a procedure in ASD-STE100 Simplified Technical English. [`docs/spec/conventions.md`](docs/spec/conventions.md#writing-style) gives the rules.
 - Use inclusive language, for example allowlist and blocklist, primary and replica.
 
 ## Add a service

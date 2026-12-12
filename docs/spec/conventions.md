@@ -6,15 +6,18 @@ Use only the terms of the [glossary](glossary.md).
 
 ## Writing style
 
-Write all text in [ASD-STE100 Simplified Technical English][ste100]:
+Write in plain language, as [ISO 24495-1][iso24495] defines it: the reader finds what they need, understands it the first time and can act on it. The reader of a specification is an engineer who builds or tests the component.
 
-- One idea in each sentence. Not: "The data holder refuses the request and logs the error." Use: "The data holder refuses the request. It logs the refusal."
-- A concrete subject and its verb, in the active voice and the present tense. Not: "The token will be refused." Use: "The data holder refuses the token."
-- One "of" in a phrase at most: "the expiry time of the client certificate".
-- A list, not a sentence with many "or" alternatives.
-- An example after each abstract rule, which starts with "For example".
-- 20 words or fewer for an instruction, 25 words or fewer for a description.
-- Inclusive language, for example allowlist and blocklist, primary and replica.
+- Use the active voice and a concrete subject: "The data holder refuses the token", not "The token is refused".
+- Write each requirement in the present tense, as the behaviour of the component.
+- Use ordinary English. Possessives and compound nouns are fine where they read naturally: "the client certificate's expiry time", not "the expiry time of the client certificate".
+- Pick the precise verb: "returns", "lists", "stores", "rejects". Avoid vague verbs such as "gives", "has" and "does" when a precise one exists.
+- Keep sentences short, but do not split one idea across several sentences. Join closely related clauses.
+- Use a list for several alternatives, conditions or steps.
+- Add an example when a rule is abstract and an example makes it clearer. Do not add one by habit.
+- Use the terms of the [glossary](glossary.md), and use the same term for the same thing.
+- Write the steps of a procedure in [ASD-STE100 Simplified Technical English][ste100].
+- Use inclusive language, for example allowlist and blocklist, primary and replica.
 
 ## Sources for requirements
 
@@ -335,5 +338,6 @@ In each test file (`_test.go`, `.test.ts`, `.test.tsx`, `.spec.ts`, `.spec.tsx`)
 [adr-0024-identifiers]: ../adr/0024-write-specifications-as-identified-single-requirements-split-by-area.md#identifiers
 [adr-0024-structure]: ../adr/0024-write-specifications-as-identified-single-requirements-split-by-area.md#structure
 [adr-0024-checks]: ../adr/0024-write-specifications-as-identified-single-requirements-split-by-area.md#checks
+[iso24495]: https://www.iso.org/standard/78907.html
 [ste100]: https://www.asd-ste100.org/
 [c4-context]: https://c4model.com/diagrams/system-context

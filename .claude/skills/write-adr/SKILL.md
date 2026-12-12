@@ -76,7 +76,7 @@ If the facts are not sufficient to write the context or the reasons, ask the use
 - An ADR is not a living document and not a design document. Do not add API descriptions or implementation notes to an ADR after it is on `main`.
 - A change that moves the target of a link in an ADR updates the link. A link update does not change the decision, so it needs no amendment.
 - Do not use a new convention (a new section, a status field, an ID scheme, a link format) before the user approves it.
-- Write in ASD-STE100 Simplified Technical English, with inclusive language.
+- Write in plain language (ISO 24495-1), as the [writing style](../../../docs/spec/conventions.md#writing-style) of the specification conventions gives it, with inclusive language. Write the steps of a procedure in ASD-STE100 Simplified Technical English.
 - The repo `README.md` _may_ link to an ADR in this form: `See [ADR-0004](docs/adr/0004-module-layout.md).`
 
 ## Anti-patterns
