@@ -24,8 +24,6 @@ This area gives the requirements for telemetry, secrets, least privilege, restar
 - <a id="dr-0018"></a>**DR-0018** Telemetry: a span, a metric or a log of the data recipient contains no CDR data, and no identifier of a consent, an arrangement, a registration or an account. For example, it contains no `cdr_arrangement_id`, no client ID of a registration, no account ID and no amount. ([no CDR data in telemetry](../../../pkg/platform/telemetry/DESIGN.md#tele-0004); [Judgement: no member ID in telemetry](#dr-0050))
 - <a id="dr-0019"></a>**DR-0019** Telemetry: each call of the data recipient to the Register or to a bank has [a client span](../../../pkg/cdrclient/DESIGN.md#cdrc-0100), in the trace of the request or of the collection run that makes the call. The span of each call to a resource API of a bank has [its `x-fapi-interaction-id`](../../../pkg/cdrclient/DESIGN.md#cdrc-0101). ([OpenTelemetry: HTTP client spans][otel-http-client])
 - <a id="dr-0020"></a>**DR-0020** Telemetry: each collection run has a span with its trigger and its outcome, for example `scheduled` and `succeeded`. The reason of a failed run is an attribute of the span. ([the reasons of a failed run](data-collection.md#dr-1016))
-- <a id="dr-0016"></a>**DR-0016** Performance: on a GitHub-hosted runner of CI, with the lab PostgreSQL, the load of a consent stream of 1,000 events completes within 200 ms. ([Judgement: a load of 1,000 events within 200 ms](#dr-0052))
-- <a id="dr-0015"></a>**DR-0015** Performance: in the lab deployment on a GitHub-hosted runner of CI, 95 % of sign-ins complete within 500 ms, with the hash of the password. ([Judgement: a sign-in of 500 ms with the hash](#dr-0051))
 
 ## Judgements
 
@@ -41,19 +39,6 @@ This area gives the requirements for telemetry, secrets, least privilege, restar
 - Basis: Step 3.2. The span of a request records a failure of an email that does not change the response ([a failure of a different email](email.md#dr-0514)). A reset request sends an email only when a member has the address ([the reset email](sign-in.md#dr-0442)).
 - Reason: The span of a reset request with a failed email has the error status, and its outcome stays the same for each address. Thus the telemetry shows that a member has the address. The telemetry backend is for the lab operator, who can read the members in the database. The span has no email address.
 
-### <a id="dr-0051"></a>DR-0051 A sign-in of 500 ms with the hash
-
-- Kind: choice
-- Basis: Step 3.3. The CDS gives no time for the app of a data recipient. The parameters of the password hash set most of the time of a sign-in ([the password hash](sign-up.md#dr-0318)).
-- Reason: 500 ms leaves time for the hash, the database and the start of the session on a shared runner. A slower sign-in shows that the parameters of the hash are too strong for the lab.
-
-### <a id="dr-0052"></a>DR-0052 A load of 1,000 events within 200 ms
-
-- Kind: choice
-- Basis: Step 3.3. The event store loads each event of a stream, and it has no snapshot ([Judgement: event-sourced state (ADR 0003)][adr-0003]). One scheduled run each day gives approximately 365 run events in a consent of 12 months ([one scheduled run each day](data-collection.md#dr-1050)).
-- Reason: 1,000 events is more than two times the events of the scheduled runs of a consent of 12 months, so it leaves space for the runs that the member starts. 200 ms leaves time for a page of the web app that loads the consent. When a test shows a slower load, a stream for each collection run is the next step.
-
-[adr-0003]: ../../../docs/adr/0003-event-sourcing.md
 [adr-0006]: ../../../docs/adr/0006-telemetry.md
 [adr-0025]: ../../../docs/adr/0025-group-the-listeners-of-a-service-by-tls-mode-and-audience.md
 [asvs-v16]: https://github.com/OWASP/ASVS/blob/v5.0.0_release/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md
