@@ -154,11 +154,13 @@ description = "Run all tests"
 depends = ["test:go", "test:chart", "test:web"]
 
 # The chart tests only run helm, so they are in test:chart, without the race detector.
+# The slowest package takes approximately 3 minutes in CI, and a slow hosted runner was 6 to 7 times slower. 20 minutes
+# passes there, and it is less than the CI job limit, so that Go shows the stacks of a test that does not end.
 [tasks."test:go"]
 description = "Run the Go tests, except the chart tests, with the race detector. Database tests need PostgreSQL."
 run = """
 {{ vars.pg_env }}
-go test -race $(go list github.com/lukemundy/cdr-lab/... | grep -v '^github.com/lukemundy/cdr-lab/charts/')
+go test -race -timeout 20m $(go list github.com/lukemundy/cdr-lab/... | grep -v '^github.com/lukemundy/cdr-lab/charts/')
 """
 
 [tasks."test:chart"]

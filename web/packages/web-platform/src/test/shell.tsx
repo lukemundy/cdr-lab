@@ -1,3 +1,4 @@
+import type { QueryClient } from "@tanstack/react-query";
 import type { AnyRouter } from "@tanstack/react-router";
 import { render } from "@cdr-lab/ui/test/render";
 import { afterEach, beforeAll, beforeEach } from "vitest";
@@ -24,8 +25,16 @@ export function setUpConsoleTests(worker: MockWorker) {
   afterEach(() => worker.resetHandlers());
 }
 
+// The query client of the apps with no delay between the retries, so that an error state shows at once.
+export function createTestQueryClient(): QueryClient {
+  const client = createQueryClient();
+  const defaults = client.getDefaultOptions();
+  client.setDefaultOptions({ ...defaults, queries: { ...defaults.queries, retryDelay: 0 } });
+  return client;
+}
+
 export function renderAppShell<Router extends AnyRouter>(router: Router): Router {
-  render(<AppShell router={router} queryClient={createQueryClient()} />);
+  render(<AppShell router={router} queryClient={createTestQueryClient()} />);
   return router;
 }
 

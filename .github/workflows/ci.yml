@@ -32,9 +32,13 @@ env:
   CDRLAB_IMAGE: ghcr.io/${{ github.repository }}/cdrlab
 
 jobs:
+  # The timeout-minutes of a job is approximately 3 times its longest successful run on main, so that a hang fails
+  # fast. The cluster job has more time than the deadline of its conformance Job in the cluster.
+
   # Each job runs only when one of its inputs changes. A run with no base commit runs all jobs.
   changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       go: ${{ steps.diff.outputs.go }}
       conformance: ${{ steps.diff.outputs.conformance }}
@@ -123,6 +127,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.go == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -175,6 +180,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.go == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -224,6 +230,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.cluster == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -320,6 +327,7 @@ jobs:
     needs: [changes, images]
     if: needs.changes.outputs.conformance == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -385,6 +393,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: web
@@ -445,6 +454,7 @@ jobs:
     needs: [changes, images]
     if: needs.changes.outputs.register-image == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       tested-image: ${{ steps.tested.outputs.id }}
     steps:
@@ -519,6 +529,7 @@ jobs:
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
       needs.register-image.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # Only this job of the image gets the permissions to push and to attest, and it never runs for a pull request.
     permissions:
       contents: read
@@ -548,6 +559,7 @@ jobs:
       needs.changes.outputs.dataholder-image == 'true' || needs.changes.outputs.datarecipient-image == 'true' ||
       needs.changes.outputs.cdrlab-image == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -569,6 +581,7 @@ jobs:
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
       needs.chart.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       packages: write
@@ -698,6 +711,7 @@ jobs:
       needs.register-image-publish.result == 'success' || needs.dataholder-image-publish.result == 'success' ||
       needs.datarecipient-image-publish.result == 'success' || needs.cdrlab-image-publish.result == 'success')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       packages: write
@@ -747,6 +761,7 @@ jobs:
     needs: [changes, images]
     if: needs.changes.outputs.dataholder-image == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       tested-image: ${{ steps.tested.outputs.id }}
     steps:
@@ -821,6 +836,7 @@ jobs:
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
       needs.dataholder-image.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # Only this job of the image gets the permissions to push and to attest, and it never runs for a pull request.
     permissions:
       contents: read
@@ -846,6 +862,7 @@ jobs:
     needs: [changes, images]
     if: needs.changes.outputs.datarecipient-image == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       tested-image: ${{ steps.tested.outputs.id }}
     steps:
@@ -922,6 +939,7 @@ jobs:
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
       needs.datarecipient-image.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # Only this job of the image gets the permissions to push and to attest, and it never runs for a pull request.
     permissions:
       contents: read
@@ -951,6 +969,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.cluster == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       tested-image: ${{ steps.tested.outputs.id }}
     steps:
@@ -1025,6 +1044,7 @@ jobs:
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
       needs.changes.outputs.cdrlab-image == 'true' && needs.cdrlab-image.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # Only this job of the image gets the permissions to push and to attest, and it never runs for a pull request.
     permissions:
       contents: read
@@ -1050,6 +1070,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.spec == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1066,6 +1087,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.audit == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

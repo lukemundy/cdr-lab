@@ -45,7 +45,7 @@ flowchart LR
 | Operator console API | [operator-console-api.md](operator-console-api.md) | The console API for the reads, the history, the key sets and the status actions. |
 | Operator console change API | [operator-console-change-api.md](operator-console-change-api.md) | The console API for the creates, the adds, the changes and the CDR certificates. |
 | Deployment | [deployment.md](deployment.md) | The participant load, the seed of the Helm chart, the example seed of the four preset brands, and the publication of the image and the chart. |
-| Non-functional requirements | [non-functional-requirements.md](non-functional-requirements.md) | Propagation, performance, restart, telemetry, secrets, portability, conformance, local run and health. |
+| Non-functional requirements | [non-functional-requirements.md](non-functional-requirements.md) | Propagation, restart, telemetry, secrets, portability, conformance, local run and health. |
 
 ## Library specifications
 
@@ -94,6 +94,8 @@ flowchart LR
 
 ## Withdrawn
 
+- <a id="reg-0002"></a>**REG-0002** Removed.
+- <a id="reg-0021"></a>**REG-0021** Removed.
 - <a id="reg-0715"></a>**REG-0715** Removed.
 - <a id="reg-1052"></a>**REG-1052** Moved to [the filter, the search, the sort and the page of a list are in the URL](../../../web/packages/web-platform/DESIGN.md#wcon-0001).
 - <a id="reg-1061"></a>**REG-1061** Removed.

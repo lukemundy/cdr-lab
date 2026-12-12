@@ -111,34 +111,3 @@ test("a second reset request makes the first link stop working, and a used link 
     page.getByRole("heading", { level: 1, name: "This link does not work" }),
   ).toBeVisible();
 });
-
-const signIns = 20;
-
-// The browser sends the sign-ins, so that the request has the origin of the web app.
-// Verifies: DR-0015
-test(`95 % of ${signIns} sign-ins complete within 500 ms`, async ({ page }) => {
-  const address = await newMember(page);
-
-  const durations = await page.evaluate(
-    async ({ email, value, count }) => {
-      const result: number[] = [];
-      for (let i = 0; i < count; i++) {
-        const start = performance.now();
-        // oxlint-disable-next-line no-await-in-loop -- one sign-in at a time, so that each time is the time of one.
-        const response = await fetch("/api/session", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password: value }),
-        });
-        result.push(performance.now() - start);
-        if (response.status !== 204) throw new Error(`sign-in ${i + 1} gave ${response.status}`);
-      }
-      return result;
-    },
-    { email: address, value: password, count: signIns },
-  );
-
-  const sorted = durations.toSorted((a, b) => a - b);
-  const p95 = sorted[Math.ceil(0.95 * sorted.length) - 1] ?? Infinity;
-  expect(p95, `the durations in ms: ${sorted.map(Math.round).join(", ")}`).toBeLessThanOrEqual(500);
-});

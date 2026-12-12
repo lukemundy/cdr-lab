@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { expectNoAxeViolations, expectTargetSize, expectVisibleFocus } from "../test/checks";
+import { waitWithAStoppedClock } from "../test/fake-timers";
 import { render } from "../test/render";
 import { CopyButton } from "./copy-button";
 
@@ -71,16 +72,20 @@ test("when the page has no clipboard, the button tells the user to copy the text
 test("the result goes after 3 seconds", async () => {
   vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   const { button } = renderCopyButton();
-  await button.click();
-  await expect.element(page.getByRole("status")).toHaveTextContent("Copied");
-
+  const status = page.getByRole("status");
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  await button.click();
-  await expect.poll(() => page.getByRole("status").element().textContent).toBe("Copied");
-  await vi.advanceTimersByTimeAsync(3000);
+
+  // The keyboard does not move the fake clock, as a click action does. The timer starts after the asynchronous copy.
+  button.element().focus();
+  await userEvent.keyboard("{Enter}");
+  await waitWithAStoppedClock(() => expect(vi.getTimerCount()).toBe(1));
+  expect(status.element()).toHaveTextContent("Copied");
+  vi.advanceTimersByTime(2999);
+  expect(status.element()).toHaveTextContent("Copied");
+  vi.advanceTimersByTime(1);
   vi.useRealTimers();
 
-  await expect.element(page.getByRole("status")).toHaveTextContent("");
+  await expect.element(status).toHaveTextContent("");
 });
 
 // Verifies: UI-0094

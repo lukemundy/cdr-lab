@@ -1,6 +1,7 @@
 package customerstore_test
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -143,6 +144,23 @@ func TestAPageAfterTheLastPageGivesNoCustomersAndTheTotal(t *testing.T) {
 	assert.Equal(t, 3, total)
 	assert.Empty(t, after)
 	assert.Equal(t, 3, afterTotal)
+}
+
+// Verifies: DH-1491
+func TestASearchThatMatchesMoreThanOnePageGivesOnePageAndTheTotalOfTheMatches(t *testing.T) {
+	store := customerstore.New(newPool(t), nil, nil)
+
+	for i := range 30 {
+		number := fmt.Sprintf("%08d", i+1)
+		addCustomers(t, store, person(number, "", "Sample", number+"@example.com", pageTime))
+	}
+
+	addCustomers(t, store, person("99999999", "", "Other", "other@else.example", pageTime))
+
+	got, total := page(t, store, app.CustomerPageQuery{Contains: "sample", Page: 1, PageSize: 25})
+
+	assert.Len(t, got, 25)
+	assert.Equal(t, 30, total)
 }
 
 func arrangementOf(t *testing.T, events *eventstore.Store, id, customerNumber string, confirmed time.Time) {

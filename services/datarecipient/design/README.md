@@ -103,6 +103,10 @@ flowchart LR
 
 ## Withdrawn
 
+- <a id="dr-0015"></a>**DR-0015** Removed.
+- <a id="dr-0016"></a>**DR-0016** Removed.
+- <a id="dr-0051"></a>**DR-0051** Removed.
+- <a id="dr-0052"></a>**DR-0052** Removed.
 - <a id="dr-0420"></a>**DR-0420** Moved to [the sessions on the server](../../../pkg/platform/websession/DESIGN.md#sess-0001).
 - <a id="dr-0421"></a>**DR-0421** Moved to [the entropy of a session ID](../../../pkg/platform/websession/DESIGN.md#sess-0002).
 - <a id="dr-0424"></a>**DR-0424** Moved to [more than one session for a subject](../../../pkg/platform/websession/DESIGN.md#sess-0004).

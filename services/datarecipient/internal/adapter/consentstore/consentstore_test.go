@@ -43,7 +43,7 @@ func (f *firstRuns) InsertFirstRunTx(
 	return nil
 }
 
-func newStores(t *testing.T) (*pgxpool.Pool, *eventstore.Store, consentstore.Store) {
+func newStores(t testing.TB) (*pgxpool.Pool, *eventstore.Store, consentstore.Store) {
 	t.Helper()
 
 	pool, events, store, _ := newStoresWithRuns(t)
@@ -51,7 +51,7 @@ func newStores(t *testing.T) (*pgxpool.Pool, *eventstore.Store, consentstore.Sto
 	return pool, events, store
 }
 
-func newStoresWithRuns(t *testing.T) (*pgxpool.Pool, *eventstore.Store, consentstore.Store, *firstRuns) {
+func newStoresWithRuns(t testing.TB) (*pgxpool.Pool, *eventstore.Store, consentstore.Store, *firstRuns) {
 	t.Helper()
 
 	pool := databasetest.New(t)
@@ -68,7 +68,7 @@ func sha(value string) []byte {
 	return sum[:]
 }
 
-func give(t *testing.T, events *eventstore.Store, consentID string) {
+func give(t testing.TB, events *eventstore.Store, consentID string) {
 	t.Helper()
 
 	require.NoError(t, app.ConsentType.Execute(t.Context(), events, consentID, domain.GiveConsent{

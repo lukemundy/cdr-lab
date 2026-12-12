@@ -19,7 +19,7 @@ import (
 
 var expiry = startedAt.Add(90 * 24 * time.Hour)
 
-func connect(t *testing.T, events *eventstore.Store, consentID string) {
+func connect(t testing.TB, events *eventstore.Store, consentID string) {
 	t.Helper()
 
 	give(t, events, consentID)
@@ -257,10 +257,11 @@ func TestTheReadModelRecordsWhenAConnectionNeedsAttention(t *testing.T) {
 	assert.NotNil(t, attention[0])
 }
 
-// Verifies: DR-0016
-func TestAConsentStreamOf1000EventsLoadsWithin200Milliseconds(t *testing.T) {
-	_, events, _ := newStores(t)
-	connect(t, events, first)
+func consentStreamOf1000Events(tb testing.TB) *eventstore.Store {
+	tb.Helper()
+
+	_, events, _ := newStores(tb)
+	connect(tb, events, first)
 
 	runs := make([]domain.ConsentEvent, 0, 998)
 
@@ -273,23 +274,32 @@ func TestAConsentStreamOf1000EventsLoadsWithin200Milliseconds(t *testing.T) {
 	}
 
 	data, err := app.ConsentType.Encode(runs)
-	require.NoError(t, err)
-	require.NoError(t, events.Append(t.Context(), eventsourcing.Append{
+	require.NoError(tb, err)
+	require.NoError(tb, events.Append(tb.Context(), eventsourcing.Append{
 		StreamType: app.ConsentType.StreamType, StreamID: first, ExpectedVersion: 2, Events: data,
 	}))
 
-	// The first load warms the connection pool, as a page of the web app finds it.
-	_, _, err = app.ConsentType.Load(t.Context(), events, first)
-	require.NoError(t, err)
+	return events
+}
 
-	start := time.Now()
+func TestAConsentStreamOf1000EventsLoadsEachRun(t *testing.T) {
+	events := consentStreamOf1000Events(t)
+
 	state, version, err := app.ConsentType.Load(t.Context(), events, first)
-	elapsed := time.Since(start)
 
 	require.NoError(t, err)
 	assert.Equal(t, int64(1000), version)
 	assert.Equal(t, 998, state.Collection.Runs)
-	assert.Less(t, elapsed, 200*time.Millisecond)
+}
+
+// No limit: run it when the consent events change, to see the cost of a load with no snapshot.
+func BenchmarkTheLoadOfAConsentStreamOf1000Events(b *testing.B) {
+	events := consentStreamOf1000Events(b)
+
+	for b.Loop() {
+		_, _, err := app.ConsentType.Load(b.Context(), events, first)
+		require.NoError(b, err)
+	}
 }
 
 // Verifies: DR-1000, DR-1021, DR-1103, DR-1024

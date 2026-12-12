@@ -150,7 +150,7 @@ A bank sends a notice to [the CDR Arrangement Revocation endpoint](arrangement-r
 
 - Kind: choice
 - Basis: Step 1. The accredited data recipient keeps records of the consents, of their amendments and withdrawals, and of the collections of CDR data, with the time of each record and of its event ([CDR Rules][cdr-rules], rule 9.3(2) and rule 9.3(3)). The records stay after the deletion of the redundant data.
-- Reason: One event for each run, not for each call, and one scheduled run each day give approximately 365 events in a consent of 12 months. A load of that stream completes within the limit of [the load of a stream](non-functional-requirements.md#dr-0016) with no snapshot. Events with no personal information and no CDR data can stay for the records after a deletion.
+- Reason: One event for each run, not for each call, and one scheduled run each day give approximately 365 events in a consent of 12 months. The data recipient loads that stream with no snapshot ([Judgement: no snapshot of a consent stream](#dr-1346)). Events with no personal information and no CDR data can stay for the records after a deletion.
 
 ### <a id="dr-0858"></a>DR-0858 A label for a connected bank, with no block
 
@@ -187,6 +187,12 @@ A bank sends a notice to [the CDR Arrangement Revocation endpoint](arrangement-r
 - Kind: choice
 - Basis: Step 1. The brand deletes redundant data, and it says so at the consent ([CDR Rules][cdr-rules], rule 4.17(1)(a)). Thus rule 7.12 does not apply, and rule 7.13 applies the CDR data deletion process to the redundant data ([CDR Rules][cdr-rules], rule 7.12, rule 7.13 and rule 1.18). The collected data has a use while the use consent is current ([Competition and Consumer Act 2010][cdr-act], section 56EO(2)).
 - Reason: The end of the collection consent alone does not make the data redundant. The end of the use consent does, because the brand has no other use for the data. The 1 hour is the time of the lab, because the Act and the Rules give no time limit.
+
+### <a id="dr-1346"></a>DR-1346 No snapshot of a consent stream
+
+- Kind: choice
+- Basis: Step 3.3. The event store loads each event of a stream, and it has no snapshot ([Judgement: event-sourced state (ADR 0003)][adr-0003]). One scheduled run each day gives approximately 365 run events in a consent of 12 months ([one scheduled run each day](data-collection.md#dr-1050)).
+- Reason: A stream of approximately 365 events needs no snapshot. A snapshot is a second state to keep current. When the load of a consent is too slow for a page of the web app, a stream for each collection run is the next step.
 
 [adr-0003]: ../../../docs/adr/0003-event-sourcing.md
 [adr-0021]: ../../../docs/adr/0021-record-one-business-fact-in-each-event-type.md

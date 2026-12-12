@@ -123,6 +123,8 @@ flowchart LR
 
 ## Withdrawn
 
+- <a id="dh-0001"></a>**DH-0001** Removed.
+- <a id="dh-0020"></a>**DH-0020** Removed.
 - <a id="dh-0232"></a>**DH-0232** Removed.
 - <a id="dh-0323"></a>**DH-0323** Moved to [the tokens of a brand directory](../../../pkg/platform/branddir/DESIGN.md#brand-0001).
 - <a id="dh-0324"></a>**DH-0324** Moved to [the logo of a brand directory](../../../pkg/platform/branddir/DESIGN.md#brand-0002).
@@ -168,6 +170,7 @@ flowchart LR
 - <a id="dh-1451"></a>**DH-1451** Moved to [the result of a success in a toast](../../../web/packages/web-platform/DESIGN.md#wcon-0016).
 - <a id="dh-1473"></a>**DH-1473** Moved to [the filter, the search, the sort and the page of a list are in the URL](../../../web/packages/web-platform/DESIGN.md#wcon-0001).
 - <a id="dh-1480"></a>**DH-1480** Removed.
+- <a id="dh-1862"></a>**DH-1862** Removed.
 - <a id="dh-2033"></a>**DH-2033** Moved to [the sessions on the server](../../../pkg/platform/websession/DESIGN.md#sess-0001).
 - <a id="dh-2035"></a>**DH-2035** Moved to [the entropy of a session ID](../../../pkg/platform/websession/DESIGN.md#sess-0002).
 - <a id="dh-2037"></a>**DH-2037** Moved to [the end of the session of the request](../../../pkg/platform/websession/DESIGN.md#sess-0003).
