@@ -8,7 +8,6 @@ import { http, registration, renderApp, worker } from "../test/app";
 const clientId = "5f0c2a8e-1b7d-4c3e-9a6f-2d8e4b1c7a90";
 const otherId = "a3d9e6b1-7c4f-4e2a-8b5d-0f1e9c3a6b72";
 
-// Each page request, as the search string of its URL.
 function serve(data: Registration[]) {
   const requests: string[] = [];
   worker.use(
@@ -42,7 +41,6 @@ describe("the client registrations page", () => {
     await expect.element(first.getByText("ACTIVE", { exact: true })).toBeVisible();
     await expect.element(first.getByRole("cell", { name: "2", exact: true })).toBeVisible();
     await expect.element(first.getByRole("cell", { name: "7", exact: true })).toBeVisible();
-    // The tests run in Australia/Perth (vitest.config.ts).
     expect(first.element().textContent).toContain("15 October 2026, 1:30 pm UTC+8");
 
     const second = table().getByRole("row").nth(2);

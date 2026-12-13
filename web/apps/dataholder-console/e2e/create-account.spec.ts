@@ -10,7 +10,7 @@ import {
 
 const pairError = "An account with this bsb and accountNumber already exists.";
 
-// The test creates each record, so it needs no data in the lab. All data is invented.
+// The test creates each record, so it needs no data in the lab.
 test("the operator creates an account, and the data holder refuses the pair of a different account first", async ({
   page,
 }) => {

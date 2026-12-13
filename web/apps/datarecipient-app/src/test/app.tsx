@@ -21,7 +21,6 @@ export function serveBrand(brand: Brand) {
   worker.use(http.get("/api/brand", ({ response }) => response(200).json(brand)));
 }
 
-// Invented member details, as the data recipient returns them.
 export const savedDetails: MemberDetails = {
   givenNames: "Alex",
   familyName: "Citizen",
@@ -71,7 +70,6 @@ export function serveNoMemberDetails() {
   );
 }
 
-// services/datarecipient/design/web-app.md, DR-0217: no page scrolls horizontally at 320 CSS px.
 export const narrowWidth = 320;
 export const wideWidth = 1280;
 
@@ -164,9 +162,8 @@ function showLogo(image: HTMLImageElement, url: string, attempts = 3): Promise<u
   });
 }
 
-// showPreset serves the preset's brand and photos, and loads its stylesheet. The page's logo has the data recipient's
-// URL, so the test changes it to the test server's URL. (The browser keeps an image for its URL, so one URL cannot
-// supply the logo of each preset.)
+// The page's logo has the data recipient's URL, so the test changes it to the test server's URL. The browser
+// keeps an image for its URL, so one URL cannot supply the logo of each preset.
 export async function showPreset(preset: Preset, url: string) {
   serveBrand({
     brandName: preset.brandName,

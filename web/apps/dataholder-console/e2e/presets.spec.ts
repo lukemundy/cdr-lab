@@ -21,7 +21,6 @@ const presets = [
 const navigationColours = new Map<string, string>();
 
 for (const { name, block } of presets) {
-  // The internal listener serves the console and the operator interface (README.md, Lab deployment).
   const internalURL = `http://localhost:${block}80`;
 
   // Verifies: DH-1479

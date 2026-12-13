@@ -27,8 +27,7 @@ const states = [
   { value: "WA", label: "Western Australia" },
 ];
 
-// services/datarecipient/design/sign-up.md, DR-0320 to DR-0344. The server checks each value. The page shows only
-// the postcode warning, which never refuses (DR-0342).
+// The server checks each value. The page shows only the postcode warning, which never refuses.
 export function MemberDetailsPage() {
   usePageTitle("Your details");
   const details = useMemberDetails();

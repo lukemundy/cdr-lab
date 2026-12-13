@@ -109,7 +109,7 @@ function Transactions({ accountId }: { accountId: string }) {
   return (
     <section aria-labelledby="transactions">
       <h2 id="transactions">Transactions</h2>
-      {/* The default period of Get Transactions For Account (CDS: Get Transactions For Account). */}
+      {/* The CDS default period of Get Transactions For Account. */}
       <p className="text-fg-muted">The last 90 days, newest first.</p>
       {list.isPending && <LoadingState label="Loading the transactions" />}
       {list.isError && !ended && <ErrorState problem={problemOf(list.error)} />}
@@ -169,7 +169,6 @@ function TransactionItem({ transaction }: { transaction: Transaction }) {
   );
 }
 
-// The fields that are not in the row, in BankingTransactionV2 order. Each field with no value is left out.
 function OtherFields({ transaction: t }: { transaction: Transaction }) {
   return (
     <>

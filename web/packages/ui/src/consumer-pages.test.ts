@@ -22,7 +22,7 @@ const images = import.meta.glob<string>(
   },
 );
 
-// A consumer UI reflows without horizontal scrolling at 320 CSS px (design/layout.md, UI-0086).
+// A consumer UI reflows without horizontal scrolling at 320 CSS px (UI-0086).
 const narrowWidth = 320;
 
 const baseName = (path: string) =>
@@ -54,7 +54,6 @@ function stylesheet(href: string) {
   });
 }
 
-// show puts the page in the document, as the data holder serves it, with the test server's URLs.
 async function show(html: string, preset: (typeof presets)[number]) {
   const golden = new DOMParser().parseFromString(html, "text/html");
   for (const link of document.head.querySelectorAll("link[rel=stylesheet]")) link.remove();

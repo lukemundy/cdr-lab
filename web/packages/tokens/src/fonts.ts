@@ -5,5 +5,5 @@ export interface Font {
   family: string;
 }
 
-// The fixed font set (services/dataholder/internal/adapter/branddir/tokens.go has the same families).
+// services/dataholder/internal/adapter/branddir/tokens.go has the same families.
 export const fonts: Font[] = fontList;

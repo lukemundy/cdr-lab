@@ -4,7 +4,6 @@ export type PageHeaderProps = {
   title: string;
   description?: string;
   actions?: ReactNode;
-  // Moves the focus to the title when the page shows, for example after a form that sent the user to this page.
   focusTitle?: boolean;
 };
 

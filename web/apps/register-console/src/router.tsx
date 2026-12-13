@@ -116,7 +116,7 @@ const dataRecipientRoute = createRoute({
   component: DataRecipientPage,
 });
 
-// A form's URL is never a record's URL (services/register/design/operator-console-forms.md, REG-1405).
+// A form's URL is never a record's URL.
 const changeDataRecipientDetailsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/data-recipients/$legalEntityId/change",
@@ -265,7 +265,6 @@ declare module "@tanstack/react-router" {
     section?: Section;
   }
   interface HistoryState {
-    // A form that sends the operator to a page asks the page to move the focus to its title.
     focusTitle?: boolean;
     // The ID of the record that the form changed or added, which the page opens.
     open?: string;

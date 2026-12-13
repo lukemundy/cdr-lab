@@ -12,7 +12,6 @@ const createUrl = `/customers/${number}/accounts/${accountId}/create-transaction
 
 type Result = { status: 201 } | { status: 400 | 409; body: unknown };
 
-// The list has the new transaction after the create.
 function serve(results: Result[] = [], openStatus: "OPEN" | "CLOSED" = "OPEN") {
   const bodies: unknown[] = [];
   const listed: Transaction[] = [];

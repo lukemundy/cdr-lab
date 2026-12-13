@@ -32,8 +32,7 @@ export const contrastPairs = [...text, ...nonText];
 
 const shell = ["shell.band", "shell.page"];
 
-// The console shell pairs, where a role of a participant's brand can meet a role of the lab brand
-// (web/packages/ui/design/tokens-and-brands.md, UI-0016).
+// The console shell pairs, where a role of a participant's brand can meet a role of the lab brand.
 export const consoleShellPairs: ContrastPair[] = [
   ...pairs(["color.fg-on-hero"], ["color.hero", "shell.nav-hover", "shell.nav-current"], 4.5),
   ...pairs(["color.fg", "color.fg-muted", "color.heading", "color.link"], shell, 4.5),

@@ -13,7 +13,6 @@ export function useSession() {
   return useQuery({ queryKey: sessionKey, queryFn: ({ signal }) => getSession(signal) });
 }
 
-// The data holder returns its own problem type when the browser's session ended.
 export function isSessionEnded(error: unknown): boolean {
   return (
     error instanceof ProblemError &&
@@ -44,7 +43,6 @@ export function useSessionEndedRecord(): boolean {
   return record.data ?? false;
 }
 
-// A page with a customer's data needs a session. With no valid session, the site goes to the sign-in page.
 export function SignedIn({ children }: { children: (customer: SessionCustomer) => ReactNode }) {
   const session = useSession();
 

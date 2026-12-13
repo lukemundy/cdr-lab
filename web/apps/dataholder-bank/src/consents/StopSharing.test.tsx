@@ -17,10 +17,6 @@ import {
   worker,
 } from "../test/app";
 
-// All consent data in the tests is invented.
-
-// serveWithdrawals takes a respond callback for each withdrawal, and the callback can change the consents that the site
-// API serves.
 function serveWithdrawals(consents: Consent[], respond: (arrangementId: string) => Response) {
   serveConsents(consents);
   const requests: string[] = [];

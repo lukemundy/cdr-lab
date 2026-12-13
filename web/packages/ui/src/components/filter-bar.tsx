@@ -19,7 +19,6 @@ const fieldClasses = cn(
   focusRing,
 );
 
-// design/components.md, UI-0271: when the filter bar's search applies.
 const searchDelayMs = 300;
 
 type SearchProps =

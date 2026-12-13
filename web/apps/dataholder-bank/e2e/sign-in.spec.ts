@@ -16,7 +16,6 @@ test("a consumer signs up, signs out, signs in with any password, and sees the a
   context,
 }) => {
   const lastName = `Quoll ${randomInt(1_000_000)}`;
-  // An email address identifies one bank customer.
   const emailAddress = `quoll.${randomUUID()}@example.test`;
 
   await page.goto("/");

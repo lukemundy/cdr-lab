@@ -26,7 +26,6 @@ async function currentProducts(): Promise<CDSProduct[]> {
   return ((await response.json()) as { data: { products: CDSProduct[] } }).data.products;
 }
 
-// The bsb of the preset brand directory whose brand name the site shows.
 async function bsbOfBrand(brandName: string): Promise<string> {
   const presets = await readdir(brandsDir, { withFileTypes: true });
   const brands = await Promise.all(

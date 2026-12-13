@@ -40,7 +40,7 @@ function stringField(body: unknown, name: string): string {
   return value;
 }
 
-// The lab has no seed customers, so each test creates its own through the operator interface. All data is invented.
+// The lab has no seed customers, so each test creates its own through the operator interface.
 export async function createCustomer(
   customer: Omit<Customer, "customerNumber">,
   operatorURL?: string,
@@ -112,7 +112,6 @@ export function uniqueName(): string {
   return Array.from({ length: 10 }, () => letters[randomInt(letters.length)]).join("");
 }
 
-// runs tells whether a lab service answers at the URL. A test of a service that the lab does not run is skipped.
 export async function runs(url: string): Promise<boolean> {
   try {
     return (await fetch(url)).ok;

@@ -14,7 +14,6 @@ import {
   worker,
 } from "./test/app";
 
-// Invented data, as the data recipient returns it.
 const accountId = "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a";
 const everyday: Account = {
   accountId,
@@ -64,7 +63,6 @@ function transaction(index: number): Transaction {
   };
 }
 
-// serveTransactions returns the transactions in pages of 25, as the data recipient does.
 function serveTransactions(transactions: Transaction[]) {
   const size = 25;
   worker.use(
@@ -97,7 +95,6 @@ test("the home page shows each account of a connection with its balances and a l
   await expect
     .element(accounts.getByRole("link", { name: "Everyday" }))
     .toHaveAttribute("href", `/accounts/${accountId}`);
-  // The tests run in Australia/Perth (vitest.config.ts).
   await expect.element(main().getByText(/^Updated 29 November 2026, 8:00 am/)).toBeVisible();
   await expect.element(main().getByText("Sharing ends on 27 February 2027.")).toBeVisible();
 });

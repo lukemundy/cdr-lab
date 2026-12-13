@@ -27,8 +27,7 @@ function serve(body: Registration) {
   return requests;
 }
 
-// Each arrangements request for the client ID, as its search string. A test can end before its arrangements
-// request, so a test that counts the requests uses its own client ID.
+// A test can end before its arrangements request, so a test that counts the requests uses its own client ID.
 function serveArrangements(body: ClientArrangementList, of = clientId) {
   const requests: string[] = [];
   worker.use(
@@ -70,7 +69,6 @@ describe("the client registration page", () => {
     expect(valueOf("Registration", "Client ID")).toContain(clientId);
     expect(valueOf("Registration", "Software ID")).toContain("software-1");
     expect(valueOf("Registration", "Register status")).toBe("ACTIVE");
-    // The tests run in Australia/Perth (vitest.config.ts).
     expect(valueOf("Registration", "Registered")).toContain("15 October 2026, 1:30:00 pm UTC+8");
     expect(valueOf("Registration", "Last changed")).toContain("16 October 2026, 9:00:00 am UTC+8");
 
@@ -157,7 +155,6 @@ describe("the client registration page", () => {
     await expect.element(current.getByRole("link", { name: "Alex Example" })).toBeVisible();
     expect(ended.getByRole("cell").first().element().textContent).toContain("arrangement-2");
     expect(ended.getByRole("cell").nth(1).element().textContent).toContain("87654321");
-    // The tests run in Australia/Perth (vitest.config.ts).
     expect(ended.getByRole("cell").nth(3).element().textContent).toContain(
       "15 October 2026, 1:30 pm UTC+8",
     );

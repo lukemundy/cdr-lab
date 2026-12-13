@@ -17,8 +17,8 @@ export const bank = "Wattle Bank";
 const hourAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 
 // The lab banks have no seed customers, so each test creates its own customer at the bank (wattle-bank by default),
-// with one open account and two transactions, and its own member. All data is invented. The test also runs in CI,
-// where the lab has no conformance data.
+// with one open account and two transactions, and its own member. The test also runs in CI, where the lab has no
+// conformance data.
 export async function newCustomer(operatorURL?: string): Promise<Customer & { account: string }> {
   const customer = await createCustomer(
     {
@@ -70,7 +70,6 @@ export async function newCustomer(operatorURL?: string): Promise<Customer & { ac
   return { ...customer, account };
 }
 
-// otpOf reads the one-time password from the newest email to the customer.
 async function otpOf(customer: Customer, count: number): Promise<string> {
   const [email] = await waitForEmails(customer.emailAddress, count);
   const otp = /one-time password is ([0-9]{6})\./.exec(email?.text ?? "")?.[1];
@@ -78,7 +77,6 @@ async function otpOf(customer: Customer, count: number): Promise<string> {
   return otp;
 }
 
-// giveConsent goes from the home page to the bank's page, with the transactions and a sharing period of 90 days.
 export async function giveConsent(page: Page, name = bank) {
   await page.getByRole("main").getByRole("link", { name: "Connect a bank" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Connect a bank" })).toBeVisible();
@@ -112,7 +110,6 @@ export async function giveConsent(page: Page, name = bank) {
   await page.getByRole("button", { name: `Continue to ${name}` }).click();
 }
 
-// authenticate completes the customer number and the one-time password at the bank.
 export async function authenticate(page: Page, customer: Customer) {
   await page.getByLabel("Email address or customer number").fill(customer.customerNumber);
   await page.getByRole("button", { name: "Continue" }).click();
@@ -120,7 +117,6 @@ export async function authenticate(page: Page, customer: Customer) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-// connect grants the consent at the bank, authenticates and shares the account, and waits for the home page.
 export async function connect(page: Page, name: string, customer: Customer & { account: string }) {
   await giveConsent(page, name);
   await authenticate(page, customer);

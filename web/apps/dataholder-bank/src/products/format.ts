@@ -4,8 +4,7 @@ import type { components } from "../api/schema.gen";
 
 type Schemas = components["schemas"];
 
-// Consumer-facing formats for CDS values (CDS: Common Field Types), in Australian English
-// (packages/ui/design/content.md). A value that does not match its format shows as it is, so the page never hides data.
+// A value that does not match its format shows as it is, so the page never hides data.
 
 const locale = "en-AU";
 
@@ -28,7 +27,7 @@ export function formatRate(rate: string): string {
   return decimal.test(rate) ? percent.format(Number(rate)) : rate;
 }
 
-// The date of a date-time, in the browser's time zone.
+// Uses the browser's time zone.
 export function formatDate(dateTime: string): string {
   return date.format(new Date(dateTime));
 }
@@ -49,7 +48,6 @@ export function formatDuration(value: string): string {
   return parts ? list.format(parts) : value;
 }
 
-// The frequency of an applicationFrequency or of a periodic fee, for example "Each month" for P1M.
 export function formatFrequency(value: string): string {
   const parts = durationParts(value);
   if (!parts) return value;
@@ -80,7 +78,7 @@ const formatters: Record<Format, (value: string) => string> = {
   text: asText,
 };
 
-// The format of additionalValue for each type that the CDS defines a format for. Other types show as text.
+// A type that the CDS gives no format for shows as text.
 const formats = {
   feature: {
     ADDITIONAL_CARDS: "count",

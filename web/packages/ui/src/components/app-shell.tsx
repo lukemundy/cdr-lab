@@ -11,7 +11,6 @@ export type AppShellProps = {
   // The URL of a brand's logo. The header then shows the logo, with the name as its text alternative, on the brand
   // colour.
   logo?: string;
-  // The text after the logo, for example the kind of UI.
   label?: string;
   navigationLabel: string;
   navigation: ReactNode;

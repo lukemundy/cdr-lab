@@ -14,7 +14,6 @@ import {
 } from "./test/app";
 import { deletionConsequences, withdrawalConsequences } from "./withdrawal";
 
-// Invented consents, as the data recipient returns them.
 function consent(consentId: string, changes: Partial<ConsentSummary> = {}): ConsentSummary {
   return {
     consentId,
@@ -42,8 +41,6 @@ const withdraw = (consents: ConsentSummary[], consentId: string) => {
 const problem = (status: number, detail: string, type = "about:blank") =>
   Response.json({ type, title: "Refused", status, detail }, { status });
 
-// serveWithdrawals takes a respond callback for each withdrawal. The callback can change the consents that the API
-// serves.
 function serveWithdrawals(
   consents: ConsentSummary[],
   respond: (consentId: string) => Response = (consentId) => {
@@ -116,7 +113,7 @@ test("the confirmation names the bank, gives the consequences, and says that the
   expect(items.elements().map((item) => item.textContent)).toEqual([...withdrawalConsequences]);
   await expect.element(dialog().getByText("You can't undo this action.")).toBeVisible();
   await expect.element(dialog().getByRole("button", { name: "Cancel" })).toHaveFocus();
-  // The irreversible confirmation applies the danger variant to its action (web/packages/ui, UI-0297).
+  // The irreversible confirmation applies the danger variant to its action (UI-0297).
   await expectNoAxeViolations(document.documentElement);
 });
 
@@ -148,7 +145,6 @@ test("a withdrawal names the bank in a status message, and shows the consent in 
   await expect.element(page.getByRole("heading", { level: 1, name: "Data sharing" })).toHaveFocus();
   const withdrawn = ended().getByRole("article", { name: "Wattle Bank" });
   await expect.element(withdrawn).toBeVisible();
-  // The status badge is beside the bank's name, and the end time has the term "Withdrawn" too.
   expect(withdrawn.element().querySelector(".connection-bank")?.textContent).toContain("Withdrawn");
   expect(page.getByRole("region", { name: "Current consents" }).query()).toBeNull();
   expect(requests).toEqual(["c-1"]);

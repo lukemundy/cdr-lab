@@ -20,7 +20,7 @@ import {
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
-    // The sign-in page shows that the password changed (services/datarecipient/design/sign-in.md, DR-0448).
+    // The sign-in page shows that the password changed.
     passwordChanged?: boolean;
   }
 }
@@ -33,7 +33,6 @@ function noticeOf(state: HistoryState): string | undefined {
   return undefined;
 }
 
-// services/datarecipient/design/sign-in.md, DR-0400 to DR-0409 and DR-0413.
 export function SignInPage() {
   usePageTitle("Sign in");
   const notice = useLocation({ select: (location) => noticeOf(location.state) });

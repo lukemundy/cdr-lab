@@ -1,10 +1,9 @@
-// Version 2 of the consent page text. A text change is a new version in a new file, and this file stays,
-// so the repository keeps the text of each version (services/datarecipient/design/consent.md, DR-0832).
+// A text change is a new version in a new file, and this file stays, so the repository keeps the text of each
+// version.
 export const version = 2;
 
 type Names = { brand: string; bank: string };
 
-// The data clusters and permissions in the words of the CDS Banking Language (DR-0806 to DR-0808).
 export const accountCluster = {
   title: "Account name, type and balance",
   permissions: ["Name of account", "Type of account", "Account balance"],

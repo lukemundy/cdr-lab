@@ -7,14 +7,13 @@ import { useFormBinding } from "../lib/form-context";
 export type RadioOption = { value: string; label: string };
 
 export type RadioGroupProps = {
-  // The legend of the group.
   label: string;
   name: string;
   options: readonly RadioOption[];
-  // With no default value, no option is selected (design/forms-and-dialogs.md, UI-0403).
+  // With no default value, no option is selected.
   defaultValue?: string | undefined;
   description?: ReactNode;
-  // An error from the app or from the server for the value. In a form, the group also receives the error for its name.
+  // In a form, the group also receives the error for its name.
   error?: string | undefined;
   onChange?: ((event: ChangeEvent<HTMLInputElement>) => void) | undefined;
   className?: string | undefined;

@@ -5,16 +5,14 @@ import { focusRing } from "../lib/focus";
 import { useFormBinding } from "../lib/form-context";
 
 export type CheckboxProps = Omit<ComponentProps<"input">, "type" | "className" | "children"> & {
-  // The text after the checkbox.
   label: string;
   description?: ReactNode;
-  // An error from the app or from the server. In a form, the checkbox also receives the error for its name.
+  // In a form, the checkbox also receives the error for its name.
   error?: string | undefined;
   className?: string | undefined;
 };
 
-// One checkbox for one yes or no choice, for example "I have only one name". A form submits the value "on" when it is
-// checked, and no value when it is not.
+// A form submits the value "on" when the checkbox is checked, and no value when it is not.
 export function Checkbox({ label, description, error, className, id, ...props }: CheckboxProps) {
   const generated = useId();
   const binding = useFormBinding(props.name, error, id);

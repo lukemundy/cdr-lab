@@ -53,7 +53,6 @@ test("the operator opens the list of the client registrations and the detail of 
   if (arrangementCount === 0) {
     await expect(arrangements.getByText("No arrangements on this page")).toBeVisible();
   } else {
-    // The first page has at most 25 arrangements, and each one links to its customer.
     await expect(arrangements.getByRole("link")).toHaveCount(Math.min(arrangementCount, 25));
     const records = `${arrangementCount} ${arrangementCount === 1 ? "record" : "records"}`;
     await expect(page.getByText(records, { exact: true })).toBeVisible();

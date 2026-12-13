@@ -1,7 +1,6 @@
 /*
  * The stylesheet of a React consumer UI: the design system, and the data holder's consumer page styles in the
  * components layer, so a utility class can change them. A consumer UI imports this file instead of styles.css.
- * design/consumer-pages.md sets out the rules.
  */
 @import "./styles.css";
 @import "./consumer-pages.css" layer(components);

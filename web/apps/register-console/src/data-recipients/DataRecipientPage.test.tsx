@@ -109,7 +109,6 @@ describe("the data recipient page", () => {
     expect(valueOf(entity, "Accreditation level")).toContain("UNRESTRICTED");
     expect(valueOf(entity, "Status")).toContain("ACTIVE");
     expect(valueOf(entity, "Logo URI")).toContain("https://mock-budgeting.example/logo.png");
-    // The tests run in Australia/Perth (vitest.config.ts).
     const changed = definitionOf(region(entity).element(), "Last changed");
     expect(changed.textContent).toContain("23 October 2026, 10:05 am UTC+8");
     expect(changed.querySelector("time")?.dateTime).toBe("2026-10-23T02:05:07.123Z");

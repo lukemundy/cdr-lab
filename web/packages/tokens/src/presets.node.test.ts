@@ -35,7 +35,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-// A brand directory has only literal OKLCH values (ADR 0023).
+// A brand directory has only literal OKLCH values.
 function colorOf(tokens: unknown, id: string) {
   const group = isRecord(tokens) ? tokens.color : undefined;
   const token = isRecord(group) ? group[id.replace(/^color\./, "")] : undefined;

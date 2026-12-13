@@ -27,7 +27,6 @@ export function LoadingState({ label = "Loading" }: { label?: string }) {
   );
 }
 
-// The title and the detail of an RFC 9457 problem details response.
 export function ErrorState({ problem }: { problem: Problem }) {
   return <Alert title={problem.title}>{problem.detail && <p>{problem.detail}</p>}</Alert>;
 }

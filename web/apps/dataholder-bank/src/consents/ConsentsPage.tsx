@@ -13,7 +13,6 @@ import { formatPeriod } from "./period";
 import { StopSharing } from "./StopSharing";
 import { useConsents } from "./useConsents";
 
-// The consumer dashboard that rule 1.15 of the CDR Rules requires (services/dataholder/design/consumer-dashboard.md).
 export function ConsentsPage() {
   usePageTitle("Data sharing");
 
@@ -59,7 +58,6 @@ function ConsentGroup({ heading, consents }: { heading: string; consents: Consen
   );
 }
 
-// actions renders the controls of a current consent, for example the withdrawal.
 export function ConsentCard({ consent, actions }: { consent: Consent; actions?: ReactNode }) {
   return (
     <article aria-label={consent.clientName} className="flex flex-col gap-3">

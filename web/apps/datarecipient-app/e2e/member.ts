@@ -5,7 +5,6 @@ import { expect, type Page } from "@playwright/test";
 
 export const password = "a quiet orange kayak on the river";
 
-// Invented member details, as the member details page sends them.
 export const details = {
   givenNames: "Alex",
   familyName: "Citizen",
@@ -20,7 +19,7 @@ export const details = {
   postcode: "2000",
 };
 
-// Each test creates its own member, with an address that is unique to the test run (DR-0621). All data is invented.
+// Each test creates its own member, with an address that is unique to the test run (DR-0621).
 export function newAddress() {
   return `e2e-${randomUUID()}@example.test`;
 }
@@ -31,7 +30,6 @@ export function linkOf(text: string, path: string): string {
   return link;
 }
 
-// newMember creates a member with no member details, and returns the email address.
 export async function newMember(page: Page): Promise<string> {
   const address = newAddress();
   await page.goto("/sign-up");
@@ -60,7 +58,6 @@ function send(page: Page, method: string, path: string, body?: unknown): Promise
   );
 }
 
-// newMemberWithDetails also saves the member details through the web app's API, and signs out.
 export async function newMemberWithDetails(page: Page): Promise<string> {
   const address = await newMember(page);
   expect(await send(page, "POST", "/api/session", { email: address, password })).toBe(204);

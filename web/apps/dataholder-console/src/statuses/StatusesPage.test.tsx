@@ -5,7 +5,6 @@ import { page, userEvent } from "vitest/browser";
 import type { SoftwareProductStatusList } from "../api/client";
 import { definitionOf, http, renderApp, worker } from "../test/app";
 
-// Each page request, as the search string of its URL.
 function serve(body: SoftwareProductStatusList) {
   const requests: string[] = [];
   worker.use(
@@ -54,7 +53,6 @@ describe("the Register statuses page", () => {
     await expect
       .element(page.getByRole("button", { name: "Copy software product ID of software-2" }))
       .toBeVisible();
-    // The tests run in Australia/Perth (vitest.config.ts).
     const time = definitionOf(document.body, "Last fetched from the Register").querySelector(
       "time",
     );

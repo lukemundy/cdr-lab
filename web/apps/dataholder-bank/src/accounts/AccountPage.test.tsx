@@ -107,7 +107,7 @@ test("the transactions have pages", async () => {
   await expect.element(page.getByText("Purchase 26")).toBeVisible();
   await expect.element(pagination.getByText("Page 2 of 2")).toBeVisible();
   expect(router.state.location.search).toEqual({ page: 2 });
-  // A consumer UI has controls of 44 by 44 CSS px or more (web/packages/ui/design/layout.md, UI-0093).
+  // A consumer UI has controls of 44 by 44 CSS px or more (UI-0093).
   for (const button of pagination.getByRole("button").elements()) {
     expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);

@@ -9,7 +9,6 @@ export function BankShell({
   footer,
   children,
 }: {
-  // The logo's link to the home page, containing BankLogo.
   home: ReactNode;
   navigation: ReactNode;
   footer: ReactNode;
@@ -52,7 +51,6 @@ export function BankLogo() {
   return <img className="bank-logo" src="/brand/logo.svg" alt={name} />;
 }
 
-// WithPhoto shows the brand's hero photo next to a page, for example the sign-in page.
 export function WithPhoto({ children, photo }: { children: ReactNode; photo: ReactNode }) {
   return (
     <div className="with-photo">

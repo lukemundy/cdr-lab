@@ -1,4 +1,4 @@
-/* The layouts of the online bank site, selected by data-layout on the shell (services/dataholder/design/online-bank-site.md, Layouts). */
+/* The layouts of the online bank site, selected by data-layout on the shell. */
 @layer components {
   .bank {
     display: flex;
@@ -130,7 +130,6 @@
     min-inline-size: var(--ds-space-6);
   }
 
-  /* The home page */
   .home {
     display: flex;
     flex-direction: column;
@@ -224,7 +223,6 @@
     margin: 0;
   }
 
-  /* The product list, the product detail and the sign-in */
   .group-head {
     display: flex;
     align-items: center;
@@ -270,7 +268,6 @@
     margin: 0;
   }
 
-  /* The account cards */
   .account-list {
     display: grid;
     gap: var(--ds-space-4);

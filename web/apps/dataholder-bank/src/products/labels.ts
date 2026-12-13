@@ -2,8 +2,7 @@ import type { components } from "../api/schema.gen";
 
 type Schemas = components["schemas"];
 
-// A plain-language label for each value of each product enumeration, based on the meaning that the CDS defines
-// (CDS: Product & Account Components). The Record types fail the build when a value has no label.
+// The Record types fail the build when a value has no label.
 
 export const featureLabels: Record<Schemas["FeatureType"], string> = {
   ADDITIONAL_CARDS: "Extra cards",

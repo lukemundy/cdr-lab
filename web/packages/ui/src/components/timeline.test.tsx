@@ -64,7 +64,6 @@ test("each event has its time in a time element with the ISO 8601 UTC value, and
     "2026-10-23T14:05:07.123Z",
     "2026-10-22T01:00:00.000Z",
   ]);
-  // The tests run in Australia/Perth (vitest.config.ts).
   expect(times.map((time) => time.textContent)).toEqual([
     expect.stringContaining("23 October 2026, 10:05:07 pm UTC+8"),
     expect.stringContaining("23 October 2026, 10:05:07 pm UTC+8"),

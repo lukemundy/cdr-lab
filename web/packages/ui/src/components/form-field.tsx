@@ -17,8 +17,8 @@ export type FormFieldProps = {
   description?: ReactNode;
   // Text that the UI shows when a value might be a mistake but is not an error. The field stays valid.
   warning?: string | undefined;
-  // An error from the app or from the server for the value. The field is invalid while it is set. In a form, the
-  // field also receives the error for its name from the server.
+  // The field is invalid while the error is set. In a form, the field also receives the error for its name from the
+  // server.
   error?: string | undefined;
   disabled?: boolean | undefined;
   className?: string | undefined;
@@ -102,8 +102,7 @@ export type PasswordFieldProps = FieldTextProps &
     autoComplete: "new-password" | "current-password";
   };
 
-// The control after the field shows the password as text, so the user can check it
-// (web/packages/ui/design/forms-and-dialogs.md).
+// The control after the field shows the password as text, so the user can check it.
 export function PasswordField({
   label,
   description,

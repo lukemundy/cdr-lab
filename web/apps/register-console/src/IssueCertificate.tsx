@@ -37,7 +37,6 @@ const kinds = {
 export type IssueCertificateProps = {
   kind: keyof typeof kinds;
   recordName: string;
-  // The subject that the Register requires, built from the record's names.
   subject: string;
   fileName: string;
   permitted: boolean;

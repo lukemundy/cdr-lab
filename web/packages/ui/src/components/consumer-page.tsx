@@ -6,15 +6,13 @@ import { useRef, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { focusRing } from "../lib/focus";
 
-// The data holder's consumer page parts (design/consumer-pages.md). They use the classes in
-// consumer-pages.css, so the Go pages and a React consumer UI share one source for the look. A UI imports
-// consumer.css for them.
+// The parts use the classes in consumer-pages.css, so the Go pages and a React consumer UI share one source for
+// the look. A UI imports consumer.css for them.
 
 export type ConsumerShellProps = {
   brandName: string;
   // The brand logo's URL, which shows on the brand colour with the brand name as its text alternative.
   logo: string;
-  // The logo's link to the home page, for example a router's link element.
   homeLink?: useRender.ComponentProps<"a">["render"];
   navigationLabel: string;
   navigation: ReactNode;
@@ -23,7 +21,7 @@ export type ConsumerShellProps = {
 };
 
 // The shell has no "Secure" label, no hero and no step: those belong to the CDR authentication pages only. A
-// consumer UI uses the comfortable density (design/tokens-and-brands.md, UI-0029).
+// consumer UI uses the comfortable density.
 export function ConsumerShell({
   brandName,
   logo,
@@ -105,7 +103,7 @@ export type ConsumerButtonProps = useRender.ComponentProps<"a"> & {
   variant?: "primary" | "secondary" | "quiet";
 };
 
-// A link styled as a consumer pages button. The render prop takes a router's link element.
+// The render prop takes a router's link element.
 export function ConsumerButton({
   variant = "primary",
   className,

@@ -64,7 +64,6 @@ const detail = customerDetail("12345678", {
   ],
 });
 
-// Each page request, as the customer number in its path.
 function serve(body: CustomerDetail) {
   const requests: string[] = [];
   worker.use(
@@ -107,7 +106,6 @@ describe("the customer page", () => {
     expect(valueOf("Customer", "First name")).toBe("Alex");
     expect(valueOf("Customer", "Last name")).toBe("Example");
     expect(valueOf("Customer", "Email address")).toBe("12345678@mail.test");
-    // The tests run in Australia/Perth (vitest.config.ts).
     expect(valueOf("Customer", "Last changed")).toContain("15 October 2026, 1:30 pm UTC+8");
 
     await expect.element(region("Everyday").getByText("OPEN", { exact: true })).toBeVisible();

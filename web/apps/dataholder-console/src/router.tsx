@@ -32,7 +32,6 @@ import { validatePageSearch } from "@cdr-lab/web-platform/list-search";
 
 type Section = "overview" | "customers" | "registrations" | "register-statuses";
 
-// The name of the console until the data holder supplies the brand name, and when it cannot.
 const fallbackName = "Data holder";
 
 function Layout() {
@@ -116,7 +115,7 @@ const customerRoute = createRoute({
   component: CustomerPage,
 });
 
-// A form's URL is never a record's URL (services/dataholder/design/operator-console-create.md, DH-1452).
+// A form's URL is never a record's URL.
 const createCustomerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/create/customer",
@@ -139,7 +138,7 @@ const transactionsRoute = createRoute({
   component: TransactionsPage,
 });
 
-// A form's URL is never a record's URL (services/dataholder/design/operator-console-create.md, DH-1452).
+// A form's URL is never a record's URL.
 const createTransactionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/customers/$customerNumber/accounts/$accountId/create-transaction",

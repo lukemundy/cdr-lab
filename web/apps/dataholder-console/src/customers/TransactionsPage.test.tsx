@@ -16,7 +16,6 @@ import {
 const accountId = "6f1c1a47-3c2e-4a0b-9d55-3f8f4f1e2a10";
 const url = `/customers/12345678/accounts/${accountId}/transactions`;
 
-// Each transactions request, as the search string of its URL.
 function serve(body: TransactionList) {
   const requests: string[] = [];
   worker.use(
@@ -84,7 +83,6 @@ describe("the transactions page", () => {
       .element(page.getByRole("heading", { level: 1, name: "Transactions for Everyday" }))
       .toBeVisible();
     const rent = table().getByRole("row").nth(1);
-    // The tests run in Australia/Perth (vitest.config.ts).
     // Until the response, the first row is the row of the loading state, so wait for the data first.
     await expect.element(rent.getByRole("cell", { name: "Rent", exact: true })).toBeVisible();
     expect(rent.getByRole("cell").first().element().textContent).toContain(

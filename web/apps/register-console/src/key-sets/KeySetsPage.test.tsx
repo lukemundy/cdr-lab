@@ -47,7 +47,6 @@ describe("the signing keys page", () => {
       .toBeVisible();
     const signing = key("Access token keys", "Key that signs");
     await expect.element(signing.getByText("at-2", { exact: true })).toBeVisible();
-    // The tests run in Australia/Perth (vitest.config.ts).
     const signingTime = signing.element().querySelector("time");
     expect(signingTime?.textContent).toContain("23 October 2026, 10:05:07 am UTC+8");
     expect(signingTime?.dateTime).toBe("2026-10-23T02:05:07.123Z");

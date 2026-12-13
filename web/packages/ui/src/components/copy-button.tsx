@@ -13,7 +13,7 @@ type Result = { message: keyof typeof messages };
 
 export type CopyButtonProps = {
   value: string;
-  // The name of the value, for example "legal entity ID". The button name is "Copy <label>".
+  // The button name is "Copy <label>".
   label: string;
   className?: string;
 };

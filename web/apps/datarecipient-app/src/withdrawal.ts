@@ -2,8 +2,7 @@ const deletion =
   "We delete the accounts, the balances and the transactions that we collected from the bank, within 1 hour.";
 const connectAgain = "To see the accounts again, connect the bank again with a new consent.";
 
-// The consequences of withdrawing a consent, in the brand's words. The withdrawal dialog and the CDR policy
-// show the same list (services/datarecipient/design/consumer-dashboard.md, DR-1180; web-app.md, DR-1208).
+// The withdrawal dialog and the CDR policy show the same list.
 export const withdrawalConsequences = [
   "We stop the collection of data from the bank at once.",
   deletion,
@@ -11,5 +10,5 @@ export const withdrawalConsequences = [
   connectAgain,
 ] as const;
 
-// After a notice from the bank, a withdrawal only deletes the data (consumer-dashboard.md, DR-1256).
+// After a notice from the bank, a withdrawal only deletes the data.
 export const deletionConsequences = [deletion, connectAgain] as const;
