@@ -15,7 +15,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// consent returns the consent page of the known customer.
 func (b *browser) consent() page {
 	b.t.Helper()
 	b.identify(knownCustomer)
@@ -26,7 +25,6 @@ func (b *browser) consent() page {
 	return consent
 }
 
-// confirm sends the consent form with the selected accounts.
 func (b *browser) confirm(accountIDs ...string) page {
 	b.t.Helper()
 
@@ -308,7 +306,6 @@ func TestAConfirmationOfARequestWithNoBankScopeNeedsNoAccount(t *testing.T) {
 	assert.Equal(t, b.approval(), done.outcome)
 }
 
-// approval is the outcome of a consent without a sharing duration, at the browser time.
 func (b *browser) approval() authserver.Outcome {
 	return authserver.Approve(authserver.Consent{
 		ArrangementID:   "arrangement-1",

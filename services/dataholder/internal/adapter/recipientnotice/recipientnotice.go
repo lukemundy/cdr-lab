@@ -42,7 +42,7 @@ func NewClient(transport http.RoundTripper) *http.Client {
 
 type Sender struct {
 	BrandID string
-	// Keys returns the keys in the data holder JWKS. The first key signs.
+	// The first key of Keys signs.
 	Keys   func(context.Context) ([]authserver.SigningKey, error)
 	Client *http.Client
 	NewID  func() string

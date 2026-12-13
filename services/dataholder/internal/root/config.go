@@ -33,10 +33,9 @@ type config struct {
 type apiConfig struct {
 	brand branddir.Brand
 	// publicBaseURL is also the issuer of the authorisation server.
-	publicBaseURL  string
-	secureBaseURL  string
-	browserBaseURL string
-	// registerJWKSURL is the URL of the keys that verify an SSA.
+	publicBaseURL   string
+	secureBaseURL   string
+	browserBaseURL  string
 	registerJWKSURL string
 	operator        operatorhttp.Config
 	mail            email.Settings

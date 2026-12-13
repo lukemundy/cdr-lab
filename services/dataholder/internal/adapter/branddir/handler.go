@@ -6,14 +6,13 @@ import (
 )
 
 // consoleProperties are the only brand roles in the console: the roles of the console shell, the link and the
-// primary action (web/packages/ui/design/tokens-and-brands.md, UI-0035). The console uses the lab brand for the rest.
+// primary action. The console uses the lab brand for the rest.
 var consoleProperties = []string{
 	"--ds-color-brand", "--ds-color-fg-on-brand", "--ds-color-hero", "--ds-color-fg-on-hero", "--ds-color-accent",
 	"--ds-color-heading", "--ds-color-link", "--ds-color-primary", "--ds-color-primary-hover",
 	"--ds-color-primary-pressed", "--ds-color-fg-on-primary",
 }
 
-// RegisterSite adds the page assets and the online bank site photos.
 func (b Brand) RegisterSite(routes shared.Routes) {
 	b.Register(routes)
 

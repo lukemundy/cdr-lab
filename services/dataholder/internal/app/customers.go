@@ -35,8 +35,8 @@ type CustomerStore interface {
 	// AddCustomer returns ErrCustomerNumberUsed when a customer has the customer number, and ErrEmailAddressUsed when a
 	// customer has the email address, ignoring case.
 	AddCustomer(ctx context.Context, customer domain.Customer) error
-	// CustomerNumberOf finds the email address, ignoring case. It returns
-	// ErrCustomerNotFound when no customer has the email address.
+	// CustomerNumberOf finds the email address, ignoring case. It returns ErrCustomerNotFound when no customer has
+	// the email address.
 	CustomerNumberOf(ctx context.Context, emailAddress string) (string, error)
 	// AddAccount returns ErrCustomerNotFound when no customer has the customer number, and ErrAccountExists when an
 	// account of the brand has the BSB and the account number.
@@ -76,9 +76,8 @@ type Customers struct {
 	// Random returns a value that a person cannot predict.
 	Random func() uint64
 	// NewID returns a random UUID, which becomes the identifier of an account.
-	NewID func() string
-	Now   func() time.Time
-	// Products provides the product for an open on the online bank site.
+	NewID    func() string
+	Now      func() time.Time
 	Products ProductReader
 	// BSB is the bsb of the brand directory, for the accounts that a consumer opens and that a load adds.
 	BSB string

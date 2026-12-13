@@ -70,7 +70,6 @@ func registrationRequestJWT(w http.ResponseWriter, r *http.Request) (requestJWT 
 	return strings.TrimSpace(string(body)), true
 }
 
-// writeRegistration writes the registration with successStatus, or the response for err.
 func writeRegistration(
 	w http.ResponseWriter,
 	r *http.Request,

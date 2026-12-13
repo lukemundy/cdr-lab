@@ -32,8 +32,8 @@ const (
 	emailInUse   = "A customer with this email address already exists. Sign in, or enter a different email address."
 )
 
-// sessions joins the store to the brand's session cookie. Cookies are not isolated by port, so the name includes the
-// brand ID: a different bank on the same host has its own cookie.
+// Cookies are not isolated by port, so the cookie name includes the brand ID: a different bank on the same host
+// has its own cookie.
 type sessions struct {
 	websession.Sessions[string]
 }

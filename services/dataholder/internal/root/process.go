@@ -136,7 +136,6 @@ func readiness(pool *pgxpool.Pool, statuses *statusstore.Store, m mode) func(con
 	}
 }
 
-// shared are the parts of the data holder that the APIs and the workers share.
 type shared struct {
 	events        *eventstore.Store
 	registrations registrationstore.Queries

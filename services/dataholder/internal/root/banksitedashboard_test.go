@@ -57,7 +57,6 @@ func (l siteLab) consents(t *testing.T) []siteConsent {
 	return body.Consents
 }
 
-// getAccounts calls Get Accounts with the access token, on a connection with the client certificate.
 func (l siteLab) getAccounts(t *testing.T, token string, cert *x509.Certificate) int {
 	t.Helper()
 

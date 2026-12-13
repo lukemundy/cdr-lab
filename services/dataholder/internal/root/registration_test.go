@@ -23,7 +23,6 @@ import (
 
 const testIssuer = "https://id.bank.example"
 
-// verifiedJWTs returns a valid SSA and a valid request, with a new jti for each request JWT.
 type verifiedJWTs struct{ now time.Time }
 
 func (verifiedJWTs) SoftwareStatement(requestJWT string) (string, error) {

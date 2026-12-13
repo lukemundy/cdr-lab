@@ -36,7 +36,6 @@ const (
 	accountsOfSite = 2
 )
 
-// arrangementToken returns the token of one arrangement for the value consentAccess.
 type arrangementToken struct{ arrangementID string }
 
 func (a arrangementToken) VerifyConsentToken(

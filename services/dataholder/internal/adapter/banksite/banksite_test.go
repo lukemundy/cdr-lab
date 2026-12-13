@@ -33,7 +33,6 @@ var (
 	now = time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC)
 )
 
-// products is a ProductReader that returns its products for each query, and keeps the last query.
 type products struct {
 	list  []domain.Product
 	query app.ProductQuery
@@ -273,8 +272,6 @@ func TestEachEnumerationOfTheDocumentHasTheValuesOfTheDataHolderAndTheCDS(t *tes
 	}
 }
 
-// cdsEnumerations reads each product, account and transaction enumeration from the CDS OpenAPI document,
-// by domain type name.
 func cdsEnumerations(t *testing.T) map[string][]string {
 	t.Helper()
 

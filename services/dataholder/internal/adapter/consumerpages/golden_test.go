@@ -46,7 +46,6 @@ func stableBody(body string) string {
 	return hiddenToken.ReplaceAllString(body, `<input type="hidden" name="csrf_token" value="form-token">`)
 }
 
-// goldenPages returns each page, and each state of a page that looks different.
 func goldenPages(t *testing.T) map[string]page {
 	t.Helper()
 

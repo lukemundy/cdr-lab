@@ -10,7 +10,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// ConsentReader returns one customer's arrangements as the consumer dashboard shows them.
 type ConsentReader interface {
 	// Consents returns app.ErrCustomerNotFound.
 	Consents(ctx context.Context, customerNumber string) ([]app.Consent, error)
@@ -37,7 +36,6 @@ type consentJSON struct {
 	DataClusters           []dataClusterJSON    `json:"dataClusters"`
 }
 
-// consentAccountJSON has the fields of accountJSON without the balance and actions.
 type consentAccountJSON struct {
 	AccountID       string                 `json:"accountId"`
 	CreationDate    string                 `json:"creationDate"`

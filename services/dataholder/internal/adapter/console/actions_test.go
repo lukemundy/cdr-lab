@@ -45,8 +45,6 @@ type detailActions struct {
 	} `json:"arrangements"`
 }
 
-// withCloses wires the operator interface use cases into the ports, so that a close and a withdrawal follow the same
-// rules.
 func (r records) withCloses() records {
 	clock := func() time.Time { return now }
 	arrangements := app.Arrangements{

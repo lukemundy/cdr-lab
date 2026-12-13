@@ -13,7 +13,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// memoryTransactions keeps the transactions of each account, and the last query.
 type memoryTransactions struct {
 	accounts map[string][]domain.Transaction
 	query    app.TransactionQuery

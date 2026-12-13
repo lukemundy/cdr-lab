@@ -12,8 +12,8 @@ import (
 	"unicode/utf8"
 )
 
-// Product has the required fields of the CDS BankingProductDetailV7 schema, and the
-// optional fields that the data holder holds. The JSON names are the CDS field names.
+// Product has the required fields of the CDS BankingProductDetailV7 schema, and the optional fields that the
+// data holder holds. The JSON names are the CDS field names.
 type Product struct {
 	ProductID       string          `json:"productId"`
 	LastUpdated     time.Time       `json:"lastUpdated"`

@@ -44,7 +44,6 @@ var siteValues = []string{
 	"63518204", "xxx-xxx xxxx8204", "account-dingo", "transaction-dingo", "48213.77", "4821377", "dingo loan",
 }
 
-// siteProducts returns a deposit product and a lending product for the site's opens.
 func siteProducts(t *testing.T, pool *pgxpool.Pool) *productstore.Store {
 	t.Helper()
 

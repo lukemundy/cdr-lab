@@ -12,7 +12,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/app"
 )
 
-// Register adds the public APIs to mux; baseURL is the brand's public and product base URI, for the links.
+// Register uses baseURL, the brand's public and product base URI, for the links.
 func Register(mux *http.ServeMux, baseURL string, reader app.ProductReader, now func() time.Time) {
 	baseURL = strings.TrimSuffix(baseURL, "/")
 
@@ -28,7 +28,6 @@ func Register(mux *http.ServeMux, baseURL string, reader app.ProductReader, now 
 }
 
 type Secure struct {
-	// ResourceBaseURL is the brand's resource base URI, for the links.
 	ResourceBaseURL  string
 	RegistrationPath string
 	UserInfoPath     string

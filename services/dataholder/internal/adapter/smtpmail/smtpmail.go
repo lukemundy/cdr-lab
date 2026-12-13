@@ -56,8 +56,7 @@ type Mailer struct {
 
 var _ app.Mailer = Mailer{}
 
-// New returns a Mailer for the SMTP server at address (host:port), which sends each email from the address from, with
-// the brand name as the display name.
+// New sends each email from the address from, with the brand name as the display name. address is host:port.
 func New(address, from string, brand Brand) (Mailer, error) {
 	sender, err := email.NewSender(email.Settings{SMTPAddress: address, From: from}, brand.Name, brand.Logo)
 	if err != nil {

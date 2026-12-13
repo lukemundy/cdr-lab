@@ -333,7 +333,6 @@ func TestAnOpenAccountOfTheCustomerCloses(t *testing.T) {
 	require.ErrorIs(t, err, domain.ErrAccountClosed)
 }
 
-// endings records each end of the arrangements of a customer who is not eligible.
 type endings struct {
 	// current are the arrangements that a loss of eligibility ends.
 	current   []domain.ArrangementState

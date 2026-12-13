@@ -20,7 +20,6 @@ var ui = fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>Data ho
 // The host of a request from httptest.NewRequestWithContext.
 var testConsole = consolehttp.Config{Enabled: true, AllowedHosts: []string{"example.com"}}
 
-// testConsoleRoutes returns the internal listener's console routes, without any other group.
 func testConsoleRoutes(ui fs.FS, ports console.Ports) (http.Handler, error) {
 	mux := http.NewServeMux()
 	if err := registerConsole(mux, testConsole, ui, ports); err != nil {

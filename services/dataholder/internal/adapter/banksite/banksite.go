@@ -40,12 +40,10 @@ func UI() fs.FS {
 }
 
 type Ports struct {
-	// BrandName is the brand's brandName on the Register.
-	BrandName string
-	// BrandLayout is the site layout, and BrandPhotos the file name of each photo, from the brand directory.
+	BrandName   string
 	BrandLayout string
 	BrandPhotos []string
-	// BrandFiles adds the brand's stylesheet, logo, mark and photos; a test can leave it nil.
+	// BrandFiles can be nil in a test.
 	BrandFiles func(*httproute.Routes)
 	// Products is the source of Get Products, so that the site shows the same products.
 	Products app.ProductReader

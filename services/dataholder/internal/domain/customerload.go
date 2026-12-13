@@ -62,7 +62,6 @@ func (a LoadAccount) Closed() bool {
 	return a.OpenStatus != nil && *a.OpenStatus == OpenStatusClosed
 }
 
-// Account takes the bsb of the brand.
 func (a LoadAccount) Account(product Product, bsb string) (Account, error) {
 	var faults fieldProblems
 

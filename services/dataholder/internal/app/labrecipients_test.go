@@ -51,7 +51,7 @@ func labRegistration(t *testing.T, softwareProductID string) domain.Registration
 }
 
 // The redirect URIs of sorrel and basalt are both on localhost, so only their sector identifier URIs give them
-// different sector identifiers (services/datarecipient/design/participation.md, DR-0756).
+// different sector identifiers.
 //
 // Verifies: DR-0730, DH-0509, DH-0510
 func TestOneCustomerHasADifferentSubjectForEachPresetDataRecipientBrandOfTheLab(t *testing.T) {

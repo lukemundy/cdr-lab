@@ -61,7 +61,6 @@ func invalidMetadata(format string, args ...any) error {
 	return RegistrationError{Code: InvalidClientMetadata, Description: fmt.Sprintf(format, args...)}
 }
 
-// SSA has the claims of a Software Statement Assertion.
 type SSA struct {
 	Issuer              string   `json:"iss"`
 	IssuedAt            int64    `json:"iat"`
@@ -389,7 +388,6 @@ func supportedScopesOf(ssaScope string) string {
 	return strings.Join(scopes, " ")
 }
 
-// ClientRegistrationState is the state of the registration of one software product.
 type ClientRegistrationState struct {
 	Registered bool
 	// Registration is valid only when Registered is true.

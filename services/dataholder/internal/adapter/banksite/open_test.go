@@ -17,7 +17,6 @@ import (
 
 const fieldErrorsType = "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0002"
 
-// opener adds the account it opens for the customer signedIn to reader's list, and keeps the request's product ID.
 type opener struct {
 	reader    *accounts
 	opened    app.AccountDetail

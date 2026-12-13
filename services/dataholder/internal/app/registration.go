@@ -39,15 +39,14 @@ func clientRegistrationCodec() eventsourcing.Codec[domain.ClientRegistrationEven
 	return c
 }
 
-// RegistrationJWTs reads the two JWTs of a registration request. A method returns ErrInvalidJWT for a fault in the JWT.
+// RegistrationJWTs methods return ErrInvalidJWT for a fault in the JWT.
 type RegistrationJWTs interface {
 	// SoftwareStatement returns the SSA of a request JWT, and does not verify the request JWT.
 	SoftwareStatement(requestJWT string) (string, error)
 	// VerifySSA verifies the SSA with the keys of the Register.
 	VerifySSA(ctx context.Context, ssa string) (domain.SSA, error)
-	// VerifyRequest verifies the request JWT with the keys at jwksURI, and returns ErrKeysNotAvailable when it cannot
-	// get
-	// them.
+	// VerifyRequest verifies the request JWT with the keys at jwksURI, and returns ErrKeysNotAvailable when it
+	// cannot get them.
 	VerifyRequest(ctx context.Context, requestJWT, jwksURI string) (domain.RegistrationRequest, error)
 }
 
@@ -98,8 +97,7 @@ type ClientArrangement struct {
 }
 
 type RegistrationRecords interface {
-	// RegistrationList sorts by the client ID after the query's sort, and the client_name sort ignores
-	// case.
+	// RegistrationList sorts by the client ID after the query's sort, and the client_name sort ignores case.
 	RegistrationList(ctx context.Context, query RegistrationListQuery) ([]RegistrationRecord, error)
 	// RegistrationRecord returns ErrRegistrationNotFound when no registration has the client ID, and at is as in
 	// RegistrationListQuery.

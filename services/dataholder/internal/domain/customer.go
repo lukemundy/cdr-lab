@@ -18,12 +18,10 @@ const randomNumberDigits = 8
 
 var randomNumbers = uint64(math.Pow10(randomNumberDigits))
 
-// NewCustomerNumber makes a customer number from a random value, which the app layer supplies.
 func NewCustomerNumber(random uint64) string {
 	return randomNumber(random)
 }
 
-// NewAccountNumber makes the account number of an open from a random value, which the app layer supplies.
 func NewAccountNumber(random uint64) string {
 	return randomNumber(random)
 }

@@ -24,7 +24,6 @@ const (
 		"productName": "Mock Everyday Account", "bsb": "654321", "accountNumber": "87654321", "creditLimit": "500.00"}`
 )
 
-// withCreates wires the operator interface use cases into the ports, so that a create follows the same rules.
 func (r records) withCreates() records {
 	r.ports.Customers = r.customers
 	r.ports.Creates = app.Customers{

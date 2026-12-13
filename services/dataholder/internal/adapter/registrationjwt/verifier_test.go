@@ -21,7 +21,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/app"
 )
 
-// jwksServer serves a key set that a test can change, and counts the requests.
 type jwksServer struct {
 	*httptest.Server
 

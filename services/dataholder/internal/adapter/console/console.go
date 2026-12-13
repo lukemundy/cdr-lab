@@ -30,9 +30,8 @@ func UI() fs.FS {
 }
 
 type Ports struct {
-	// BrandName is the brand's brandName on the Register.
 	BrandName string
-	// BrandFiles adds the console's brand files; a test can leave it nil.
+	// BrandFiles can be nil in a test.
 	BrandFiles         func(*httproute.Routes)
 	Customers          app.CustomerPageReader
 	Creates            Creator

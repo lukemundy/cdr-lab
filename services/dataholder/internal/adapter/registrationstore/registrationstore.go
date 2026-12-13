@@ -201,7 +201,6 @@ func scanRecord(row pgx.CollectableRow) (app.RegistrationRecord, error) {
 	return record, err
 }
 
-// Clients provides each registration to the authorisation server as a client.
 type Clients struct {
 	Reader app.RegistrationReader
 }

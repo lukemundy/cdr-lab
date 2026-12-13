@@ -55,7 +55,6 @@ func newConsents(t *testing.T) (app.Consents, *memoryStore) {
 	}, store
 }
 
-// memorySubjects is a SubjectStore whose key is the customer number and the sector identifier.
 type memorySubjects map[[2]string]string
 
 func (m memorySubjects) Subject(_ context.Context, customerNumber, sectorIdentifier, candidate string) (string, error) {

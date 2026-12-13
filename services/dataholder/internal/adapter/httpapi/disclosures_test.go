@@ -19,7 +19,6 @@ type disclosure struct {
 	scope         string
 }
 
-// disclosureRecords keeps each record, or returns err and keeps none.
 type disclosureRecords struct {
 	records []disclosure
 	err     error

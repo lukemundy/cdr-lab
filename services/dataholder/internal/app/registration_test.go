@@ -23,7 +23,6 @@ const (
 
 var registrationTime = time.Date(2026, 10, 9, 12, 0, 0, 0, time.UTC)
 
-// memoryStore keeps streams in memory, with the version check of a real store.
 type memoryStore struct {
 	streams map[string][]eventsourcing.RecordedEvent
 }
@@ -53,7 +52,6 @@ func (s *memoryStore) Append(_ context.Context, appends ...eventsourcing.Append)
 	return nil
 }
 
-// jwts returns the claims of the fixed request JWT and SSA, or the error of each step.
 type jwts struct {
 	ssa        domain.SSA
 	request    domain.RegistrationRequest
@@ -168,7 +166,6 @@ func newRegistrar(j *jwts) app.Registrar {
 	}
 }
 
-// clientArrangements records each end of the arrangements of a deleted registration, or fails with err.
 type clientArrangements struct {
 	ends []string
 	err  error
@@ -188,7 +185,6 @@ func (c *clientArrangements) EndForDeletedRegistration(
 	return nil
 }
 
-// storeReader finds a registration in the streams of a memoryStore, as the read model does for a real store.
 type storeReader struct{ store *memoryStore }
 
 func (r storeReader) Registration(_ context.Context, clientID string) (domain.Registration, error) {
@@ -206,8 +202,6 @@ func (r storeReader) Registration(_ context.Context, clientID string) (domain.Re
 	return domain.Registration{}, app.ErrRegistrationNotFound
 }
 
-// conflictingStore returns a version conflict for its first appends, as a store does when a different request changed
-// the stream.
 type conflictingStore struct {
 	*memoryStore
 
@@ -305,7 +299,6 @@ func TestAnSSAThatTheDataHolderAcceptedBeforeIsRefusedInTheClockLeewayAfterItExp
 	requireRegistrationError(t, err, domain.InvalidSoftwareStatement, "jti of the SSA")
 }
 
-// expiringJTIs keeps each SSA JWT ID until its expiry time, as the JWT ID store of the data holder does.
 type expiringJTIs struct {
 	now func() time.Time
 	ssa map[string]time.Time
@@ -323,7 +316,6 @@ func (e *expiringJTIs) ConsumeSSA(_ context.Context, jti string, expiresAt time.
 	return nil
 }
 
-// expiryJTIs keeps the expiry time of the last SSA JWT ID.
 type expiryJTIs struct{ ssaExpiresAt time.Time }
 
 func (*expiryJTIs) Consume(context.Context, string) error { return nil }

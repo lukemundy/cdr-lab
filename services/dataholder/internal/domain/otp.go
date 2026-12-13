@@ -8,8 +8,7 @@ import (
 )
 
 const (
-	otpDigits = 6
-	// OTPLifetime is the time for which an OTP is valid.
+	otpDigits   = 6
 	OTPLifetime = 5 * time.Minute
 	// The limits for one authorisation flow.
 	maxOTPs             = 3
@@ -21,7 +20,6 @@ const otpValues = 1_000_000
 
 var ErrTooManyOTPs = errors.New("maximum number of one-time passwords reached")
 
-// NewOTP makes a one-time password from a random value, which the app layer supplies.
 func NewOTP(random uint64) string {
 	return fmt.Sprintf("%0*d", otpDigits, random%otpValues)
 }

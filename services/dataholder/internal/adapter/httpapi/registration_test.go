@@ -22,11 +22,9 @@ import (
 const registrationPath = "/register"
 
 type registrar struct {
-	registration domain.Registration
-	err          error
-	// requestJWT is the JWT of the last request.
-	requestJWT string
-	// updated and deleted are the client IDs of the last update and the last deletion.
+	registration     domain.Registration
+	err              error
+	requestJWT       string
 	updated, deleted string
 }
 
@@ -211,7 +209,6 @@ func TestOtherPathsOfTheRegistrationEndpointAreNotFound(t *testing.T) {
 	}
 }
 
-// secure has a test's registration dependencies and no consent data.
 func secure(r httpapi.Registrar, v tokens, regs registrations) httpapi.Secure {
 	return httpapi.Secure{
 		ResourceBaseURL:  resourceBaseURL,
@@ -226,7 +223,6 @@ func secure(r httpapi.Registrar, v tokens, regs registrations) httpapi.Secure {
 	}
 }
 
-// tokens returns the access token for each bearer value, and an invalid token error for a value it does not know.
 type tokens map[string]authserver.AccessToken
 
 func (v tokens) VerifyAccessToken(
@@ -267,7 +263,6 @@ func getRegistration(t *testing.T, clientID, authorization string) *httptest.Res
 	return manageRegistration(t, &registrar{}, http.MethodGet, clientID, authorization, "", "")
 }
 
-// manageRegistration sends a registration management request with the tokens and the registrations of the tests.
 func manageRegistration(
 	t *testing.T,
 	r *registrar,
