@@ -1,0 +1,149 @@
+name: service-image
+
+# The lab test and the publish of one service image, which ci.yml calls for each service. The caller must grant the
+# publish job's permissions, so each job here declares its own, and only the publish job can push and attest.
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: The service directory name, which is also the image name, for example register.
+        type: string
+        required: true
+      services:
+        description: The compose services to start, separated by spaces.
+        type: string
+        required: true
+      service:
+        description: The compose service whose container runs the image.
+        type: string
+        required: true
+      projects:
+        description: The Playwright projects of the browser tests, separated by spaces.
+        type: string
+        required: true
+      tests-passed:
+        description: true when no test job that the image needs failed or was cancelled.
+        type: boolean
+        required: true
+    outputs:
+      tested-image:
+        description: The image ID of the container that the test job tested.
+        value: ${{ jobs.test.outputs.tested-image }}
+      published:
+        description: true when the publish job pushed the image.
+        value: ${{ jobs.publish.outputs.published }}
+
+permissions:
+  contents: read
+
+# A called workflow does not get the env of its caller. These are the same values as in ci.yml.
+env:
+  COMPOSE_PROFILES: ""
+  LAB_OTLP_ENDPOINT: ""
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      tested-image: ${{ steps.tested.outputs.id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Only main saves a cache, so that a pull request cannot change the cache that other runs use.
+      - name: Install Mise
+        uses: ./.github/actions/install-mise
+        with:
+          cache-save: ${{ github.event_name == 'push' }}
+
+      # The up task compiles cdrlab, so this job restores the conformance cache, which the conformance job saves.
+      - name: Restore the Go caches
+        uses: ./.github/actions/restore-go-cache
+        with:
+          kind: conformance
+
+      - name: Restore the pnpm store and the browsers
+        uses: ./.github/actions/restore-web-cache
+
+      - name: Download the images
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+          path: ${{ runner.temp }}
+
+      # The up waits until each named service is healthy.
+      - name: Start the services
+        env:
+          SERVICES: ${{ inputs.services }}
+        run: |
+          read -ra services <<< "$SERVICES"
+          docker load --input "$RUNNER_TEMP/images.tar"
+          mise run up --no-build --no-telemetry "${services[@]}"
+
+      - name: Check that the image has no Node
+        env:
+          SERVICE: ${{ inputs.service }}
+        run: mise run image:check-no-node "$SERVICE"
+
+      - name: Run the browser tests
+        env:
+          PROJECTS: ${{ inputs.projects }}
+        run: |
+          args=()
+          for project in $PROJECTS; do args+=(--project "$project"); done
+          mise run test:lab-web "${args[@]}"
+
+      # The publish job pushes the image only when it is this tested image.
+      - name: Record the tested image
+        id: tested
+        env:
+          SERVICE: ${{ inputs.service }}
+        run: |
+          container=$(docker-compose ps --quiet "$SERVICE")
+          echo "id=$(docker inspect --format '{{.Image}}' "$container")" >> "$GITHUB_OUTPUT"
+
+      - name: Show the service logs
+        if: failure()
+        run: docker-compose logs
+
+      - name: Stop the lab deployment
+        if: always()
+        run: mise run reset
+
+  # The caller's permissions also apply to a pull request, so this job checks the event and the branch itself.
+  publish:
+    needs: test
+    if: inputs.tests-passed && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+    outputs:
+      published: ${{ steps.publish.outputs.digest != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Only main saves a cache, so that a pull request cannot change the cache that other runs use.
+      - name: Install Mise
+        uses: ./.github/actions/install-mise
+        with:
+          cache-save: ${{ github.event_name == 'push' }}
+
+      - name: Publish the image
+        id: publish
+        uses: ./.github/actions/publish-image
+        with:
+          name: ${{ inputs.name }}
+          image: ghcr.io/${{ github.repository }}/${{ inputs.name }}
+          tested-image: ${{ needs.test.outputs.tested-image }}

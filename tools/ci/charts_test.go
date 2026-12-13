@@ -25,7 +25,7 @@ func TestServiceChartsAreTheChartsExceptTheUmbrellaChart(t *testing.T) {
 }
 
 func TestChartChangePublishesEachServiceChart(t *testing.T) {
-	needs := jobResults{"register-image-publish": {Result: "skipped"}}
+	needs := jobResults{"register-image": {Outputs: map[string]string{"published": "false"}}}
 
 	got := chartsToPublish([]string{"dataholder", "datarecipient", "register"}, true, needs)
 
@@ -34,9 +34,9 @@ func TestChartChangePublishesEachServiceChart(t *testing.T) {
 
 func TestPublishedImagePublishesItsChart(t *testing.T) {
 	needs := jobResults{
-		"register-image-publish":      {Result: "success"},
-		"dataholder-image-publish":    {Result: "skipped"},
-		"datarecipient-image-publish": {Result: "success"},
+		"register-image":      {Outputs: map[string]string{"published": "true"}},
+		"dataholder-image":    {Outputs: map[string]string{"published": "false"}},
+		"datarecipient-image": {Outputs: map[string]string{"published": "true"}},
 	}
 
 	got := chartsToPublish([]string{"dataholder", "datarecipient", "register"}, false, needs)
@@ -45,7 +45,7 @@ func TestPublishedImagePublishesItsChart(t *testing.T) {
 }
 
 func TestNoChartChangeAndNoPublishedImagePublishesNoChart(t *testing.T) {
-	needs := jobResults{"register-image-publish": {Result: "failure"}}
+	needs := jobResults{"register-image": {Outputs: map[string]string{}}}
 
 	got := chartsToPublish([]string{"dataholder", "datarecipient", "register"}, false, needs)
 
@@ -57,7 +57,9 @@ func TestChartsCommandPrintsTheChartsOnOneLine(t *testing.T) {
 
 	err := writeCharts(&out, testCharts, []string{
 		"-chart-changed=false",
-		"-needs", `{"register-image-publish":{"result":"success"},"dataholder-image-publish":{"result":"success"}}`,
+		"-needs", `{"register-image":{"result":"success","outputs":{"published":"true"}},` +
+			`"dataholder-image":{"result":"success","outputs":{"published":"true"}},` +
+			`"datarecipient-image":{"result":"success","outputs":{"published":"false"}}}`,
 	})
 	require.NoError(t, err)
 

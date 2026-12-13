@@ -181,6 +181,11 @@ func TestTheImageInputsFileHasEachImage(t *testing.T) {
 		assert.Contains(t, inputs[name], dir, name)
 		assert.Contains(t, inputs[name], ".github/image-inputs.json", name)
 		assert.Contains(t, inputs[name], ".github/actions/publish-image", name)
+
+		// The cdrlab image has its own jobs in ci.yml.
+		if strings.HasPrefix(dir, "services/") {
+			assert.Contains(t, inputs[name], ".github/workflows/service-image.yml", name)
+		}
 	}
 
 	assert.Contains(t, inputs, "cdrlab")

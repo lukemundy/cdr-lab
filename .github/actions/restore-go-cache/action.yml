@@ -1,0 +1,65 @@
+name: Restore a Go cache
+description: >-
+  Restore the Go cache of one kind of job. The keys change each ISO week, not each commit, so that main saves one copy a
+  week and stays under the cache limit. Older caches are safe to restore, because the Go caches are content-addressed.
+  The job needs mise. To save the cache, give the outputs path and cache-primary-key to actions/cache/save.
+
+inputs:
+  kind:
+    description: >-
+      The kind of cache: lint (the Go caches and golangci-lint), test (the Go caches) or conformance (the Go caches
+      and the conformance suite's cache, which the lab and cluster jobs also use).
+    required: true
+
+outputs:
+  path:
+    description: The paths of the cache, one on each line.
+    value: ${{ steps.key.outputs.path }}
+  cache-hit:
+    description: true when the primary key matched.
+    value: ${{ steps.restore.outputs.cache-hit }}
+  cache-primary-key:
+    description: The primary key of the cache.
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+
+runs:
+  using: composite
+  steps:
+    - name: Find the Go cache key and paths
+      id: key
+      shell: bash
+      env:
+        KIND: ${{ inputs.kind }}
+        GO_SUM_HASH: ${{ hashFiles('go.sum') }}
+      run: |
+        set -euo pipefail
+        # The paths, with the tilde and in this order, are part of the cache version, so they stay as in the earlier
+        # caches. actions/cache expands the tilde.
+        case "$KIND" in
+          lint) paths="go-build golangci-lint" ;;
+          test) paths="go-build" ;;
+          conformance) paths="conformance-go go-build" ;;
+          *) echo "Unknown Go cache kind: $KIND" >&2; exit 1 ;;
+        esac
+        version=$(go env GOVERSION)
+        week=$(date -u +%G-W%V)
+        {
+          echo "version=go-$KIND-$version"
+          echo "prefix=go-$KIND-$version-$GO_SUM_HASH"
+          echo "week=$week"
+          echo "path<<EOF"
+          for dir in $paths; do printf '%s/.cache/%s\n' '~' "$dir"; done
+          printf '%s/go/pkg/mod\n' '~'
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Restore the Go cache
+      id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.key.outputs.path }}
+        key: ${{ steps.key.outputs.prefix }}-${{ steps.key.outputs.week }}
+        restore-keys: |
+          ${{ steps.key.outputs.prefix }}-
+          ${{ steps.key.outputs.version }}-
+          go-${{ inputs.kind }}-

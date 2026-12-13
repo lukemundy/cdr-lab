@@ -1,0 +1,40 @@
+name: Restore the web cache
+description: >-
+  Restore the pnpm store and the Playwright browsers. Only the lock file changes them, so main saves one cache for each
+  lock file. The job needs mise. To save the cache, give the outputs path and cache-primary-key to actions/cache/save.
+
+outputs:
+  path:
+    description: The paths of the cache, one on each line.
+    value: ${{ steps.store.outputs.path }}
+  cache-hit:
+    description: true when the primary key matched.
+    value: ${{ steps.restore.outputs.cache-hit }}
+  cache-primary-key:
+    description: The primary key of the cache.
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+
+runs:
+  using: composite
+  steps:
+    - name: Find the pnpm store
+      id: store
+      shell: bash
+      working-directory: web
+      run: |
+        set -euo pipefail
+        {
+          echo "path<<EOF"
+          pnpm store path
+          # The tilde is part of the cache version, and actions/cache expands it.
+          printf '%s/.cache/ms-playwright\n' '~'
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Restore the pnpm store and the browsers
+      id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.store.outputs.path }}
+        key: web-${{ hashFiles('web/pnpm-lock.yaml') }}
+        restore-keys: web-

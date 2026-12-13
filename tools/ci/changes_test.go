@@ -188,7 +188,7 @@ func TestMarkdownChangeInToolsRunsTheGoTests(t *testing.T) {
 	assert.Equal(t, want("go", "spec"), got)
 }
 
-// A change to the change detection, as to ci.yml, runs each job that the shared inputs start.
+// A change to the change detection or to a composite action, as to ci.yml, runs each job that the shared inputs start.
 func TestChangeToASharedInputRunsTheSharedJobs(t *testing.T) {
 	sharedJobs := []string{"go", "conformance", "web", "audit", "chart", "cluster", "spec"}
 	tests := []struct {
@@ -198,6 +198,8 @@ func TestChangeToASharedInputRunsTheSharedJobs(t *testing.T) {
 		{path: "tools/ci/changes.go", want: want(sharedJobs...)},
 		{path: ".github/workflows/ci.yml", want: want(append(sharedJobs, "workflows")...)},
 		{path: "mise.toml", want: want(append(sharedJobs, "workflows")...)},
+		{path: ".github/workflows/service-image.yml", want: want(append(sharedJobs, "workflows")...)},
+		{path: ".github/actions/install-mise/action.yml", want: want(append(sharedJobs, "workflows")...)},
 	}
 
 	for _, tc := range tests {
@@ -238,7 +240,7 @@ func TestImageInputOutsideTheBackendRunsTheClusterJob(t *testing.T) {
 
 func TestBaseComparesWithTheGivenCommit(t *testing.T) {
 	h, first := newHistory(t)
-	h.change("workflow", ".github/actions/a/action.yml")
+	h.change("workflow", ".github/zizmor.yml")
 	h.change("docs", "README.md")
 
 	got := detect(t, h, changeRequest{base: first})

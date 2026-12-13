@@ -24,10 +24,6 @@ concurrency:
 env:
   COMPOSE_PROFILES: ""
   LAB_OTLP_ENDPOINT: ""
-  REGISTER_IMAGE: ghcr.io/${{ github.repository }}/register
-  DATAHOLDER_IMAGE: ghcr.io/${{ github.repository }}/dataholder
-  DATARECIPIENT_IMAGE: ghcr.io/${{ github.repository }}/datarecipient
-  CDRLAB_IMAGE: ghcr.io/${{ github.repository }}/cdrlab
 
 jobs:
   # A job's timeout-minutes is about 3 times its longest successful run on main, so that a hang fails fast. The cluster
@@ -81,38 +77,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout
+      - &checkout
+        name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - *install-mise
 
-      # The Go keys change each ISO week, not each commit, so that main saves one copy a week and stays under the cache
-      # limit. Older caches are safe to restore, because the Go caches are content-addressed.
-      - &go-cache-key
-        name: Find the Go cache key
-        id: go-cache
-        env:
-          GO_SUM_HASH: ${{ hashFiles('go.sum') }}
-        run: |
-          version=$(go env GOVERSION)
-          week=$(date -u +%G-W%V)
-          printf 'version=%s\nprefix=%s-%s\nweek=%s\n' "$version" "$version" "$GO_SUM_HASH" "$week" >> "$GITHUB_OUTPUT"
-
       - name: Restore the Go and golangci-lint caches
         id: cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: ./.github/actions/restore-go-cache
         with:
-          path: |
-            ~/.cache/go-build
-            ~/.cache/golangci-lint
-            ~/go/pkg/mod
-          key: go-lint-${{ steps.go-cache.outputs.prefix }}-${{ steps.go-cache.outputs.week }}
-          restore-keys: |
-            go-lint-${{ steps.go-cache.outputs.prefix }}-
-            go-lint-${{ steps.go-cache.outputs.version }}-
-            go-lint-
+          kind: lint
 
       - name: Tidy
         run: mise run tidy && git diff --exit-code
@@ -124,14 +101,12 @@ jobs:
         run: mise run lint:versions
 
       # Only main saves a cache, so that a pull request cannot change the cache that other runs use.
-      - name: Save the Go and golangci-lint caches
+      - &save-cache
+        name: Save the caches
         if: github.event_name == 'push' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
-            ~/.cache/go-build
-            ~/.cache/golangci-lint
-            ~/go/pkg/mod
+          path: ${{ steps.cache.outputs.path }}
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
   test:
@@ -140,27 +115,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - *install-mise
 
-      - *go-cache-key
-
       - name: Restore the Go caches
         id: cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: ./.github/actions/restore-go-cache
         with:
-          path: |
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: go-test-${{ steps.go-cache.outputs.prefix }}-${{ steps.go-cache.outputs.week }}
-          restore-keys: |
-            go-test-${{ steps.go-cache.outputs.prefix }}-
-            go-test-${{ steps.go-cache.outputs.version }}-
-            go-test-
+          kind: test
 
       - name: Start PostgreSQL
         run: docker-compose up --detach --wait postgres
@@ -176,14 +139,7 @@ jobs:
           BUILD_ID: ${{ github.run_id }}
         run: mise run build:go
 
-      - name: Save the Go caches
-        if: github.event_name == 'push' && steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - *save-cache
 
   # The lab jobs and the cluster job load these images, so that parallel jobs do not each build the same images. The
   # cluster job runs for each image input, so this job runs for it.
@@ -193,10 +149,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - *install-mise
 
@@ -281,22 +234,12 @@ jobs:
       - *install-mise
 
       # The lab deployment's pki and up tasks compile cdrlab on the runner.
-      - *go-cache-key
-
       - &restore-conformance-cache
         name: Restore the Go caches
         id: cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: ./.github/actions/restore-go-cache
         with:
-          path: |
-            ~/.cache/conformance-go
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: go-conformance-${{ steps.go-cache.outputs.prefix }}-${{ steps.go-cache.outputs.week }}
-          restore-keys: |
-            go-conformance-${{ steps.go-cache.outputs.prefix }}-
-            go-conformance-${{ steps.go-cache.outputs.version }}-
-            go-conformance-
+          kind: conformance
 
       # No job starts the other preset banks, so this check finds a fault in their services before a lab starts them.
       - name: Check the compose file with the all-banks profile
@@ -318,15 +261,7 @@ jobs:
       - name: Run the conformance tests
         run: CONFORMANCE_GO_CACHE="$HOME/.cache/conformance-go" mise run conformance
 
-      - name: Save the Go caches
-        if: github.event_name == 'push' && steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/conformance-go
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - *save-cache
 
       - name: Show the service logs
         if: failure()
@@ -345,27 +280,13 @@ jobs:
       run:
         working-directory: web
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - *install-mise
 
-      - name: Find the pnpm store
-        id: store
-        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-
-      # Only the lock file changes the pnpm store and the Playwright browsers, so main saves one cache for each.
       - name: Restore the pnpm store and the browsers
         id: cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ steps.store.outputs.path }}
-            ~/.cache/ms-playwright
-          key: web-${{ hashFiles('web/pnpm-lock.yaml') }}
-          restore-keys: web-
+        uses: ./.github/actions/restore-web-cache
 
       # Fails when the lock file is not current, when a dependency has a build script that allowBuilds does not name,
       # or when a version is newer than the minimum release age (web/pnpm-workspace.yaml).
@@ -388,101 +309,53 @@ jobs:
       - name: Test
         run: mise run test:web
 
-      - name: Save the pnpm store and the browsers
-        if: github.event_name == 'push' && steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ steps.store.outputs.path }}
-            ~/.cache/ms-playwright
-          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - *save-cache
 
+  # A called workflow's jobs cannot need the caller's jobs, so the call needs the test jobs that gate the publish.
+  # Only a failed or cancelled test job stops the publish, and the lab test runs in all cases.
   register-image:
-    needs: [changes, images]
-    if: needs.changes.outputs.register-image == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      tested-image: ${{ steps.tested.outputs.id }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - *install-mise
-
-      # The up task compiles cdrlab, so this job restores the conformance cache, with the same paths as its save.
-      - *go-cache-key
-
-      - *restore-conformance-cache
-
-      - name: Find the pnpm store
-        id: store
-        working-directory: web
-        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the pnpm store and the browsers
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ steps.store.outputs.path }}
-            ~/.cache/ms-playwright
-          key: web-${{ hashFiles('web/pnpm-lock.yaml') }}
-          restore-keys: web-
-
-      - *download-images
-
-      - name: Start the Register
-        run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry register
-
-      - name: Check that the Register image has no Node
-        run: mise run image:check-no-node register
-
-      - name: Run the browser tests
-        run: mise run test:lab-web --project register-console
-
-      # The publish job pushes the image only when it is this tested image.
-      - name: Record the tested Register image
-        id: tested
-        run: echo "id=$(docker inspect --format '{{.Image}}' "$(docker-compose ps --quiet register)")" >> "$GITHUB_OUTPUT"
-
-      - name: Show the service logs
-        if: failure()
-        run: docker-compose logs
-
-      - name: Stop the lab deployment
-        if: always()
-        run: mise run reset
-
-  # A test job that fails or is cancelled stops the publish, but a test job that its path filter skipped does not.
-  register-image-publish:
-    needs: [lint, test, conformance, web, register-image]
-    if: >-
-      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
-      needs.register-image.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # Only this job of the image has the permissions to push and to attest, and it never runs for a pull request.
-    permissions:
+    needs: &service-image-needs [changes, images, lint, test, conformance, web]
+    if: ${{ !cancelled() && needs.images.result == 'success' && needs.changes.outputs.register-image == 'true' }}
+    # For the publish job only: the test job declares contents: read, and the publish job never runs for a pull request.
+    permissions: &service-image-permissions
       contents: read
       packages: write
       attestations: write
       id-token: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+    uses: ./.github/workflows/service-image.yml
+    with:
+      name: register
+      services: register
+      service: register
+      projects: register-console
+      tests-passed: &tests-passed ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
 
-      - *install-mise
+  # The data holder is ready only after it gets the statuses from the Register, so compose also starts the Register.
+  dataholder-image:
+    needs: *service-image-needs
+    if: ${{ !cancelled() && needs.images.result == 'success' && needs.changes.outputs.dataholder-image == 'true' }}
+    permissions: *service-image-permissions
+    uses: ./.github/workflows/service-image.yml
+    with:
+      name: dataholder
+      services: wattle-bank
+      service: wattle-bank
+      projects: dataholder-console dataholder-bank
+      tests-passed: *tests-passed
 
-      - name: Publish the Register image
-        uses: ./.github/actions/publish-image
-        with:
-          name: register
-          image: ${{ env.REGISTER_IMAGE }}
-          tested-image: ${{ needs.register-image.outputs.tested-image }}
+  # A browser test connects wattle-bank and redgum-bank, and a brand test runs on basalt. The up waits until each named
+  # service is healthy, so the job fails when basalt does not start, and the brand test cannot skip.
+  datarecipient-image:
+    needs: *service-image-needs
+    if: ${{ !cancelled() && needs.images.result == 'success' && needs.changes.outputs.datarecipient-image == 'true' }}
+    permissions: *service-image-permissions
+    uses: ./.github/workflows/service-image.yml
+    with:
+      name: datarecipient
+      services: sorrel basalt redgum-bank
+      service: sorrel
+      projects: datarecipient-app datarecipient-app-desktop
+      tests-passed: *tests-passed
 
   # The chart job runs for a new image too, because CI then publishes the charts with the new image.
   chart:
@@ -494,10 +367,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - *install-mise
 
@@ -518,7 +388,7 @@ jobs:
 
   # The chart waits for its commit's image publish jobs. A failed or cancelled image publish stops it.
   chart-publish:
-    needs: [changes, chart, register-image-publish, dataholder-image-publish, datarecipient-image-publish]
+    needs: [changes, chart, register-image, dataholder-image, datarecipient-image]
     if: >-
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
       needs.chart.result == 'success'
@@ -568,16 +438,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - *install-mise
 
       # The suite compiles in the Job, using the conformance job's Go cache. The cdrlab CLI compiles on the runner.
-      - *go-cache-key
-
       - *restore-conformance-cache
 
       - *download-images
@@ -615,15 +480,14 @@ jobs:
       - changes
       - chart
       - cluster
-      - register-image-publish
-      - dataholder-image-publish
-      - datarecipient-image-publish
+      - register-image
+      - dataholder-image
+      - datarecipient-image
       - cdrlab-image-publish
     if: >-
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
       needs.chart.result == 'success' && needs.cluster.result == 'success' && (needs.changes.outputs.chart == 'true' ||
-      needs.register-image-publish.result == 'success' || needs.dataholder-image-publish.result == 'success' ||
-      needs.datarecipient-image-publish.result == 'success' || needs.cdrlab-image-publish.result == 'success')
+      contains(needs.*.outputs.published, 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -649,181 +513,6 @@ jobs:
 
       - *helm-logout
 
-  dataholder-image:
-    needs: [changes, images]
-    if: needs.changes.outputs.dataholder-image == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      tested-image: ${{ steps.tested.outputs.id }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - *install-mise
-
-      # The up task compiles cdrlab, so this job restores the conformance cache, with the same paths as its save.
-      - *go-cache-key
-
-      - *restore-conformance-cache
-
-      - name: Find the pnpm store
-        id: store
-        working-directory: web
-        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the pnpm store and the browsers
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ steps.store.outputs.path }}
-            ~/.cache/ms-playwright
-          key: web-${{ hashFiles('web/pnpm-lock.yaml') }}
-          restore-keys: web-
-
-      # The data holder is ready only after it gets the statuses from the Register, so compose also starts the Register.
-      - *download-images
-
-      - name: Start the data holder
-        run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry wattle-bank
-
-      - name: Check that the data holder image has no Node
-        run: mise run image:check-no-node wattle-bank
-
-      - name: Run the browser tests
-        run: mise run test:lab-web --project dataholder-console --project dataholder-bank
-
-      # The publish job pushes the image only when it is this tested image.
-      - name: Record the tested data holder image
-        id: tested
-        run: echo "id=$(docker inspect --format '{{.Image}}' "$(docker-compose ps --quiet wattle-bank)")" >> "$GITHUB_OUTPUT"
-
-      - name: Show the service logs
-        if: failure()
-        run: docker-compose logs
-
-      - name: Stop the lab deployment
-        if: always()
-        run: mise run reset
-
-  dataholder-image-publish:
-    needs: [lint, test, conformance, web, dataholder-image]
-    if: >-
-      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
-      needs.dataholder-image.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # Only this job of the image has the permissions to push and to attest, and it never runs for a pull request.
-    permissions:
-      contents: read
-      packages: write
-      attestations: write
-      id-token: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - *install-mise
-
-      - name: Publish the data holder image
-        uses: ./.github/actions/publish-image
-        with:
-          name: dataholder
-          image: ${{ env.DATAHOLDER_IMAGE }}
-          tested-image: ${{ needs.dataholder-image.outputs.tested-image }}
-
-  datarecipient-image:
-    needs: [changes, images]
-    if: needs.changes.outputs.datarecipient-image == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      tested-image: ${{ steps.tested.outputs.id }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - *install-mise
-
-      # The up task compiles cdrlab, so this job restores the conformance cache, with the same paths as its save.
-      - *go-cache-key
-
-      - *restore-conformance-cache
-
-      - name: Find the pnpm store
-        id: store
-        working-directory: web
-        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the pnpm store and the browsers
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ steps.store.outputs.path }}
-            ~/.cache/ms-playwright
-          key: web-${{ hashFiles('web/pnpm-lock.yaml') }}
-          restore-keys: web-
-
-      - *download-images
-
-      # A browser test connects wattle-bank and redgum-bank, and a brand test runs on basalt. The up waits until each
-      # named service is healthy, so the job fails here when basalt does not start, and the brand test cannot skip.
-      - name: Start the data recipient
-        run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry sorrel basalt redgum-bank
-
-      - name: Check that the data recipient image has no Node
-        run: mise run image:check-no-node sorrel
-
-      - name: Run the browser tests
-        run: mise run test:lab-web --project datarecipient-app --project datarecipient-app-desktop
-
-      # The publish job pushes the image only when it is this tested image.
-      - name: Record the tested data recipient image
-        id: tested
-        run: echo "id=$(docker inspect --format '{{.Image}}' "$(docker-compose ps --quiet sorrel)")" >> "$GITHUB_OUTPUT"
-
-      - name: Show the service logs
-        if: failure()
-        run: docker-compose logs
-
-      - name: Stop the lab deployment
-        if: always()
-        run: mise run reset
-
-  datarecipient-image-publish:
-    needs: [lint, test, conformance, web, datarecipient-image]
-    if: >-
-      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !cancelled() && !failure() &&
-      needs.datarecipient-image.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # Only this job of the image has the permissions to push and to attest, and it never runs for a pull request.
-    permissions:
-      contents: read
-      packages: write
-      attestations: write
-      id-token: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - *install-mise
-
-      - name: Publish the data recipient image
-        uses: ./.github/actions/publish-image
-        with:
-          name: datarecipient
-          image: ${{ env.DATARECIPIENT_IMAGE }}
-          tested-image: ${{ needs.datarecipient-image.outputs.tested-image }}
-
   # The cdrlab image has no lab job, because no compose service runs it. This job builds it and checks its linux/amd64
   # image, while the Go tests check the behaviour of its commands. The cluster job also runs the image, so this job runs
   # for each change that runs the cluster job.
@@ -835,10 +524,7 @@ jobs:
     outputs:
       tested-image: ${{ steps.tested.outputs.id }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - *install-mise
 
@@ -900,19 +586,19 @@ jobs:
       packages: write
       attestations: write
       id-token: write
+    outputs:
+      published: ${{ steps.publish.outputs.digest != '' }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - *install-mise
 
       - name: Publish the cdrlab image
+        id: publish
         uses: ./.github/actions/publish-image
         with:
           name: cdrlab
-          image: ${{ env.CDRLAB_IMAGE }}
+          image: ghcr.io/${{ github.repository }}/cdrlab
           tested-image: ${{ needs.cdrlab-image.outputs.tested-image }}
 
   spec:
@@ -921,10 +607,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - *install-mise
 
@@ -937,10 +620,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - *install-mise
 
@@ -957,10 +637,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - *install-mise
 
@@ -978,15 +655,12 @@ jobs:
       - conformance
       - web
       - register-image
-      - register-image-publish
       - chart
       - chart-publish
       - cluster
       - cdr-lab-chart-publish
       - dataholder-image
-      - dataholder-image-publish
       - datarecipient-image
-      - datarecipient-image-publish
       - cdrlab-image
       - cdrlab-image-publish
       - spec

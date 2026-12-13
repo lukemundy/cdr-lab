@@ -36,13 +36,15 @@ done
 
 gh attestation verify "oci://$chart" --repo lukemundy/cdr-lab \
   --signer-workflow lukemundy/cdr-lab/.github/workflows/release.yml --source-ref refs/heads/main
-gh attestation verify "oci://$image" --repo lukemundy/cdr-lab \
-  --signer-workflow lukemundy/cdr-lab/.github/workflows/ci.yml --source-ref refs/heads/main
+ci='^https://github\.com/lukemundy/cdr-lab/\.github/workflows/(ci|service-image)\.yml@refs/heads/main$'
+gh attestation verify "oci://$image" --repo lukemundy/cdr-lab --cert-identity-regex "$ci" --source-ref refs/heads/main
 gh attestation verify "oci://$image" --repo lukemundy/cdr-lab --predicate-type https://spdx.dev/Document/v2.3 \
-  --signer-workflow lukemundy/cdr-lab/.github/workflows/ci.yml --source-ref refs/heads/main
+  --cert-identity-regex "$ci" --source-ref refs/heads/main
 
 helm install dataholder "oci://$chart" --values my-values.yaml
 ```
+
+The workflow that attests an image is `service-image.yml`, which `ci.yml` calls. It was `ci.yml` for the images that CI published before December 2026, so the expression accepts both.
 
 The SBOM does not list the web UIs' npm packages.
 

@@ -17,8 +17,11 @@ var outputNames = []string{
 // imageNames are the keys of .github/image-inputs.json.
 var imageNames = []string{"register", "dataholder", "datarecipient", "cdrlab"}
 
-// tools/ci decides which jobs run, so a change to it runs each job, as a change to ci.yml does.
-var shared = []string{"mise.toml", ".github/workflows/ci.yml", "tools/ci"}
+// tools/ci decides which jobs run, so a change to it runs each job, as a change to ci.yml does. The jobs also use the
+// reusable workflow and the composite actions.
+var shared = []string{
+	"mise.toml", ".github/workflows/ci.yml", ".github/workflows/service-image.yml", ".github/actions", "tools/ci",
+}
 
 var backend = []string{
 	"go.mod", "go.sum", "composeproject.go", "lab", "pkg", "cli", "services", "conformance", "compose.yaml",

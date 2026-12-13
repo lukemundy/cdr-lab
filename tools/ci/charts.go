@@ -15,13 +15,14 @@ const umbrellaChart = "cdr-lab"
 
 // jobResults is the needs context of a GitHub Actions job, keyed by job name.
 type jobResults map[string]struct {
-	Result string `json:"result"`
+	Result  string            `json:"result"`
+	Outputs map[string]string `json:"outputs"`
 }
 
 func writeCharts(stdout io.Writer, chartsDir fs.FS, args []string) error {
 	flags := flag.NewFlagSet("charts", flag.ContinueOnError)
 	chartChanged := flags.Bool("chart-changed", false, "the chart output of the changes job")
-	needsJSON := flags.String("needs", "{}", "the needs context of the job as JSON, with each image publish job")
+	needsJSON := flags.String("needs", "{}", "the needs context of the job as JSON, with the job of each service image")
 
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -69,7 +70,8 @@ func chartsToPublish(charts []string, chartChanged bool, needs jobResults) []str
 	var publish []string
 
 	for _, chart := range charts {
-		if chartChanged || needs[chart+"-image-publish"].Result == "success" {
+		// The job of a service image calls service-image.yml, which gives the output published.
+		if chartChanged || needs[chart+"-image"].Outputs["published"] == "true" {
 			publish = append(publish, chart)
 		}
 	}
