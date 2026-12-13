@@ -1,0 +1,5 @@
+rules:
+  # actionlint does not accept the self-repository syntax ($/...) yet, and with ./... it checks the inputs of the local
+  # action. Each job checks out the commit of the run before it uses the action, so ./... is the code of that commit.
+  self-repository:
+    disable: true

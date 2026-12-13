@@ -16,6 +16,10 @@ cosign = "3.1.6"
 kind = "0.33.0"
 kubectl = "1.37.3"
 yq = "4.54.3"
+# actionlint runs shellcheck on the run: steps of the workflows when shellcheck is on PATH.
+actionlint = "1.7.12"
+shellcheck = "0.12.0"
+zizmor = "1.33.1"
 
 [env]
 # The image builds install this pnpm version, so that mise.toml is its only pin.
@@ -67,7 +71,7 @@ run = "pnpm run fmt"
 
 [tasks.lint]
 description = "Lint all code"
-depends = ["lint:go", "lint:web", "lint:versions", "lint:chart", "lint:spec", "lint:ci"]
+depends = ["lint:go", "lint:web", "lint:versions", "lint:chart", "lint:spec", "lint:ci", "lint:workflows"]
 
 [tasks."chart:deps"]
 description = "Get the chart dependencies of each Chart.lock"
@@ -126,6 +130,29 @@ if [ -n "$missing" ]; then
   exit 1
 fi
 """
+
+# actionlint does not read composite actions, so the loop gives their bash and sh run: steps to shellcheck, with a
+# placeholder for each ${{ }} expression. zizmor reads its rules from .github/zizmor.yml.
+[tasks."lint:workflows"]
+description = "Check the GitHub Actions workflows and composite actions for errors and security problems"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+actionlint
+for action in .github/actions/*/action.yml; do
+  count=$(yq '.runs.steps | length' "$action")
+  for ((i = 0; i < count; i++)); do
+    shell=$(yq ".runs.steps[$i].shell // \"\"" "$action")
+    case "$shell" in bash | sh) ;; *) continue ;; esac
+    if ! yq ".runs.steps[$i].run" "$action" | sed -E 's/\$\{\{[^}]*\}\}/__expr__/g' |
+      shellcheck --shell="$shell" -; then
+      echo "$action: step $((i + 1)) ($(yq ".runs.steps[$i].name" "$action")) has shellcheck findings" >&2
+      exit 1
+    fi
+  done
+done
+zizmor --offline --quiet .
+'''
 
 [tasks."lint:go"]
 description = "Run golangci-lint"

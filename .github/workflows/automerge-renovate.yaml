@@ -40,6 +40,8 @@ jobs:
         # A fork PR can have a renovate/ branch and no checks yet, so the PR must come from this repository and have the commits check.
         # Only the latest run of each check counts, so an older cancelled run does not block the PR.
         # mergeStateStatus is the view of GITHUB_TOKEN, which has no workflows permission, so it can be BLOCKED here only.
+        # The single-quoted text is a jq program, and $age and $cutoff are jq variables, not shell variables.
+        # shellcheck disable=SC2016
         candidates=$(gh pr list --state open --author app/renovate \
           --json number,createdAt,author,isCrossRepository,headRefName,headRefOid,mergeStateStatus,statusCheckRollup,labels \
           --jq '
