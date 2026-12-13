@@ -28,7 +28,7 @@ const (
 
 var startedAt = time.Date(2026, 11, 29, 8, 0, 0, 0, time.UTC)
 
-// firstRuns records the first runs that the projection inserts, in the transaction of the append.
+// firstRuns records the first runs that the projection inserts, in the append's transaction.
 type firstRuns struct {
 	consentIDs []string
 	customers  []*cdrclient.CustomerPresent

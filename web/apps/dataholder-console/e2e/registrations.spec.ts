@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 
-// A registration needs an SSA of the Register and a signed request, so this test uses the registrations that the
-// conformance suite makes (mise run conformance).
+// A registration needs an SSA from the Register and a signed request, so this test uses the registrations that the
+// conformance suite creates (mise run conformance).
 test("the operator opens the list of the client registrations and the detail of a registration", async ({
   page,
 }) => {
@@ -15,7 +15,8 @@ test("the operator opens the list of the client registrations and the detail of 
 
   await expect(page).toHaveURL("/registrations");
   const table = page.getByRole("table", { name: "Client registrations" });
-  // While the table loads, the first row has the loading state. With no registrations, it then has the empty state.
+  // While the table loads, the first row shows the loading state. With no registrations, it then shows the empty
+  // state.
   await expect(table).not.toHaveAttribute("aria-busy");
   await expect(table.getByRole("row").nth(1)).toBeVisible();
   test.skip(
@@ -33,7 +34,7 @@ test("the operator opens the list of the client registrations and the detail of 
     "descending",
   );
 
-  // The table keeps the rows of the previous sort until the response of the new sort arrives.
+  // The table keeps the previous sort's rows until the new sort's response arrives.
   await expect
     .poll(async () => {
       const counts = (await table.locator("tbody tr td:last-child").allTextContents()).map(Number);
@@ -52,7 +53,7 @@ test("the operator opens the list of the client registrations and the detail of 
   if (arrangementCount === 0) {
     await expect(arrangements.getByText("No arrangements on this page")).toBeVisible();
   } else {
-    // The first page has 25 arrangements or less, and each one links to its customer.
+    // The first page has at most 25 arrangements, and each one links to its customer.
     await expect(arrangements.getByRole("link")).toHaveCount(Math.min(arrangementCount, 25));
     const records = `${arrangementCount} ${arrangementCount === 1 ? "record" : "records"}`;
     await expect(page.getByText(records, { exact: true })).toBeVisible();

@@ -35,9 +35,9 @@ async function brandIdsOfSummary(request: APIRequestContext) {
   return summary.data.map((b) => b.dataHolderBrandId);
 }
 
-// Each run makes its own data holder and brand through the console API, with a name that sorts after the seed data
+// Each run creates its own data holder and brand through the console API, with a name that sorts after the seed data
 // holders that the other tests find on the first page of the list, so the test passes again on the same lab. Get Data
-// Holder Brands needs a token, which only the conformance suite can get, so a Go test in the Register checks it.
+// Holder Brands needs a token, which only the conformance suite can obtain, so a Go test in the Register checks it.
 test("the operator deactivates a data holder brand and removes the data holder, and the CDR APIs show it", async ({
   page,
   request,
@@ -109,7 +109,7 @@ test("the operator deactivates a data holder brand and removes the data holder, 
     `${holderName} changes from ACTIVE to REMOVED.`,
     `${brandName} changes from INACTIVE to REMOVED.`,
   ]);
-  await expect(removal).toContainText("You cannot reverse this action.");
+  await expect(removal).toContainText("You can't undo this action.");
   await expectNoAxeViolations(page);
   await removal.getByRole("button", { name: "Remove", exact: true }).click();
 

@@ -22,8 +22,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// These tests check the rules of design/brand.md and design/product-reference-data.md for each preset brand. The
-// contrast of each preset is a test of the design system (web/packages/tokens).
+// These tests check the rules in design/brand.md and design/product-reference-data.md for each preset brand. The
+// design system tests the contrast of each preset (web/packages/tokens).
 
 func presetBrands(t *testing.T) map[string]branddir.Brand {
 	t.Helper()
@@ -71,7 +71,7 @@ func TestNoNameOfAPresetBrandHasABlockedWord(t *testing.T) {
 	}
 }
 
-// Each preset has a BSB of its own for the accounts that the consumer opens.
+// Each preset has its own BSB for the accounts that the consumer opens.
 func TestEachPresetBrandHasTheBSBOfTheDecision(t *testing.T) {
 	bsbs := map[string]string{}
 	for name, brand := range presetBrands(t) {

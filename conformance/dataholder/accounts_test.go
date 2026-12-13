@@ -37,7 +37,7 @@ type accountPage struct {
 	Meta  map[string]int    `json:"meta"`
 }
 
-// bankingResource validates each response with a status that the pinned CDS banking OpenAPI specification documents.
+// bankingResource validates each response whose status the pinned CDS banking OpenAPI specification documents.
 func bankingResource(t *testing.T, cert tls.Certificate, path, version, token string) response {
 	t.Helper()
 
@@ -184,7 +184,7 @@ func TestASoftwareProductReadsTheAccountsInAConsent(t *testing.T) {
 		resp := getAccountDetail(t, client, secondIDs["Everyday"], second["access_token"].(string))
 
 		requireResourceError(t, resp, http.StatusForbidden, "urn:au-cds:error:cds-all:Authorisation/InvalidConsent",
-			"The consent does not have the scope bank:accounts.detail:read.")
+			"The consent lacks the scope bank:accounts.detail:read.")
 		assert.Equal(t, `Bearer error="insufficient_scope", scope="bank:accounts.detail:read"`,
 			resp.Header.Get("WWW-Authenticate"))
 	})
@@ -268,7 +268,7 @@ func TestAResourceIDIsTheSameForOneSoftwareProductAndDifferentForAnother(t *test
 	everyday := customer.addAccount("Everyday", "30000010")
 	addTransaction(t, customer.customer.CustomerNumber, everyday.AccountID, posted("Coffee", "-4.50", time.Now()))
 
-	// ids gives the accountId and the transactionId of the consent.
+	// ids returns the consent's accountId and transactionId.
 	ids := func(c registeredClient, tokens map[string]any) [2]string {
 		t.Helper()
 

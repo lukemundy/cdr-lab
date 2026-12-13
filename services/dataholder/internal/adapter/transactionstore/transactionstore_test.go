@@ -26,7 +26,7 @@ const (
 
 var now = time.Date(2026, 10, 15, 12, 0, 0, 0, time.UTC)
 
-// newStore gives a database with one customer, who has two accounts.
+// newStore returns a database with one customer, who has two accounts.
 func newStore(t *testing.T) (*transactionstore.Store, *pgxpool.Pool) {
 	t.Helper()
 
@@ -248,7 +248,7 @@ func TestFindTransactionsGivesOnePage(t *testing.T) {
 	assert.Equal(t, []string{"c"}, ids(got))
 }
 
-// The operator console and the online bank site both get their transactions from this store.
+// The operator console and the online bank site both read their transactions from this store.
 // Verifies: DH-1492, DH-1863
 func TestTheFirstPageOfTheTransactionsOfAnAccountIsOnePageWithTheTotal(t *testing.T) {
 	store, _ := newStore(t)

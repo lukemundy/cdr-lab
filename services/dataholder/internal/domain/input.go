@@ -16,7 +16,7 @@ type AccountInput struct {
 	CreditLimit     *string         `json:"creditLimit"`
 }
 
-// Account gives one ValidationError with the errors of the format and of the rules of an account.
+// Account returns one ValidationError with the errors of the format and of the rules of an account.
 func (a AccountInput) Account() (Account, error) {
 	var faults fieldProblems
 
@@ -56,7 +56,7 @@ type TransactionInput struct {
 	ExtendedData         *ExtendedData     `json:"extendedData"`
 }
 
-// Transaction gives one ValidationError with the errors of the format and of the rules of a transaction.
+// Transaction returns one ValidationError with the errors of the format and of the rules of a transaction.
 func (t TransactionInput) Transaction() (Transaction, error) {
 	var faults fieldProblems
 
@@ -95,7 +95,7 @@ func (t TransactionInput) Transaction() (Transaction, error) {
 
 // withRules drops a rule error at a field with a format error, because the rule did not get the value of the field.
 func (p *fieldProblems) withRules(rules error) error {
-	// Validate gives only a ValidationError or nil, and nil has no errors.
+	// Validate returns only a ValidationError or nil, and nil has no errors.
 	invalid, _ := errors.AsType[ValidationError](rules)
 
 	var all fieldProblems

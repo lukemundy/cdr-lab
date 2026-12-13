@@ -35,7 +35,7 @@ export function CreateDataHolderPage() {
     <>
       <PageHeader
         title="Create a data holder"
-        description="The Register checks each value. Add the brands after the create."
+        description="The Register checks each value. Add brands after you create the data holder."
       />
       <Form
         label="Create data holder"
@@ -46,7 +46,7 @@ export function CreateDataHolderPage() {
         <TextField
           label="Legal entity ID"
           name="legalEntityId"
-          description="A new random UUID. Change it to give a known ID."
+          description="A new random UUID. Change it to set a known ID."
           spellCheck={false}
           defaultValue={legalEntityId}
         />

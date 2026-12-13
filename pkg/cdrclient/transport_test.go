@@ -78,7 +78,7 @@ func TestACallRefusesAVersionOrASuiteThatTheCDSDoesNotPermit(t *testing.T) {
 // Verifies: CDRC-0004
 func TestANewConnectionUsesTheCertificateThatTheServiceGivesAtThatTime(t *testing.T) {
 	p := newParticipants(t)
-	// Each call makes a new connection, and gets a new token.
+	// Each call opens a new connection and gets a new token.
 	p.secure.Config.SetKeepAlivesEnabled(false)
 	p.handle("POST /idp/connect/token", jsonHandler(http.StatusOK, map[string]any{
 		"access_token": registerToken, "expires_in": 1,

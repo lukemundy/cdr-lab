@@ -1,6 +1,6 @@
 -- +goose Up
--- Members and pending sign-ups are rows that the data recipient changes and deletes, with no events
--- (services/datarecipient/design/sign-up.md). email_key is the address in lower case: one member for each address.
+-- The data recipient changes and deletes member and pending sign-up rows, with no events
+-- (services/datarecipient/design/sign-up.md). email_key is the lower-case address: one member per address.
 CREATE TABLE members (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   email text NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE members (
   created_at timestamptz NOT NULL
 );
 
--- A pending sign-up has no password. The data recipient keeps only the SHA-256 hash of the token of its link.
+-- A pending sign-up has no password. The data recipient stores only the SHA-256 hash of its link's token.
 CREATE TABLE pending_sign_ups (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   email text NOT NULL,

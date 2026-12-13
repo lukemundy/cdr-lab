@@ -1,4 +1,4 @@
-// The stylesheet of the app (main.tsx), so that the checks see the pages as a browser shows them.
+// The app's stylesheet (main.tsx), so the checks see the pages as a browser shows them.
 import "@cdr-lab/ui/consumer.css";
 import "../site.css";
 
@@ -55,11 +55,11 @@ export const sessionEnded = {
   detail: "The bank signed you out. Sign in again.",
 };
 
-// The customer of the tests is invented.
+// The test customer is invented.
 export const customer = { customerNumber: "00047291", firstName: "Zebracorn", lastName: "Quoll" };
 
-// The response of a request after the end of the session expires the session cookie, so each later read of the
-// session gets the 403 of a request with no session (services/dataholder/design/online-bank-site-api.md, DH-1744).
+// The response to a request after the session ends expires the session cookie, so each later session read gets the 403
+// of a request without a session (services/dataholder/design/online-bank-site-api.md, DH-1744).
 export function endSession() {
   worker.use(http.get("/api/session", ({ response }) => response(403).json(noSession)));
 }
@@ -68,16 +68,17 @@ export function serveSession(signedIn: SessionCustomer = customer) {
   worker.use(http.get("/api/session", ({ response }) => response(200).json(signedIn)));
 }
 
-// The brand is an initial handler, so that a test can give a different one with worker.use.
+// The brand is an initial handler, so a test can supply a different one with worker.use.
 export const worker = setupWorker(
   http.get("/api/brand", ({ response }) => response(200).json(brandOf("Example Bank"))),
   http.get("/api/session", ({ response }) => response(403).json(noSession)),
 );
 
-// services/dataholder/design/online-bank-site.md (Accessibility): each page is usable at 320 CSS px with no horizontal scroll.
+// services/dataholder/design/online-bank-site.md (Accessibility): each page is usable at 320 CSS px without
+// horizontal scrolling.
 export const narrowWidth = 320;
 
-// No worker.stop() after the file: in Firefox, it also stops the mocks of the next test file.
+// No worker.stop() after the file: in Firefox, it stops the mocks of the next test file too.
 beforeAll(async () => {
   await worker.start({ quiet: true });
 });
@@ -89,7 +90,7 @@ afterEach(() => {
   for (const link of document.head.querySelectorAll("link[data-brand]")) link.remove();
 });
 
-// Each term of the description lists in within, with its value, as "term:value".
+// termsOf returns each term of the description lists in within, with its value, as "term:value".
 export function termsOf(within: ParentNode): string[] {
   return [...within.querySelectorAll("dl > div")].map(
     (row) => `${row.querySelector("dt")?.textContent}:${row.querySelector("dd")?.textContent}`,
@@ -102,7 +103,7 @@ export function renderApp(url: string) {
   return router;
 }
 
-// The site API gives each product with its detail fields, and a 404 for an unknown product.
+// The site API returns each product with its detail fields, and a 404 for an unknown product.
 export function serveProducts(products: ProductDetail[]) {
   worker.use(
     http.get("/api/products", ({ response }) => response(200).json({ products })),
@@ -141,8 +142,8 @@ const notFound = {
   detail: "You have no account with this ID.",
 } as const;
 
-// The site API gives a session, the accounts of its customer, and the transactions of each account in pages of
-// pageSize. An account that is not in the list gives 404.
+// The site API returns a session, the customer's accounts, and the transactions of each account in pages of
+// pageSize. An account that is not in the list returns 404.
 export function serveAccounts(
   accounts: Account[],
   transactions: Record<string, Transaction[]> = {},
@@ -180,20 +181,20 @@ export function account(accountId: string, fields: Partial<Account> = {}) {
     productCategory: "TRANS_AND_SAVINGS_ACCOUNTS",
     productName: "Everyday Account",
     balance: { currentBalance: "1250.00", availableBalance: "1200.00", creditLimit: "0.00" },
-    // The site API gives an open account the close action, and a closed account no action.
+    // The site API offers an open account the close action and a closed account none.
     actions: fields.openStatus === "CLOSED" ? [] : [{ action: "close", ends: [] }],
     ...fields,
   } satisfies Account;
 }
 
-// The site API gives a session and the consents of its customer.
+// The site API returns a session and the customer's consents.
 export function serveConsents(consents: Consent[]) {
   serveSession();
   worker.use(http.get("/api/consents", ({ response }) => response(200).json({ consents })));
 }
 
-// All consent data in the tests is invented. The times are at midday in UTC, so that each date is the same in each
-// time zone of a test browser.
+// All consent data in the tests is invented. The times are at midday in UTC, so each date is the same in every
+// test browser time zone.
 export function consent(arrangementId: string, fields: Partial<Consent> = {}) {
   return {
     arrangementId,
@@ -253,7 +254,7 @@ export function pendingTransaction(transactionId: string, fields: Partial<Transa
   return pending satisfies Transaction;
 }
 
-// The brand stylesheet, the logo, the brand name and the catalogue of each preset brand, as the data holder
+// The brand stylesheet, logo, brand name and catalogue of each preset brand, as the data holder
 // serves them (services/dataholder/internal/adapter/consumerpages/golden_test.go writes the stylesheets).
 const brandStyles = import.meta.glob<string>(
   "../../../../../services/dataholder/internal/adapter/consumerpages/testdata/brands/*.css",
@@ -319,7 +320,7 @@ function loaded(image: HTMLImageElement): Promise<unknown> {
 }
 
 // The test server has no /brand/logo.svg, so the first load of the logo fails. Firefox can send that error event after
-// the change of the source, so the change starts again after an error.
+// the source changes, so showLogo sets the source again after an error, up to attempts times.
 function showLogo(image: HTMLImageElement, url: string, attempts = 3): Promise<unknown> {
   const done = loaded(image);
   image.src = url;
@@ -329,9 +330,9 @@ function showLogo(image: HTMLImageElement, url: string, attempts = 3): Promise<u
   });
 }
 
-// showPreset serves the brand and the products of the preset, and loads its stylesheet. The logo of the page has the
-// URL of the data holder, so the test changes it to the URL of the test server. (The browser keeps an image for its URL,
-// so one URL cannot give the logo of each preset.)
+// showPreset serves the preset's brand and products, and loads its stylesheet. The page's logo has the data holder's
+// URL, so the test changes it to the test server's URL. (The browser keeps an image for its URL, so one URL cannot
+// supply the logo of each preset.)
 export async function showPreset(preset: Preset, url: string) {
   worker.use(
     http.get("/api/brand", ({ response }) =>

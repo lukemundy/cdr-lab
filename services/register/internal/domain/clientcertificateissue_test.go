@@ -140,8 +140,8 @@ func TestANameOfMoreThan64CharactersCannotBeInAClientCertificate(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{
-		"the software product name has more than 64 characters, and a certificate CN can have 64 or fewer",
-		"the brand name has more than 64 characters, and a certificate O can have 64 or fewer",
+		"the software product name has more than 64 characters, and a certificate CN allows at most 64",
+		"the brand name has more than 64 characters, and a certificate O allows at most 64",
 	}, rules)
 
 	state.DataRecipient.Brands[0].SoftwareProducts[0].SoftwareProductName = strings.Repeat("é", 64)

@@ -16,10 +16,10 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// namedRedgumBank has the name that a notification gives.
+// namedRedgumBank has the name that a notification uses.
 var namedRedgumBank = domain.Bank{BrandID: "redgum", Name: "Redgum Bank", Issuer: "https://redgum-bank:8281"}
 
-// clockedEvents records each event at the time of now, as the event store records the time of the append.
+// clockedEvents records each event at the time of now, as the event store records the append time.
 type clockedEvents struct {
 	mu      sync.Mutex
 	now     *time.Time
@@ -53,7 +53,8 @@ func (s *clockedEvents) Append(_ context.Context, appends ...eventsourcing.Appen
 	return nil
 }
 
-// memoryNinetyDay gives each consent of consents as a candidate, and the use of the dashboard of used.
+// memoryNinetyDay returns each entry of consents as a candidate, and used as the time of the member's last dashboard
+// use.
 type memoryNinetyDay struct {
 	consents []string
 	used     time.Time

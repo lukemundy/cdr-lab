@@ -16,7 +16,7 @@ type EventStore interface {
 	IsEmpty(ctx context.Context) (bool, error)
 }
 
-// Seed loads a full set of participants into an empty store, or makes no changes.
+// Seed loads a full set of participants into an empty store, or changes nothing.
 func Seed(ctx context.Context, store EventStore, p domain.Participants) error {
 	errs := []error{p.Validate()}
 
@@ -62,8 +62,8 @@ func Seed(ctx context.Context, store EventStore, p domain.Participants) error {
 	return store.Append(ctx, appends...)
 }
 
-// handleAll handles each command on the state after the events of the commands before it, and gives one Append of
-// all events at the version of the state.
+// handleAll handles each command on the state that results from the earlier commands' events, and returns one Append of
+// all events at the state's version.
 func handleAll[S, C, E any](
 	t eventsourcing.AggregateType[S, C, E],
 	streamID string,

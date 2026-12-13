@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// product gives a product that obeys all rules, with extra fields from fields.
+// product returns a product that obeys all rules, with extra fields from fields.
 func product(fields string) []byte {
 	if fields != "" {
 		fields = ", " + fields

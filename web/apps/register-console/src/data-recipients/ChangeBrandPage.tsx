@@ -26,7 +26,7 @@ const noBrand = {
 
 type BrandFormProps = { legalEntityId: string; version: number; loaded: DataRecipientBrand };
 
-// The form keeps the values and the version that it loaded, also when the query gets the data recipient again.
+// The form keeps the values and the version that it loaded, even when the query fetches the data recipient again.
 function BrandForm(props: BrandFormProps) {
   const [{ legalEntityId, version, loaded }] = useState(props);
   const brandId = loaded.dataRecipientBrandId;
@@ -77,7 +77,7 @@ export function ChangeBrandPage() {
     <>
       <PageHeader
         title={`Change the details of ${brand?.brandName ?? "a brand"}`}
-        description="The Register checks each value. The brand ID, the status and the software products do not change."
+        description="The Register checks each value. The brand ID, status and software products do not change."
       />
       {detail.isPending && <LoadingState />}
       {detail.isError && <ErrorState problem={problemOf(detail.error)} />}

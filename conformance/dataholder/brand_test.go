@@ -15,7 +15,7 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// A data recipient shows the logo of the bank that the consumer selects. A script in the SVG file must not run, also
+// A data recipient shows the logo of the bank that the consumer selects. A script in the SVG file must not run, even
 // when a browser opens its URL directly.
 func TestTheLogoURIOfTheBrandOnTheRegisterGivesAnSVGLogoThatCannotRunAScript(t *testing.T) {
 	logoURI := brandOnTheRegister(t).LogoURI
@@ -41,7 +41,7 @@ var (
 	fontURL        = regexp.MustCompile(`url\(([^)]+\.woff2)\)`)
 )
 
-// getAsset requires 200 and the content type for the URL, and gives the body.
+// getAsset requires 200 and the content type for the URL, and returns the body.
 func getAsset(t *testing.T, target *url.URL, contentType string) string {
 	t.Helper()
 
@@ -61,7 +61,8 @@ func getAsset(t *testing.T, target *url.URL, contentType string) string {
 	return string(body)
 }
 
-// A data holder with no styles or fonts still works, so only a request for each file shows that the image has them.
+// A data holder without styles or fonts still works, so only a request for each file shows that the image includes
+// them.
 func TestTheAuthenticationPageLoadsItsStylesheetsAndAFontFromItsOrigin(t *testing.T) {
 	_, first := registered(t, registrationTestProduct).startFlow(t)
 

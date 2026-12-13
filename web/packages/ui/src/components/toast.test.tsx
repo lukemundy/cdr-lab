@@ -40,9 +40,9 @@ function renderToast() {
   };
 }
 
-// The keyboard does not move the fake clock before the timer of the toast starts, as a click action does.
+// The keyboard does not move the fake clock before the toast's timer starts, as a click action does.
 async function showWithFakeTimers(button: Locator, toast: Locator) {
-  // The pointer of an earlier test can be where the toast shows, and a toast with the pointer does not close.
+  // An earlier test's pointer can be where the toast shows, and a toast under the pointer does not close.
   await button.hover();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   button.element().focus();
@@ -95,7 +95,7 @@ test("a toast does not close while it has the pointer", async () => {
   const { button, toast } = renderToast();
   await showWithFakeTimers(button, toast);
 
-  // The hover advances the fake clock while it waits, but much less than the 5 seconds of the toast.
+  // The hover advances the fake clock while it waits, but much less than the toast's 5 seconds.
   await toast.hover();
   await vi.advanceTimersByTimeAsync(10_000);
   expect(toast.element()).toBeVisible();
@@ -121,7 +121,7 @@ test("the keyboard moves the focus to the toast with F6, the toast does not clos
   vi.useRealTimers();
 
   const close = toast.getByRole("button", { name: "Close notification" });
-  // A limit, so that a focus that never gets to the button fails the check, not the test timeout.
+  // A limit, so a focus that never reaches the button fails the check, not the test timeout.
   for (let presses = 0; presses < 10 && document.activeElement !== close.element(); presses++) {
     // oxlint-disable-next-line no-await-in-loop -- each Tab key press starts from the focus that the previous one gave.
     await userEvent.tab();

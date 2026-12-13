@@ -13,13 +13,13 @@ import (
 )
 
 var (
-	ErrCustomerNotFound     = errors.New("the data holder has no customer with this customer number")
-	ErrCustomerNumberUsed   = errors.New("a customer has this customer number")
-	ErrEmailAddressUsed     = errors.New("a customer has this email address")
-	ErrNoFreeCustomerNumber = errors.New("the data holder found no customer number that is not in use")
-	ErrAccountExists        = errors.New("an account has this BSB and account number")
-	ErrAccountNotFound      = errors.New("the customer has no account with this identifier")
-	ErrEndsChanged          = errors.New("the close ends different arrangements from the arrangements of the request")
+	ErrCustomerNotFound     = errors.New("customer not found")
+	ErrCustomerNumberUsed   = errors.New("customer number already in use")
+	ErrEmailAddressUsed     = errors.New("email address already in use")
+	ErrNoFreeCustomerNumber = errors.New("no unused customer number found")
+	ErrAccountExists        = errors.New("BSB and account number already in use")
+	ErrAccountNotFound      = errors.New("account not found")
+	ErrEndsChanged          = errors.New("close would end different arrangements than the request named")
 )
 
 // CloseCheck runs in the close, after the change and before the commit. An error undoes the close.
@@ -27,18 +27,18 @@ type CloseCheck func(ctx context.Context, noOpenAccount bool) error
 
 type CustomerRecord struct {
 	Customer domain.Customer
-	// Accounts are in the sequence of their creation.
+	// Accounts are in the order of their creation.
 	Accounts []domain.Account
 }
 
 type CustomerStore interface {
-	// AddCustomer gives ErrCustomerNumberUsed when a customer has the customer number, and ErrEmailAddressUsed when a
-	// customer has the email address with no difference for upper and lower case.
+	// AddCustomer returns ErrCustomerNumberUsed when a customer has the customer number, and ErrEmailAddressUsed when a
+	// customer has the email address, ignoring case.
 	AddCustomer(ctx context.Context, customer domain.Customer) error
-	// CustomerNumberOf finds the email address with no difference for upper and lower case. It gives
+	// CustomerNumberOf finds the email address, ignoring case. It returns
 	// ErrCustomerNotFound when no customer has the email address.
 	CustomerNumberOf(ctx context.Context, emailAddress string) (string, error)
-	// AddAccount gives ErrCustomerNotFound when no customer has the customer number, and ErrAccountExists when an
+	// AddAccount returns ErrCustomerNotFound when no customer has the customer number, and ErrAccountExists when an
 	// account of the brand has the BSB and the account number.
 	AddAccount(ctx context.Context, customerNumber string, account domain.Account) error
 	// AddAccountWithTransaction adds the account and its first transaction together, or neither, with the errors of
@@ -49,9 +49,9 @@ type CustomerStore interface {
 		account domain.Account,
 		transaction domain.Transaction,
 	) error
-	// Customer gives ErrCustomerNotFound when no customer has the customer number.
+	// Customer returns ErrCustomerNotFound when no customer has the customer number.
 	Customer(ctx context.Context, customerNumber string) (CustomerRecord, error)
-	// CloseAccount gives domain.ErrAccountClosed for an account that is closed, and true when the customer of the
+	// CloseAccount returns domain.ErrAccountClosed for an account that is closed, and true when the customer of the
 	// account has no open account after the close. A nil check accepts each close.
 	CloseAccount(ctx context.Context, account domain.Account, closedAt time.Time, check CloseCheck) (bool, error)
 }
@@ -73,20 +73,20 @@ type Customers struct {
 	Store        CustomerStore
 	Arrangements IneligibleCustomerArrangements
 	Transactions TransactionStore
-	// Random gives a value that a person cannot predict.
+	// Random returns a value that a person cannot predict.
 	Random func() uint64
-	// NewID gives a random UUID, which becomes the identifier of an account.
+	// NewID returns a random UUID, which becomes the identifier of an account.
 	NewID func() string
 	Now   func() time.Time
-	// Products gives the product of an open on the online bank site.
+	// Products provides the product for an open on the online bank site.
 	Products ProductReader
 	// BSB is the bsb of the brand directory, for the accounts that a consumer opens and that a load adds.
 	BSB string
-	// Writes gives the stores of one database transaction to a load.
+	// Writes provides a load with the stores of one database transaction.
 	Writes CustomerWrites
 }
 
-// Create gives a domain.ValidationError when the customer is not valid, ErrEmailAddressUsed and
+// Create returns a domain.ValidationError when the customer is not valid, ErrEmailAddressUsed and
 // ErrNoFreeCustomerNumber.
 func (c Customers) Create(ctx context.Context, customer domain.Customer) (domain.Customer, error) {
 	if err := customer.Validate(); err != nil {
@@ -104,14 +104,14 @@ func (c Customers) Create(ctx context.Context, customer domain.Customer) (domain
 		}
 
 		if !errors.Is(err, ErrCustomerNumberUsed) {
-			return domain.Customer{}, fmt.Errorf("add the customer: %w", err)
+			return domain.Customer{}, fmt.Errorf("add customer: %w", err)
 		}
 	}
 
 	return domain.Customer{}, fmt.Errorf("%w after %d attempts", ErrNoFreeCustomerNumber, maxCustomerNumbers)
 }
 
-// Identify gives ErrCustomerNotFound when no customer has the email address or the customer number.
+// Identify returns ErrCustomerNotFound when no customer has the email address or the customer number.
 func (c Customers) Identify(ctx context.Context, identifier string) (CustomerRecord, error) {
 	return identify(ctx, c.Store, identifier)
 }
@@ -132,7 +132,7 @@ func identify(ctx context.Context, store CustomerStore, identifier string) (Cust
 	return store.Customer(ctx, customerNumber)
 }
 
-// AddAccount gives the account with its new identifier, or a domain.ValidationError and the errors of the store.
+// AddAccount returns the account with its new identifier, or a domain.ValidationError and the errors of the store.
 func (c Customers) AddAccount(
 	ctx context.Context,
 	customerNumber string,
@@ -144,7 +144,7 @@ func (c Customers) AddAccount(
 	}
 
 	if err := c.Store.AddAccount(ctx, customerNumber, account); err != nil {
-		return domain.Account{}, fmt.Errorf("add the account: %w", err)
+		return domain.Account{}, fmt.Errorf("add account: %w", err)
 	}
 
 	return account, nil
@@ -162,13 +162,13 @@ func (c Customers) newAccount(account domain.Account) (domain.Account, error) {
 	return account, nil
 }
 
-// CloseAccount gives ErrCustomerNotFound, ErrAccountNotFound and domain.ErrAccountClosed.
+// CloseAccount returns ErrCustomerNotFound, ErrAccountNotFound and domain.ErrAccountClosed.
 func (c Customers) CloseAccount(ctx context.Context, customerNumber, accountID string) (domain.Account, error) {
 	return c.closeAccount(ctx, customerNumber, accountID, func(time.Time) CloseCheck { return nil })
 }
 
 // CloseAccountThatEnds closes the account only when the close ends the arrangements with the IDs in ends, and no
-// other arrangement. It gives ErrEndsChanged and the errors of CloseAccount.
+// other arrangement. It returns ErrEndsChanged and the errors of CloseAccount.
 func (c Customers) CloseAccountThatEnds(
 	ctx context.Context,
 	customerNumber, accountID string,
@@ -225,7 +225,7 @@ func (c Customers) closeAccount(
 
 	noOpenAccount, err := c.Store.CloseAccount(ctx, closed, closedAt, checkAt(closedAt))
 	if err != nil {
-		return domain.Account{}, fmt.Errorf("close the account: %w", err)
+		return domain.Account{}, fmt.Errorf("close account: %w", err)
 	}
 
 	if !noOpenAccount {
@@ -234,14 +234,14 @@ func (c Customers) closeAccount(
 
 	// The close stays: the job that the store inserted with the close ends the arrangements later.
 	if err := c.Arrangements.EndForIneligibleCustomer(ctx, customerNumber, closedAt); err != nil {
-		slog.ErrorContext(ctx, "the arrangements of a customer who is not eligible did not end",
+		slog.ErrorContext(ctx, "arrangements of ineligible customer not ended",
 			"error.type", fmt.Sprintf("%T", err))
 	}
 
 	return closed, nil
 }
 
-// AddTransaction gives a domain.ValidationError, ErrCustomerNotFound, ErrAccountNotFound and
+// AddTransaction returns a domain.ValidationError, ErrCustomerNotFound, ErrAccountNotFound and
 // domain.ErrAccountClosed.
 func (c Customers) AddTransaction(
 	ctx context.Context,
@@ -265,13 +265,13 @@ func (c Customers) AddTransaction(
 	transaction.TransactionID = c.NewID()
 
 	if err := c.Transactions.AddTransaction(ctx, accountID, transaction); err != nil {
-		return domain.Transaction{}, fmt.Errorf("add the transaction: %w", err)
+		return domain.Transaction{}, fmt.Errorf("add transaction: %w", err)
 	}
 
 	return transaction, nil
 }
 
-// AccountTransactions gives ErrCustomerNotFound and ErrAccountNotFound.
+// AccountTransactions returns ErrCustomerNotFound and ErrAccountNotFound.
 func (c Customers) AccountTransactions(
 	ctx context.Context,
 	customerNumber, accountID string,
@@ -282,7 +282,7 @@ func (c Customers) AccountTransactions(
 
 	transactions, err := c.Transactions.Transactions(ctx, accountID)
 	if err != nil {
-		return nil, fmt.Errorf("read the transactions: %w", err)
+		return nil, fmt.Errorf("read transactions: %w", err)
 	}
 
 	return transactions, nil
@@ -291,7 +291,7 @@ func (c Customers) AccountTransactions(
 func (c Customers) account(ctx context.Context, customerNumber, accountID string) (domain.Account, error) {
 	record, err := c.Store.Customer(ctx, customerNumber)
 	if err != nil {
-		return domain.Account{}, fmt.Errorf("read the customer: %w", err)
+		return domain.Account{}, fmt.Errorf("read customer: %w", err)
 	}
 
 	return accountOf(record, accountID)
@@ -306,7 +306,7 @@ func accountOf(record CustomerRecord, accountID string) (domain.Account, error) 
 	return record.Accounts[index], nil
 }
 
-// Customer gives ErrCustomerNotFound when no customer has the customer number.
+// Customer returns ErrCustomerNotFound when no customer has the customer number.
 func (c Customers) Customer(ctx context.Context, customerNumber string) (CustomerRecord, error) {
 	return c.Store.Customer(ctx, customerNumber)
 }

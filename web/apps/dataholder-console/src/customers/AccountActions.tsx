@@ -9,12 +9,12 @@ function effectsOf(account: Account, action: AccountAction): string[] {
   if (action.ends.length > 0) {
     const count =
       action.ends.length === 1 ? "1 arrangement ends" : `${action.ends.length} arrangements end`;
-    effects.push(`It is the last open account of the customer, so ${count}.`);
+    effects.push(`This is the customer's last open account, so ${count}.`);
   }
   for (const end of action.ends) {
     effects.push(
-      `The arrangement ${end.arrangementId} of ${end.clientName} ends. ` +
-        "The data holder sends a notice to the data recipient.",
+      `${end.clientName}'s arrangement ${end.arrangementId} ends. ` +
+        "The data holder notifies the data recipient.",
     );
   }
   return effects;
@@ -43,7 +43,7 @@ export type AccountActionsProps = {
   refresh: () => Promise<unknown>;
 };
 
-// The create of a transaction is a form, so it is a link on the transactions of the account, not a dialog here.
+// Creating a transaction uses a form, so it is a link on the account's transactions, not a dialog here.
 export function AccountActions({ customerNumber, account, refresh }: AccountActionsProps) {
   return (
     <RecordActions

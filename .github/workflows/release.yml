@@ -1,6 +1,6 @@
 name: release
 
-# A maintainer starts each run by hand, from main (tools/release/DESIGN.md). Thus no job runs for a pull request.
+# A maintainer starts each run by hand, from main (tools/release/DESIGN.md), so no job runs for a pull request.
 on:
   workflow_dispatch:
     inputs:
@@ -39,7 +39,7 @@ jobs:
         with:
           ref: ${{ inputs.commit }}
           persist-credentials: false
-          # The checks read the history and the tags of main.
+          # The checks read main's history and tags.
           fetch-depth: 0
 
       - &install-mise
@@ -70,7 +70,7 @@ jobs:
           path: ${{ runner.temp }}/plan/plan.json
           if-no-files-found: error
 
-  # The tag of each image points to the digest of its image commit. The release builds no image.
+  # Each image's tag points to the digest of its image commit. The release builds no image.
   images:
     needs: plan
     if: github.ref == 'refs/heads/main' && inputs.mode != 'check'
@@ -313,8 +313,8 @@ jobs:
           path: ${{ runner.temp }}/dist/
           if-no-files-found: error
 
-  # The release mode of cdrlab up, with the linux/amd64 binary and the images of the run, in a directory with no
-  # checkout. A user verifies the assets in the same way before a run.
+  # cdrlab up in release mode, with the linux/amd64 binary and the run's images, in a directory without a checkout. A
+  # user verifies the assets the same way before a run.
   lab:
     needs: [plan, images, checksums]
     if: github.ref == 'refs/heads/main' && inputs.mode != 'check'
@@ -323,7 +323,7 @@ jobs:
       contents: read
       packages: read
     steps:
-      # The checkout gives only the pinned cosign. The lab directory is outside it.
+      # The checkout provides only the pinned cosign. The lab directory is outside it.
       - *checkout
 
       - *install-mise
@@ -363,7 +363,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/dist/cdrlab-$version-linux-amd64.tar.gz" -C "$RUNNER_TEMP/lab" cdrlab
           cd "$RUNNER_TEMP/lab"
           ./cdrlab version
-          # A release binary has the release images as its default. A rehearsal binary needs the rehearsal names.
+          # A release binary defaults to the release images. A rehearsal binary needs the rehearsal names.
           flags=()
           if [ "$(jq --raw-output .mode "$plan")" = rehearse ]; then
             flags=(-image-prefix "$(jq --raw-output .imagePrefix "$plan")" -image-tag "$version")
@@ -389,8 +389,8 @@ jobs:
         if: always()
         run: docker logout ghcr.io
 
-  # The GitHub Release is a draft until each artifact has its version, its signature and its attestations. The
-  # publication makes the git tag, so a failure before it leaves no tag and no published release.
+  # The GitHub Release is a draft until each artifact has its version, its signature and its attestations. Publishing
+  # creates the git tag, so a failure before it leaves no tag and no published release.
   github-release:
     needs: [plan, notes, lab]
     if: github.ref == 'refs/heads/main' && inputs.mode == 'release'

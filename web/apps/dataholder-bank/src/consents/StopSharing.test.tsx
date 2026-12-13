@@ -19,7 +19,8 @@ import {
 
 // All consent data in the tests is invented.
 
-// serveWithdrawals gives each withdrawal to respond, which can change the consents that the site API serves.
+// serveWithdrawals takes a respond callback for each withdrawal, and the callback can change the consents that the site
+// API serves.
 function serveWithdrawals(consents: Consent[], respond: (arrangementId: string) => Response) {
   serveConsents(consents);
   const requests: string[] = [];
@@ -79,7 +80,7 @@ test("the confirmation names the app and the data recipient, and shows the messa
   expect(text).toContain(
     "CDR data is either deleted or de-identified when it is no longer required.",
   );
-  expect(text).toContain("You cannot reverse this action.");
+  expect(text).toContain("You can't undo this action.");
   await expect.element(dialog().getByRole("button", { name: "Cancel" })).toBeVisible();
   await expectNoAxeViolations(document.documentElement);
 });
@@ -126,7 +127,7 @@ test("a withdrawal of a consent that ended keeps the dialog, says that the conse
     end(consents)(arrangementId);
     return problem(
       409,
-      "This consent changed after you opened this confirmation: it already ended. We changed nothing.",
+      "This consent ended after you opened this confirmation, so we changed nothing.",
     );
   });
 
@@ -136,7 +137,7 @@ test("a withdrawal of a consent that ended keeps the dialog, says that the conse
 
   await expect
     .element(
-      dialog().getByText("This consent changed after you opened this confirmation", {
+      dialog().getByText("This consent ended after you opened this confirmation", {
         exact: false,
       }),
     )

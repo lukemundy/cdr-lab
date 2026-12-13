@@ -8,7 +8,7 @@ CREATE TABLE grants (
     arrangement_id text NOT NULL,
     sharing_duration_seconds bigint NOT NULL,
     authenticated_at timestamptz NOT NULL,
-    -- Also the expiry of the refresh token.
+    -- Also the refresh token's expiry.
     sharing_ends_at timestamptz NOT NULL,
     created_at timestamptz NOT NULL,
     revoked_at timestamptz,
@@ -18,7 +18,7 @@ CREATE TABLE grants (
     redirect_uri text NOT NULL,
     nonce text NOT NULL,
     code_challenge text NOT NULL,
-    -- NULL for a consent with no sharing duration.
+    -- NULL for a consent without a sharing duration.
     refresh_token text,
     -- Empty until the client exchanges the code.
     certificate_thumbprint text NOT NULL,

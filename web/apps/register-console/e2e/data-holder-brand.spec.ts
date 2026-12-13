@@ -14,14 +14,14 @@ function isSummary(body: unknown): body is Summary {
 
 async function fill(page: Page, values: Record<string, string>) {
   for (const [name, value] of Object.entries(values)) {
-    // oxlint-disable-next-line no-await-in-loop -- a fill types into the field that has the focus, so the fills cannot run at the same time.
+    // oxlint-disable-next-line no-await-in-loop -- a fill types into the focused field, so the fills cannot run at the same time.
     await page.getByRole("textbox", { name, exact: true }).fill(value);
   }
 }
 
-// Each run makes its own data holder with the UUIDs of the forms, so the test passes again on the same lab. The name
+// Each run creates its own data holder with the forms' UUIDs, so the test passes again on the same lab. The name
 // sorts after the seed data holders that the other tests find on the first page of the list. Get Data Holder Brands
-// needs a token, which only the conformance suite can get, so a Go test in the Register checks it.
+// needs a token, which only the conformance suite can obtain, so a Go test in the Register checks it.
 test("the operator adds a brand to a data holder and changes it, and Get Data Holder Brands Summary shows it", async ({
   page,
   request,
@@ -94,9 +94,7 @@ test("the operator adds a brand to a data holder and changes it, and Get Data Ho
   await page.getByRole("button", { name: "Save changes" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: holderName })).toBeFocused();
-  await expect(
-    page.getByRole("dialog", { name: `Details of ${changedName} changed` }),
-  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: `${changedName} details changed` })).toBeVisible();
   await expect(page.getByRole("region", { name: changedName, exact: true })).toBeVisible();
   await expectNoAxeViolations(page);
 

@@ -1,4 +1,4 @@
-// Package banksite serves the online bank site of the data holder: the embedded web UI and the site API. The site is
+// Package banksite serves the data holder's online bank site: the embedded web UI and the site API. The site is
 // lab-only.
 package banksite
 
@@ -16,7 +16,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// The data holder image copies the build of web/apps/dataholder-bank into dist, so a plain Go build has no UI.
+// The data holder image copies the web/apps/dataholder-bank build into dist, so a plain Go build has no UI.
 //
 //go:embed all:dist
 var dist embed.FS
@@ -40,16 +40,16 @@ func UI() fs.FS {
 }
 
 type Ports struct {
-	// BrandName is the brandName of the brand on the Register.
+	// BrandName is the brand's brandName on the Register.
 	BrandName string
-	// BrandLayout is the layout of the site, and BrandPhotos the file name of each photo, from the brand directory.
+	// BrandLayout is the site layout, and BrandPhotos the file name of each photo, from the brand directory.
 	BrandLayout string
 	BrandPhotos []string
-	// BrandFiles adds the stylesheet, the logo, the mark and the photos of the brand; a test can leave it nil.
+	// BrandFiles adds the brand's stylesheet, logo, mark and photos; a test can leave it nil.
 	BrandFiles func(*httproute.Routes)
-	// Products is the source of Get Products, so that the site gives the same products.
+	// Products is the source of Get Products, so that the site shows the same products.
 	Products app.ProductReader
-	// BrandID is the dataHolderBrandId of the brand, which names the session cookie.
+	// BrandID is the brand's dataHolderBrandId, which names the session cookie.
 	BrandID    string
 	Customers  Customers
 	Accounts   AccountReader
@@ -106,7 +106,7 @@ func brand(ports Ports) http.Handler {
 	})
 }
 
-// product has the fields of BankingProductV6 that the data holder holds, because the list of Get Products has only
+// product has the BankingProductV6 fields that the data holder holds, because the Get Products list has only
 // these.
 type product struct {
 	ProductID       string     `json:"productId"`
@@ -151,7 +151,7 @@ func listProducts(reader app.ProductReader, now func() time.Time) http.Handler {
 	})
 }
 
-// readProduct uses the query of the list, so that the site and Get Products have one rule for a current product.
+// readProduct uses the list query, so that the site and Get Products apply one rule for a current product.
 func readProduct(reader app.ProductReader, now func() time.Time) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		query := app.CurrentProducts(now())

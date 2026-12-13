@@ -25,13 +25,13 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// The values are invented, with values that a span has no other reason to contain. The comparison has no difference
-// for upper and lower case.
+// The values are invented, and a span has no other reason to contain them. The comparison ignores
+// case.
 var identificationValues = []string{
 	"00063927", "63927", "kangaroo.paw@mail.test", "kangaroo.paw", "wallaroo.gone@mail.test", "wallaroo.gone",
 }
 
-// failingMail fails for the address of the customer with an error that contains the address, as an SMTP error can.
+// failingMail fails for the customer's address with an error that contains the address, as an SMTP error can.
 type failingMail struct {
 	failFor string
 	sent    int
@@ -47,7 +47,7 @@ func (m *failingMail) Send(_ context.Context, to string, _ domain.Email) error {
 	return nil
 }
 
-// identificationFlow is one browser in one flow of the consumer pages, behind the server telemetry of the data holder.
+// identificationFlow is one browser in one flow of the consumer pages, behind the data holder's server telemetry.
 type identificationFlow struct {
 	t       *testing.T
 	handler http.Handler
@@ -95,8 +95,8 @@ func (f *identificationFlow) do(method, flow string, form url.Values) *httptest.
 	return rec
 }
 
-// identify gives the identifier on the first page of a new flow, and gives the form token of the flow. A flow that
-// ends gives no page, because the authorisation server writes the redirect.
+// identify submits the identifier on the first page of a new flow, and returns the flow's form token. A flow that
+// ends returns no page, because the authorisation server writes the redirect.
 func (f *identificationFlow) identify(flow, identifier string) string {
 	f.t.Helper()
 

@@ -122,7 +122,7 @@ describe("the data holder page", () => {
     await expect.element(region("Mock Mutual")).toBeVisible();
     expect(valueOf("Mock Mutual", "Interim ID")).toContain("d9530e60-cdc4-408c-a6f4-aba39e4158b6");
     expect(valueOf("Mock Mutual", "Public base URI")).toContain("https://prd.mock-mutual.example");
-    // The status of a brand is in its title bar, so it shows also when the card is collapsed.
+    // A brand's status is in its title bar, so it shows even when the card is collapsed.
     await expect
       .element(region("Mock Mutual").getByText("INACTIVE", { exact: true }))
       .toBeVisible();

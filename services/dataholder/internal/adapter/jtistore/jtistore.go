@@ -1,4 +1,4 @@
-// Package jtistore keeps the IDs of the JWTs and SSAs that the data holder accepted, so that it accepts each one time.
+// Package jtistore stores the IDs of the JWTs and SSAs that the data holder accepted, so that it accepts each one once.
 package jtistore
 
 import (
@@ -17,7 +17,7 @@ import (
 // leeway.
 const retention = 2 * time.Hour
 
-// Store keeps the JWT IDs of SSAs separate from those of other JWTs, because a different issuer gives them.
+// Store keeps SSA JWT IDs separate from other JWT IDs, because a different issuer issues them.
 type Store struct {
 	jwts *jtistore.Store
 	ssas *jtistore.Store
@@ -36,7 +36,7 @@ func (s *Store) Consume(ctx context.Context, jti string) error {
 	return appError(s.jwts.Consume(ctx, jti))
 }
 
-// ConsumeSSA keeps the JWT ID also at expiresAt, which is the last time at which the data holder accepts the SSA.
+// ConsumeSSA also keeps the JWT ID until expiresAt, which is the last time at which the data holder accepts the SSA.
 func (s *Store) ConsumeSSA(ctx context.Context, jti string, expiresAt time.Time) error {
 	return appError(s.ssas.ConsumeUntil(ctx, jti, expiresAt))
 }
@@ -49,7 +49,7 @@ func appError(err error) error {
 	return err
 }
 
-// AuthServer gives the authorisation server the same store, so that a JWT ID is used one time across all endpoints.
+// AuthServer lets the authorisation server use the same store, so that a JWT ID is used once across all endpoints.
 type AuthServer struct {
 	Store *Store
 }

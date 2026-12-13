@@ -1,4 +1,4 @@
-// Package argon2id hashes and verifies the passwords of members with Argon2id, in the PHC string format.
+// Package argon2id hashes and verifies member passwords with Argon2id, in the PHC string format.
 package argon2id
 
 import (
@@ -12,7 +12,7 @@ import (
 	"golang.org/x/crypto/argon2"
 )
 
-// The parameters of OWASP ASVS 5.0, Appendix C: 19 MiB, 2 iterations and 1 degree of parallelism.
+// The OWASP ASVS 5.0 Appendix C parameters: 19 MiB, 2 iterations and a parallelism of 1.
 const (
 	memoryKiB   = 19 * 1024
 	iterations  = 2
@@ -21,15 +21,15 @@ const (
 	keyBytes    = 32
 )
 
-var errNotAHash = errors.New("the value is not an Argon2id PHC string")
+var errNotAHash = errors.New("value is not an Argon2id PHC string")
 
 type Hasher struct{}
 
-// Hash gives $argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>, with base64 that has no padding.
+// Hash returns $argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>, with unpadded base64.
 func (Hasher) Hash(password string) (string, error) {
 	salt := make([]byte, saltBytes)
 	if _, err := rand.Read(salt); err != nil {
-		return "", fmt.Errorf("make the salt: %w", err)
+		return "", fmt.Errorf("generate salt: %w", err)
 	}
 
 	key := argon2.IDKey([]byte(password), salt, iterations, memoryKiB, parallelism, keyBytes)
@@ -38,7 +38,7 @@ func (Hasher) Hash(password string) (string, error) {
 		base64.RawStdEncoding.EncodeToString(salt), base64.RawStdEncoding.EncodeToString(key)), nil
 }
 
-// Verify uses the parameters of the hash, so that a hash with earlier parameters still verifies.
+// Verify uses the hash's own parameters, so that a hash with earlier parameters still verifies.
 func (Hasher) Verify(hash, password string) (bool, error) {
 	parts := strings.Split(hash, "$")
 	if len(parts) != 6 || parts[0] != "" || parts[1] != "argon2id" || parts[2] != fmt.Sprintf("v=%d", argon2.Version) {

@@ -1,5 +1,5 @@
-// Package registertest gives a fake of the certificate paths and the participant load of the Register operator
-// interface, for tests. It issues with the CA library, as the Register does.
+// Package registertest provides a fake of the Register operator interface's certificate paths and participant load, for
+// tests. It issues with the CA library, as the Register does.
 package registertest
 
 import (
@@ -62,7 +62,7 @@ func New(t *testing.T) *Register {
 	return r
 }
 
-// NewCA replaces the CA of the fake, as a new deployment of the CA does.
+// NewCA replaces the fake's CA, as a new CA deployment does.
 func (r *Register) NewCA(t *testing.T) {
 	t.Helper()
 
@@ -94,7 +94,7 @@ func (r *Register) Refuse(status int, detail string) {
 	r.refusal, r.detail = status, detail
 }
 
-// Issues gives the method and the path of each issue request.
+// Issues returns the method and the path of each issue request.
 func (r *Register) Issues() []string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -110,7 +110,7 @@ func (r *Register) SetParticipantLoad(added, existing []string) {
 	r.added, r.existing = added, existing
 }
 
-// ParticipantLoads gives the body of each participant load request.
+// ParticipantLoads returns the body of each participant load request.
 func (r *Register) ParticipantLoads() [][]byte {
 	r.mu.Lock()
 	defer r.mu.Unlock()

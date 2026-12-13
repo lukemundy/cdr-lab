@@ -1,4 +1,4 @@
-// Package productstore keeps the products of the data holder in PostgreSQL.
+// Package productstore stores the data holder's products in PostgreSQL.
 package productstore
 
 import (
@@ -28,7 +28,7 @@ func New(pool *pgxpool.Pool) *Store {
 
 func (s *Store) ImportProducts(ctx context.Context, products []domain.Product) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		// The lock makes a second import wait, so that it sees the products of the first.
+		// The lock makes a second import wait, so that it sees the first import's products.
 		if _, err := tx.Exec(ctx, "LOCK TABLE products IN EXCLUSIVE MODE"); err != nil {
 			return err
 		}
@@ -86,7 +86,7 @@ func (s *Store) Products(ctx context.Context, query app.ProductQuery) ([]domain.
 		query.UpdatedSince, query.Brand, string(query.Category), string(query.Effective), query.At, query.ProductID,
 	}
 
-	// LIMIT NULL is no limit.
+	// LIMIT NULL means no limit.
 	var limit *int
 	if query.PageSize > 0 {
 		limit = &query.PageSize

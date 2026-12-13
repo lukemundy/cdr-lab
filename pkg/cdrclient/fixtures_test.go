@@ -147,7 +147,7 @@ type participants struct {
 	public, secure *httptest.Server
 	clientCert     *staticCertificate
 	keys           []authserver.SigningKey
-	// bankKeys sign the authorisation responses and the ID tokens of the bank.
+	// bankKeys sign the bank's authorisation responses and ID tokens.
 	bankKeys []authserver.SigningKey
 	clock    *clock
 	spans    *tracetest.SpanRecorder
@@ -329,7 +329,7 @@ func (p *participants) clientWith(cfg cdrclient.Config) *cdrclient.Client {
 	return c
 }
 
-// claims verifies the signature of a JWT with the public key of the first signing key, and gives its claims.
+// claims verifies a JWT's signature with the public key of the first signing key, and returns its claims.
 func (p *participants) claims(token string) (map[string]any, jose.Header) {
 	p.t.Helper()
 

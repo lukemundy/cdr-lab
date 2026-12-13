@@ -43,7 +43,7 @@ func userInfoURL(t *testing.T, client registeredClient) string {
 	return endpoint.(string)
 }
 
-// resourceHeader has each header that a request on the resource base URI needs.
+// resourceHeader returns every header that a request to the resource base URI needs.
 func resourceHeader(token string) http.Header {
 	return http.Header{
 		"Authorization":    {"Bearer " + token},
@@ -86,7 +86,7 @@ func secureRequest(
 	return response{Response: resp, body: data}
 }
 
-// getCustomer validates each response with a status that the pinned CDS common OpenAPI specification documents.
+// getCustomer validates each response whose status the pinned CDS common OpenAPI specification documents.
 func getCustomer(t *testing.T, cert tls.Certificate, header http.Header) response {
 	t.Helper()
 
@@ -123,7 +123,7 @@ func decodeJSON(t *testing.T, resp response) map[string]any {
 	return body
 }
 
-// errorTitles has the title of the CDS error list for each code of these tests.
+// errorTitles maps each error code that these tests use to its title in the CDS error list.
 var errorTitles = map[string]string{
 	"urn:au-cds:error:cds-all:Authorisation/InvalidArrangement":        "Invalid Consent Arrangement",
 	"urn:au-cds:error:cds-all:Field/Missing":                           "Missing Required Field",
@@ -150,7 +150,7 @@ func requireRefusedToken(t *testing.T, resp response, wwwAuthenticate string) {
 	assert.Empty(t, resp.body)
 }
 
-// newAccountWithoutFirstName is a customer with a last name only.
+// newAccountWithoutFirstName is a customer with only a last name.
 func newAccountWithoutFirstName(t *testing.T) account {
 	t.Helper()
 
@@ -348,7 +348,7 @@ func TestATokenWithoutTheScopeOfGetCustomerIsRefusedWith403(t *testing.T) {
 
 			requireResourceError(
 				t, resp, http.StatusForbidden, "urn:au-cds:error:cds-all:Authorisation/InvalidConsent",
-				"The consent does not have the scope common:customer.basic:read.",
+				"The consent lacks the scope common:customer.basic:read.",
 			)
 			assert.Equal(
 				t, `Bearer error="insufficient_scope", scope="common:customer.basic:read"`,

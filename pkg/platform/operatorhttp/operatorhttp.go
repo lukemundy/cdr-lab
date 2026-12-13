@@ -1,4 +1,4 @@
-// Package operatorhttp has the HTTP rules that the operator interfaces of the services share.
+// Package operatorhttp holds the HTTP rules that the services' operator interfaces share.
 package operatorhttp
 
 import (
@@ -28,13 +28,13 @@ type Config struct {
 func LoadConfig() (Config, error) {
 	token := os.Getenv(TokenEnv)
 	if token == "" {
-		return Config{}, fmt.Errorf("set %s to the bearer token of the operator interface", TokenEnv)
+		return Config{}, fmt.Errorf("set %s to the operator interface bearer token", TokenEnv)
 	}
 
 	hosts, err := hostallowlist.Parse(os.Getenv(AllowedHostsEnv))
 	if err != nil {
 		return Config{}, fmt.Errorf(
-			"set %s to the Host header values that clients send to the operator interface, separated by commas, "+
+			"set %s to the comma-separated Host header values that clients send to the operator interface, "+
 				"for example 127.0.0.1:8080, or a host with no port behind a TLS proxy: %w",
 			AllowedHostsEnv,
 			err,
@@ -53,7 +53,7 @@ func Guard(cfg Config) httproute.Middleware {
 }
 
 func requireToken(token string) httproute.Middleware {
-	// Hashes have the same length, so that the comparison time does not show the length of the token.
+	// Hashes have the same length, so that the comparison time does not reveal the token's length.
 	want := sha256.Sum256([]byte(token))
 
 	return func(next http.Handler) http.Handler {
@@ -62,7 +62,11 @@ func requireToken(token string) httproute.Middleware {
 			scheme, credentials, _ := strings.Cut(r.Header.Get("Authorization"), " ")
 			if !strings.EqualFold(scheme, "Bearer") {
 				w.Header().Set("WWW-Authenticate", "Bearer")
-				problem.Write(w, http.StatusUnauthorized, "The request must have the operator token as a bearer token.")
+				problem.Write(
+					w,
+					http.StatusUnauthorized,
+					"The request must carry the operator token as a bearer token.",
+				)
 
 				return
 			}

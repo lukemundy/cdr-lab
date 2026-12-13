@@ -36,7 +36,7 @@ type releasePlan struct {
 	Version         string      `json:"version"`
 	PreviousVersion string      `json:"previousVersion"`
 	ImageTag        string      `json:"imageTag"`
-	// ImagePrefix is the repository prefix of the target images, also the input of cdrlab up in the release mode.
+	// ImagePrefix is the repository prefix of the target images and the input of cdrlab up in release mode.
 	ImagePrefix     string          `json:"imagePrefix"`
 	ChartVersion    string          `json:"chartVersion"`
 	ChartRepository string          `json:"chartRepository"`
@@ -73,8 +73,7 @@ type planConfig struct {
 	client      *http.Client
 }
 
-// makePlan does each check of a release of rev, and gives the facts that the steps of the release need. It pushes
-// nothing.
+// makePlan runs each check for a release of rev, and returns the facts that the release steps need. It pushes nothing.
 func makePlan(ctx context.Context, cfg planConfig, rev string) (releasePlan, error) {
 	targetPrefix, err := targetPrefix(cfg)
 	if err != nil {
@@ -140,23 +139,23 @@ func makePlan(ctx context.Context, cfg planConfig, rev string) (releasePlan, err
 	return p, nil
 }
 
-// targetPrefix gives the repository prefix that the release pushes to. A rehearsal never pushes to the release names.
+// targetPrefix returns the repository prefix that the release pushes to. A rehearsal never pushes to the release names.
 func targetPrefix(cfg planConfig) (string, error) {
 	switch cfg.mode {
 	case modeCheck, modeRelease:
 		return cfg.imagePrefix, nil
 	case modeRehearse:
 		if _, err := strconv.ParseUint(cfg.runID, 10, 64); err != nil {
-			return "", fmt.Errorf("a rehearsal needs the number of the workflow run as its run ID, not %q", cfg.runID)
+			return "", fmt.Errorf("a rehearsal needs the workflow run number as its run ID, not %q", cfg.runID)
 		}
 
 		return cfg.imagePrefix + "/rehearsal", nil
 	default:
-		return "", fmt.Errorf("the mode %q is not %s, %s or %s", cfg.mode, modeCheck, modeRehearse, modeRelease)
+		return "", fmt.Errorf("mode %q must be %s, %s or %s", cfg.mode, modeCheck, modeRehearse, modeRelease)
 	}
 }
 
-// checkedOutCommit gives the commit of rev, and refuses when it is not HEAD, because the list of charts comes from the
+// checkedOutCommit returns the commit of rev, and refuses when it is not HEAD, because the chart list comes from the
 // working tree.
 func checkedOutCommit(ctx context.Context, repo gitRepo, rev string) (string, error) {
 	commit, err := repo.commitID(ctx, rev)
@@ -183,7 +182,7 @@ func checkFirstParent(ctx context.Context, repo gitRepo, mainRef, commit string)
 	}
 
 	if !slices.Contains(history, commit) {
-		return fmt.Errorf("the commit %s is not in the first-parent history of %s", commit, mainRef)
+		return fmt.Errorf("commit %s is not in the first-parent history of %s", commit, mainRef)
 	}
 
 	return nil
@@ -242,7 +241,7 @@ func planImages(ctx context.Context, cfg planConfig, commit, targetPrefix string
 	return images, nil
 }
 
-// charts gives the name of each chart directory of the checked-out commit.
+// charts returns the name of each chart directory in the checked-out commit.
 func charts(repo gitRepo) ([]string, error) {
 	files, err := filepath.Glob(filepath.Join(repo.dir, "charts", "*", "Chart.yaml"))
 	if err != nil {
@@ -257,7 +256,7 @@ func charts(repo gitRepo) ([]string, error) {
 	return names, nil
 }
 
-// findFreshDeployment lists the changes from the earlier version that the stored data of a deployment can depend on.
+// findFreshDeployment lists the changes from the earlier version that a deployment's stored data can depend on.
 func findFreshDeployment(ctx context.Context, repo gitRepo, previous, commit string) (freshDeployment, error) {
 	if previous == "" {
 		return freshDeployment{First: true}, nil
@@ -295,8 +294,8 @@ func findFreshDeployment(ctx context.Context, repo gitRepo, previous, commit str
 	return freshDeployment{Files: files}, nil
 }
 
-// changedEntries gives the file when the commit deletes it, or else each entry of the earlier version that the commit
-// changes or removes.
+// changedEntries returns the file when the commit deletes it, and otherwise each entry from the earlier version that
+// the commit changes or removes.
 func changedEntries(ctx context.Context, repo gitRepo, previous, commit, file string) ([]string, error) {
 	before, err := readGolden(ctx, repo, previous, file)
 	if err != nil {
@@ -330,7 +329,7 @@ func changedEntries(ctx context.Context, repo gitRepo, previous, commit, file st
 	return changed, nil
 }
 
-var errNoFile = errors.New("the commit does not have the file")
+var errNoFile = errors.New("commit does not contain the file")
 
 func readGolden(ctx context.Context, repo gitRepo, commit, file string) (map[string]any, error) {
 	data, ok, err := repo.file(ctx, commit, file)

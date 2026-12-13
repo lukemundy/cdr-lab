@@ -6,4 +6,4 @@
 <input type="text" id="identifier" name="identifier" autocomplete="off" spellcheck="false" autocapitalize="none" required></p>
 <button class="cp-button cp-primary" type="submit" name="action" value="continue">Continue</button>
 </form>
-{{template "cancel" .}}{{template "card-end"}}{{template "password" (printf "%s does not need your password to get your data. %s does not ask for your password on this page. Do not give your password to %s or to a different person." .Recipient .Bank .Recipient)}}{{template "foot" .}}
+{{template "cancel" .}}{{template "card-end"}}{{template "password" (printf "%s doesn't need your password to get your data, and %s never asks for it on this page. Don't give your password to %s or anyone else." .Recipient .Bank .Recipient)}}{{template "foot" .}}

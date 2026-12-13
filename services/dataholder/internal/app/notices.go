@@ -12,7 +12,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// A NoticeSender gives one of these errors when it gets no response. Each text is the result of the attempt.
+// A NoticeSender returns one of these errors when it gets no response. Each text is the result of the attempt.
 var (
 	ErrNoticeTimeout      = errors.New("timeout")
 	ErrNoticeNoConnection = errors.New("no connection")
@@ -28,7 +28,7 @@ type Notice struct {
 }
 
 type NoticeSender interface {
-	// Send gives the status of the response.
+	// Send returns the status of the response.
 	Send(ctx context.Context, notice Notice) (int, error)
 }
 
@@ -45,7 +45,7 @@ type Notices struct {
 	Now           func() time.Time
 }
 
-// Attempt gives domain.ErrNoNoticePending, and sends nothing, when the arrangement has no pending notice.
+// Attempt returns domain.ErrNoNoticePending, and sends nothing, when the arrangement has no pending notice.
 func (n Notices) Attempt(ctx context.Context, arrangementID string, attempt int) (NoticeAttemptResult, error) {
 	state, _, err := ArrangementType.Load(ctx, n.Store, arrangementID)
 	if err != nil {
@@ -91,7 +91,7 @@ func (n Notices) recipientBaseURI(ctx context.Context, arrangement domain.Arrang
 	}
 
 	if err != nil {
-		return "", fmt.Errorf("read the registration: %w", err)
+		return "", fmt.Errorf("read registration: %w", err)
 	}
 
 	return registration.RecipientBaseURI, nil
@@ -115,7 +115,7 @@ func (n Notices) internalError(ctx context.Context, attempt int, err error) Noti
 func (n Notices) RecordAttempt(ctx context.Context, arrangementID string, attempt domain.NoticeAttempt) error {
 	err := ArrangementType.Execute(ctx, n.Store, arrangementID, domain.RecordNoticeAttempt{Attempt: attempt})
 	if err != nil {
-		return fmt.Errorf("record the notice attempt: %w", err)
+		return fmt.Errorf("record notice attempt: %w", err)
 	}
 
 	return nil
@@ -131,7 +131,7 @@ func (n Notices) Record(
 		RecordedAt: n.Now(), Status: status, Attempt: last,
 	})
 	if err != nil {
-		return fmt.Errorf("record the notice: %w", err)
+		return fmt.Errorf("record notice: %w", err)
 	}
 
 	return nil

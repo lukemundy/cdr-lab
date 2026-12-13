@@ -16,9 +16,9 @@ export const bank = "Wattle Bank";
 
 const hourAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 
-// The banks of the lab have no seed customers, so each test makes its own customer at the bank (wattle-bank by
-// default), with one open account with two transactions, and its own member. All data is invented. The test runs also
-// in CI, where the lab has no conformance data.
+// The lab banks have no seed customers, so each test creates its own customer at the bank (wattle-bank by default),
+// with one open account and two transactions, and its own member. All data is invented. The test also runs in CI,
+// where the lab has no conformance data.
 export async function newCustomer(operatorURL?: string): Promise<Customer & { account: string }> {
   const customer = await createCustomer(
     {
@@ -40,7 +40,7 @@ export async function newCustomer(operatorURL?: string): Promise<Customer & { ac
     },
     operatorURL,
   );
-  // The times are some hours ago, so that they are in the default period of the bank also with a small clock skew.
+  // The times are some hours ago, so they fall in the bank's default period even with a small clock skew.
   await createTransaction(
     customer.customerNumber,
     accountId,
@@ -78,14 +78,14 @@ async function otpOf(customer: Customer, count: number): Promise<string> {
   return otp;
 }
 
-// giveConsent goes from the home page to the page of the bank, with the transactions and a sharing period of 90 days.
+// giveConsent goes from the home page to the bank's page, with the transactions and a sharing period of 90 days.
 export async function giveConsent(page: Page, name = bank) {
   await page.getByRole("main").getByRole("link", { name: "Connect a bank" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Connect a bank" })).toBeVisible();
 
   const item = page.getByRole("main").getByRole("link", { name });
-  // The copy of the logo is on the origin of the web app, and it loads (DR-0721, DR-0722). A bank that started after
-  // the data recipient gets its copy at the next refresh of the Register, which is 1 minute in the lab.
+  // The logo copy is on the web app's origin, and it loads (DR-0721, DR-0722). A bank that started after
+  // the data recipient gets its copy at the next Register refresh, which is 1 minute in the lab.
   const logo = item.locator("img.bank-logo");
   await expect(async () => {
     await page.reload();
@@ -107,7 +107,7 @@ export async function giveConsent(page: Page, name = bank) {
   await page.getByRole("button", { name: "I agree" }).click();
 
   await expect(
-    page.getByRole("heading", { level: 1, name: `We are sending you to ${name}` }),
+    page.getByRole("heading", { level: 1, name: `We're sending you to ${name}` }),
   ).toBeVisible();
   await page.getByRole("button", { name: `Continue to ${name}` }).click();
 }
@@ -120,7 +120,7 @@ export async function authenticate(page: Page, customer: Customer) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-// connect gives the consent at the bank, authenticates and shares the account, and waits for the home page.
+// connect grants the consent at the bank, authenticates and shares the account, and waits for the home page.
 export async function connect(page: Page, name: string, customer: Customer & { account: string }) {
   await giveConsent(page, name);
   await authenticate(page, customer);

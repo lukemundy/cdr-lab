@@ -29,7 +29,7 @@ export type DialogProps = {
   trigger?: ReactElement;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  // The element that gets the focus when the dialog closes and the control that opened it does not exist.
+  // The element that receives focus when the dialog closes and the control that opened it no longer exists.
   returnFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
 };

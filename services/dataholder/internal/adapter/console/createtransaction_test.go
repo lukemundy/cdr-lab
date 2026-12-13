@@ -16,7 +16,7 @@ const (
 	noTransactions       = `{"data": [], "totalRecords": 0}`
 )
 
-// withTransactionCreates gives the ports the use case of the operator interface, so that a create has the same rules.
+// withTransactionCreates wires the operator interface use case into the ports, so that a create follows the same rules.
 func (r records) withTransactionCreates() records {
 	r.ports.Creates = app.Customers{
 		Store: r.customers, Transactions: r.transactions, NewID: func() string { return "transaction/new" },
@@ -139,7 +139,7 @@ func TestATransactionForAClosedAccountIsAConflictAndCreatesNothing(t *testing.T)
 	require.Equal(t, http.StatusConflict, resp.status, resp.body)
 	assert.JSONEq(t, `{
 		"type": "about:blank", "title": "Conflict", "status": 409,
-		"detail": "The account is closed. The data holder changed nothing."
+		"detail": "The account is closed, so the data holder changed nothing."
 	}`, resp.body)
 	assert.JSONEq(t, noTransactions, get(t, r.ports, everydayTransactions).body)
 }
@@ -178,7 +178,7 @@ func TestACreateOfATransactionWithABodyThatIsNotValidIsABadRequestWithNoValue(t 
 		require.Equal(t, http.StatusBadRequest, resp.status, body)
 		assert.JSONEq(t, `{
 			"type": "about:blank", "title": "Bad Request", "status": 400,
-			"detail": "The request body must be a JSON object with only the fields of the transaction."
+			"detail": "The request body must be a JSON object with only the transaction's fields."
 		}`, resp.body, body)
 	}
 

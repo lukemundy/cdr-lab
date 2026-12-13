@@ -51,13 +51,13 @@ func TestABrokenStatusRuleIsAnErrorOfTheStatusField(t *testing.T) {
 		RecordID: "sp-2",
 		Field:    "status",
 		Detail: `status is ACTIVE, but data recipient brand "drb-1" is INACTIVE: ` +
-			`a software product of an INACTIVE data recipient brand must be INACTIVE or REMOVED`,
+			`an INACTIVE data recipient brand's software products must be INACTIVE or REMOVED`,
 	}}, withoutText(fields))
 
 	var ruleErr domain.StatusRuleError
 	require.ErrorAs(t, err, &ruleErr)
 	assert.EqualError(t, err, `software product "sp-2" is ACTIVE, but data recipient brand "drb-1" is INACTIVE: `+
-		`a software product of an INACTIVE data recipient brand must be INACTIVE or REMOVED`)
+		`an INACTIVE data recipient brand's software products must be INACTIVE or REMOVED`)
 }
 
 func TestANestedFieldHasTheNameOfEachLevel(t *testing.T) {
@@ -92,7 +92,7 @@ func TestFieldErrorsOfNoErrorIsEmpty(t *testing.T) {
 	assert.Empty(t, others)
 }
 
-// withoutText keeps the fields that the test compares: the text of the error is the text of the operator interface.
+// withoutText keeps the fields that the test compares: the error text is the operator interface's text.
 func withoutText(fields []domain.FieldError) []domain.FieldError {
 	out := make([]domain.FieldError, 0, len(fields))
 	for _, f := range fields {

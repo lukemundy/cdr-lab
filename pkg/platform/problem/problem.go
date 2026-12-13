@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	// The anchor is the identifier of the rule, so the URI stays when a specification moves.
+	// The anchor is the rule's identifier, so the URI stays valid when a specification moves.
 	fieldErrorsType   = "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0002"
 	fieldErrorsTitle  = "Values in the request are not valid"
 	fieldErrorsDetail = "One or more values in the request are not valid."
@@ -20,7 +20,7 @@ const (
 	sessionEndedTitle = "The session ended"
 )
 
-// Write uses the type about:blank, so that the title is the HTTP status phrase.
+// Write uses the type about:blank, so the title is the HTTP status phrase.
 func Write(w http.ResponseWriter, status int, detail string) {
 	writeTyped(w, "about:blank", http.StatusText(status), status, detail)
 }
@@ -34,8 +34,8 @@ func writeTyped(w http.ResponseWriter, typeURI, title string, status int, detail
 	}{Type: typeURI, Title: title, Status: status, Detail: detail})
 }
 
-// WriteBodyRefusal writes 413 when err comes from a body that is larger than its limit, and 400 with detail for each
-// other err, also nil.
+// WriteBodyRefusal writes 413 when err comes from a body larger than its limit, and 400 with detail for any other err,
+// including nil.
 func WriteBodyRefusal(w http.ResponseWriter, err error, detail string) {
 	if tooLarge, ok := errors.AsType[*http.MaxBytesError](err); ok {
 		Write(w, http.StatusRequestEntityTooLarge, "The request body is larger than "+formatSize(tooLarge.Limit)+".")
@@ -66,7 +66,7 @@ func WriteSessionEnded(w http.ResponseWriter, status int, detail string) {
 func WriteUnexpected(w http.ResponseWriter, r *http.Request, err error, detail string) {
 	attrs := []any{"error.type", ErrorTypes(err), "http.request.method", r.Method}
 
-	// The pattern of a ServeMux route can start with a method, for example "POST /api/session".
+	// A ServeMux route pattern can start with a method, for example "POST /api/session".
 	if _, route, ok := strings.Cut(r.Pattern, " "); ok {
 		attrs = append(attrs, "http.route", route)
 	} else if r.Pattern != "" {
@@ -78,9 +78,9 @@ func WriteUnexpected(w http.ResponseWriter, r *http.Request, err error, detail s
 		attrs = append(attrs, "db.response.status_code", database.SQLState())
 	}
 
-	// A client that ends the request, for example with a new page, also ends each database call of the request.
+	// A client that ends the request, for example by loading a new page, also ends each database call of the request.
 	if r.Context().Err() != nil {
-		slog.InfoContext(r.Context(), "the client ended the request before the response", attrs...)
+		slog.InfoContext(r.Context(), "client ended the request before the response", attrs...)
 	} else {
 		slog.ErrorContext(r.Context(), "request failed", attrs...)
 	}
@@ -88,8 +88,8 @@ func WriteUnexpected(w http.ResponseWriter, r *http.Request, err error, detail s
 	Write(w, http.StatusInternalServerError, detail)
 }
 
-// ErrorTypes gives the Go type of each error in the tree of err, for example
-// "*fmt.wrapErrors *errors.errorString *net.OpError".
+// ErrorTypes returns the Go type of each error in err's tree, for example "*fmt.wrapErrors *errors.errorString
+// *net.OpError".
 func ErrorTypes(err error) string {
 	types := []string{fmt.Sprintf("%T", err)}
 
@@ -112,12 +112,12 @@ type FieldError struct {
 	Detail  string `json:"detail"`
 }
 
-// FieldPointer gives the JSON Pointer of a field name with a dot between the names of nested fields.
+// FieldPointer returns the JSON Pointer of a field name, with a dot between the names of nested fields.
 func FieldPointer(field string) string {
 	return "#/" + strings.ReplaceAll(field, ".", "/")
 }
 
-// WriteFieldErrors writes the problem of Write when errs is empty. An empty detail gives a general detail.
+// WriteFieldErrors writes the same problem as Write when errs is empty. An empty detail produces a general detail.
 func WriteFieldErrors(w http.ResponseWriter, status int, detail string, errs []FieldError) {
 	if len(errs) == 0 {
 		Write(w, status, detail)

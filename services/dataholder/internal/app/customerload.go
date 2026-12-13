@@ -10,7 +10,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// CustomerWrites runs write with stores that write in one database transaction. When write gives an error, nothing
+// CustomerWrites runs write with stores that write in one database transaction. When write returns an error, nothing
 // that it wrote stays.
 type CustomerWrites func(ctx context.Context, write func(CustomerStore, TransactionStore) error) error
 
@@ -41,7 +41,8 @@ type loadAccount struct {
 	transactions []domain.Transaction
 }
 
-// Load adds all or nothing. It gives one domain.ValidationError with the errors of all records, also of a customer
+// Load adds all or nothing. It returns one domain.ValidationError with the errors of all records, even those of a
+// customer
 // that exists, and a LoadRecordError for a record that a create refuses.
 func (c Customers) Load(ctx context.Context, load domain.CustomerLoad) ([]LoadResult, error) {
 	customers, err := c.checkLoad(ctx, load, c.Now().UTC())
@@ -81,7 +82,7 @@ func (c Customers) addLoadCustomer(ctx context.Context, position string, load lo
 	}
 
 	if !errors.Is(err, ErrCustomerNotFound) {
-		return LoadResult{}, fmt.Errorf("find the customer: %w", err)
+		return LoadResult{}, fmt.Errorf("find customer: %w", err)
 	}
 
 	created, err := c.Create(ctx, load.customer)
@@ -116,7 +117,7 @@ func (c Customers) addLoadCustomer(ctx context.Context, position string, load lo
 	return LoadResult{CustomerNumber: created.CustomerNumber, Created: true}, nil
 }
 
-// checkLoad gives the records of the file, or one domain.ValidationError with the errors of all records.
+// checkLoad returns the records of the file, or one domain.ValidationError with the errors of all records.
 func (c Customers) checkLoad(
 	ctx context.Context,
 	load domain.CustomerLoad,
@@ -173,7 +174,7 @@ type loadCheck struct {
 	faults   []domain.FieldError
 }
 
-// collect keeps a domain.ValidationError at its position, and gives each other error.
+// collect keeps a domain.ValidationError at its position, and returns each other error.
 func (l *loadCheck) collect(position string, err error) error {
 	if invalid, ok := errors.AsType[domain.ValidationError](err); ok {
 		l.faults = append(l.faults, domain.AtPosition(position, invalid)...)
@@ -236,7 +237,7 @@ func (l *loadCheck) product(ctx context.Context, productID string) (*domain.Prod
 	case errors.Is(err, ErrProductNotFound):
 		l.products[productID] = nil
 	case err != nil:
-		return nil, fmt.Errorf("read the product: %w", err)
+		return nil, fmt.Errorf("read product: %w", err)
 	default:
 		l.products[productID] = &product
 	}

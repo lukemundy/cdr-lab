@@ -15,7 +15,7 @@ const (
 	TriggerMember    CollectionTrigger = "member"
 )
 
-// CollectionFailure is the reason of a failed run (DR-1016).
+// CollectionFailure is the reason for a failed run (DR-1016).
 type CollectionFailure string
 
 const (
@@ -25,11 +25,11 @@ const (
 	ResponseNotValid         CollectionFailure = "response_not_valid"
 )
 
-// TransactionOverlap is the part of the last successful run that a later run gets again (DR-1012).
+// TransactionOverlap is the part of the last successful run that a later run fetches again (DR-1012).
 const TransactionOverlap = 7 * day
 
 // ErrNotCollectable is a run of a consent that is not a current connection, or that needs attention.
-var ErrNotCollectable = errors.New("the consent has no collection")
+var ErrNotCollectable = errors.New("consent has no collection")
 
 type Account struct {
 	BankAccountID   string
@@ -65,8 +65,8 @@ func (t Transaction) EffectiveTime() time.Time {
 	return t.ExecutionDateTime
 }
 
-// CollectedData is the data of one successful run. WindowStart is zero for a run that got the default window of the
-// bank, so that the run replaces all the stored transactions of each account.
+// CollectedData is the data of one successful run. WindowStart is zero for a run that fetched the bank's default
+// window, so that the run replaces all stored transactions of each account.
 type CollectedData struct {
 	Accounts     []Account
 	Balances     []Balance
@@ -110,14 +110,14 @@ type CollectionFailed struct {
 func (CollectionSucceeded) isConsentEvent() {}
 func (CollectionFailed) isConsentEvent()    {}
 
-// CollectionState is the part of the state of a consent that the collection runs give.
+// CollectionState is the part of a consent's state that the collection runs set.
 type CollectionState struct {
 	Runs               int
 	Successes          int
 	FirstSuccessEnded  time.Time
 	LastSuccessStarted time.Time
 	LastSuccessEnded   time.Time
-	// LastRunEnded and LastRunFailed are of the last run, with either outcome.
+	// LastRunEnded and LastRunFailed describe the last run, with either outcome.
 	LastRunEnded  time.Time
 	LastRunFailed bool
 	// LastAttendedStarted is the start of the last run that the member was present for.
@@ -132,8 +132,8 @@ func (s ConsentState) Collectable(at time.Time) bool {
 	return s.CollectionCurrent(at) && !s.Collection.NeedsAttention
 }
 
-// TransactionWindowStart is zero before the first successful run, so that the run gets the default window
-// (DR-1011, DR-1012).
+// TransactionWindowStart is zero before the first successful run, so that the run fetches the default window (DR-1011,
+// DR-1012).
 func (s ConsentState) TransactionWindowStart() time.Time {
 	if s.Collection.LastSuccessStarted.IsZero() {
 		return time.Time{}
@@ -142,8 +142,8 @@ func (s ConsentState) TransactionWindowStart() time.Time {
 	return s.Collection.LastSuccessStarted.Add(-TransactionOverlap)
 }
 
-// handleCollection checks the end of the run, so that a run that ends after the end of the collection consent
-// records no outcome and stores no data (DR-1197).
+// handleCollection checks the run's end, so that a run that ends after the collection consent ended records no outcome
+// and stores no data (DR-1197).
 func handleCollection(state ConsentState, command ConsentCommand) ([]ConsentEvent, error) {
 	var (
 		event   ConsentEvent

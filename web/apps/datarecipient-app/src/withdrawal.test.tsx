@@ -14,7 +14,7 @@ import {
 } from "./test/app";
 import { deletionConsequences, withdrawalConsequences } from "./withdrawal";
 
-// Invented consents, as the data recipient gives them.
+// Invented consents, as the data recipient returns them.
 function consent(consentId: string, changes: Partial<ConsentSummary> = {}): ConsentSummary {
   return {
     consentId,
@@ -42,7 +42,8 @@ const withdraw = (consents: ConsentSummary[], consentId: string) => {
 const problem = (status: number, detail: string, type = "about:blank") =>
   Response.json({ type, title: "Refused", status, detail }, { status });
 
-// serveWithdrawals gives each withdrawal to respond, which can change the consents that the API serves.
+// serveWithdrawals takes a respond callback for each withdrawal. The callback can change the consents that the API
+// serves.
 function serveWithdrawals(
   consents: ConsentSummary[],
   respond: (consentId: string) => Response = (consentId) => {
@@ -113,9 +114,9 @@ test("the confirmation names the bank, gives the consequences, and says that the
     .toBeVisible();
   const items = dialog().getByRole("listitem");
   expect(items.elements().map((item) => item.textContent)).toEqual([...withdrawalConsequences]);
-  await expect.element(dialog().getByText("You cannot reverse this action.")).toBeVisible();
+  await expect.element(dialog().getByText("You can't undo this action.")).toBeVisible();
   await expect.element(dialog().getByRole("button", { name: "Cancel" })).toHaveFocus();
-  // The irreversible confirmation gives the danger variant to its action (web/packages/ui, UI-0297).
+  // The irreversible confirmation applies the danger variant to its action (web/packages/ui, UI-0297).
   await expectNoAxeViolations(document.documentElement);
 });
 
@@ -147,7 +148,7 @@ test("a withdrawal names the bank in a status message, and shows the consent in 
   await expect.element(page.getByRole("heading", { level: 1, name: "Data sharing" })).toHaveFocus();
   const withdrawn = ended().getByRole("article", { name: "Wattle Bank" });
   await expect.element(withdrawn).toBeVisible();
-  // The status badge is beside the name of the bank, and the end time has the term "Withdrawn" too.
+  // The status badge is beside the bank's name, and the end time has the term "Withdrawn" too.
   expect(withdrawn.element().querySelector(".connection-bank")?.textContent).toContain("Withdrawn");
   expect(page.getByRole("region", { name: "Current consents" }).query()).toBeNull();
   expect(requests).toEqual(["c-1"]);
@@ -165,7 +166,7 @@ test("the confirmation of a consent that the bank ended gives only the consequen
     .toBeVisible();
   const items = dialog().getByRole("listitem");
   expect(items.elements().map((item) => item.textContent)).toEqual([...deletionConsequences]);
-  await expect.element(dialog().getByText("You cannot reverse this action.")).toBeVisible();
+  await expect.element(dialog().getByText("You can't undo this action.")).toBeVisible();
   await expect.element(dialog().getByRole("button", { name: "Delete data" })).toBeVisible();
   await expectNoAxeViolations(document.documentElement);
 });
@@ -192,7 +193,7 @@ test("a withdrawal of a consent that ended keeps the dialog, says that the conse
   const consents = [consent("c-1")];
   const requests = serveWithdrawals(consents, (consentId) => {
     withdraw(consents, consentId);
-    return problem(409, "This consent changed. Look at your data sharing again.");
+    return problem(409, "This consent has changed. Check your data sharing again.");
   });
 
   renderApp("/data-sharing");
@@ -200,7 +201,7 @@ test("a withdrawal of a consent that ended keeps the dialog, says that the conse
   await userEvent.click(dialog().getByRole("button", { name: "Stop sharing" }));
 
   await expect
-    .element(dialog().getByText("This consent changed. Look at your data sharing again."))
+    .element(dialog().getByText("This consent has changed. Check your data sharing again."))
     .toBeVisible();
   await userEvent.click(dialog().getByRole("button", { name: "Cancel" }));
 
@@ -212,7 +213,7 @@ test("a withdrawal of a consent that ended keeps the dialog, says that the conse
 // Verifies: DR-1185
 test("a withdrawal that fails keeps the dialog open with the error, and the app does not send it again", async () => {
   const requests = serveWithdrawals([consent("c-1")], () =>
-    problem(500, "We could not stop the sharing. Try again in a few minutes."),
+    problem(500, "We couldn't stop the sharing. Try again in a few minutes."),
   );
 
   renderApp("/data-sharing");
@@ -220,7 +221,7 @@ test("a withdrawal that fails keeps the dialog open with the error, and the app 
   await userEvent.click(dialog().getByRole("button", { name: "Stop sharing" }));
 
   await expect
-    .element(dialog().getByText("We could not stop the sharing. Try again in a few minutes."))
+    .element(dialog().getByText("We couldn't stop the sharing. Try again in a few minutes."))
     .toBeVisible();
   await expect.element(dialog().getByRole("button", { name: "Stop sharing" })).toBeEnabled();
   expect(requests).toEqual(["c-1"]);

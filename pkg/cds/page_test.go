@@ -240,7 +240,7 @@ func TestAPageNumberThatIsTooLargeForAnIntegerIsOutOfRange(t *testing.T) {
 	rec := writePage(t, page, 1, nil, []string{})
 
 	assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
-	// The row offset of the page must not be too large for the database.
+	// The page's row offset must not be too large for the database.
 	assert.LessOrEqual(t, page.Number, math.MaxInt32)
 }
 

@@ -1,4 +1,4 @@
-// Package customerstore keeps the customers and the accounts of the data holder in PostgreSQL.
+// Package customerstore stores the data holder's customers and accounts in PostgreSQL.
 package customerstore
 
 import (
@@ -17,17 +17,17 @@ import (
 const (
 	uniqueViolation     = "23505"
 	foreignKeyViolation = "23503"
-	// The other unique constraint of the accounts table is for the account identifier.
+	// The other unique constraint on the accounts table is for the account identifier.
 	accountNumberConstraint = "accounts_bsb_account_number_key"
 	emailAddressConstraint  = "customers_email_address_key"
 )
 
-// NoOpenAccountHook runs in the transaction of the close of the last open account of a customer.
+// NoOpenAccountHook runs in the transaction that closes a customer's last open account.
 type NoOpenAccountHook func(ctx context.Context, tx pgx.Tx, customerNumber string, closedAt time.Time) error
 
 type TransactionInserter func(ctx context.Context, tx pgx.Tx, accountID string, t domain.Transaction) error
 
-// db is a pool, or a transaction in which each write of the store has a savepoint.
+// db is a pool, or a transaction in which each store write has a savepoint.
 type db interface {
 	Begin(ctx context.Context) (pgx.Tx, error)
 	Exec(ctx context.Context, sql string, arguments ...any) (pgconn.CommandTag, error)
@@ -43,13 +43,13 @@ type Store struct {
 
 var _ app.CustomerStore = (*Store)(nil)
 
-// New takes a nil onNoOpenAccount when nothing must occur at the close of the last open account, and a nil
+// New accepts a nil onNoOpenAccount when nothing must happen when the last open account closes, and a nil
 // insertTransaction when no account is added with a transaction.
 func New(pool *pgxpool.Pool, onNoOpenAccount NoOpenAccountHook, insertTransaction TransactionInserter) *Store {
 	return &Store{db: pool, onNoOpenAccount: onNoOpenAccount, insertTransaction: insertTransaction}
 }
 
-// InTransaction gives write a store that writes in tx. When write gives an error, nothing that it wrote stays.
+// InTransaction passes write a store that writes in tx. When write returns an error, nothing it wrote persists.
 func (s *Store) InTransaction(ctx context.Context, write func(store *Store, tx pgx.Tx) error) error {
 	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		return write(&Store{db: tx, onNoOpenAccount: s.onNoOpenAccount, insertTransaction: s.insertTransaction}, tx)
@@ -69,7 +69,7 @@ func violatesConstraint(err error, constraint string) bool {
 	return errors.As(err, &pgErr) && pgErr.Code == uniqueViolation && pgErr.ConstraintName == constraint
 }
 
-// AddCustomer has its own transaction, so that in the transaction of a load a customer number that is in use undoes
+// AddCustomer has its own transaction, so that in a load's transaction a customer number that is already in use undoes
 // only this insert, and Create can try a different number.
 func (s *Store) AddCustomer(ctx context.Context, customer domain.Customer) error {
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
@@ -110,7 +110,7 @@ func (s *Store) AddAccount(ctx context.Context, customerNumber string, account d
 	return addAccount(ctx, s.db, customerNumber, account)
 }
 
-var errNoTransactionInserter = errors.New("the customer store has no transaction inserter")
+var errNoTransactionInserter = errors.New("customer store has no transaction inserter")
 
 func (s *Store) AddAccountWithTransaction(
 	ctx context.Context,
@@ -206,7 +206,8 @@ func (s *Store) Customer(ctx context.Context, customerNumber string) (app.Custom
 	return record, nil
 }
 
-// CloseAccount locks the customer, so that of two closes at the same time the second sees the first, also in its check.
+// CloseAccount locks the customer, so that when two closes run at the same time the second sees the first, even in its
+// check.
 func (s *Store) CloseAccount(
 	ctx context.Context,
 	account domain.Account,

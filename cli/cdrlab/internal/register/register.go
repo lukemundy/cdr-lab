@@ -23,13 +23,13 @@ func New(baseURL, token string, httpClient *http.Client) *Client {
 func (c *Client) CABundle(ctx context.Context) ([]*x509.Certificate, error) {
 	certs, err := c.certificates(ctx, http.MethodGet, "/v1/cdr-ca-bundle", nil)
 	if err != nil {
-		return nil, fmt.Errorf("get the CDR CA bundle from the Register: %w", err)
+		return nil, fmt.Errorf("get CDR CA bundle from the Register: %w", err)
 	}
 
 	return certs, nil
 }
 
-// IssueServer gives the certificate and then the intermediate.
+// IssueServer returns the certificate and then the intermediate.
 func (c *Client) IssueServer(
 	ctx context.Context,
 	legalEntityID, brandID string,
@@ -38,7 +38,7 @@ func (c *Client) IssueServer(
 	return c.issue(ctx, "/v1/data-holders/"+url.PathEscape(legalEntityID)+"/brands/"+url.PathEscape(brandID), csr)
 }
 
-// IssueClient gives the certificate and then the intermediate.
+// IssueClient returns the certificate and then the intermediate.
 func (c *Client) IssueClient(
 	ctx context.Context, legalEntityID, softwareProductID string, csr []byte,
 ) ([]*x509.Certificate, error) {
@@ -53,17 +53,17 @@ func (c *Client) IssueClient(
 	)
 }
 
-// ParticipantLoad gives the identifiers of the file in the sequence of the file.
+// ParticipantLoad lists the file's identifiers in file order.
 type ParticipantLoad struct {
 	Added    []string `json:"added"`
 	Existing []string `json:"existing"`
 }
 
-// LoadParticipants sends the load file with no change.
+// LoadParticipants sends the load file unchanged.
 func (c *Client) LoadParticipants(ctx context.Context, file []byte) (ParticipantLoad, error) {
 	var load ParticipantLoad
 	if err := c.operator.PostJSON(ctx, "/v1/participant-loads", file, &load); err != nil {
-		return ParticipantLoad{}, fmt.Errorf("load the participants into the Register: %w", err)
+		return ParticipantLoad{}, fmt.Errorf("load participants into the Register: %w", err)
 	}
 
 	return load, nil
@@ -72,7 +72,7 @@ func (c *Client) LoadParticipants(ctx context.Context, file []byte) (Participant
 func (c *Client) issue(ctx context.Context, owner string, csr []byte) ([]*x509.Certificate, error) {
 	certs, err := c.certificates(ctx, http.MethodPost, owner+"/certificates/issue", csr)
 	if err != nil {
-		return nil, fmt.Errorf("issue the certificate through the Register: %w", err)
+		return nil, fmt.Errorf("issue certificate through the Register: %w", err)
 	}
 
 	return certs, nil

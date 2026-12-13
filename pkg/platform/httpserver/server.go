@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// Less than 10 seconds, the default wait before a container stop sends SIGKILL.
+// Shorter than 10 seconds, the default wait before a container stop sends SIGKILL.
 const shutdownTimeout = 5 * time.Second
 
 type Listener struct {
@@ -88,7 +88,7 @@ func newServer(l Listener) *http.Server {
 	}
 }
 
-// bindAll binds all ports before a server starts, so that a port in use stops the start with no server started.
+// bindAll binds all ports before any server starts, so that a port in use stops the start before any server runs.
 func bindAll(ctx context.Context, listeners []Listener, bind bindFunc) ([]net.Listener, error) {
 	bound := make([]net.Listener, 0, len(listeners))
 

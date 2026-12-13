@@ -89,7 +89,7 @@ function Brand({ brand, detail, refresh, opened }: BrandProps) {
   const of = brand.brandName;
   const brandId = brandIdOf(brand);
   const endpoints = brand.endpointDetail;
-  // An optional value that is not set gives undefined, which the description list shows as "Not set".
+  // An optional value that is not set is undefined, which the description list shows as "Not set".
   const identifier = (value: string | undefined, name: string) =>
     value && <Identifier value={value} label={`${name} of ${of}`} />;
 
@@ -193,7 +193,7 @@ export function DataHolderPage() {
       <PageHeader
         title={detail.data?.legalEntityName ?? "Data holder"}
         focusTitle={focusTitle}
-        description="A data holder legal entity of the Register, with its brands."
+        description="A data holder legal entity in the Register, with its brands."
         actions={
           <Link
             icon={History}

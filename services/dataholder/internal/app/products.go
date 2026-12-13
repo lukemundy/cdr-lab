@@ -9,7 +9,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-var ErrProductNotFound = errors.New("the data holder has no product with this ID")
+var ErrProductNotFound = errors.New("product not found")
 
 type Effective string
 
@@ -43,7 +43,8 @@ type ProductQuery struct {
 }
 
 type ProductReader interface {
-	// Products gives one page, newest lastUpdated first and then in the order of productId, and the total of all pages.
+	// Products returns one page, newest lastUpdated first and then in the order of productId, and the total of all
+	// pages.
 	Products(ctx context.Context, query ProductQuery) (page []domain.Product, total int, err error)
 	// Product returns ErrProductNotFound when no product has the ID.
 	Product(ctx context.Context, productID string) (domain.Product, error)

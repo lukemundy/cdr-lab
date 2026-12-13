@@ -4,7 +4,7 @@ go = "1.27.4"
 golangci-lint = "2.15.0"
 cocogitto = "7.0.0"
 docker-compose = "5.8.1"
-# Pin Node and pnpm only here, not also in web/.
+# Pin Node and pnpm only here, not in web/ too.
 node = "26.14.0"
 pnpm = "12.26.0"
 osv-scanner = "2.7.1"
@@ -77,7 +77,7 @@ for chart in charts/*/Chart.yaml; do
 done
 """
 
-# GHCR sometimes gives "not found" when helm push tags a new manifest, and a new push of the same package is safe.
+# GHCR sometimes returns "not found" when helm push tags a new manifest, and pushing the same package again is safe.
 [tasks."chart:push"]
 description = "Push a chart package to an OCI repository, with up to 3 attempts"
 usage = """
@@ -99,9 +99,8 @@ done
 exit 1
 """
 
-# ci/lint-values.yaml of each chart turns on each optional part. The API versions make the routes of the bjw-s
-# library use the Gateway API v1. The schemas of the Gateway API and cert-manager resources come from the CRDs-catalog
-# at a fixed commit.
+# Each chart's ci/lint-values.yaml turns on every optional part. The API versions make the bjw-s library's routes use
+# Gateway API v1. The schemas for Gateway API and cert-manager resources come from the CRDs-catalog at a fixed commit.
 [tasks."lint:chart"]
 description = "Lint each chart, and check its manifests against the Kubernetes, Gateway API and cert-manager schemas"
 depends = ["chart:deps"]
@@ -153,9 +152,9 @@ run = "pnpm run lint"
 description = "Run all tests"
 depends = ["test:go", "test:chart", "test:web"]
 
-# The chart tests only run helm, so they are in test:chart, without the race detector.
-# The slowest package takes approximately 3 minutes in CI, and a slow hosted runner was 6 to 7 times slower. 20 minutes
-# passes there, and it is less than the CI job limit, so that Go shows the stacks of a test that does not end.
+# The chart tests run only helm, so they are in test:chart, without the race detector. The slowest package takes about 3
+# minutes in CI, and a slow hosted runner was 6 to 7 times slower. A 20-minute timeout is enough there and stays below
+# the CI job limit, so that Go shows the stacks of a test that does not end.
 [tasks."test:go"]
 description = "Run the Go tests, except the chart tests, with the race detector. Database tests need PostgreSQL."
 run = """
@@ -194,9 +193,9 @@ run = "pnpm --recursive run generate"
 description = "Run the browser tests of the web UIs against the running lab deployment"
 depends = ["web:install"]
 dir = "web"
-# Node trusts the lab public CA, so that the tests can call the CDR APIs of the Register with TLS verification.
-# The data holder tests create their customers with the operator interface. The data recipient tests read the emails
-# from the mail sink.
+# Node trusts the lab public CA, so that the tests can call the Register's CDR APIs with TLS verification. The data
+# holder tests create their customers through the operator interface. The data recipient tests read emails from the mail
+# sink.
 env = { REGISTER_INTERNAL_URL = "http://localhost:8080", REGISTER_PUBLIC_URL = "https://localhost:8081", DATAHOLDER_INTERNAL_URL = "http://localhost:8180", DATAHOLDER_OPERATOR_TOKEN = "lab-operator-token", DATAHOLDER_PUBLIC_URL = "https://localhost:8181", BANK_SITE_URL = "https://localhost:8185", DATARECIPIENT_WEB_APP_URL = "https://localhost:8585", DATARECIPIENT_BASALT_WEB_APP_URL = "https://localhost:8685", MAIL_SINK_URL = "http://localhost:8025", NODE_EXTRA_CA_CERTS = "{{config_root}}/.lab/pki/public/root.crt" }
 run = [
   "pnpm exec playwright install --only-shell chromium",
@@ -248,11 +247,11 @@ for dir in $usage_dir; do
   name=$(basename "$dir")
   out=.lab/images/$name
   rm -rf "$out" "$out.spdx.json"
-  # GitHub artifact attestations give the provenance and the SBOM, so BuildKit adds none.
+  # GitHub artifact attestations provide the provenance and the SBOM, so BuildKit adds none.
   docker buildx build --builder cdr-lab --platform linux/amd64,linux/arm64 --provenance=false --sbom=false \
     --build-arg BUILD_COMMIT --build-arg BUILD_COMMIT_SHORT --build-arg BUILD_TIME --build-arg BUILD_ID \
     --build-arg PNPM_VERSION --file "$dir/Dockerfile" --output "type=oci,dest=$out,tar=false" .
-  # The two platforms have the same Go modules, so one SBOM is for the index.
+  # The two platforms have the same Go modules, so one SBOM covers the index.
   syft scan "oci-dir:$out" --platform linux/amd64 --quiet --output "spdx-json=$out.spdx.json"
   missing=$(comm -23 \
     <(GOOS=linux GOARCH=amd64 go list -deps -json "./$dir/cmd/$name" | jq -r 'select(.Module) | .Module.Path' | sort -u) \
@@ -279,9 +278,9 @@ manifest=$(jq -r '.manifests[] | select(.platform.os == "linux" and .platform.ar
 cat "$blobs/${manifest#sha256:}"
 """
 
-# The archive has the index.json and the manifest.json of docker save, so that each image store of Docker loads the
-# blobs as they are. The image ID is then the manifest digest (containerd image store) or the configuration digest
-# (classic image store) in the layout.
+# The archive contains the index.json and the manifest.json that docker save writes, so that each Docker image store
+# loads the blobs unchanged. The image ID is then the manifest digest (containerd image store) or the configuration
+# digest (classic image store) in the layout.
 [tasks."release:cdrlab"]
 description = "Build the cdrlab release archive of one platform in <out>/, with the licence and the NOTICE file, the licence notices of its third-party code, and the SPDX SBOM of its binary (tools/release/DESIGN.md#rls-0115)"
 usage = """
@@ -305,7 +304,7 @@ buildinfo=github.com/lukemundy/cdr-lab/pkg/platform/buildinfo
 CGO_ENABLED=0 GOOS=$usage_os GOARCH=$usage_arch go build -trimpath -o "$work/cdrlab" -ldflags="-s -w \
   -X $buildinfo.version=$usage_version -X $buildinfo.commit=$BUILD_COMMIT -X $buildinfo.commitShort=$BUILD_COMMIT_SHORT \
   -X $buildinfo.buildTime=$BUILD_TIME -X $buildinfo.id=$BUILD_ID" ./cli/cdrlab/cmd/cdrlab
-# The same commit gives the same archive.
+# The same commit produces the same archive.
 tar -c -C "$work" --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$(git log -1 --format=%ct)" \
   cdrlab licenses | gzip -n > "$usage_out/$name.tar.gz"
 syft scan "file:$work/cdrlab" --quiet --output "spdx-json=$usage_out/$name.spdx.json"
@@ -381,7 +380,7 @@ if [ "${usage_all_banks:-}" = true ]; then set -- "$@" -all-banks; fi
 if [ "${usage_all_recipients:-}" = true ]; then set -- "$@" -all-recipients; fi
 if [ "${usage_no_build:-}" = true ]; then set -- "$@" -no-build; fi
 if [ "${usage_no_telemetry:-}" = true ]; then set -- "$@" -no-telemetry; fi
-# lab/certificates.json gives the certificates (cli/cdrlab/design/compose-lab.md#cli-0147).
+# lab/certificates.json lists the certificates (cli/cdrlab/design/compose-lab.md#cli-0147).
 go run ./cli/cdrlab/cmd/cdrlab up -source "$@" ${usage_service:-}
 """
 
@@ -390,7 +389,7 @@ description = "Create a kind cluster and install the umbrella chart in it with t
 depends = ["chart:deps"]
 # The images of the register, wattle-bank and sorrel compose services (mise run build:images, or the images that CI
 # loads), and the image cdrlab (mise run build:index cli/cdrlab, then mise run image:load cdrlab cdrlab).
-# CONFORMANCE_GO_CACHE, when it is set, is the host directory of the Go cache of the conformance suite.
+# CONFORMANCE_GO_CACHE, when set, is the host directory of the conformance suite's Go cache.
 shell = "bash -c"
 run = """
 set -euo pipefail
@@ -400,7 +399,7 @@ tag=$(git describe --always --dirty --exclude='*')
 compose=$(docker-compose --profile test config --format json)
 image_of() { jq --raw-output --arg service "$1" '.name as $project | .services[$service].image // "\\($project)-\\($service)"' <<< "$compose"; }
 
-# The node gets the checkout and the certificate files of the suite (lab/kind/conformance.yaml).
+# The node mounts the checkout and the suite's certificate files (lab/kind/conformance.yaml).
 mkdir -p .lab/kind/pki .lab/pki
 {
   echo "kind: Cluster"
@@ -448,7 +447,7 @@ k create secret generic public-root \\
   --from-literal=ca.crt="$(k get secret public-root-ca --output jsonpath='{.data.ca\\.crt}' | base64 --decode)"
 k wait --for=condition=Available deployment/postgres deployment/mail --timeout 5m
 
-# The participants of the Register seed of compose, except the preset brands, which the chart gives.
+# The participants in compose's Register seed, except the preset brands, which the chart provides.
 jq --slurpfile preset charts/cdr-lab/files/preset-brands.json \\
   --slurpfile recipients charts/cdr-lab/files/preset-recipients.json '
   ($preset[0].dataHolders + $recipients[0].dataRecipients | map(.legalEntityId)) as $presets |
@@ -456,7 +455,7 @@ jq --slurpfile preset charts/cdr-lab/files/preset-brands.json \\
   {participants: {dataHolders: [.dataHolders[] | own], dataRecipients: [.dataRecipients[] | own]}}' \\
   services/register/seed/example.json > .lab/kind/participants.json
 
-# The cluster:seed task installs the release again with the same files.
+# The cluster:seed task reinstalls the release with the same files.
 cat > .lab/kind/images.yaml << EOF
 images:
   register: {repository: cdr-lab.local/register, tag: "$tag"}
@@ -482,7 +481,7 @@ helm_release() {
 dir=.lab/kind/seed
 mkdir -p "$dir"
 
-# Waits for the seed Jobs of the current revision, and gives the log of each.
+# Waits for the seed Jobs of the current revision, and prints the log of each.
 seed_logs() {
   local job
   for job in participants wattle-bank-customers; do
@@ -492,8 +491,8 @@ seed_logs() {
   done
 }
 
-# The seed records from the consoles, with no identifier that a service makes, no time and no certificate, because
-# these can differ after a fresh deployment. One load sets all times from one time, so the ages stay comparable.
+# The seed records from the consoles, without any service-generated identifier, time or certificate, because these can
+# differ after a fresh deployment. One load sets all times from a single time, so the ages stay comparable.
 snapshot() {
   # kubectl itself in the background, not the function k, so that the kill stops the forward.
   local forwards=()
@@ -542,7 +541,7 @@ snapshot() {
   wait "${forwards[@]}" 2> /dev/null || true
 }
 
-# Gives only the paths of the values that differ, and no value, because a customer value must not go into the log.
+# Prints only the paths of the values that differ, never the values, because a customer value must not go into the log.
 same() {
   jq --null-input --exit-status --raw-output --slurpfile a "$1" --slurpfile b "$2" --arg name "$3" '
     def leaves: paths(type | IN("object", "array") | not);
@@ -557,7 +556,7 @@ started=$(date +%s)
 seed_logs 1
 snapshot first
 
-# A fresh deployment, with the steps of the chart README: the PostgreSQL pod gets new, empty databases.
+# A fresh deployment, following the chart README steps: the PostgreSQL pod starts with new, empty databases.
 helm uninstall cdr-lab --kube-context kind-cdr-lab --namespace lab --wait --timeout 5m
 k delete secret cdr-ca-intermediate cdr-ca-bundle \\
   $(yq '.brands | keys | .[] | . + "-secure-tls"' lab/kind/values.yaml) \\
@@ -593,7 +592,7 @@ set -euo pipefail
 k() { kubectl --context kind-cdr-lab --namespace lab "$@"; }
 secret() { k get secret "$1" --output jsonpath="{.data.${2//./\\\\.}}" | base64 --decode; }
 
-# The suite reads the files at the paths of compose.yaml, below .lab/pki, which the Job mounts from .lab/kind/pki.
+# The suite reads the files at the compose.yaml paths, below .lab/pki, which the Job mounts from .lab/kind/pki.
 pki=.lab/kind/pki
 mkdir -p "$pki/cdr" "$pki/public" "$pki/conformance" "$pki/openid"
 secret cdr-ca-bundle ca.crt > "$pki/cdr/ca-bundle.pem"
@@ -610,8 +609,8 @@ for _ in $(seq 30); do
   if (exec 3<> /dev/tcp/127.0.0.1/18080) 2> /dev/null; then break; fi
   sleep 1
 done
-# The client certificates of lab/certificates.json, with the keys as the flags of cdrlab cert issue. The Register has
-# the records of only the data recipient brands of the release, so the task skips the other preset brands.
+# The client certificates in lab/certificates.json, whose keys are the cdrlab cert issue flags. The Register has records
+# for only the release's data recipient brands, so the task skips the other preset brands.
 go build -o bin/cdrlab github.com/lukemundy/cdr-lab/cli/cdrlab/cmd/cdrlab
 export REGISTER_OPERATOR_TOKEN
 REGISTER_OPERATOR_TOKEN=$(secret lab-operator-token token)
@@ -627,8 +626,8 @@ jq --compact-output --arg dir "$pki/" --argjson absent "$absent" '.cdr[] | selec
     bin/cdrlab cert issue -register-url http://localhost:18080 "${flags[@]}"
   done
 
-# The Job has the image, the command and the environment of the conformance compose service. The Register has the
-# records of only the brands of the release.
+# The Job uses the image, command and environment of the conformance compose service. The Register has records for only
+# the release's brands.
 k delete job conformance --ignore-not-found --wait
 presets=$(yq '.brands | keys | join(",")' lab/kind/values.yaml)
 # In the cluster, the browser base URI of a brand is its public base URI, which is the Service name in the kind values.
@@ -685,8 +684,8 @@ if [ ! -f .lab/pki/openid/truststore.p12 ]; then
   openssl pkcs12 -export -nokeys -in .lab/pki/public/root.crt -jdktrust anyExtendedKeyUsage \
     -passout pass:lab-truststore -out .lab/pki/openid/truststore.p12 && chmod 644 .lab/pki/openid/truststore.p12 || exit 1
 fi
-# The browser of the suite is on the compose network, so wattle-bank uses its issuer as the browser base URI until exit.
-# The run also starts wattle-bank, and the empty value in the trap gives the default of compose.yaml.
+# The suite's browser is on the compose network, so wattle-bank uses its issuer as the browser base URI until exit. The
+# run also starts wattle-bank, and the empty value in the trap restores compose.yaml's default.
 export WATTLE_BANK_BROWSER_BASE_URL=https://wattle-bank:8081
 trap 'WATTLE_BANK_BROWSER_BASE_URL= docker-compose up --detach --wait wattle-bank' EXIT
 docker-compose --profile openid run --rm --use-aliases openid-runner

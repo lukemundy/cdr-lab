@@ -1,6 +1,6 @@
 package domain
 
-// SupportedScopes gives the scopes that the data holder can put in a registration, a consent or a token.
+// SupportedScopes returns the scopes that the data holder can put in a registration, a consent or a token.
 func SupportedScopes() []string {
 	return []string{
 		"openid",

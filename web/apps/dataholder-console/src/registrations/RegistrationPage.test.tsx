@@ -27,8 +27,8 @@ function serve(body: Registration) {
   return requests;
 }
 
-// Each request of the arrangements of the client ID, as its search. A test can end before the request of its
-// arrangements, so a test that counts the requests uses its own client ID.
+// Each arrangements request for the client ID, as its search string. A test can end before its arrangements
+// request, so a test that counts the requests uses its own client ID.
 function serveArrangements(body: ClientArrangementList, of = clientId) {
   const requests: string[] = [];
   worker.use(

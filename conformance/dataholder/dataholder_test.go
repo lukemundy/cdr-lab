@@ -21,7 +21,7 @@ type endpointDetail struct {
 	ProductBaseURI string `json:"productBaseUri"`
 }
 
-// registeredEndpoints gives the base URIs that the Register has for the brand, as a client finds them.
+// registeredEndpoints returns the brand's base URIs from the Register, as a client finds them.
 func registeredEndpoints(t *testing.T) endpointDetail {
 	t.Helper()
 

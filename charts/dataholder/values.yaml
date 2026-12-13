@@ -3,7 +3,7 @@
 
 image:
   repository: ghcr.io/lukemundy/cdr-lab/dataholder
-  # Optional. The full or the short commit ID of the image. The default is the appVersion of the chart.
+  # Optional. The full or short commit ID of the image. The default is the chart's appVersion.
   tag: ""
   # Optional. With a digest, the image cannot change under the tag.
   digest: ""
@@ -22,14 +22,14 @@ brand:
 publicBaseURL: ""
 secureBaseURL: ""
 
-# Optional. The maximum age of a CRL in the revocation check of the client certificates, 0s or more, for example 30s.
-# Without a value, the data holder uses its default of 1m. A revocation takes effect within this time.
+# Optional. The maximum age of a CRL in the client certificate revocation check, 0s or more, for example 30s. Without a
+# value, the data holder uses its default of 1m. A revocation takes effect within this time.
 crlMaxAge: ""
 
 register:
-  # The base URL of the public APIs of the Register. The chart adds the CDS path of the Register JWKS.
+  # The base URL of the Register's public APIs. The chart adds the CDS path of the Register's JWKS.
   publicBaseURL: ""
-  # The interval of the requests for the statuses of the software products, more than 0s and at most 4m.
+  # The interval between requests for software product statuses, more than 0s and at most 4m.
   statusInterval: ""
 
 mail:
@@ -71,9 +71,9 @@ database:
   ownerSecret: ""
   serviceSecret: ""
 
-# The names of existing Secrets. The chart makes no keys or certificates.
+# The names of existing Secrets. The chart creates no keys or certificates.
 pki:
-  # kubernetes.io/tls Secrets (tls.crt and tls.key) of the public and the secure API listeners.
+  # kubernetes.io/tls Secrets (tls.crt and tls.key) for the public and secure API listeners.
   # The online bank site also uses the public certificate.
   publicTLSSecret: ""
   secureTLSSecret: ""

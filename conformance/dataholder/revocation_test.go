@@ -55,7 +55,7 @@ func accessTokenOf(t *testing.T, tokens map[string]any) string {
 	return tokens["access_token"].(string)
 }
 
-// This test is the full sequence of the revocations of one consent: a different client cannot revoke its tokens, the
+// This test runs the full sequence of revocations for one consent: a different client cannot revoke its tokens, the
 // software product revokes access tokens and keeps the consent, and then it revokes the refresh token.
 func TestASoftwareProductRevokesItsTokens(t *testing.T) {
 	client := registered(t, allScopesProduct)

@@ -45,7 +45,7 @@ type detailActions struct {
 	} `json:"arrangements"`
 }
 
-// withCloses gives the ports the use cases of the operator interface, so that a close and a withdrawal have the same
+// withCloses wires the operator interface use cases into the ports, so that a close and a withdrawal follow the same
 // rules.
 func (r records) withCloses() records {
 	clock := func() time.Time { return now }
@@ -150,7 +150,7 @@ func TestTheCloseOfTheLastOpenAccountEndsEachArrangementThatItsConfirmationNamed
 	assert.Equal(t, "CONSUMER_NOT_ELIGIBLE", detail.Arrangements[0].EndReason)
 }
 
-// Two tabs show the detail with two open accounts. Each close ends no arrangement in the confirmation.
+// Two tabs show the detail with two open accounts. Neither close ends an arrangement in the confirmation.
 // Verifies: DH-1651
 func TestACloseThatADifferentCloseMadeTheLastIsAConflictAndChangesNothing(t *testing.T) {
 	r := twoAccountsAndAnArrangement(t)
@@ -162,8 +162,8 @@ func TestACloseThatADifferentCloseMadeTheLastIsAConflictAndChangesNothing(t *tes
 	require.Equal(t, http.StatusConflict, resp.status, resp.body)
 	assert.JSONEq(t, `{
 		"type": "about:blank", "title": "Conflict", "status": 409,
-		"detail": "The customer changed after the confirmation, and the close now ends different arrangements. `+
-		`Look at the new state of the customer. The data holder changed nothing."
+		"detail": "The customer changed after the confirmation, and the close would now end different arrangements. `+
+		`Review the customer's new state. The data holder changed nothing."
 	}`, resp.body)
 	assert.JSONEq(t, before, get(t, r.ports, "/api/customers/00000001").body)
 }
@@ -188,7 +188,7 @@ func TestTheCloseOfAClosedAccountIsAConflictAndChangesNothing(t *testing.T) {
 	require.Equal(t, http.StatusConflict, resp.status, resp.body)
 	assert.JSONEq(t, `{
 		"type": "about:blank", "title": "Conflict", "status": 409,
-		"detail": "The account is closed. The data holder changed nothing."
+		"detail": "The account is closed, so the data holder changed nothing."
 	}`, resp.body)
 	assert.JSONEq(t, before, get(t, r.ports, "/api/customers/00000001").body)
 }
@@ -276,7 +276,7 @@ func TestTheWithdrawalOfAnArrangementThatEndedIsAConflictAndChangesNothing(t *te
 		require.Equal(t, http.StatusConflict, resp.status, resp.body)
 		assert.JSONEq(t, `{
 			"type": "about:blank", "title": "Conflict", "status": 409,
-			"detail": "The arrangement ended. The data holder changed nothing."
+			"detail": "The arrangement ended, so the data holder changed nothing."
 		}`, resp.body)
 	}
 

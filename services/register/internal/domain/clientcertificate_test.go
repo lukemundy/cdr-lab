@@ -283,7 +283,7 @@ func TestRemoveClientCertificateErrors(t *testing.T) {
 	}
 }
 
-// zeroReader is the source of randomness of a certificate in a test: the domain gets no random values, and an Ed25519
+// zeroReader is the source of randomness for a certificate in a test: the domain gets no random values, and an Ed25519
 // signature needs none.
 type zeroReader struct{}
 

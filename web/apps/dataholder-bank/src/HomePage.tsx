@@ -24,7 +24,7 @@ export function HomePage() {
       <section className="hero" aria-labelledby="home-heading">
         <div className="hero-text">
           <h1 id="home-heading">Banking with {name}</h1>
-          <p>See the products that {name} offers now, with their rates, fees and features.</p>
+          <p>See the products that {name} offers, with their rates, fees and features.</p>
           <ConsumerButton render={(props) => <Link {...props} to="/products" />}>
             See all products
           </ConsumerButton>
@@ -37,16 +37,14 @@ export function HomePage() {
       </section>
       <section className="sharing" aria-labelledby="sharing-heading">
         <h2 id="sharing-heading">Sharing your data</h2>
-        <p>
-          {name} shares your data under the Consumer Data Right only when you give your consent.
-        </p>
+        <p>{name} shares your data under the Consumer Data Right only with your consent.</p>
       </section>
     </div>
   );
 }
 
 // The updraft layout shows everyday and savings accounts first, in its large tile
-// (services/dataholder/design/online-bank-site.md, Layouts). The other groups stay in the order of the CDS.
+// (services/dataholder/design/online-bank-site.md, Layouts). The other groups keep the CDS order.
 const isEveryday = (group: CategoryGroup) => group.category === "TRANS_AND_SAVINGS_ACCOUNTS";
 
 function inLayoutOrder(groups: CategoryGroup[], layout: string | undefined): CategoryGroup[] {

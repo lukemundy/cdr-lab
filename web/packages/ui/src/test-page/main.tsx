@@ -107,7 +107,7 @@ const timelineStates: { label: string; status: ListStatus }[] = [
   },
 ];
 
-// The action runs for a short time, so that the test sees the busy state.
+// The action runs for a short time, so the test sees the busy state.
 function later<T>(value: () => T): Promise<T> {
   return new Promise((resolve) => setTimeout(resolve, 300)).then(value);
 }
@@ -326,7 +326,7 @@ function TestPage() {
         <TextField label="Text field with help" description="Help text for the field." />
         <TextField label="Text field with an error" error="Enter a value." defaultValue="x" />
         <TextField label="Disabled text field" disabled defaultValue="Mock Product" />
-        <DateTimeField label="Date-time field" description="In the time zone of this browser." />
+        <DateTimeField label="Date-time field" description="In this browser's time zone." />
         <DateTimeField
           label="Date-time field with an error"
           error="Give a time."
@@ -397,7 +397,7 @@ function TestPage() {
   );
 }
 
-// The consumer components, in a region of their own, because the shell has its own header and main.
+// The consumer components, in their own region, because the shell has its own header and main.
 function ConsumerTestPage() {
   return (
     <section aria-label="Consumer page">

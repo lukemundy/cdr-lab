@@ -47,7 +47,7 @@ func seedStore(t *testing.T, participants domain.Participants) (*eventstore.Stor
 	return store, readmodel.NewQueries(pool)
 }
 
-// withoutRecordedAt checks that each recordedAt is a UTC time near now, and gives the body with no recordedAt.
+// withoutRecordedAt checks that each recordedAt is a UTC time near now, and returns the body without recordedAt.
 func withoutRecordedAt(t *testing.T, body string) string {
 	t.Helper()
 
@@ -328,7 +328,7 @@ func TestAHistoryGivesAProblemWithNoErrorMessageWhenTheReadFails(t *testing.T) {
 	}
 }
 
-// The check of the response is the check of the field rule: the schema of each event type is closed.
+// Checking the response checks the field rule: each event type's schema is closed.
 // Verifies: REG-1145
 func TestTheDocumentRefusesAFieldThatTheTableDoesNotGiveForTheEventType(t *testing.T) {
 	for name, entry := range map[string]string{

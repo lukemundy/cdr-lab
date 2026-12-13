@@ -42,7 +42,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// apiListeners also adds the operator interface and the console to the mux of the internal listener.
+// apiListeners also adds the operator interface and the console to the internal listener's mux.
 func apiListeners(
 	ctx context.Context,
 	pool *pgxpool.Pool,
@@ -58,7 +58,7 @@ func apiListeners(
 		Name: cfg.brand.Name, Logo: cfg.brand.LogoPNG, Colours: smtpmail.RoleColours(cfg.brand.Colours, cfg.brand.Dark),
 	})
 	if err != nil {
-		return nil, fmt.Errorf("create the mailer: %w", err)
+		return nil, fmt.Errorf("create mailer: %w", err)
 	}
 
 	clientStatuses := app.ClientStatuses{Registrations: parts.registrations, Statuses: parts.statuses}
@@ -101,7 +101,7 @@ func apiListeners(
 		ClientStatuses: clientStatuses,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("create the authorisation server: %w", err)
+		return nil, fmt.Errorf("create authorisation server: %w", err)
 	}
 
 	products := productstore.New(pool)
@@ -234,7 +234,7 @@ func apiListeners(
 	}, sites...), nil
 }
 
-// arrangementRevoker gives the authorisation server the error that it knows.
+// arrangementRevoker gives the authorisation server the error that it recognises.
 type arrangementRevoker struct{ arrangements app.Arrangements }
 
 func (a arrangementRevoker) RevokeArrangement(ctx context.Context, clientID, arrangementID string) error {
@@ -253,7 +253,7 @@ func (a arrangementRevoker) RefreshTokenRevoked(ctx context.Context, clientID, a
 func randomUint64() uint64 {
 	var random [8]byte
 
-	// Read gives no error: the Go runtime stops the process when the system has no random source.
+	// Read returns no error: the Go runtime stops the process when the system has no random source.
 	_, _ = rand.Read(random[:])
 
 	return binary.BigEndian.Uint64(random[:])

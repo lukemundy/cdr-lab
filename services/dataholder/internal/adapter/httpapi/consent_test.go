@@ -31,8 +31,8 @@ const (
 	authDate        = "Thu, 15 Oct 2026 08:00:00 GMT"
 )
 
-// consentTokens gives the consent token of each bearer value, and an invalid token error for a value that it does not
-// have.
+// consentTokens returns the consent token for each bearer value, and an invalid token error for a value it does not
+// know.
 type consentTokens map[string]authserver.ConsentToken
 
 func (v consentTokens) VerifyConsentToken(
@@ -52,7 +52,7 @@ func (v consentTokens) VerifyConsentToken(
 	return verified, nil
 }
 
-// arrangementCustomers gives the customer of each arrangement ID.
+// arrangementCustomers returns the customer of each arrangement ID.
 type arrangementCustomers map[string]domain.Customer
 
 func (a arrangementCustomers) Customer(_ context.Context, arrangementID string) (domain.Customer, error) {
@@ -64,14 +64,14 @@ func (a arrangementCustomers) Customer(_ context.Context, arrangementID string) 
 	return customer, nil
 }
 
-// currentArrangements gives the error of each arrangement in it, and no error for each other arrangement.
+// currentArrangements returns the configured error for each arrangement in it, and no error for any other arrangement.
 type currentArrangements map[string]error
 
 func (c currentArrangements) RequireCurrent(_ context.Context, arrangementID string) error {
 	return c[arrangementID]
 }
 
-// clientStatuses gives the status of each client, and an error for a client that it does not have.
+// clientStatuses returns the status of each client, and an error for a client it does not know.
 type clientStatuses map[string]domain.SoftwareProductStatus
 
 func (c clientStatuses) Status(_ context.Context, clientID string) (domain.SoftwareProductStatus, error) {
@@ -219,7 +219,7 @@ func serve(req *http.Request) *httptest.ResponseRecorder {
 	return rec
 }
 
-// resourceRequest has each header that a request on the resource base URI needs.
+// resourceRequest sets each header that a request on the resource base URI needs.
 func resourceRequest(t *testing.T, method, target, token string) *http.Request {
 	t.Helper()
 
@@ -349,7 +349,7 @@ func TestATokenWithoutTheScopeOfTheAPIGets403(t *testing.T) {
 
 	requireCDSError(
 		t, rec, http.StatusForbidden, cds.InvalidConsent,
-		"The consent does not have the scope common:customer.basic:read.",
+		"The consent lacks the scope common:customer.basic:read.",
 	)
 	assert.Equal(
 		t,
@@ -467,7 +467,7 @@ func TestUserInfoOmitsTheGivenNameOfACustomerWhoHasNoFirstName(t *testing.T) {
 func TestUserInfoNeedsTheScopeOpenIDAndGives403WithTheCDSError(t *testing.T) {
 	rec := userInfo(t, http.MethodGet, "no-openid")
 
-	requireCDSError(t, rec, http.StatusForbidden, cds.InvalidConsent, "The consent does not have the scope openid.")
+	requireCDSError(t, rec, http.StatusForbidden, cds.InvalidConsent, "The consent lacks the scope openid.")
 	assert.Equal(t, `Bearer error="insufficient_scope", scope="openid"`, rec.Header().Get("WWW-Authenticate"))
 }
 

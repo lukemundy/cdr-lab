@@ -5,8 +5,8 @@ import (
 	"time"
 )
 
-// DueNotificationsAt gives the notifications to send at the time. It leaves out the collection expiry notification
-// from the expiry time of the use consent, also before the stream records the expiry (DR-1343, DR-1249).
+// DueNotificationsAt returns the notifications to send at the time. It leaves out the collection expiry notification
+// from the use consent's expiry time, even before the stream records the expiry (DR-1343, DR-1249).
 func (s ConsentState) DueNotificationsAt(at time.Time) []NotificationKind {
 	due := s.DueNotifications()
 	if at.Before(s.ExpiresAt) {
@@ -16,11 +16,11 @@ func (s ConsentState) DueNotificationsAt(at time.Time) []NotificationKind {
 	return slices.DeleteFunc(due, func(kind NotificationKind) bool { return kind == CollectionExpiryNotification })
 }
 
-// CollectionExpiry has the facts of a collection expiry notification (DR-1275, DR-1276). It has no ID and no data of
-// the member (DR-1290).
+// CollectionExpiry holds the facts of a collection expiry notification (DR-1275, DR-1276). It has no ID and no member
+// data (DR-1290).
 type CollectionExpiry struct {
 	BankName string
-	// EndedAt is the time of the receipt of the notice from the bank.
+	// EndedAt is when the notice from the bank was received.
 	EndedAt      time.Time
 	UseExpiresAt time.Time
 }
@@ -29,8 +29,8 @@ func NewCollectionExpiry(state ConsentState, bankName string) CollectionExpiry {
 	return CollectionExpiry{BankName: bankName, EndedAt: state.CollectionEndedAt, UseExpiresAt: state.ExpiresAt}
 }
 
-// CollectionExpiryEmail gives the notification of rule 4.18A, with no election to delete (DR-1293). The subject has
-// no data of the consent (DR-1301).
+// CollectionExpiryEmail returns the notification of rule 4.18A, with no election to delete (DR-1293). The subject has
+// no consent data (DR-1301).
 func (c EmailContext) CollectionExpiryEmail(n CollectionExpiry) Email {
 	brand := c.BrandName
 

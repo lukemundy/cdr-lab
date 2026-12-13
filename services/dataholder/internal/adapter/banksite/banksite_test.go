@@ -33,7 +33,7 @@ var (
 	now = time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC)
 )
 
-// products is a ProductReader that gives its products for each query, and keeps the last query.
+// products is a ProductReader that returns its products for each query, and keeps the last query.
 type products struct {
 	list  []domain.Product
 	query app.ProductQuery
@@ -69,7 +69,7 @@ func saver() domain.Product {
 	}
 }
 
-// The document loads once, because a test of the session limit sends 10,000 requests.
+// The document loads once, because the session limit test sends 10,000 requests.
 var spec = sync.OnceValues(func() (*openapi.Spec, error) {
 	data, err := os.ReadFile("openapi.yaml")
 	if err != nil {
@@ -150,7 +150,7 @@ func TestTheBrandGivesTheBrandNameTheTextOfTheFooterTheLayoutAndThePhotos(t *tes
 	}`, resp.body)
 }
 
-// The site then shows no broken image for a brand with no photos.
+// The site then shows no broken image for a brand without photos.
 func TestABrandWithNoPhotosGivesAnEmptyList(t *testing.T) {
 	resp := get(t, banksite.Ports{BrandName: "Wattle Bank", BrandLayout: "ledger"}, "/api/brand")
 
@@ -216,7 +216,7 @@ func TestAFailureOfTheStoreIsAServerError(t *testing.T) {
 	}
 }
 
-// The CSP of the site permits styles and images from the same origin only.
+// The site's CSP permits styles and images from the same origin only.
 //
 // Verifies: DH-2071, DH-2074
 func TestTheSiteServesTheBrandFilesWithTheResponseHeadersOfTheSite(t *testing.T) {
@@ -246,7 +246,7 @@ func TestTheSiteHasNoHSTSAndThePagesOfTheProductsSetNoCookie(t *testing.T) {
 	}
 }
 
-// The UI gives a label for each value of the document, so each list must be the list of the data holder and the CDS.
+// The UI has a label for each value in the document, so each list must match the data holder's list and the CDS.
 // Verifies: DH-1731
 func TestEachEnumerationOfTheDocumentHasTheValuesOfTheDataHolderAndTheCDS(t *testing.T) {
 	document, err := openapi3.NewLoader().LoadFromFile("openapi.yaml")
@@ -273,8 +273,8 @@ func TestEachEnumerationOfTheDocumentHasTheValuesOfTheDataHolderAndTheCDS(t *tes
 	}
 }
 
-// cdsEnumerations reads each enumeration of a product, an account and a transaction from the CDS OpenAPI document,
-// by the name of the domain type.
+// cdsEnumerations reads each product, account and transaction enumeration from the CDS OpenAPI document,
+// by domain type name.
 func cdsEnumerations(t *testing.T) map[string][]string {
 	t.Helper()
 

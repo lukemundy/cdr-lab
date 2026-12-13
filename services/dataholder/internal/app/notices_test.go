@@ -44,7 +44,7 @@ func (f fakeRegistrations) Registration(_ context.Context, clientID string) (dom
 
 var noticeTime = consentTime.Add(2 * time.Minute)
 
-// withdrawnArrangement gives the store with arrangement-1 of client-1, withdrawn by the consumer.
+// withdrawnArrangement returns the store with arrangement-1 of client-1, withdrawn by the consumer.
 func withdrawnArrangement(t *testing.T) *memoryStore {
 	t.Helper()
 

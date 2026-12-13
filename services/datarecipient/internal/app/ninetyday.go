@@ -13,22 +13,22 @@ import (
 // NinetyDayStore finds the members with a due consent. The domain rule decides for each consent before the send
 // (services/datarecipient/design/notifications.md, DR-1279 and DR-1281).
 type NinetyDayStore interface {
-	// NinetyDayMembers gives each member with a consent that can be due at the time.
+	// NinetyDayMembers returns each member with a consent that can be due at the time.
 	NinetyDayMembers(ctx context.Context, at time.Time) ([]int64, error)
-	// NinetyDayConsents gives each consent of the member that its events do not end.
+	// NinetyDayConsents returns each of the member's consents that its events have not ended.
 	NinetyDayConsents(ctx context.Context, memberID int64) ([]string, error)
-	// DashboardUsedAt gives the zero time for a member with no use of the dashboard.
+	// DashboardUsedAt returns the zero time for a member who has never used the dashboard.
 	DashboardUsedAt(ctx context.Context, memberID int64) (time.Time, error)
-	// WithMemberLock runs send when no other sender holds the lock of the member, also in a different process.
+	// WithMemberLock runs send when no other sender holds the member's lock, even in a different process.
 	WithMemberLock(ctx context.Context, memberID int64, send func(ctx context.Context) error) (bool, error)
 }
 
-// SendNinetyDay sends each member with a due consent one 90-day notification, and gives the number of members that
-// can need one (DR-1281, DR-1296).
+// SendNinetyDay sends each member with a due consent one 90-day notification, and returns the number of members who
+// might need one (DR-1281, DR-1296).
 func (n Notifications) SendNinetyDay(ctx context.Context) (int, error) {
 	members, err := n.NinetyDay.NinetyDayMembers(ctx, n.Now())
 	if err != nil {
-		return 0, fmt.Errorf("read the members with due consents: %w", err)
+		return 0, fmt.Errorf("read members with due consents: %w", err)
 	}
 
 	var errs []error
@@ -51,7 +51,7 @@ type dueConsent struct {
 	item      domain.NinetyDayItem
 }
 
-// sendNinetyDay reads the streams in the lock, so that it lists only the consents that no sender recorded.
+// sendNinetyDay reads the streams inside the lock, so that it lists only the consents that no sender has recorded.
 func (n Notifications) sendNinetyDay(ctx context.Context, memberID int64) error {
 	due, err := n.dueConsents(ctx, memberID)
 	if err != nil {
@@ -64,7 +64,7 @@ func (n Notifications) sendNinetyDay(ctx context.Context, memberID int64) error 
 
 	address, err := n.Members.MemberEmail(ctx, memberID)
 	if err != nil {
-		return fmt.Errorf("read the address of the member: %w", err)
+		return fmt.Errorf("read member address: %w", err)
 	}
 
 	emails := n.Emails
@@ -80,31 +80,30 @@ func (n Notifications) sendNinetyDay(ctx context.Context, memberID int64) error 
 		return fmt.Errorf("%w: %w", ErrMailNotSent, err)
 	}
 
-	// Each listed consent records the same time of the send (DR-1288). A failure of one record does not stop the
-	// others.
+	// Each listed consent records the same send time (DR-1288). A failure to record one does not stop the others.
 	sentAt := n.Now()
 
 	var errs []error
 
 	for _, d := range due {
 		if err := n.recordNinetyDay(ctx, d.consentID, sentAt); err != nil {
-			errs = append(errs, fmt.Errorf("record the notification: %w", err))
+			errs = append(errs, fmt.Errorf("record notification: %w", err))
 		}
 	}
 
 	return errors.Join(errs...)
 }
 
-// dueConsents gives the due consents of the member in the sequence of their agreement (DR-1279, DR-1281).
+// dueConsents returns the member's due consents in agreement order (DR-1279, DR-1281).
 func (n Notifications) dueConsents(ctx context.Context, memberID int64) ([]dueConsent, error) {
 	consentIDs, err := n.NinetyDay.NinetyDayConsents(ctx, memberID)
 	if err != nil {
-		return nil, fmt.Errorf("read the consents of the member: %w", err)
+		return nil, fmt.Errorf("read member consents: %w", err)
 	}
 
 	usedAt, err := n.NinetyDay.DashboardUsedAt(ctx, memberID)
 	if err != nil {
-		return nil, fmt.Errorf("read the use of the dashboard: %w", err)
+		return nil, fmt.Errorf("read dashboard use: %w", err)
 	}
 
 	now := n.Now()
@@ -114,12 +113,12 @@ func (n Notifications) dueConsents(ctx context.Context, memberID int64) ([]dueCo
 	for _, consentID := range consentIDs {
 		recorded, err := n.Store.Read(ctx, ConsentType.StreamType, consentID)
 		if err != nil {
-			return nil, fmt.Errorf("read the consent: %w", err)
+			return nil, fmt.Errorf("read consent: %w", err)
 		}
 
 		state, _, err := ConsentType.Fold(consentID, recorded)
 		if err != nil {
-			return nil, fmt.Errorf("fold the consent: %w", err)
+			return nil, fmt.Errorf("fold consent: %w", err)
 		}
 
 		agreedAt := recorded[0].RecordedAt
@@ -129,7 +128,7 @@ func (n Notifications) dueConsents(ctx context.Context, memberID int64) ([]dueCo
 
 		bank, ok := n.Brands.Brand(state.Choices.BankBrandID)
 		if !ok {
-			return nil, errors.New("the data recipient has no data holder brand with the brand ID of the consent")
+			return nil, errors.New("no data holder brand for the consent's brand ID")
 		}
 
 		due = append(due, dueConsent{
@@ -142,8 +141,8 @@ func (n Notifications) dueConsents(ctx context.Context, memberID int64) ([]dueCo
 	return due, nil
 }
 
-// recordNinetyDay tries again after a different event of the stream, for example a collection run. The record runs
-// also when the job stops, because the email went.
+// recordNinetyDay retries after a different event on the stream, for example a collection run. The record runs even
+// when the job stops, because the email went.
 func (n Notifications) recordNinetyDay(ctx context.Context, consentID string, sentAt time.Time) error {
 	_, err := ConsentType.ExecuteLatest(context.WithoutCancel(ctx), n.Store, consentID,
 		domain.RecordNotification{Kind: domain.NinetyDayNotification, At: sentAt})

@@ -11,7 +11,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// useExpiresAt is the end of the sharing period of the consent that connect gives.
+// useExpiresAt is the end of the sharing period of the consent that connect creates.
 var useExpiresAt = startTime.Add(3*time.Minute + 90*24*time.Hour)
 
 func (n *notificationsTest) noticeEnds(ends *memoryEnds) app.ConsentEnds {

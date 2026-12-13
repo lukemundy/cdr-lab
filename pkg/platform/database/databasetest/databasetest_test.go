@@ -46,7 +46,7 @@ func TestNewGivesEachTestItsOwnDatabaseAndRemovesIt(t *testing.T) {
 	assert.False(t, databaseExists(t, second))
 }
 
-// newRole creates a role with no login on the server of pool, which it removes before the database of pool.
+// newRole creates a role with no login on the server of pool, and removes it before the database of pool.
 func newRole(t *testing.T, pool *pgxpool.Pool) string {
 	t.Helper()
 

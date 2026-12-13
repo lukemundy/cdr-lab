@@ -9,7 +9,7 @@ import (
 // IssueClientCertificate records and registers a certificate that the mock CDR intermediate issued.
 type IssueClientCertificate struct {
 	SoftwareProductID string
-	// Thumbprint has the format of the RFC 8705 x5t#S256 value.
+	// Thumbprint uses the format of the RFC 8705 x5t#S256 value.
 	Thumbprint string
 }
 
@@ -41,7 +41,7 @@ func handleIssueClientCertificate(state DataRecipientState, c IssueClientCertifi
 	return []DataRecipientEvent{ClientCertificateIssued(c)}, nil
 }
 
-// ClientCertificateSubjectRules gives the CSR rules that only the Register can check, or an error when the software
+// ClientCertificateSubjectRules returns the CSR rules that only the Register can check, or an error when the software
 // product cannot get a certificate.
 func ClientCertificateSubjectRules(
 	state DataRecipientState,
@@ -62,7 +62,7 @@ func ClientCertificateSubjectRules(
 	switch {
 	case utf8.RuneCountInString(sp.SoftwareProductName) > maxCertificateNameLength:
 		rules = append(rules, fmt.Sprintf(
-			"the software product name has more than %d characters, and a certificate CN can have %[1]d or fewer",
+			"the software product name has more than %d characters, and a certificate CN allows at most %[1]d",
 			maxCertificateNameLength,
 		))
 	case subject.CommonName != sp.SoftwareProductName:
@@ -72,7 +72,7 @@ func ClientCertificateSubjectRules(
 	switch {
 	case utf8.RuneCountInString(brand.BrandName) > maxCertificateNameLength:
 		rules = append(rules, fmt.Sprintf(
-			"the brand name has more than %d characters, and a certificate O can have %[1]d or fewer",
+			"the brand name has more than %d characters, and a certificate O allows at most %[1]d",
 			maxCertificateNameLength,
 		))
 	case len(subject.Organization) != 1 || subject.Organization[0] != brand.BrandName:

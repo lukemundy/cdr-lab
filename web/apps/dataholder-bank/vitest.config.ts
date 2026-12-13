@@ -10,12 +10,12 @@ export default mergeConfig(
   app,
   defineConfig({
     plugins: [msw({ mode: "worker-only" })],
-    // Each run finds the dependencies before the tests start, for the reason in the workspace config.
+    // Each run discovers dependencies before the tests start, for the reason given in the workspace config.
     optimizeDeps: { entries: ["src/**/*.test.tsx"], force: true },
     test: {
       name: "dataholder-bank",
       include: ["src/**/*.test.{ts,tsx}"],
-      // A wait for a response and a render can take some seconds on a busy runner.
+      // Waiting for a response and a render can take several seconds on a busy runner.
       expect: { poll: { timeout: 5000 } },
       browser: {
         enabled: true,

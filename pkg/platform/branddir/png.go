@@ -10,9 +10,9 @@ import (
 )
 
 const (
-	// logoPNGHeight is 2 times the height of the logo in the email, for a screen with a pixel ratio of 2.
+	// logoPNGHeight is twice the logo's height in the email, for a screen with a pixel ratio of 2.
 	logoPNGHeight = 96
-	// maxLogoPNGWidth limits the memory that the decode of a logo can use.
+	// maxLogoPNGWidth limits the memory that decoding a logo can use.
 	maxLogoPNGWidth = 8 * logoPNGHeight
 	// aspectRatioTolerance permits the rounding of the width to a whole pixel.
 	aspectRatioTolerance = 0.02
@@ -40,15 +40,15 @@ func checkPNG(data []byte, svgAspectRatio float64) error {
 func checkPNGSize(width, height int, svgAspectRatio float64) error {
 	switch {
 	case height != logoPNGHeight:
-		return fmt.Errorf("the image is %d pixels high: give an image exactly %d pixels high", height, logoPNGHeight)
+		return fmt.Errorf("image is %d pixels high: it must be exactly %d pixels high", height, logoPNGHeight)
 	case width > maxLogoPNGWidth:
-		return fmt.Errorf("the image is %d pixels wide: give an image %d pixels wide or less", width, maxLogoPNGWidth)
+		return fmt.Errorf("image is %d pixels wide: it must be %d pixels wide or less", width, maxLogoPNGWidth)
 	}
 
 	aspectRatio := float64(width) / float64(height)
 	if math.Abs(aspectRatio/svgAspectRatio-1) > aspectRatioTolerance {
 		return fmt.Errorf(
-			"the aspect ratio of the image is %s, and the aspect ratio of %s is %s: give the same logo, with a "+
+			"image aspect ratio is %s, but the aspect ratio of %s is %s: the two must match, with a "+
 				"tolerance of 2 %%",
 			ratio(aspectRatio), LogoFile, ratio(svgAspectRatio),
 		)
@@ -58,7 +58,7 @@ func checkPNGSize(width, height int, svgAspectRatio float64) error {
 }
 
 func notValidPNG(err error) error {
-	return errors.New("the file is not a valid PNG image: " + err.Error())
+	return errors.New("file is not a valid PNG image: " + err.Error())
 }
 
 func ratio(v float64) string {

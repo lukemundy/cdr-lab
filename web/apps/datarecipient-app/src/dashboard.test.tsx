@@ -15,7 +15,7 @@ import {
   worker,
 } from "./test/app";
 
-// Invented consents, as the data recipient gives them. The tests run in Australia/Perth (vitest.config.ts).
+// Invented consents, as the data recipient returns them. The tests run in Australia/Perth (vitest.config.ts).
 const collected = {
   firstCollectedAt: "2026-11-29T00:00:05Z",
   lastCollectedAt: "2026-11-30T19:00:05Z",
@@ -69,7 +69,7 @@ function serveConsents(consents: ConsentSummary[]) {
 
 const main = () => page.getByRole("main");
 const card = (name: string) => main().getByRole("article", { name });
-// The value of the term in the description lists of the article, when it shows.
+// The value of the term in the article's description lists, when it shows.
 async function expectValue(within: Locator, term: string, expected: string | RegExp) {
   await expect.poll(() => definitionOf(within.element(), term).textContent).toMatch(expected);
 }
@@ -113,9 +113,7 @@ test("an active consent shows what the member agreed to, for how long, and each 
     .toBeVisible();
   await expect
     .element(
-      wattle.getByText(
-        "We collect your data one time each day, and also when you ask for new data.",
-      ),
+      wattle.getByText("We collect your data once a day, and whenever you ask for new data."),
     )
     .toBeVisible();
   const accounts = wattle.getByRole("region", { name: "Account name, type and balance" });
@@ -137,14 +135,14 @@ test("a consent in the authorisation flow says that the date shows when the bank
   await expectValue(
     wattle,
     "Sharing ends",
-    "We show the date when Wattle Bank completes the connection.",
+    "We'll show the date when Wattle Bank completes the connection.",
   );
-  await expect.element(wattle.getByText("We do not collect your data.")).toBeVisible();
+  await expect.element(wattle.getByText("We don't collect your data.")).toBeVisible();
   await expect.element(wattle.getByText("No data collected")).toBeVisible();
 });
 
 // Verifies: DR-1164
-test("a consent that needs attention says that the bank stopped the sharing", async () => {
+test("a consent that needs attention says that the bank stopped sharing", async () => {
   serveSession();
   serveConsents([{ ...active, status: "needs_attention" }]);
 
@@ -152,9 +150,9 @@ test("a consent that needs attention says that the bank stopped the sharing", as
 
   const wattle = card("Wattle Bank");
   await expect.element(wattle.getByText("Needs attention")).toBeVisible();
-  await expect.element(wattle.getByText("Wattle Bank stopped the sharing.")).toBeVisible();
+  await expect.element(wattle.getByText("Wattle Bank stopped sharing.")).toBeVisible();
   await expectValue(wattle, "Sharing ends", "27 February 2027");
-  await expect.element(wattle.getByText("We do not collect your data.")).toBeVisible();
+  await expect.element(wattle.getByText("We don't collect your data.")).toBeVisible();
 });
 
 // Verifies: DR-1254, DR-1255, DR-1172
@@ -169,20 +167,20 @@ test("a consent that the bank ended says that the brand keeps the data until the
   const current = main().getByRole("region", { name: "Current consents" });
   const wattle = current.getByRole("article", { name: "Wattle Bank" });
   await expect.element(wattle).toBeVisible();
-  // The status badge is beside the name of the bank, and the time of the notice has the same term.
+  // The status badge is beside the bank's name, and the notice time has the same term.
   expect(wattle.element().querySelector(".connection-bank")?.textContent).toContain(
     "Ended by the bank",
   );
   await expect
     .element(
       wattle.getByText(
-        "Wattle Bank stopped the sharing. Fernleaf keeps your data until 27 February 2027, or until you delete it.",
+        "Wattle Bank stopped sharing. Fernleaf keeps your data until 27 February 2027, or until you delete it.",
       ),
     )
     .toBeVisible();
   await expectValue(wattle, "Ended by the bank", /^2 December 2026, 9:15:00 am/);
   await expectValue(wattle, "Data kept until", "27 February 2027");
-  await expect.element(wattle.getByText("We do not collect your data.")).toBeVisible();
+  await expect.element(wattle.getByText("We don't collect your data.")).toBeVisible();
   await expect.element(wattle.getByRole("button", { name: "Delete data" })).toBeVisible();
   expect(wattle.getByRole("button", { name: "Stop sharing" }).elements()).toHaveLength(0);
 });
@@ -229,7 +227,7 @@ describe("an ended consent shows the time of its end and of the deletion", () =>
     const ended = card(consent.brandName);
     await expect.element(ended.getByText(status, { exact: true }).first()).toBeVisible();
     await expectValue(ended, term, time);
-    await expect.element(ended.getByText("We do not collect your data.")).toBeVisible();
+    await expect.element(ended.getByText("We don't collect your data.")).toBeVisible();
   });
 
   test("the deletion", async () => {
@@ -242,9 +240,7 @@ describe("an ended consent shows the time of its end and of the deletion", () =>
     await expectValue(card("Redgum Bank"), "Data deleted", /^10 November 2026, 10:31:00 am/);
     await expect
       .element(
-        card("Kestrel Bank").getByText(
-          "We delete your data within 1 hour of the end of the consent.",
-        ),
+        card("Kestrel Bank").getByText("We delete your data within 1 hour after the consent ends."),
       )
       .toBeVisible();
   });
@@ -274,7 +270,9 @@ test("a member with no consent sees that they share no data, and the action to c
 
   renderApp("/data-sharing");
 
-  await expect.element(main().getByText("You share no data with Fernleaf.")).toBeVisible();
+  await expect
+    .element(main().getByText("You aren't sharing any data with Fernleaf."))
+    .toBeVisible();
   await expect
     .element(main().getByRole("link", { name: "Connect a bank" }))
     .toHaveAttribute("href", "/connect");
@@ -293,8 +291,8 @@ test.each([[[active]], [[]]])(
     await expect
       .element(
         records.getByText(
-          "You can get copies of the records of your consents and of our collections of your data at any " +
-            "time, at no cost. Download or print them here, or send an email to cdr@fernleaf.test.",
+          "You can get free copies of your consent records and our records of collecting your data at any " +
+            "time. Download or print them here, or email cdr@fernleaf.test.",
         ),
       )
       .toBeVisible();

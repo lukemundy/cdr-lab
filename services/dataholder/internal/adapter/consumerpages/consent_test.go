@@ -15,7 +15,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// consent gives the consent page of the known customer.
+// consent returns the consent page of the known customer.
 func (b *browser) consent() page {
 	b.t.Helper()
 	b.identify(knownCustomer)
@@ -43,7 +43,7 @@ func TestTheConsentPageNamesTheLegalEntityTheBrandAndTheSoftwareProduct(t *testi
 
 	assert.Contains(t, consent.body, "Budget Holdings Pty Ltd asks Coastal Bank to share your data.")
 	assert.Contains(t, consent.body, "the brand name Budget &lt;App&gt; &amp; Co")
-	assert.Contains(t, consent.body, "the application Budget Tracker")
+	assert.Contains(t, consent.body, "the app Budget Tracker")
 }
 
 // Verifies: DH-0801
@@ -81,7 +81,7 @@ func TestTheConsentPageOfASharingDurationOf24HoursOrLessSaysOneTime(t *testing.T
 
 			consent := b.consent()
 
-			assert.Contains(t, consent.body, "Coastal Bank will share your data one time.")
+			assert.Contains(t, consent.body, "Coastal Bank will share your data once.")
 			assert.NotContains(t, consent.body, "until")
 		})
 	}
@@ -89,7 +89,7 @@ func TestTheConsentPageOfASharingDurationOf24HoursOrLessSaysOneTime(t *testing.T
 
 // Verifies: DH-0812, DH-0813
 func TestTheConsentPageOfALongerSharingDurationHasTheDurationAndTheEndDate(t *testing.T) {
-	// The time of the browser is 10 October 2026, 09:00 UTC.
+	// The browser time is 10 October 2026, 09:00 UTC.
 	tests := map[string]struct {
 		sharingDuration time.Duration
 		want            string
@@ -135,12 +135,12 @@ func TestTheConsentPageSaysThatTheDataIncludesEarlierDataAndHowToStop(t *testing
 
 	consent := b.consent()
 
-	assert.Contains(t, consent.body, "The data includes data from before today")
+	assert.Contains(t, consent.body, "This includes data from before today")
 	assert.Contains(
 		t,
 		consent.body,
-		"You can stop the sharing at any time. Sign in to Coastal Bank online banking and go to Data sharing, "+
-			"or ask Coastal Bank.",
+		"You can stop sharing at any time. Sign in to Coastal Bank online banking and go to Data sharing, "+
+			"or contact Coastal Bank.",
 	)
 }
 
@@ -164,9 +164,9 @@ func TestTheConsentPageListsTheClosedAccountsOfTheCustomerWithAReasonAndNoContro
 
 	consent := b.consent()
 
-	assert.Contains(t, consent.body, "Accounts that you cannot share")
+	assert.Contains(t, consent.body, "Accounts you can't share")
 	assert.Contains(t, consent.body, "Closed (xxx-xxx xxxx3344)")
-	assert.Contains(t, consent.body, "Coastal Bank does not share data from a closed account.")
+	assert.Contains(t, consent.body, "Coastal Bank doesn't share data from closed accounts.")
 	assert.NotContains(t, consent.body, "account-3", "the closed account has no control")
 }
 
@@ -177,7 +177,7 @@ func TestTheConsentPageWithNoClosedAccountHasNoListOfAccountsThatTheConsumerCann
 
 	consent := b.consent()
 
-	assert.NotContains(t, consent.body, "Accounts that you cannot share")
+	assert.NotContains(t, consent.body, "Accounts you can't share")
 }
 
 // Verifies: DH-0822
@@ -189,7 +189,7 @@ func TestTheConsentPageOfARequestWithNoBankScopeHasNoAccountSelection(t *testing
 
 	assert.NotContains(t, consent.body, `name="account"`)
 	assert.NotContains(t, consent.body, "Everyday")
-	assert.NotContains(t, consent.body, "Accounts that you cannot share")
+	assert.NotContains(t, consent.body, "Accounts you can't share")
 	assert.Contains(t, consent.body, `value="confirm"`)
 }
 
@@ -207,8 +207,12 @@ func TestACustomerWithNoOpenAccountCanOnlyCancel(t *testing.T) {
 
 			consent := b.consent()
 
-			assert.Contains(t, consent.body, "You have no open account at Coastal Bank, so you cannot share your data")
-			assert.NotContains(t, consent.body, "Accounts that you cannot share", "the page has no account selection")
+			assert.Contains(
+				t,
+				consent.body,
+				"You don't have an open account at Coastal Bank, so you can't share your data",
+			)
+			assert.NotContains(t, consent.body, "Accounts you can't share", "the page has no account selection")
 			assert.NotContains(t, consent.body, `value="confirm"`)
 			assert.Contains(t, consent.body, `value="cancel"`)
 
@@ -304,7 +308,7 @@ func TestAConfirmationOfARequestWithNoBankScopeNeedsNoAccount(t *testing.T) {
 	assert.Equal(t, b.approval(), done.outcome)
 }
 
-// approval is the outcome of a consent with no sharing duration at the time of the browser.
+// approval is the outcome of a consent without a sharing duration, at the browser time.
 func (b *browser) approval() authserver.Outcome {
 	return authserver.Approve(authserver.Consent{
 		ArrangementID:   "arrangement-1",
@@ -320,14 +324,14 @@ func TestAConfirmationThatBreaksAnAccountRuleGivesTheConsentPageAgain(t *testing
 		accountIDs []string
 		notice     string
 	}{
-		"no account": {accountIDs: nil, notice: "Select one account or more to share your data."},
+		"no account": {accountIDs: nil, notice: "Select at least one account to share your data."},
 		"account of a different customer": {
 			accountIDs: []string{"account-1", "account-9"},
-			notice:     "Coastal Bank cannot share an account that you selected.",
+			notice:     "Coastal Bank cannot share one of the accounts you selected.",
 		},
 		"closed account": {
 			accountIDs: []string{"account-1", "account-3"},
-			notice:     "Coastal Bank cannot share an account that you selected.",
+			notice:     "Coastal Bank cannot share one of the accounts you selected.",
 		},
 	}
 	for name, tt := range tests {

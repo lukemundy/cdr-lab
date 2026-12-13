@@ -14,10 +14,10 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// AccountReader gives the account data of one customer with the functions of the APIs of a consent.
+// AccountReader returns one customer's account data, using the functions of the consent APIs.
 type AccountReader interface {
 	Accounts(ctx context.Context, customerNumber string) (app.CustomerAccounts, error)
-	// Balance and Transactions give app.ErrAccountNotFound when the account is not of the customer.
+	// Balance and Transactions return app.ErrAccountNotFound when the account is not the customer's.
 	Balance(ctx context.Context, customerNumber, accountID string) (domain.Balance, error)
 	Transactions(
 		ctx context.Context,
@@ -26,7 +26,7 @@ type AccountReader interface {
 	) ([]domain.Transaction, int, error)
 }
 
-// AccountOpener gives app.ErrProductNotFound for a product that is not current, domain.ValueNotForProductError and
+// AccountOpener returns app.ErrProductNotFound for a product that is not current, domain.ValueNotForProductError and
 // domain.ValidationError for the input, and app.ErrCustomerNotFound.
 type AccountOpener interface {
 	OpenAccount(
@@ -36,8 +36,8 @@ type AccountOpener interface {
 	) (domain.Account, error)
 }
 
-// The JSON of the account data has the names and the values of the CDS schemas, so that a test compares the site
-// with the APIs of a consent with no conversion. The identifiers are those of the data holder.
+// The account data JSON uses the names and values of the CDS schemas, so that a test can compare the site
+// with the consent APIs without conversion. The identifiers are the data holder's.
 
 // balanceJSON is a BankingBalance with no accountId.
 type balanceJSON struct {
@@ -46,7 +46,7 @@ type balanceJSON struct {
 	CreditLimit      domain.Amount `json:"creditLimit"`
 }
 
-// accountJSON has the fields of BankingAccountV3 that the site shows, and the balance of the account.
+// accountJSON has the BankingAccountV3 fields that the site shows, and the account balance.
 type accountJSON struct {
 	AccountID       string                 `json:"accountId"`
 	CreationDate    string                 `json:"creationDate"`
@@ -59,7 +59,7 @@ type accountJSON struct {
 	Actions         []actionJSON           `json:"actions"`
 }
 
-// The site gives only the close: the other actions of an account are for the operator.
+// The site offers only the close action: the operator performs the other account actions.
 type actionJSON struct {
 	Action domain.AccountAction `json:"action"`
 	Ends   []endJSON            `json:"ends"`
@@ -173,8 +173,8 @@ func newTransactionJSON(accountID string, t domain.Transaction) transactionJSON 
 	}
 }
 
-// writeAccountError gives no identifier in the detail, because a path value does not go into a response. A session
-// of a customer that the data holder no longer has ends, as a session that ended.
+// writeAccountError puts no identifier in the detail, because a path value must not appear in a response. The session
+// of a customer that the data holder no longer has ends, like any other ended session.
 func writeAccountError(w http.ResponseWriter, r *http.Request, s sessions, err error) {
 	switch {
 	case errors.Is(err, app.ErrAccountNotFound):
@@ -279,8 +279,8 @@ func listTransactions(reader AccountReader, s sessions) http.Handler {
 const (
 	// A customer has few arrangements, and each ID is short.
 	maxCloseBodyBytes = 1 << 14
-	badCloseBody      = "The request body must be a JSON object with only ends, the list of the IDs of the " +
-		"arrangements that the confirmation of the close named."
+	badCloseBody      = "The request body must be a JSON object with only ends, the list of IDs of the " +
+		"arrangements that the close confirmation named."
 	endsChanged = "Your accounts or your consents changed after you opened this confirmation. We closed nothing. " +
 		"Check the account and try again."
 )
@@ -314,7 +314,7 @@ func closeAccount(customers Customers, s sessions) http.Handler {
 	})
 }
 
-var errNoEnds = errors.New("the body has no ends")
+var errNoEnds = errors.New("body has no ends")
 
 func decodeEnds(body io.Reader) ([]string, error) {
 	var request *struct {
@@ -335,14 +335,14 @@ func decodeEnds(body io.Reader) ([]string, error) {
 const badOpenBody = "The request body must be a JSON object with productId, and optionally creditLimit or " +
 	"loanAmount as strings."
 
-var errOpenedNotListed = errors.New("the accounts of the customer do not have the opened account")
+var errOpenedNotListed = errors.New("opened account missing from the customer's accounts")
 
 type openRequest struct {
 	ProductID string `json:"productId"`
 	domain.OpeningInput
 }
 
-// openAccount gives the new account as the list of the accounts gives it, also with its actions.
+// openAccount returns the new account in the same form as the account list, including its actions.
 func openAccount(opener AccountOpener, reader AccountReader, s sessions, now func() time.Time) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		customerNumber, ok := s.SubjectOf(r)
@@ -383,7 +383,7 @@ func openAccount(opener AccountOpener, reader AccountReader, s sessions, now fun
 	})
 }
 
-// The texts name the fields with the labels of the open page.
+// The texts name the fields by the labels on the open page.
 var (
 	openValueTexts = map[string]string{
 		"creditLimit": "Enter a credit limit of more than $0.00.",
@@ -395,7 +395,7 @@ var (
 	}
 )
 
-// writeOpenError gives texts for a consumer, who selects a product from a page and does not type its ID.
+// writeOpenError writes texts for a consumer, who selects a product from a page and does not type its ID.
 func writeOpenError(w http.ResponseWriter, r *http.Request, s sessions, err error) {
 	var (
 		invalid       domain.ValidationError
@@ -429,7 +429,7 @@ func writeOpenError(w http.ResponseWriter, r *http.Request, s sessions, err erro
 	problem.WriteFieldErrors(w, http.StatusBadRequest, "", errs)
 }
 
-// onlyConsumerValues is false for an error of a value that the data holder takes from the product.
+// onlyConsumerValues is false for an error in a value that the data holder takes from the product.
 func onlyConsumerValues(invalid domain.ValidationError) bool {
 	for _, f := range invalid.Errors {
 		if _, ok := openValueTexts[f.Field]; !ok {

@@ -1,5 +1,5 @@
-// Package recipientnotice sends the notice of the end of an arrangement to the CDR arrangement revocation endpoint
-// of a software product.
+// Package recipientnotice notifies a software product's CDR arrangement revocation endpoint when an arrangement
+// ends.
 package recipientnotice
 
 import (
@@ -30,7 +30,7 @@ const (
 
 var _ app.NoticeSender = Sender{}
 
-// NewClient gives a client that does not follow a redirect, because a redirect could send the notice to a host that
+// NewClient returns a client that does not follow a redirect, because a redirect could send the notice to a host that
 // the registration does not name.
 func NewClient(transport http.RoundTripper) *http.Client {
 	return &http.Client{
@@ -42,7 +42,7 @@ func NewClient(transport http.RoundTripper) *http.Client {
 
 type Sender struct {
 	BrandID string
-	// Keys gives the keys of the data holder JWKS. The first key signs.
+	// Keys returns the keys in the data holder JWKS. The first key signs.
 	Keys   func(context.Context) ([]authserver.SigningKey, error)
 	Client *http.Client
 	NewID  func() string
@@ -65,19 +65,19 @@ func (s Sender) Send(ctx context.Context, notice app.Notice) (int, error) {
 
 	bearer, err := jwt.Signed(signer).Claims(s.claims(endpoint, "")).Serialize()
 	if err != nil {
-		return 0, fmt.Errorf("sign the bearer JWT: %w", err)
+		return 0, fmt.Errorf("sign bearer JWT: %w", err)
 	}
 
 	arrangementJWT, err := jwt.Signed(signer).Claims(s.claims(endpoint, notice.ArrangementID)).Serialize()
 	if err != nil {
-		return 0, fmt.Errorf("sign the cdr_arrangement_jwt: %w", err)
+		return 0, fmt.Errorf("sign cdr_arrangement_jwt: %w", err)
 	}
 
 	body := url.Values{"cdr_arrangement_jwt": {arrangementJWT}}.Encode()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(body))
 	if err != nil {
-		return 0, fmt.Errorf("create the request: %w", err)
+		return 0, fmt.Errorf("create request: %w", err)
 	}
 
 	req.Header.Set("Authorization", "Bearer "+bearer)
@@ -96,11 +96,11 @@ func (s Sender) Send(ctx context.Context, notice app.Notice) (int, error) {
 func (s Sender) signer(ctx context.Context) (jose.Signer, error) {
 	keys, err := s.Keys(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("read the signing keys: %w", err)
+		return nil, fmt.Errorf("read signing keys: %w", err)
 	}
 
 	if len(keys) == 0 {
-		return nil, errors.New("the data holder has no signing key")
+		return nil, errors.New("no signing key")
 	}
 
 	return jose.NewSigner(

@@ -9,7 +9,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// statusFixture has products in each status under an active brand, and one product under an inactive brand.
+// statusFixture has products in every status under an active brand, and one product under an inactive brand.
 func statusFixture(status domain.DataRecipientStatus) domain.DataRecipientState {
 	dr := validDataRecipient()
 	dr.Status = status
@@ -302,13 +302,13 @@ func TestSoftwareProductChangesThatTheStatusRulesDoNotAllowAreRefused(t *testing
 			domain.ActivateSoftwareProduct{SoftwareProductID: "sp-under-inactive-brand"},
 			`software product "sp-under-inactive-brand" is ACTIVE, ` +
 				`but data recipient brand "drb-inactive" is INACTIVE: ` +
-				`a software product of an INACTIVE data recipient brand must be INACTIVE or REMOVED`,
+				`an INACTIVE data recipient brand's software products must be INACTIVE or REMOVED`,
 		},
 		"activate under a suspended data recipient": {
 			domain.DataRecipientSuspended,
 			domain.ActivateSoftwareProduct{SoftwareProductID: "sp-active"},
 			`software product "sp-active" is ACTIVE, but data recipient "dr-1" is SUSPENDED: ` +
-				`a software product of a SUSPENDED data recipient must be INACTIVE or REMOVED`,
+				`a SUSPENDED data recipient's software products must be INACTIVE or REMOVED`,
 		},
 	}
 	for name, tt := range tests {

@@ -16,7 +16,7 @@ import { customerQuery } from "./CustomerPage";
 
 const route = getRouteApi("/customers/$customerNumber/accounts/$accountId/transactions");
 
-// The fields that are not in a column, in the sequence of the operator interface. Each field with no value is left out.
+// The fields that are not in a column, in the operator interface order. Each field with no value is left out.
 function otherFields(t: Transaction): [string, ReactNode][] {
   const identifier = (name: string, value: string) => (
     <Identifier value={value} label={`${name} of ${t.description}`} className="whitespace-nowrap" />
@@ -118,8 +118,8 @@ export function TransactionsPage() {
   return (
     <>
       <PageHeader
-        title={name ? `Transactions of ${name}` : "Transactions"}
-        description="The transactions of the account, newest first."
+        title={name ? `Transactions for ${name}` : "Transactions"}
+        description="Transactions in this account, newest first."
         focusTitle={focusTitle}
         actions={
           <>

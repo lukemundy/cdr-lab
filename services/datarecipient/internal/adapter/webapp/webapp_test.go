@@ -45,7 +45,7 @@ func send(t *testing.T, ports webapp.Ports, method, path string) (*http.Request,
 	return req, rec
 }
 
-// serve validates each response of an operation of the API against the OpenAPI document.
+// serve validates each response of an API operation against the OpenAPI document.
 func serve(t *testing.T, ports webapp.Ports, method, path string) *httptest.ResponseRecorder {
 	t.Helper()
 

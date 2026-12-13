@@ -85,7 +85,7 @@
     outline-offset: 2px;
   }
 
-  /* The padding puts the statements at the left edge of the content of the main area. */
+  /* The padding puts the statements at the left edge of the main area's content. */
   .bank .cp-footer {
     padding-inline: max(var(--ds-space-4), calc((100% - 75rem) / 2 + var(--ds-space-4)));
     background: var(--ds-color-hero);
@@ -361,7 +361,7 @@
     color: var(--ds-color-fg-on-brand);
   }
 
-  /* The panel has the brand colour, which can be the colour of the primary action. */
+  /* The panel takes the brand colour, which can be the primary action colour. */
   [data-layout="meadow"] .hero-text .cp-button {
     background: var(--ds-color-hero);
     color: var(--ds-color-fg-on-hero);

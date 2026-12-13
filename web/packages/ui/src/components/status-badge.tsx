@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { cn } from "../lib/cn";
 
 // From the shadcn/ui registry 4.22.1, style base-nova, item badge, changed to the status roles.
-// The text gives the status, and the tone only supports it (WCAG 2.2, SC 1.4.1).
+// The text states the status, and the tone only supports it (WCAG 2.2, SC 1.4.1).
 const statusBadgeVariants = cva(
   "inline-flex w-fit shrink-0 items-center rounded-full border px-2 text-xs leading-normal font-medium whitespace-nowrap",
   {

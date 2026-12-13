@@ -9,13 +9,14 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/cds"
 )
 
-var ErrInvalidArrangement = errors.New("the arrangement does not exist, is of a different client or ended")
+var ErrInvalidArrangement = errors.New("arrangement does not exist, belongs to a different client or has ended")
 
 type ArrangementRevoker interface {
-	// RevokeArrangement ends the arrangement and revokes its tokens before it returns, or gives ErrInvalidArrangement.
+	// RevokeArrangement ends the arrangement and revokes its tokens before it returns, or returns
+	// ErrInvalidArrangement.
 	RevokeArrangement(ctx context.Context, clientID, arrangementID string) error
-	// RefreshTokenRevoked tells the service that the client revoked the active refresh token of the arrangement at the
-	// token revocation endpoint. The service decides if the arrangement ends.
+	// RefreshTokenRevoked tells the service that the client revoked the arrangement's active refresh token at the token
+	// revocation endpoint. The service decides whether the arrangement ends.
 	RefreshTokenRevoked(ctx context.Context, clientID, arrangementID string) error
 }
 
@@ -55,9 +56,8 @@ func (d *DataHolder) arrangementRevocation(w http.ResponseWriter, r *http.Reques
 	}
 }
 
-// authenticate gives the ID of the client, or the refusal of the library. The library exports no client
-// authentication, so the assertion goes to its revocation endpoint, with the request URI of this endpoint as a valid
-// audience.
+// authenticate returns the ID of the client, or the library's refusal. The library exports no client authentication, so
+// the assertion goes to its revocation endpoint, with the request URI of this endpoint as a valid audience.
 func (d *DataHolder) authenticate(r *http.Request) (string, *recorder) {
 	revoking := &revokingClient{}
 

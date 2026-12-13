@@ -10,7 +10,7 @@ import (
 )
 
 type StatusResponse struct {
-	// Statuses are by software product ID, as the Register gives them.
+	// Statuses are by software product ID, as the Register provides them.
 	Statuses    map[string]string
 	ETag        string
 	NotModified bool
@@ -37,17 +37,17 @@ type Statuses struct {
 func (s Statuses) Refresh(ctx context.Context) error {
 	etag, err := s.Store.ETag(ctx)
 	if err != nil {
-		return fmt.Errorf("read the ETag: %w", err)
+		return fmt.Errorf("read ETag: %w", err)
 	}
 
 	response, err := s.Source.SoftwareProductStatuses(ctx, etag)
 	if err != nil {
-		return fmt.Errorf("get the statuses: %w", err)
+		return fmt.Errorf("get statuses: %w", err)
 	}
 
 	if response.NotModified {
 		if err := s.Store.SaveNotModified(ctx); err != nil {
-			return fmt.Errorf("save the time of the response: %w", err)
+			return fmt.Errorf("save response time: %w", err)
 		}
 
 		return nil
@@ -62,7 +62,7 @@ func (s Statuses) Refresh(ctx context.Context) error {
 	}
 
 	if err := s.Store.Save(ctx, known, response.ETag); err != nil {
-		return fmt.Errorf("save the statuses: %w", err)
+		return fmt.Errorf("save statuses: %w", err)
 	}
 
 	return nil
@@ -85,7 +85,7 @@ type StatusList struct {
 type StatusSort string
 
 const (
-	// SortStatusesByName puts each software product with no registration last, also in the descending order.
+	// SortStatusesByName puts each software product without a registration last, even in descending order.
 	SortStatusesByName   StatusSort = "name"
 	SortStatusesByStatus StatusSort = "status"
 )
@@ -118,12 +118,12 @@ func (c ClientStatuses) Status(ctx context.Context, clientID string) (domain.Sof
 	}
 
 	if err != nil {
-		return "", fmt.Errorf("read the registration: %w", err)
+		return "", fmt.Errorf("read registration: %w", err)
 	}
 
 	status, found, err := c.Statuses.Status(ctx, registration.SoftwareID)
 	if err != nil {
-		return "", fmt.Errorf("read the status: %w", err)
+		return "", fmt.Errorf("read status: %w", err)
 	}
 
 	if !found {

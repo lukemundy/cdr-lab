@@ -30,7 +30,7 @@ test("a new member gives the details before the home page, and corrects them lat
   await field(page, "State or territory").selectOption("NSW");
   await field(page, "Postcode").fill("5000");
   await expect(
-    page.getByText("Check your postcode. A postcode in NSW does not usually start with 5."),
+    page.getByText("Check your postcode. Postcodes in NSW don't usually start with 5."),
   ).toBeVisible();
   await page.getByRole("button", { name: "Save details" }).click();
 

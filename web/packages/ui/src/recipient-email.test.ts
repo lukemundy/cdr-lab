@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import { expectNoAxeViolations } from "./test/checks.ts";
 
-// The golden files of the data recipient: the HTML part of each email of each preset brand
+// The data recipient's golden files: the HTML part of each email of each preset brand
 // (services/datarecipient/internal/adapter/smtpmail/smtpmail_test.go). The axe checks include the contrast of each pair
-// of text and background colours: the header of the brand and the body of the lab brand.
+// of text and background colours: the brand header and the lab brand body.
 const emails = import.meta.glob<string>(
   "../../../../services/datarecipient/internal/adapter/smtpmail/testdata/emails/*.html",
   { query: "?raw", import: "default", eager: true },

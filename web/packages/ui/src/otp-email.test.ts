@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { expectNoAxeViolations } from "./test/checks.ts";
 
-// The golden files of the data holder: the HTML part of the OTP email of each preset brand
+// The data holder's golden files: the HTML part of each preset brand's OTP email
 // (services/dataholder/internal/adapter/smtpmail/golden_test.go).
 const emails = import.meta.glob<string>(
   "../../../../services/dataholder/internal/adapter/smtpmail/testdata/emails/*.html",
@@ -26,7 +26,7 @@ const goldenEmails = Object.entries(emails).map(([path, html]) => {
   return { name, html, logo };
 });
 
-// show puts the email in the document, with the logo part of the email at the URL of the test server.
+// show puts the email in the document, with the email's logo part at the test server's URL.
 async function show({ html, logo }: (typeof goldenEmails)[number]) {
   const golden = new DOMParser().parseFromString(html, "text/html");
   for (const link of document.head.querySelectorAll("link[rel=stylesheet]")) link.remove();

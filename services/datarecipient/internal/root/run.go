@@ -23,14 +23,14 @@ import (
 const (
 	serviceName  = "datarecipient"
 	internalPort = 8080
-	// Each listener has the same last digit in each service: the web app has the digit of the online bank site.
+	// Each service uses the same last digit for each listener: the web app has the digit of the online bank site.
 	webAppPort = 8085
 	publicPort = 8081
-	// With the server shutdown, less than 10 seconds: the default wait before a container stop sends SIGKILL.
+	// The server shutdown takes less than 10 seconds: the default wait before a container stop sends SIGKILL.
 	telemetryShutdownTimeout = 3 * time.Second
 )
 
-// Run runs the subcommand of the arguments, which are the command-line arguments with no program name.
+// Run runs the subcommand of the arguments, which are the command-line arguments without the program name.
 func Run(ctx context.Context, args []string) error {
 	serving := len(args) == 0 || (len(args) == 1 && args[0] == "serve")
 
@@ -52,7 +52,7 @@ func Run(ctx context.Context, args []string) error {
 
 	pool, err := database.Open(ctx, "")
 	if err != nil {
-		return fmt.Errorf("open the database: %w", err)
+		return fmt.Errorf("open database: %w", err)
 	}
 	defer pool.Close()
 
@@ -75,7 +75,7 @@ func serve(ctx context.Context, pool *pgxpool.Pool) error {
 	}
 
 	if err := migrateOnStart(ctx, pool); err != nil {
-		return fmt.Errorf("apply the database migrations: %w", err)
+		return fmt.Errorf("apply database migrations: %w", err)
 	}
 
 	cases, err := newUseCases(pool, cfg)
@@ -112,7 +112,7 @@ func serve(ctx context.Context, pool *pgxpool.Pool) error {
 		collectionjobs.SchedulePeriodicJob(collectionjobs.ScheduleInterval),
 	)
 	if err != nil {
-		return fmt.Errorf("create the job client: %w", err)
+		return fmt.Errorf("create job client: %w", err)
 	}
 
 	return jobs.Run(ctx, client, func(ctx context.Context) error {

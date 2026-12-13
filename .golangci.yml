@@ -56,7 +56,7 @@ linters:
               desc: domain operations do no I/O
             - pkg: log
               desc: domain operations do no I/O
-        # Generic event sourcing code has no dependencies, so that the app layer of each service can use it.
+        # Generic event sourcing code has no dependencies, so that each service's app layer can use it.
         eventsourcing-is-pure:
           list-mode: strict
           files:
@@ -72,14 +72,14 @@ linters:
             - "!$test"
           allow:
             - $gostd
-        # Repository tools are not components of the lab. They do not use the code of a service, and no code uses them.
+        # Repository tools are not components of the lab. They use no service code, and no code uses them.
         tools-do-not-import-services:
           files:
             - "**/tools/**"
           deny:
             - pkg: github.com/lukemundy/cdr-lab/services
               desc: a repository tool does not use the code of a service
-        # A CLI uses the network interfaces of the services and shares code with them only through pkg/.
+        # A CLI uses the services' network interfaces and shares code with them only through pkg/.
         clis-do-not-import-services:
           files:
             - "**/cli/**"

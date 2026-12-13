@@ -12,7 +12,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/banksite"
 )
 
-// bankSiteListeners gives the site the certificate and the TLS rules of the public listener.
+// bankSiteListeners gives the site the public listener's certificate and TLS rules.
 func bankSiteListeners(
 	cfg consolehttp.Config,
 	cert *cds.ServerCertificate,
@@ -25,7 +25,7 @@ func bankSiteListeners(
 
 	mux := http.NewServeMux()
 	if err := banksite.Register(mux, ui, cfg.AllowedHosts, ports); err != nil {
-		return nil, fmt.Errorf("serve the online bank site: %w", err)
+		return nil, fmt.Errorf("serve online bank site: %w", err)
 	}
 
 	return []httpserver.Listener{

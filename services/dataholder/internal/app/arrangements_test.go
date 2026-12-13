@@ -31,14 +31,14 @@ func (m *memoryGrants) RevokeArrangement(_ context.Context, arrangementID string
 	return nil
 }
 
-// newArrangements gives the arrangement arrangement-1 of client-1, with a sharing duration of one hour.
+// newArrangements returns the arrangement arrangement-1 of client-1, with a sharing duration of one hour.
 func newArrangements(t *testing.T, now time.Time) (app.Arrangements, *memoryGrants, *memoryStore) {
 	t.Helper()
 
 	return arrangementsWithSharing(t, time.Hour, now)
 }
 
-// arrangementsWithSharing gives the arrangement arrangement-1 of client-1, with the sharing duration.
+// arrangementsWithSharing returns the arrangement arrangement-1 of client-1, with the sharing duration.
 func arrangementsWithSharing(
 	t *testing.T,
 	sharingDuration time.Duration,
@@ -63,7 +63,7 @@ func arrangementsWithSharing(
 	}, grants, store
 }
 
-// memoryReader gives the arrangements of the store in the sequence of their confirmation.
+// memoryReader returns the arrangements of the store in the order of their confirmation.
 type memoryReader struct{ store *memoryStore }
 
 func (m memoryReader) ArrangementsOf(ctx context.Context, customerNumber string) ([]domain.ArrangementState, error) {

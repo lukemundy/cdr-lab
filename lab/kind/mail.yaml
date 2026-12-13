@@ -1,4 +1,4 @@
-# The cluster:up task sets the image of compose.yaml.
+# The cluster:up task sets the image from compose.yaml.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

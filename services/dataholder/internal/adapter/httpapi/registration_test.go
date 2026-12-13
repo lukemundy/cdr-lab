@@ -211,7 +211,7 @@ func TestOtherPathsOfTheRegistrationEndpointAreNotFound(t *testing.T) {
 	}
 }
 
-// secure has the registration dependencies of a test and none of the data of a consent.
+// secure has a test's registration dependencies and no consent data.
 func secure(r httpapi.Registrar, v tokens, regs registrations) httpapi.Secure {
 	return httpapi.Secure{
 		ResourceBaseURL:  resourceBaseURL,
@@ -226,7 +226,7 @@ func secure(r httpapi.Registrar, v tokens, regs registrations) httpapi.Secure {
 	}
 }
 
-// tokens gives the access token of each bearer value, and an invalid token error for a value that it does not have.
+// tokens returns the access token for each bearer value, and an invalid token error for a value it does not know.
 type tokens map[string]authserver.AccessToken
 
 func (v tokens) VerifyAccessToken(

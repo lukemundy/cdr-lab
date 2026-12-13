@@ -8,7 +8,7 @@ import { requiredEnv } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 const api = createClient<paths>({ baseUrl: requiredEnv("DATAHOLDER_INTERNAL_URL") });
 
 // An arrangement needs the full consent flow of a registered client, so this test withdraws an arrangement that the
-// conformance suite makes (mise run conformance). The conformance suite changed its customers last.
+// conformance suite creates (mise run conformance). The conformance suite changed its customers last.
 async function arrangementToWithdraw() {
   const { data: customers } = await api.GET("/api/customers", {
     params: { query: { sort: "lastUpdated", order: "desc", pageSize: 100 } },
@@ -40,16 +40,16 @@ test("the operator withdraws a consent for a customer", async ({ page }) => {
   });
   await card.getByRole("button", { name: "Withdraw", exact: true }).click();
 
-  const dialog = page.getByRole("alertdialog", { name: `Withdraw the consent of ${clientName}?` });
-  await expect(dialog).toContainText(`The arrangement ${arrangementId} of ${clientName} ends.`);
-  await expect(dialog).toContainText("The data holder sends a notice to the data recipient.");
-  await expect(dialog).toContainText("You cannot reverse this action.");
+  const dialog = page.getByRole("alertdialog", { name: `Withdraw ${clientName}'s consent?` });
+  await expect(dialog).toContainText(`${clientName}'s arrangement ${arrangementId} ends.`);
+  await expect(dialog).toContainText("The data holder notifies the data recipient.");
+  await expect(dialog).toContainText("You can't undo this action.");
   await expectNoAxeViolations(page);
   await dialog.getByRole("button", { name: "Withdraw", exact: true }).click();
 
   await expect(dialog).toBeHidden();
   await expect(
-    page.getByRole("dialog", { name: `The arrangement of ${clientName} is now ENDED` }),
+    page.getByRole("dialog", { name: `${clientName}'s arrangement is now ENDED` }),
   ).toBeVisible();
   await expect(card.getByText("ENDED", { exact: true })).toBeVisible();
   await expect(card.getByText("WITHDRAWN_BY_CONSUMER", { exact: true })).toBeVisible();

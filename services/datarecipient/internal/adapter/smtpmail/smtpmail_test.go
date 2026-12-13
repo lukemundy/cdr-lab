@@ -2,6 +2,7 @@ package smtpmail_test
 
 import (
 	"flag"
+	stdhtml "html"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -21,11 +22,9 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// Golden files: the test writes the HTML part of each email of each preset brand to testdata, and fails when the
-// output is different from the file. Run the test with -update to write the files again, and review the change in the
-// diff. The browser tests of the design system (web/packages/ui/src/recipient-email.test.ts) check the accessibility of
-// these
-// emails.
+// Golden files: the test writes the HTML part of each preset brand's emails to testdata, and fails when the output
+// differs from the file. Run the test with -update to rewrite the files, and review the change in the diff. The browser
+// tests of the design system (web/packages/ui/src/recipient-email.test.ts) check the accessibility of these emails.
 var update = flag.Bool("update", false, "write the golden files in testdata")
 
 var sorrel = smtpmail.Brand{Name: "Sorrel", Logo: emailtest.PNG(480, 96), Header: "#2d4a3e", HeaderText: "#ffffff"}
@@ -74,7 +73,7 @@ func TestBothPartsGiveTheSameInformationWithThePasswordAndDemonstrationStatement
 		domain.PasswordStatement("Sorrel"), domain.DemonstrationStatement("Sorrel"),
 	}, message.Paragraphs...) {
 		assert.Contains(t, e.Text, value)
-		assert.Contains(t, e.HTML, value)
+		assert.Contains(t, e.HTML, stdhtml.EscapeString(value))
 	}
 }
 

@@ -20,7 +20,7 @@ const (
 
 type AccountReader interface {
 	Accounts(ctx context.Context, arrangementID string, query app.AccountQuery) ([]app.ConsentAccount, int, error)
-	// Account gives app.ErrAccountNotFound when the arrangement does not give the account.
+	// Account returns app.ErrAccountNotFound when the arrangement does not include the account.
 	Account(ctx context.Context, arrangementID, id string) (app.ConsentAccount, error)
 }
 
@@ -91,7 +91,7 @@ func accounts(baseURL string, reader AccountReader) http.Handler {
 	})
 }
 
-// accountQuery writes the error response and gives false when a filter is not valid.
+// accountQuery writes the error response and returns false when a filter is not valid.
 func accountQuery(w http.ResponseWriter, r *http.Request) (app.AccountQuery, url.Values, bool) {
 	params := r.URL.Query()
 	filters := url.Values{}

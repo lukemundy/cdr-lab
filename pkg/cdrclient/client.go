@@ -1,4 +1,4 @@
-// Package cdrclient gives the calls of a software product to the CDR Register and to the data holders.
+// Package cdrclient provides a software product's calls to the CDR Register and to the data holders.
 package cdrclient
 
 import (
@@ -25,7 +25,7 @@ const (
 	maxResponseBody = 10 << 20
 )
 
-// CertificateSource gives the client certificate of each new connection, for example from cds.WatchCertificateFiles.
+// CertificateSource returns the client certificate for each new connection, for example from cds.WatchCertificateFiles.
 type CertificateSource interface {
 	GetCertificate(*tls.ClientHelloInfo) (*tls.Certificate, error)
 }
@@ -36,7 +36,7 @@ type Config struct {
 	// RegisterPublicBaseURI and RegisterSecureBaseURI have no trailing slash, for example https://register:8081.
 	RegisterPublicBaseURI string
 	RegisterSecureBaseURI string
-	// SigningKeys gives the public keys of the JWKS. The first key signs.
+	// SigningKeys returns the public keys of the JWKS. The first key signs.
 	SigningKeys       []authserver.SigningKey
 	ClientCertificate CertificateSource
 	// CDRCAs is the only trust for an mTLS call.
@@ -122,8 +122,8 @@ func httpClient(cfg *tls.Config, tp trace.TracerProvider) *http.Client {
 	return &http.Client{
 		Transport: otelhttp.NewTransport(annotate{next: transport}, otelhttp.WithTracerProvider(tp)),
 		Timeout:   callTimeout,
-		// The library gives a redirect to the service as an error, because a redirect can take a token or an
-		// assertion to a host that the configuration did not give.
+		// The library returns a redirect to the service as an error, because a redirect can send a token or an
+		// assertion to a host that the configuration did not name.
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 }

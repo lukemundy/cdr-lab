@@ -7,11 +7,11 @@ import (
 
 const maxEmailAddressLength = 254
 
-// EmailAddress is an email address that obeys the rules of the sign-up.
+// EmailAddress is an email address that follows the sign-up rules.
 type EmailAddress struct {
-	// Address is the address as the consumer gave it, which the emails go to.
+	// Address is the address as the consumer entered it, which the emails go to.
 	Address string
-	// Key is the address in lower case. It finds the member and the pending sign-ups of the address.
+	// Key is the lower-case address. It finds the address's member and pending sign-ups.
 	Key string
 }
 

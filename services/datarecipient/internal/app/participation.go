@@ -20,31 +20,31 @@ const (
 )
 
 type Register interface {
-	// Banks gives each data holder brand of the Register, in each status.
+	// Banks returns each data holder brand of the Register, in any status.
 	Banks(ctx context.Context) ([]domain.Bank, error)
 	DataRecipients(ctx context.Context) ([]DataRecipient, error)
-	// RecipientBaseURI gives the recipient_base_uri of a new SSA of the software product.
+	// RecipientBaseURI returns the recipient_base_uri for a new SSA of the software product.
 	RecipientBaseURI(ctx context.Context) (string, error)
 }
 
-// AfterRefresh is a step that runs with the banks after each refresh, also after a refresh that fails. A step that
-// fails runs again after the next refresh.
+// AfterRefresh is a step that runs with the banks after each refresh, even after a failed refresh. A step that fails
+// runs again after the next refresh.
 type AfterRefresh struct {
-	// Name completes the log message of a failure, for example "register at each bank".
+	// Name completes the log message when a step fails, for example "register at each bank".
 	Name string
 	Run  func(ctx context.Context, banks []domain.Bank) error
 }
 
-// DataRecipient is a legal entity of the Register, with the IDs of its brands.
+// DataRecipient is a legal entity of the Register, with its brand IDs.
 type DataRecipient struct {
 	AccreditationNumber string
 	BrandIDs            []string
 }
 
-var errNotReady = errors.New("the data recipient has no list of banks or no accreditation number from the Register yet")
+var errNotReady = errors.New("no list of banks or accreditation number from the Register yet")
 
-// Participation keeps a copy of the banks, of the accreditation number of the brand and of the recipient base URI,
-// from the Register.
+// Participation keeps a copy of the banks, the brand's accreditation number and the recipient base URI, from the
+// Register.
 type Participation struct {
 	register Register
 	steps    []AfterRefresh
@@ -63,7 +63,7 @@ func NewParticipation(register Register, brandID string, interval time.Duration,
 	return &Participation{register: register, steps: steps, brandID: brandID, interval: interval}
 }
 
-// Refresh keeps the last value of each call that fails.
+// Refresh keeps the previous value of any call that fails.
 func (p *Participation) Refresh(ctx context.Context) error {
 	banks, banksErr := p.register.Banks(ctx)
 	if banksErr == nil {
@@ -103,7 +103,7 @@ func (p *Participation) accreditationNumber(ctx context.Context) (string, error)
 		}
 	}
 
-	return "", fmt.Errorf("the Register has no data recipient brand %s", p.brandID)
+	return "", fmt.Errorf("Register has no data recipient brand %s", p.brandID)
 }
 
 func (p *Participation) NextRefresh(ctx context.Context, err error) time.Duration {
@@ -117,14 +117,14 @@ func (p *Participation) NextRefresh(ctx context.Context, err error) time.Duratio
 	}
 }
 
-// Run refreshes at once, and then after each wait of NextRefresh, until ctx ends.
+// Run refreshes at once, and then after each NextRefresh wait, until ctx ends.
 func (p *Participation) Run(ctx context.Context) {
 	for {
 		err := p.Refresh(ctx)
 		if err != nil {
 			slog.WarnContext(
 				ctx,
-				"the data recipient could not refresh its copy of the Register; it keeps the last copy",
+				"could not refresh the Register copy; keeping the last copy",
 				slog.Any("error", err),
 			)
 		}
@@ -144,7 +144,7 @@ func (p *Participation) runSteps(ctx context.Context) {
 
 	for _, step := range p.steps {
 		if err := step.Run(ctx, banks); err != nil {
-			slog.WarnContext(ctx, "the data recipient could not "+step.Name+"; it tries again after the next refresh",
+			slog.WarnContext(ctx, "could not "+step.Name+"; will retry after the next refresh",
 				slog.Any("error", err))
 		}
 	}
@@ -168,7 +168,7 @@ func (p *Participation) Banks() []domain.Bank {
 	return slices.Clone(p.banks)
 }
 
-// Bank gives the offered bank with the brand ID.
+// Bank returns the offered bank with the brand ID.
 func (p *Participation) Bank(bankBrandID string) (domain.Bank, bool) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
@@ -188,7 +188,7 @@ func (p *Participation) AccreditationNumber() string {
 	return p.accreditation
 }
 
-// Brand gives the data holder brand with the ID from the last copy of the Register, in each status (DR-1220).
+// Brand returns the data holder brand with the ID from the last copy of the Register, in any status (DR-1220).
 func (p *Participation) Brand(brandID string) (domain.Bank, bool) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()

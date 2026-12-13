@@ -19,13 +19,12 @@ export function CustomerNumberPage() {
             <CopyButton value={customer.customerNumber} label="customer number" />
           </p>
           <p>
-            You sign in to {name} online banking with this customer number or with your email
+            You can sign in to {name} online banking with this customer number or your email
             address.
           </p>
           <p>
             When an app asks for your {name} data under the Consumer Data Right, {name} asks for
-            your email address or this customer number. {name} then sends a one-time password to
-            your email address.
+            your email address or customer number, then emails you a one-time password.
           </p>
           <ConsumerButton render={(props) => <Link {...props} to="/" />}>Continue</ConsumerButton>
         </ConsumerCard>

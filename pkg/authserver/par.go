@@ -10,7 +10,7 @@ import (
 	"github.com/luikyv/go-oidc/pkg/goidc"
 )
 
-// The codes of a request that the client can correct, for which the response gives the cause.
+// The codes of a request that the client can correct, for which the response states the cause.
 var correctableCodes = []goidc.ErrorCode{
 	goidc.ErrorCodeInvalidRequest,
 	goidc.ErrorCodeInvalidRequestObject,
@@ -18,17 +18,17 @@ var correctableCodes = []goidc.ErrorCode{
 	goidc.ErrorCodeInvalidGrant,
 }
 
-var errJTINotChecked = errors.New("the JWT ID could not be checked")
+var errJTINotChecked = errors.New("JWT ID check failed")
 
 type refusalCauseKey struct{}
 
-// refusalCause carries the cause of a refusal from the error handler of the library to the handler of the endpoint,
-// because the library does not put the cause in its response.
+// refusalCause carries the cause of a refusal from the library's error handler to the endpoint's handler, because the
+// library does not put the cause in its response.
 type refusalCause struct {
 	description string
 }
 
-// recordRefusal is the error handler of the library.
+// recordRefusal is the library's error handler.
 func recordRefusal(ctx context.Context, err error) {
 	logRefusal(ctx, err)
 
@@ -47,7 +47,7 @@ func recordRefusal(ctx context.Context, err error) {
 	}
 }
 
-// consumeJTI hides the detail of a store failure, which the library can put in the cause of a refusal.
+// consumeJTI hides the detail of a store failure, which the library can put in a refusal's cause.
 func consumeJTI(store JTIStore) goidc.ConsumeJTIFunc {
 	return func(ctx context.Context, jti string) error {
 		err := store.Consume(ctx, jti)

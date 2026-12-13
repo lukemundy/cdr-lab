@@ -9,18 +9,19 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-var ErrNoFreeAccountNumber = errors.New("the data holder found no account number that is not in use")
+var ErrNoFreeAccountNumber = errors.New("no unused account number found")
 
 // maxAccountNumbers is the number of account numbers that OpenAccount tries, as for a customer number.
 const maxAccountNumbers = 3
 
 // CurrentProducts is the query of Get Products with effective=CURRENT at the time of the request, with all products
-// on one page. The online bank site and an open use it, so that they have the rule and the products of Get Products.
+// on one page. The online bank site and an open use it, so that they apply the same rule and use the same products as
+// Get Products.
 func CurrentProducts(at time.Time) ProductQuery {
 	return ProductQuery{Effective: EffectiveCurrent, At: at, Page: 1}
 }
 
-// OpenAccount gives ErrProductNotFound for a product that is not current, domain.ValueNotForProductError and
+// OpenAccount returns ErrProductNotFound for a product that is not current, domain.ValueNotForProductError and
 // domain.ValidationError for the input, ErrNoFreeAccountNumber and the errors of AddAccount.
 func (c Customers) OpenAccount(
 	ctx context.Context,
@@ -32,7 +33,7 @@ func (c Customers) OpenAccount(
 
 	found, _, err := c.Products.Products(ctx, query)
 	if err != nil {
-		return domain.Account{}, fmt.Errorf("read the product: %w", err)
+		return domain.Account{}, fmt.Errorf("read product: %w", err)
 	}
 
 	if len(found) != 1 {
@@ -87,7 +88,7 @@ func (c Customers) addOpenedAccount(
 	drawdown.TransactionID = c.NewID()
 
 	if err := c.Store.AddAccountWithTransaction(ctx, customerNumber, account, drawdown); err != nil {
-		return domain.Account{}, fmt.Errorf("add the account and its drawdown: %w", err)
+		return domain.Account{}, fmt.Errorf("add account and its drawdown: %w", err)
 	}
 
 	return account, nil

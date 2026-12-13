@@ -59,7 +59,7 @@ defaultPodOptions:
 controllers:
   main:
     replicas: 1
-    # One pod at a time, because the sessions are in the memory of the process.
+    # One pod at a time, because the process holds the sessions in memory.
     strategy: Recreate
     initContainers:
       migrate:
@@ -123,7 +123,8 @@ service:
     controller: main
     # A literal template, because the library can render the name only after it loads its defaults.
     forceRename: {{ `{{ include "bjw-s.common.lib.chart.names.fullname" . }}` | quote }}
-    # The Register gets the JWKS before the pod is ready, because the pod is ready only after a Register token.
+    # The Register fetches the JWKS before the pod is ready, because the pod becomes ready only after it obtains a
+    # Register token.
     publishNotReadyAddresses: true
     ports:
       internal: {port: 8080}
@@ -166,7 +167,7 @@ persistence:
             readOnly: true
   {{- end }}
   {{- if $v.brand.configMap }}
-  # A directory mount, not subPath, so that the data recipient gets the files of the ConfigMap as one directory.
+  # A directory mount, not subPath, so that the data recipient sees the ConfigMap's files as one directory.
   brand:
     type: configMap
     name: {{ $v.brand.configMap }}

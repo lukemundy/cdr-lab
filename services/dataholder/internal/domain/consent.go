@@ -16,7 +16,7 @@ const (
 	bankScopePrefix = "bank:"
 )
 
-// oneOccasionLimit is the longest sharing duration that the CDS gives as a disclosure on one occasion.
+// oneOccasionLimit is the longest sharing duration that the CDS treats as a disclosure on one occasion.
 const oneOccasionLimit = 24 * time.Hour
 
 // DataCluster is a group of data in the language that the CDS requires a consumer to see, word for word.
@@ -34,7 +34,7 @@ var (
 	}
 )
 
-// DataClusters gives the clusters in the same sequence for each sequence of the scopes.
+// DataClusters returns the clusters in the same order, whatever the order of the scopes.
 func DataClusters(scopes []string) []DataCluster {
 	has := func(scope string) bool { return slices.Contains(scopes, scope) }
 	clusters := []DataCluster{}
@@ -70,7 +70,7 @@ func DataClusters(scopes []string) []DataCluster {
 			},
 		)
 	case has(scopeAccountsDetail):
-		// The CDS gives the detail scope without the basic scope the permissions of the two scopes.
+		// The CDS grants the detail scope, without the basic scope, the permissions of both scopes.
 		clusters = append(clusters, DataCluster{
 			Scope:       scopeAccountsDetail,
 			Name:        "Account balance and details",

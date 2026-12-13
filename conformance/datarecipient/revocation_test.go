@@ -24,8 +24,8 @@ import (
 )
 
 const (
-	// testBrandID is the test data holder brand of services/register/seed/example.json (CONF-0072). No service runs
-	// it: the JWKS server of this package serves its keys.
+	// testBrandID is the test data holder brand in services/register/seed/example.json (CONF-0072). No service runs it:
+	// this package's JWKS server serves its keys.
 	testBrandID    = "190d9834-ca17-4118-bbc2-6c55053bccd4"
 	revocationPath = "/arrangements/revoke"
 	formType       = "application/x-www-form-urlencoded"
@@ -50,7 +50,7 @@ func (s signer) sign(t *testing.T, claims map[string]any) string {
 	return labtest.SignJWT(t, s.alg, s.key, s.kid, claims)
 }
 
-// unsigned gives a JWT with the algorithm none.
+// unsigned returns a JWT with the algorithm none.
 func unsigned(t *testing.T, claims map[string]any) string {
 	t.Helper()
 
@@ -62,11 +62,11 @@ func unsigned(t *testing.T, claims map[string]any) string {
 	return encode([]byte(`{"alg":"none","typ":"JWT"}`)) + "." + encode(payload) + "."
 }
 
-// notice has the claims of the two JWTs of a notice, which a test can change before it sends the notice.
+// notice holds the claims of a notice's two JWTs, which a test can change before it sends the notice.
 type notice struct {
 	bearer      map[string]any
 	arrangement map[string]any
-	// form has the form fields other than cdr_arrangement_jwt.
+	// form holds the form fields other than cdr_arrangement_jwt.
 	form url.Values
 }
 
@@ -122,7 +122,7 @@ func (r noticeReply) requireUnauthorised(t *testing.T, challenge string) {
 	assert.Empty(t, r.body)
 }
 
-// send gives no x-v header, because the endpoint has no version (DR-1213).
+// send sets no x-v header, because the endpoint has no version (DR-1213).
 func send(t *testing.T, method, endpoint, authorization, contentType, body string) noticeReply {
 	t.Helper()
 
@@ -149,7 +149,7 @@ func send(t *testing.T, method, endpoint, authorization, contentType, body strin
 	return noticeReply{status: resp.StatusCode, header: resp.Header, body: data}
 }
 
-// revocationEndpoint is the URL of the endpoint from the recipient base URI of the Register record (DR-1217). It is
+// revocationEndpoint is the endpoint URL, built from the recipient base URI in the Register record (DR-1217). It is
 // also the aud of a valid JWT (DR-1222).
 func revocationEndpoint(t *testing.T) string {
 	t.Helper()
@@ -187,9 +187,9 @@ func (b testBrand) sendSigned(t *testing.T, n notice, bearer, arrangement signer
 	return send(t, http.MethodPost, b.endpoint, "Bearer "+bearer.sign(t, n.bearer), formType, form.Encode())
 }
 
-// newTestBrand serves the JWKS of the test data holder brand. Before the first check, it sends notices for an unknown
+// newTestBrand serves the test data holder brand's JWKS. Before the first check, it sends notices for an unknown
 // arrangement until one gets 422, because the data recipient knows the brand only after its copy of the Register
-// (CONF-0074).
+// updates (CONF-0074).
 func newTestBrand(t *testing.T) testBrand {
 	t.Helper()
 
@@ -223,8 +223,8 @@ func TestTheRevocationEndpointRefusesADifferentMethodAndADifferentContentType(t 
 	})
 }
 
-// The bearer JWT has the issuer of the default preset brand, or of no brand, and no key of the brand signs it. The
-// tests need no wait for the copy of the Register.
+// The bearer JWT has the default preset brand's issuer, or no brand's, and no brand key signs it. The tests need not
+// wait for the copy of the Register.
 // Verifies: DR-1218, DR-1219, DR-1220, DR-1221
 func TestTheRevocationEndpointRefusesANoticeWithNoValidSignatureOfTheBank(t *testing.T) {
 	endpoint := revocationEndpoint(t)
@@ -284,7 +284,7 @@ func TestTheRevocationEndpointRefusesANoticeWithNoValidSignatureOfTheBank(t *tes
 	})
 }
 
-// The test data holder brand signs each notice with a key of its JWKS, so each check after the signature has a test.
+// The test data holder brand signs each notice with a key from its JWKS, so each check after the signature has a test.
 // Verifies: CONF-0072, CONF-0074, DR-1221, DR-1222, DR-1223, DR-1227, DR-1228, DR-1229, DR-1231
 func TestTheRevocationEndpointChecksEachNoticeOfTheBankAfterTheSignature(t *testing.T) {
 	brand := newTestBrand(t)
@@ -454,8 +454,8 @@ func TestABankEndsAnArrangementAndTheDataRecipientEndsTheCollection(t *testing.T
 		page.Body)
 }
 
-// A bank cannot end the arrangement of a different bank: the test data holder brand sends a valid notice for the
-// arrangement of the default preset brand.
+// A bank cannot end another bank's arrangement: the test data holder brand sends a valid notice for the default preset
+// brand's arrangement.
 // Verifies: CONF-0076, DR-1220, DR-1231
 func TestTheRevocationEndpointRefusesANoticeForTheArrangementOfADifferentBank(t *testing.T) {
 	brand := newTestBrand(t)

@@ -2,8 +2,8 @@ import type { components } from "../api/schema.gen";
 
 type Schemas = components["schemas"];
 
-// A label in plain language for each value of each enumeration of a product, from the meaning that the CDS gives
-// (CDS: Product & Account Components). The Record types make the build fail when a value has no label.
+// A plain-language label for each value of each product enumeration, based on the meaning that the CDS defines
+// (CDS: Product & Account Components). The Record types fail the build when a value has no label.
 
 export const featureLabels: Record<Schemas["FeatureType"], string> = {
   ADDITIONAL_CARDS: "Extra cards",
@@ -16,8 +16,8 @@ export const featureLabels: Record<Schemas["FeatureType"], string> = {
   EXTRA_DOWN_PAYMENT: "Larger first payment",
   DIGITAL_BANKING: "Online and app banking",
   DIGITAL_WALLET: "Digital wallet",
-  DONATE_INTEREST: "Give your interest to a charity",
-  EXTRA_REPAYMENTS: "Extra repayments at no cost",
+  DONATE_INTEREST: "Donate your interest to charity",
+  EXTRA_REPAYMENTS: "Free extra repayments",
   FRAUD_PROTECTION: "Fraud protection",
   FREE_TXNS: "Free transactions each month",
   FREE_TXNS_ALLOWANCE: "Free transaction fees each month",

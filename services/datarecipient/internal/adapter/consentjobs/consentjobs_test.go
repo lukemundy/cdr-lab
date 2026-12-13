@@ -107,9 +107,9 @@ func TestAFailedEndGivesRiverNoTextOfTheError(t *testing.T) {
 		&river.Job[consentjobs.Args]{JobRow: &rivertype.JobRow{Attempt: 1}},
 	)
 
-	require.EqualError(t, err, "the expired flow items failed\nthe withdrawn items failed\n"+
-		"the expired consent items failed\nthe noticed collection items failed\nthe notification items failed\n"+
-		"the 90-day notification items failed")
+	require.EqualError(t, err, "expired flow items failed\nwithdrawn items failed\n"+
+		"expired consent items failed\nnoticed collection items failed\nnotification items failed\n"+
+		"90-day notification items failed")
 	assert.Equal(t, 1, e.consents, "a failed end of the flows does not stop the end of the consents")
 	assert.Equal(t, 1, e.withdrawals)
 	assert.Equal(t, 1, e.notices)

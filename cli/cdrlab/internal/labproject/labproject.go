@@ -1,5 +1,5 @@
-// Package labproject writes the compose project of the binary into a lab directory, with a record of the version of
-// the binary, and removes it again.
+// Package labproject writes the binary's compose project into a lab directory, with a record of the binary's version,
+// and removes it again.
 package labproject
 
 import (
@@ -19,8 +19,8 @@ import (
 // RecordFile is the version record, relative to the lab directory.
 const RecordFile = ".lab/cdrlab-version"
 
-// Write writes each file of project into dir. It changes nothing when dir has a file of project and no record, or a
-// record of a different version.
+// Write writes each file of project into dir. It changes nothing when dir already holds a project file but no record,
+// or a record for a different version.
 func Write(dir string, project fs.FS, version string) error {
 	names, err := files(project)
 	if err != nil {
@@ -38,7 +38,7 @@ func Write(dir string, project fs.FS, version string) error {
 			return errors.Join(err, notOwnError(dir, name))
 		}
 	case recorded != version:
-		return fmt.Errorf("the lab in %s is of cdrlab %s, and this cdrlab is %s: run cdrlab reset, then cdrlab up",
+		return fmt.Errorf("the lab in %s came from cdrlab %s, but this is cdrlab %s: run cdrlab reset, then cdrlab up",
 			dir, recorded, version)
 	}
 
@@ -67,7 +67,7 @@ func notOwnError(dir, name string) error {
 		return nil
 	}
 
-	return fmt.Errorf("%s has %s and no version record of cdrlab, so cdrlab did not write it: "+
+	return fmt.Errorf("%s contains %s but no cdrlab version record, so cdrlab did not create it: "+
 		"run cdrlab up in an empty directory, or use -source in a checkout of the repository", dir, name)
 }
 

@@ -1,4 +1,4 @@
-// Package revocation checks the revocation status of a certificate with the CRL that the certificate gives.
+// Package revocation checks a certificate's revocation status with the CRL that the certificate names.
 package revocation
 
 import (
@@ -15,18 +15,18 @@ import (
 )
 
 var (
-	ErrRevoked = errors.New("the certificate is revoked")
+	ErrRevoked = errors.New("certificate is revoked")
 	// ErrStatusUnknown means that the caller must refuse the certificate: no
 	// current CRL from its issuer says that it is not revoked.
-	ErrStatusUnknown = errors.New("the revocation status of the certificate is not known")
+	ErrStatusUnknown = errors.New("certificate revocation status is not known")
 )
 
 const (
-	// DefaultMaxAge is the time between two loads of a CRL: short, because a revocation must take effect quickly,
-	// and long enough that a burst of connections causes one load.
+	// DefaultMaxAge is the time between two CRL loads: short, because a revocation must take effect quickly, and long
+	// enough that a burst of connections causes one load.
 	DefaultMaxAge = time.Minute
-	// RetryInterval is the time after a failed load before the next load, also when the maximum age is shorter, so
-	// that a CRL server that does not reply does not delay each handshake.
+	// RetryInterval is the time after a failed load before the next load, even when the maximum age is shorter, so that
+	// a CRL server that does not reply does not delay each handshake.
 	RetryInterval = time.Minute
 )
 
@@ -93,7 +93,7 @@ func (c *Checker) Check(ctx context.Context, cert *x509.Certificate) error {
 	}
 
 	if len(errs) == 0 {
-		return fmt.Errorf("%w: it gives no HTTP CRL URL", ErrStatusUnknown)
+		return fmt.Errorf("%w: it has no HTTP CRL URL", ErrStatusUnknown)
 	}
 
 	return fmt.Errorf("%w: %w", ErrStatusUnknown, errors.Join(errs...))
@@ -109,8 +109,8 @@ func (c *Checker) issuer(cert *x509.Certificate) *x509.Certificate {
 	return nil
 }
 
-// currentCRL holds the lock during the request, so that concurrent handshakes load the CRL one time.
-// When a load fails, it uses the last CRL until the next update of that CRL (RFC 5280, section 5.1.2.5).
+// currentCRL holds the lock during the request, so that concurrent handshakes load the CRL once. When a load fails, it
+// uses the last CRL until that CRL's next update (RFC 5280, section 5.1.2.5).
 func (c *Checker) currentCRL(
 	ctx context.Context,
 	crlURL string,
@@ -134,7 +134,7 @@ func (c *Checker) currentCRL(
 			return nil, err
 		}
 
-		slog.WarnContext(ctx, "the CRL could not be loaded again; the last CRL is in use",
+		slog.WarnContext(ctx, "CRL reload failed; the last CRL stays in use",
 			slog.String("url.full", crlURL), slog.Any("error", err))
 		c.cache[crlURL] = cached{crl: last.crl, checked: now, failed: true}
 
@@ -154,36 +154,36 @@ func (c *Checker) load(
 ) (*x509.RevocationList, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, crlURL, nil)
 	if err != nil {
-		return nil, fmt.Errorf("make the CRL request: %w", err)
+		return nil, fmt.Errorf("create CRL request: %w", err)
 	}
 
 	resp, err := c.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("get the CRL: %w", err)
+		return nil, fmt.Errorf("fetch CRL: %w", err)
 	}
 
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("the CRL server gave status %d", resp.StatusCode)
+		return nil, fmt.Errorf("CRL server returned status %d", resp.StatusCode)
 	}
 
 	der, err := io.ReadAll(io.LimitReader(resp.Body, maxCRLBytes))
 	if err != nil {
-		return nil, fmt.Errorf("read the CRL: %w", err)
+		return nil, fmt.Errorf("read CRL: %w", err)
 	}
 
 	crl, err := x509.ParseRevocationList(der)
 	if err != nil {
-		return nil, fmt.Errorf("parse the CRL: %w", err)
+		return nil, fmt.Errorf("parse CRL: %w", err)
 	}
 
 	if err := crl.CheckSignatureFrom(issuer); err != nil {
-		return nil, fmt.Errorf("check the CRL signature: %w", err)
+		return nil, fmt.Errorf("check CRL signature: %w", err)
 	}
 
 	if !now.Before(crl.NextUpdate) {
-		return nil, errors.New("the CRL is after its next update")
+		return nil, errors.New("CRL is past its next update")
 	}
 
 	return crl, nil

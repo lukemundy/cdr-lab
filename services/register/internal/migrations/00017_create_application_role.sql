@@ -1,5 +1,5 @@
 -- +goose Up
--- Roles are global to the server: another database, or a transaction at the same time, can have created it.
+-- Roles are global to the server: another database, or a concurrent transaction, can have created it.
 -- +goose StatementBegin
 DO $$
 BEGIN

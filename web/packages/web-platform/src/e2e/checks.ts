@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 const axeTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 export async function expectNoAxeViolations(page: Page) {
-  // A fade gives a lower contrast, and a toast can start to fade after the wait, so a check that fails runs again.
+  // A fade lowers the contrast, and a toast can start to fade after the wait, so a check that fails runs again.
   await expect(async () => {
     await waitForAnimations(page);
     const { violations } = await new AxeBuilder({ page }).withTags(axeTags).analyze();

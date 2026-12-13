@@ -116,7 +116,7 @@ func TestARegisterThatDoesNotRespondKeepsTheStatuses(t *testing.T) {
 	assert.Zero(t, store.notModified, "the time of the last response does not change")
 }
 
-// softwareStatuses gives the status of each software product, and fails for "software-failure".
+// softwareStatuses returns the status of each software product, and fails for "software-failure".
 type softwareStatuses map[string]domain.SoftwareProductStatus
 
 func (s softwareStatuses) Status(

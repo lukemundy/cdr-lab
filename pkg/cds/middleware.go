@@ -1,4 +1,4 @@
-// Package cds has the HTTP rules of the Consumer Data Standards that all participants share.
+// Package cds holds the HTTP rules of the Consumer Data Standards that all participants share.
 package cds
 
 import (

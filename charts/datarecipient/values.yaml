@@ -3,7 +3,7 @@
 
 image:
   repository: ghcr.io/lukemundy/cdr-lab/datarecipient
-  # Optional. The full or the short commit ID of the image. The default is the appVersion of the chart.
+  # Optional. The full or short commit ID of the image. The default is the chart's appVersion.
   tag: ""
   # Optional. With a digest, the image cannot change under the tag.
   digest: ""
@@ -18,20 +18,21 @@ brand:
   # kubectl create configmap <name> --from-file=<brand directory>.
   configMap: ""
 
-# The software product of the brand on the Register.
+# The brand's software product on the Register.
 softwareProduct:
   id: ""
 
-# The base URIs of the Register, with no path, for example https://register:8081 and https://register:8083.
+# The Register's base URIs, without a path, for example https://register:8081 and https://register:8083.
 register:
   publicBaseURI: ""
   secureBaseURI: ""
-  # The interval of the copy of the banks and of the accreditation number, for example 6h.
+  # The interval at which the data recipient refreshes its copy of the banks and the accreditation number, for example
+  # 6h.
   cacheInterval: ""
 
 # The web app listener (port 8085), with TLS.
 webApp:
-  # The base URI that browsers use for the web app, for example https://sorrel.lab.example. The links of each email
+  # The base URI that browsers use for the web app, for example https://sorrel.lab.example. The links in each email
   # start with it.
   baseURI: ""
   # The Host header values (host:port) of the web app.
@@ -43,8 +44,8 @@ mail:
   # The sender address, with no display name.
   from: ""
 
-# The contact address of the brand, with no display name: the CDR policy gives it for a withdrawal of a consent and
-# for a request for copies of records.
+# The brand's contact address, without a display name: the CDR policy gives it for withdrawing a consent and for
+# requesting copies of records.
 contactEmail: ""
 
 telemetry:
@@ -61,9 +62,9 @@ database:
   ownerSecret: ""
   serviceSecret: ""
 
-# The names of existing Secrets. The chart makes no keys or certificates.
+# The names of existing Secrets. The chart creates no keys or certificates.
 pki:
-  # A kubernetes.io/tls Secret (tls.crt and tls.key) from the public CA of the deployment. The web app listener and the
+  # A kubernetes.io/tls Secret (tls.crt and tls.key) from the deployment's public CA. The web app listener and the
   # public listener (port 8081) use it.
   publicTLSSecret: ""
   # A kubernetes.io/tls Secret with the client certificate that the Register issued for the software product.

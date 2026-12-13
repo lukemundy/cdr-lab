@@ -8,9 +8,9 @@ import {
   uniqueName,
 } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 
-const pairError = "An account has this bsb and accountNumber.";
+const pairError = "An account with this bsb and accountNumber already exists.";
 
-// The test makes each record, so it needs no data in the lab. All data is invented.
+// The test creates each record, so it needs no data in the lab. All data is invented.
 test("the operator creates an account, and the data holder refuses the pair of a different account first", async ({
   page,
 }) => {

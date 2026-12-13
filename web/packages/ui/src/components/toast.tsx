@@ -51,7 +51,8 @@ function ToastList() {
   ));
 }
 
-// From the shadcn/ui registry 4.22.1, style base-nova, item toast, changed to the semantic tokens and to a list with no stack animation.
+// From the shadcn/ui registry 4.22.1, style base-nova, item toast, changed to the semantic tokens and to a list
+// without a stack animation.
 export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <BaseToast.Provider timeout={timeout}>

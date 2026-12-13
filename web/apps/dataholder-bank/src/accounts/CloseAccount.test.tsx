@@ -29,7 +29,7 @@ const lastAccount = () =>
     actions: [{ action: "close", ends: [budgetApp, taxApp] }],
   });
 
-// serveCloses gives each close to respond, which can change the accounts that the site API serves.
+// serveCloses takes a respond callback for each close. The callback can change the accounts that the site API serves.
 function serveCloses(
   accounts: Account[],
   respond: (accountId: string, ends: string[]) => Response,
@@ -83,8 +83,8 @@ test("the confirmation of an account that is not the last names the account and 
   await expect.element(dialog().getByRole("heading", { name: "Close Everyday?" })).toBeVisible();
   const text = dialog().element().textContent;
   expect(text).toContain("Everyday, account number xxx-xxx xxxx5678, has a balance of -$4.50.");
-  expect(text).toContain("This is a demonstration bank, so it pays out no balance.");
-  expect(text).toContain("You cannot reverse this action.");
+  expect(text).toContain("This is a demonstration bank, so it doesn't pay out your balance.");
+  expect(text).toContain("You can't undo this action.");
   expect(text).not.toContain("Consumer Data Right");
   await expectNoAxeViolations(document.documentElement);
 });
@@ -99,12 +99,14 @@ test("the close of the last open account names each app whose consent ends, then
 
   const text = dialog().element().textContent;
   expect(text).toContain(
-    "This is your last open account. After the close, you cannot share your data under the Consumer Data Right.",
+    "This is your last open account. After you close it, you can't share your data under the Consumer Data Right.",
   );
   expect(text).toContain(
-    "Your consent for Budget Buddy ends, and Example Bank tells Budget Buddy.",
+    "Your consent for Budget Buddy ends, and Example Bank will tell Budget Buddy.",
   );
-  expect(text).toContain("Your consent for Tax Helper ends, and Example Bank tells Tax Helper.");
+  expect(text).toContain(
+    "Your consent for Tax Helper ends, and Example Bank will tell Tax Helper.",
+  );
 
   await userEvent.click(dialog().getByRole("button", { name: "Close account" }));
 
@@ -117,7 +119,7 @@ test("the close of the last open account names each app whose consent ends, then
   await expect
     .element(
       page.getByText(
-        "You cannot share your data under the Consumer Data Right until you have an open account.",
+        "You can't share your data under the Consumer Data Right until you have an open account.",
       ),
     )
     .toBeVisible();
@@ -160,7 +162,9 @@ test("a close that now ends different consents keeps the dialog as it was, says 
   await expect.element(dialog()).not.toBeInTheDocument();
   await userEvent.click(page.getByRole("button", { name: "Close account" }));
   await expect
-    .element(dialog().getByText("Your consent for Late App ends, and Example Bank tells Late App."))
+    .element(
+      dialog().getByText("Your consent for Late App ends, and Example Bank will tell Late App."),
+    )
     .toBeVisible();
   expect(requests).toHaveLength(1);
 });

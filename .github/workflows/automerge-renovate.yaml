@@ -1,7 +1,7 @@
 name: Automerge Renovate PRs
 
-# This workflow merges the Renovate PRs on an interval when they reach a certain age (from PR open). This helps apply a
-# uniform wait time before merging new updates to help mitigate risks of bad versions or supply chain attacks.
+# This workflow merges Renovate PRs on an interval once they reach a certain age (from PR open). The uniform wait before
+# merging new updates mitigates the risk of bad versions and supply chain attacks.
 #
 # A person reviews each PR that has the label no-automerge, which Renovate adds to each major update.
 
@@ -71,6 +71,6 @@ jobs:
         echo "Merging PR #$pr at $sha"
         gh pr merge "$pr" --squash --match-head-commit "$sha"
 
-        # GitHub starts no workflow for a push that the GITHUB_TOKEN makes, so this job starts the checks of main.
+        # GitHub starts no workflow for a push that GITHUB_TOKEN makes, so this job starts main's checks.
         gh workflow run ci.yml --ref main
         gh workflow run commits.yml --ref main

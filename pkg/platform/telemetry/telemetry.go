@@ -26,7 +26,7 @@ const scope = "github.com/lukemundy/cdr-lab/pkg/platform/telemetry"
 type Process int
 
 const (
-	// LongRunning is a server or a worker. It sends the metrics of its process state.
+	// LongRunning is a server or a worker. It sends metrics about its process state.
 	LongRunning Process = iota
 	// OneShot stops when its work is done, for example migrate. It sends no metrics.
 	OneShot
@@ -34,7 +34,7 @@ const (
 
 var processMeterProvider metric.MeterProvider = noop.NewMeterProvider()
 
-// ProcessMeterProvider is the only provider that makes metrics, so that an instrumentation adds no series by default.
+// ProcessMeterProvider is the only provider that creates metrics, so that instrumentation adds no series by default.
 func ProcessMeterProvider() metric.MeterProvider {
 	return processMeterProvider
 }
@@ -122,8 +122,8 @@ func Setup(
 	return shutdown, nil
 }
 
-// NewTracerProvider adds the span processors that remove sensitive data before opts, so each processor in opts gets the
-// redacted span.
+// NewTracerProvider adds the span processors that remove sensitive data before opts, so each processor in opts receives
+// the redacted span.
 func NewTracerProvider(opts ...sdktrace.TracerProviderOption) *sdktrace.TracerProvider {
 	return sdktrace.NewTracerProvider(append([]sdktrace.TracerProviderOption{sdktrace.WithSpanProcessor(urlRedactor{})},
 		opts...)...)

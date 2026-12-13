@@ -41,7 +41,7 @@ func migrationsBefore(t *testing.T, name string) fs.FS {
 	return before
 }
 
-// The event store has no projections, because the projections of this build need the new schema.
+// The event store has no projections, because this build's projections need the new schema.
 func databaseBefore(t *testing.T, name string, participants domain.Participants) *pgxpool.Pool {
 	t.Helper()
 

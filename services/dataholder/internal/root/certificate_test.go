@@ -14,7 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
 )
 
-// renewableTLSFiles are the certificate file and the key file of one listener.
+// renewableTLSFiles are one listener's certificate file and key file.
 type renewableTLSFiles struct{ cert, key string }
 
 func newRenewableTLSFiles(t *testing.T, certSetting, keySetting string) renewableTLSFiles {
@@ -29,7 +29,7 @@ func newRenewableTLSFiles(t *testing.T, certSetting, keySetting string) renewabl
 	return files
 }
 
-// renew writes a new certificate and key, and gives the DER of the certificate.
+// renew writes a new certificate and key, and returns the DER of the certificate.
 func (f renewableTLSFiles) renew(t *testing.T) []byte {
 	t.Helper()
 
@@ -68,7 +68,7 @@ func TestEachTLSListenerUsesARenewedCertificateWithNoRestart(t *testing.T) {
 	secure := newRenewableTLSFiles(t, "SECURE_TLS_CERT_FILE", "SECURE_TLS_KEY_FILE")
 	proc := startAPIs(t)
 
-	// The bank site gets the certificate of the public listener, which a bank site test proves.
+	// The bank site uses the public listener's certificate, which a bank site test proves.
 	renewed := map[int][]byte{apiPort: public.renew(t), securePort: secure.renew(t)}
 
 	var ports []int

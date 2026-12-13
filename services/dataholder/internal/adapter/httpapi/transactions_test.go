@@ -24,7 +24,7 @@ var (
 	postedAt         = time.Date(2026, 10, 15, 1, 30, 0, 0, time.UTC)
 )
 
-// accountTransactions keeps the last filter.
+// accountTransactions records the last filter.
 type accountTransactions struct {
 	filter app.TransactionFilter
 }
@@ -210,7 +210,7 @@ func TestTheTransactionAPIsGiveTheNotFoundErrorsOfTheCDS(t *testing.T) {
 
 func TestTheTransactionAPIsNeedTheirScopeAndVersion(t *testing.T) {
 	requireCDSError(t, serve(transactionsRequest(t, transactionsPath, "bank-only")), http.StatusForbidden,
-		cds.InvalidConsent, "The consent does not have the scope bank:transactions:read.")
+		cds.InvalidConsent, "The consent lacks the scope bank:transactions:read.")
 
 	detail := transactionDetailRequest(t, transactionsPath+"/"+transactionID)
 	detail.Header.Set("x-v", "2")

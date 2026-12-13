@@ -1,4 +1,4 @@
-# The cluster:up task sets the image of compose.yaml and makes the ConfigMap postgres-init from the lab SQL files.
+# The cluster:up task sets the image from compose.yaml and creates the ConfigMap postgres-init from the lab SQL files.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

@@ -15,7 +15,7 @@ import (
 
 const memberAddress = "member@example.test"
 
-// Brand gives each bank of the list, as the copy of the Register gives a brand in each status.
+// Brand returns each bank in the list, as the Register copy returns a brand in any status.
 func (b banksOf) Brand(brandID string) (domain.Bank, bool) { return b.Bank(brandID) }
 
 type sentNotification struct {
@@ -50,7 +50,7 @@ func (f *fakeNotifier) kinds() []domain.NotificationKind {
 	return kinds
 }
 
-// memoryDue gives the consents of due, and holds the lock of each consent in locked.
+// memoryDue returns the consents in due, and holds the lock of each consent in locked.
 type memoryDue struct {
 	due    []string
 	locked map[string]bool

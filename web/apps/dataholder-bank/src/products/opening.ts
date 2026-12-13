@@ -1,20 +1,20 @@
 import type { ProductCategory } from "../api/client";
 import { loanProductCategoryValues, revolvingProductCategoryValues } from "../api/schema.gen";
 
-// The value that the consumer gives at the open of a lending product, with the name of its field in the site API
+// The value that the consumer provides when opening a lending product, with the name of its field in the site API
 // (services/dataholder/design/online-bank-site-accounts.md). A deposit product has none.
 export type OpenValue = { name: "creditLimit" | "loanAmount"; label: string; description: string };
 
 const creditLimit: OpenValue = {
   name: "creditLimit",
   label: "Credit limit",
-  description: "The most that you can owe on this account, in dollars, for example 5,000.",
+  description: "The most you can owe on this account, in dollars, for example 5,000.",
 };
 const loanAmount: OpenValue = {
   name: "loanAmount",
   label: "Loan amount",
   description:
-    "The bank pays out this amount when the account opens, and you then owe it. In dollars, for example 20,000.",
+    "The amount you borrow, in dollars, for example 20,000. The bank pays it out when the account opens.",
 };
 
 export function openValueOf(category: ProductCategory): OpenValue | undefined {
@@ -28,8 +28,8 @@ export function openValueOf(category: ProductCategory): OpenValue | undefined {
 // Dollars with an optional "$", commas between groups of 3 digits, and at most 2 digits of cents.
 const dollars = /^\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/;
 
-// The site API takes a CDS AmountString only, so the page converts the usual forms of an amount. The data holder
-// checks the rules of the value.
+// The site API takes only a CDS AmountString, so the page converts the usual forms of an amount. The data holder
+// checks the value's rules.
 export function amountStringOf(text: string): string | undefined {
   const match = dollars.exec(text.trim());
   if (!match?.[1]) return undefined;

@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const password = "a quiet orange kayak on the river";
 
-// Each test makes its own member, with an address that is unique to the test run (DR-0621). All data is invented.
+// Each test creates its own member, with an address that is unique to the test run (DR-0621). All data is invented.
 function newAddress() {
   return `e2e-${randomUUID()}@example.test`;
 }
@@ -93,7 +93,7 @@ for (const { value, reason } of [
     value: "123456789987654321",
     reason: "This password is too common. Choose a different password",
   },
-  { value: "Sorrel", reason: "Enter a password of 15 characters or more" },
+  { value: "Sorrel", reason: "Enter a password with at least 15 characters" },
   {
     value: "aaaaaaaaaaaaaaaa",
     reason: "This password repeats one character. Choose a different password",

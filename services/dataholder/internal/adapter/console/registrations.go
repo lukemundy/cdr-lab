@@ -20,7 +20,7 @@ var registrationSorts = map[string]app.RegistrationSort{
 	"arrangementCount":        app.SortRegistrationsByArrangements,
 }
 
-// ClientArrangements gives the arrangements of a client ID newest first, and the number of them in all pages.
+// ClientArrangements returns a client ID's arrangements newest first, and the total number across all pages.
 type ClientArrangements interface {
 	ArrangementPageOfClient(
 		ctx context.Context,
@@ -57,7 +57,7 @@ type clientArrangement struct {
 	SharingEndsAt  time.Time         `json:"sharingEndsAt"`
 }
 
-// metadata has no software_statement, because the console shows no SSA.
+// metadata omits software_statement, because the console shows no SSA.
 type metadata struct {
 	ClientID                       string             `json:"client_id"`
 	ClientIDIssuedAt               int64              `json:"client_id_issued_at"`

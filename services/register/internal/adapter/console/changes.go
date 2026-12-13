@@ -18,11 +18,11 @@ const (
 		"or the data recipient has no brand with this ID."
 	noDataHolderBrand = "The Register has no data holder with this legal entity ID, " +
 		"or the data holder has no brand with this ID."
-	badChangeBody = "The request body must be a JSON object with only the version of the participant, " +
-		"an integer of 1 or more, and the fields of the change."
+	badChangeBody = "The request body must be a JSON object with only the participant's version, " +
+		"an integer of 1 or more, and the change's fields."
 )
 
-// A change request embeds versioned next to the fields of the change.
+// A change request embeds versioned alongside the change's fields.
 type versioned struct {
 	Version *int64 `json:"version"`
 }
@@ -39,7 +39,7 @@ type changeRequest interface{ version() (int64, bool) }
 
 type executeAt[Command any] func(ctx context.Context, legalEntityID string, version int64, command Command) error
 
-// The function literals call the operator, because a method value of a nil operator panics.
+// The function literals call the operator, because a method value on a nil operator panics.
 func dataRecipientsAt(operator Operator) executeAt[domain.DataRecipientCommand] {
 	return func(ctx context.Context, id string, version int64, c domain.DataRecipientCommand) error {
 		return operator.ExecuteAt(ctx, id, version, c)
@@ -108,7 +108,7 @@ func registerChanges(routes *httproute.Routes, operator Operator) {
 			}))
 }
 
-// The command function also gives the ID of the record whose fields are in the body, because only its field errors
+// The command function also returns the ID of the record whose fields are in the body, because only its field errors
 // have a pointer into the body.
 func executeChange[C changeRequest, Command any](
 	execute executeAt[Command],

@@ -62,7 +62,7 @@ test("the bank selection page lists each bank with its logo, or its initial with
   expect(items.nth(0).element().querySelector("img")).toBeNull();
 });
 
-// Invented data, as the data recipient gives it.
+// Invented data, as the data recipient returns it.
 const wattleConnection: Connection = {
   consentId: "c-1",
   bankBrandId: "wattle",
@@ -115,7 +115,9 @@ test("the bank selection page says when no bank is available", async () => {
 
   renderApp("/connect");
 
-  await expect.element(page.getByText("No bank is available now. Try again later.")).toBeVisible();
+  await expect
+    .element(page.getByText("No banks are available right now. Try again later."))
+    .toBeVisible();
 });
 
 // Verifies: DR-0412
@@ -130,7 +132,7 @@ describe.each(presets)("with the preset $name", (preset) => {
   test("the bank selection page passes the accessibility checks and has no horizontal scroll at 320 CSS px", async () => {
     serveSession();
     serveBanks(banks);
-    // With the label of a connected bank, so that the checks include it.
+    // With the label of a connected bank, so the checks include it.
     serveConnections([wattleConnection]);
     await showPreset(preset, "/connect");
 

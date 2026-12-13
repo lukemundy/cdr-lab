@@ -1,5 +1,5 @@
-// Command notices writes the licence notices of the Go standard library and of each third-party module that the
-// named packages link, for the image of a service. Run it with the Go toolchain and the module cache of the build.
+// Command notices writes the licence notices of the Go standard library and of each third-party module that the named
+// packages link, for a service's image. Run it with the build's Go toolchain and module cache.
 //
 //	go run ./tools/notices ./services/register/cmd/register > THIRD-PARTY-NOTICES.txt
 package main
@@ -26,7 +26,7 @@ func main() {
 
 func run(args []string, stdout io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("name the packages of the binary, for example ./services/register/cmd/register")
+		return errors.New("name the binary's packages, for example ./services/register/cmd/register")
 	}
 
 	ctx := context.Background()
@@ -66,7 +66,7 @@ func decodePackages(listed []byte) ([]listedPackage, error) {
 		}
 
 		if err != nil {
-			return nil, fmt.Errorf("read the output of go list: %w", err)
+			return nil, fmt.Errorf("read go list output: %w", err)
 		}
 
 		pkgs = append(pkgs, p)

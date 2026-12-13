@@ -25,7 +25,7 @@ type authority struct {
 	t    *testing.T
 	cert *x509.Certificate
 	key  *rsa.PrivateKey
-	// crl is the response body of the CRL server. Nil gives 503.
+	// crl is the response body of the CRL server. Nil returns 503.
 	crl      atomic.Pointer[[]byte]
 	requests atomic.Int64
 	url      string
@@ -157,7 +157,7 @@ func TestTheCheckFailsWhenTheRevocationStatusIsNotKnown(t *testing.T) {
 
 			return a.issue(2, a.url)
 		},
-		"the CRL is after its next update": func(a *authority) *x509.Certificate {
+		"CRL is past its next update": func(a *authority) *x509.Certificate {
 			der := a.signCRL(a, time.Now().Add(-time.Minute))
 			a.crl.Store(&der)
 
@@ -206,7 +206,7 @@ func TestTheCRLIsCachedForAShortTime(t *testing.T) {
 	assert.EqualValues(t, 2, a.requests.Load())
 }
 
-// checkerAt gives a checker with a controlled clock that has loaded the current CRL.
+// checkerAt returns a checker with a controlled clock that has loaded the current CRL.
 func (a *authority) checkerAt(now *time.Time, cert *x509.Certificate) *revocation.Checker {
 	a.t.Helper()
 
@@ -231,7 +231,7 @@ func TestTheLastCRLIsUsedWhenAReloadFails(t *testing.T) {
 			der := a.signCRL(other, time.Now().Add(time.Hour), 2)
 			a.crl.Store(&der)
 		},
-		"the CRL is after its next update": func(a *authority) {
+		"CRL is past its next update": func(a *authority) {
 			der := a.signCRL(a, time.Now().Add(-time.Minute), 2)
 			a.crl.Store(&der)
 		},

@@ -1,7 +1,7 @@
 import { waitForEmails } from "@cdr-lab/web-platform/e2e/mail-sink";
 import { expect, test, type Page } from "@playwright/test";
 
-// The member of each test has the member details, so that a sign-in shows the home page (DR-0409).
+// Each test's member has member details, so a sign-in shows the home page (DR-0409).
 import { linkOf, newAddress, newMemberWithDetails as newMember, password, signIn } from "./member";
 
 const newPassword = "a new password for the sleepy wombat";
@@ -10,7 +10,7 @@ async function requestReset(page: Page, address: string) {
   await page.goto("/sign-in");
   await page.getByRole("link", { name: "Forgot your password?" }).click();
   await page.getByRole("textbox", { name: "Email address" }).fill(address);
-  await page.getByRole("button", { name: "Send the link" }).click();
+  await page.getByRole("button", { name: "Send link" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Check your email" })).toBeVisible();
 }
 
@@ -20,7 +20,7 @@ async function setNewPassword(page: Page, link: string, value: string) {
   await page.getByRole("button", { name: "Change password" }).click();
 }
 
-const notSignedIn = "We could not sign you in. Check your email address and password.";
+const notSignedIn = "We couldn't sign you in. Check your email address and password.";
 
 // Verifies: DR-0404, DR-0409, DR-0410, DR-0221
 test("a member signs in, sees the home page, signs out and sees the landing page", async ({
@@ -31,7 +31,7 @@ test("a member signs in, sees the home page, signs out and sees the landing page
   await signIn(page, address, password);
 
   await expect(page.getByRole("heading", { level: 1, name: "Your banks" })).toBeVisible();
-  await expect(page.getByText("You have no connected bank.")).toBeVisible();
+  await expect(page.getByText("You haven't connected a bank yet.")).toBeVisible();
 
   await page.getByRole("banner").getByRole("button", { name: "Sign out" }).click();
 

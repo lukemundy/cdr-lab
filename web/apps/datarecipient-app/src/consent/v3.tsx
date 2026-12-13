@@ -1,10 +1,10 @@
-// Version 3 of the text of the consent page. A change of the text is a new version in a new file, and this file stays,
-// so that the repository keeps the text of each version (services/datarecipient/design/consent.md, DR-0832).
+// Version 3 of the consent page text. A text change is a new version in a new file, and this file stays,
+// so the repository keeps the text of each version (services/datarecipient/design/consent.md, DR-0832).
 export const version = 3;
 
 type Names = { brand: string; bank: string };
 
-// The data clusters and the permissions in the words of the CDS Banking Language (DR-0806 to DR-0808).
+// The data clusters and permissions in the words of the CDS Banking Language (DR-0806 to DR-0808).
 export const accountCluster = {
   title: "Account name, type and balance",
   permissions: ["Name of account", "Type of account", "Account balance"],
@@ -77,7 +77,7 @@ export function End({ brand, bank, contactEmail }: Names & { contactEmail: strin
   );
 }
 
-// Items of the withdrawal dialog, copied here so that the text of this version does not change (DR-1204, DR-0832).
+// Items of the withdrawal dialog, copied here so the text of this version does not change (DR-1204, DR-0832).
 export const replacementConsequences = [
   "We delete the accounts, the balances and the transactions that we collected from the bank, within 1 hour.",
   "We tell the bank to stop the sharing.",

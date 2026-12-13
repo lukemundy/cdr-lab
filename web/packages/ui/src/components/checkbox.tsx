@@ -8,12 +8,12 @@ export type CheckboxProps = Omit<ComponentProps<"input">, "type" | "className" |
   // The text after the checkbox.
   label: string;
   description?: ReactNode;
-  // An error from the app or from the server. In a form, the checkbox also gets the error of its name.
+  // An error from the app or from the server. In a form, the checkbox also receives the error for its name.
   error?: string | undefined;
   className?: string | undefined;
 };
 
-// One checkbox for one yes or no choice, for example "I have only one name". A form gives the value "on" when it is
+// One checkbox for one yes or no choice, for example "I have only one name". A form submits the value "on" when it is
 // checked, and no value when it is not.
 export function Checkbox({ label, description, error, className, id, ...props }: CheckboxProps) {
   const generated = useId();

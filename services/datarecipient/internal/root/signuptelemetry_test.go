@@ -47,7 +47,7 @@ func recordTelemetry(t *testing.T) (*tracetest.SpanRecorder, *sdkmetric.ManualRe
 	return spans, metrics, &logs
 }
 
-// webAppWithMail gives the web app listener of a configuration with the SMTP server, and the pool of its database.
+// webAppWithMail returns the web app listener for a configuration with the SMTP server, and the pool of its database.
 func webAppWithMail(t *testing.T, server *emailtest.Server) (httpserver.Listener, func(string) string) {
 	t.Helper()
 
@@ -102,8 +102,7 @@ func verificationToken(t *testing.T, server *emailtest.Server) string {
 	return token
 }
 
-// The values are invented, with values that a span has no other reason to contain. The comparison has no difference
-// for upper and lower case.
+// The values are invented, so that a span has no other reason to contain them. The comparison ignores case.
 // Verifies: DR-0001, DR-0002, DR-0003
 func TestTheSignUpPutsNoPasswordTokenOrEmailAddressInTheSpansMetricsOrLogs(t *testing.T) {
 	spans, metrics, logs := recordTelemetry(t)

@@ -36,7 +36,7 @@ func serve(ctx context.Context, pool *pgxpool.Pool, m mode) error {
 	}
 
 	if err := migrateOnStart(ctx, pool); err != nil {
-		return fmt.Errorf("apply the database migrations: %w", err)
+		return fmt.Errorf("apply database migrations: %w", err)
 	}
 
 	proc, err := newProcess(ctx, pool, cfg, m)
@@ -55,23 +55,23 @@ func serve(ctx context.Context, pool *pgxpool.Pool, m mode) error {
 
 type process struct {
 	listeners []httpserver.Listener
-	// jobs is nil when the process does not work jobs.
+	// jobs is nil when the process does not run jobs.
 	jobs *river.Client[pgx.Tx]
 }
 
 func newProcess(ctx context.Context, pool *pgxpool.Pool, cfg config, m mode) (process, error) {
 	authority := app.NewCertificateAuthority(castore.New(pool), cfg.intermediate, time.Now)
 
-	// The groups of routes on the internal listener each apply their own policy, so the mux has no middleware.
+	// The route groups on the internal listener each apply their own policy, so the mux has no middleware.
 	internal := http.NewServeMux()
 	httpserver.RegisterProbes(internal, readiness(pool, authority, m))
 
 	proc := process{listeners: []httpserver.Listener{{Port: internalPort, Handler: telemetry.NewHTTPHandler(internal)}}}
 
 	if m.api {
-		// A new CRL at each start has the signature of the intermediate key that this process read.
+		// A new CRL at each start carries the signature of the intermediate key that this process read.
 		if err := authority.SignCRL(ctx); err != nil {
-			return process{}, fmt.Errorf("sign the CRL: %w", err)
+			return process{}, fmt.Errorf("sign CRL: %w", err)
 		}
 
 		listeners, err := apiListeners(ctx, pool, cfg, authority, internal)
@@ -90,14 +90,14 @@ func newProcess(ctx context.Context, pool *pgxpool.Pool, cfg config, m mode) (pr
 
 		proc.jobs, err = jobs.NewWorkerClient(pool, workers, crljobs.PeriodicJob(crlRenewalInterval))
 		if err != nil {
-			return process{}, fmt.Errorf("create the job client: %w", err)
+			return process{}, fmt.Errorf("create job client: %w", err)
 		}
 	}
 
 	return proc, nil
 }
 
-// readiness of a process with the APIs also needs a current CRL, because each relying party refuses each CDR
+// readiness of a process with the APIs also needs a current CRL, because every relying party refuses every CDR
 // certificate without one.
 func readiness(pool *pgxpool.Pool, authority app.CertificateAuthority, m mode) func(context.Context) error {
 	return func(ctx context.Context) error {
@@ -115,7 +115,7 @@ func readiness(pool *pgxpool.Pool, authority app.CertificateAuthority, m mode) f
 	}
 }
 
-// apiListeners also adds the operator interface, the CRL and the console to the mux of the internal listener.
+// apiListeners also adds the operator interface, the CRL and the console to the internal listener's mux.
 func apiListeners(
 	ctx context.Context,
 	pool *pgxpool.Pool,
@@ -126,7 +126,7 @@ func apiListeners(
 	idpStore := idp.NewStore(pool)
 	for _, set := range []app.KeySet{app.AccessTokenKeys, app.SSAKeys} {
 		if err := idpStore.EnsureSigningKey(ctx, set); err != nil {
-			return nil, fmt.Errorf("create the signing key of the key set %s: %w", set, err)
+			return nil, fmt.Errorf("create signing key for key set %s: %w", set, err)
 		}
 	}
 
@@ -141,7 +141,7 @@ func apiListeners(
 		SigningKeys:   idpStore.SigningKeys(app.AccessTokenKeys),
 	})
 	if err != nil {
-		return nil, fmt.Errorf("create the authorisation server: %w", err)
+		return nil, fmt.Errorf("create authorisation server: %w", err)
 	}
 
 	api := http.NewServeMux()
@@ -196,7 +196,7 @@ func apiListeners(
 		{
 			Port:    securePort,
 			Handler: cds.InteractionID(telemetry.NewHTTPHandler(secure)),
-			// The CDR root signs only the intermediate, so the CRL of the intermediate covers each client certificate.
+			// The CDR root signs only the intermediate, so the intermediate's CRL covers every client certificate.
 			TLSConfig: cds.MutualTLSConfig(ctx, secureCert, clientCAs, authority.CheckRevocation),
 		},
 	}, nil
@@ -221,7 +221,7 @@ func issueSecureCertificate(ctx context.Context, cfg config) (*cds.ServerCertifi
 	return secureCert, nil
 }
 
-// operatorPorts gives the operator interface the actions of the write model and the reads of the read model.
+// operatorPorts gives the operator interface the write model's actions and the read model's reads.
 type operatorPorts struct {
 	app.Operator
 	app.DataRecipientDetailReader

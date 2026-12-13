@@ -35,10 +35,10 @@ const conflict = {
   type: "about:blank",
   title: "Conflict",
   status: 409,
-  detail: "The arrangement ended. The data holder changed nothing.",
+  detail: "The arrangement ended, so the data holder changed nothing.",
 } as const;
 
-// The detail depends on the withdraw requests, not on the count of reads, because a read of a previous test can
+// The detail depends on the withdraw requests, not on the count of reads, because a read from a previous test can
 // arrive late.
 function serve(before: CustomerDetail, after: CustomerDetail, result: "success" | "conflict") {
   const requests: { arrangementId: string; body: string }[] = [];
@@ -89,13 +89,13 @@ describe("the withdrawal of a consent", () => {
     await userEvent.click(actionsOf("Recipient Web").getByRole("button", { name: "Withdraw" }));
 
     const dialog = page.getByRole("alertdialog", {
-      name: "Withdraw the consent of Recipient Web?",
+      name: "Withdraw Recipient Web's consent?",
     });
     await expect
       .element(dialog)
       .toHaveAccessibleDescription(
-        `The arrangement ${webId} of Recipient Web ends. ` +
-          "The data holder sends a notice to the data recipient. You cannot reverse this action.",
+        `Recipient Web's arrangement ${webId} ends. ` +
+          "The data holder notifies the data recipient. You can't undo this action.",
       );
     await expectNoAxeViolations(document.body);
 
@@ -104,7 +104,7 @@ describe("the withdrawal of a consent", () => {
     await expect.element(dialog).not.toBeInTheDocument();
     expect(requests).toEqual([{ arrangementId: webId, body: "" }]);
     await expect
-      .element(page.getByRole("dialog", { name: "The arrangement of Recipient Web is now ENDED" }))
+      .element(page.getByRole("dialog", { name: "Recipient Web's arrangement is now ENDED" }))
       .toBeVisible();
     const web = region("Recipient Web");
     await expect.element(web.getByText("ENDED", { exact: true })).toBeVisible();
@@ -119,7 +119,7 @@ describe("the withdrawal of a consent", () => {
 
     await userEvent.click(actionsOf("Recipient Web").getByRole("button", { name: "Withdraw" }));
     const dialog = page.getByRole("alertdialog", {
-      name: "Withdraw the consent of Recipient Web?",
+      name: "Withdraw Recipient Web's consent?",
     });
     await dialog.getByRole("button", { name: "Withdraw", exact: true }).click();
 

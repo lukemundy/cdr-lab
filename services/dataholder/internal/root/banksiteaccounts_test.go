@@ -36,7 +36,7 @@ const (
 	accountsOfSite = 2
 )
 
-// arrangementToken gives the token of one arrangement for the value consentAccess.
+// arrangementToken returns the token of one arrangement for the value consentAccess.
 type arrangementToken struct{ arrangementID string }
 
 func (a arrangementToken) VerifyConsentToken(
@@ -115,7 +115,7 @@ type accountData struct {
 	session       []*http.Cookie
 }
 
-// newAccountData gives a customer with an open account that has a credit limit and transactions, and a closed
+// newAccountData returns a customer with an open account that has a credit limit and transactions, and a closed
 // account, a second customer with an account, and an arrangement for the two accounts of the first customer.
 func newAccountData(t *testing.T, now time.Time) accountData {
 	t.Helper()
@@ -274,7 +274,7 @@ func TestTheBankSiteGivesNoAccountOfADifferentCustomer(t *testing.T) {
 
 type record = map[string]any
 
-// withoutIDs removes the identifiers that the site and the banking APIs give differently by design.
+// withoutIDs removes the identifiers that the site and the banking APIs deliberately set differently.
 func withoutIDs(r record) record {
 	clone := record{}
 
@@ -370,8 +370,8 @@ func (d accountData) consentTransactions(t *testing.T, accountID string) []recor
 	}
 }
 
-// siteTransactions gives each page of the site, with a different page size, so that the pages do not hide a
-// difference of the order.
+// siteTransactions returns each page of the site, with a different page size, so that the pages do not hide a
+// difference in order.
 func (d accountData) siteTransactions(t *testing.T, accountID string) []record {
 	t.Helper()
 

@@ -231,8 +231,8 @@ func TestIsEmptyIsTrueOnlyWithNoStreams(t *testing.T) {
 	assert.False(t, empty)
 }
 
-// projectedVersions records the stream versions that a projection gets,
-// in a table, so that a test can see the transaction.
+// projectedVersions records the stream versions that a projection receives, in a table, so that a test can see the
+// transaction.
 func projectedVersions(t *testing.T, pool *pgxpool.Pool, err error) eventstore.Projection {
 	t.Helper()
 	_, execErr := pool.Exec(t.Context(), "CREATE TABLE projected (stream_id text, stream_version bigint)")
@@ -345,8 +345,8 @@ func TestProjectAllChangesNoReadModelWhenAProjectionFails(t *testing.T) {
 	assert.Empty(t, projected(t, pool))
 }
 
-// replacedVersions replaces the projected rows of a stream with its versions, as a read model does. Its first call
-// closes started, then waits for release.
+// replacedVersions replaces a stream's projected rows with its versions, as a read model does. Its first call closes
+// started, then waits for release.
 func replacedVersions(t *testing.T, pool *pgxpool.Pool, started, release chan struct{}) eventstore.Projection {
 	t.Helper()
 	_, err := pool.Exec(t.Context(), "CREATE TABLE projected (stream_id text, stream_version bigint)")
@@ -406,7 +406,7 @@ func TestAnAppendWaitsUntilProjectAllCommitsSoThatProjectAllDoesNotLoseIt(t *tes
 
 	var wg sync.WaitGroup
 
-	// The pool closes only after each transaction ends, also when the test fails before the release.
+	// The pool closes only after each transaction ends, even when the test fails before the release.
 	releaseOnce := sync.OnceFunc(func() { close(release) })
 
 	t.Cleanup(func() {
@@ -441,7 +441,7 @@ func recordSpans(t *testing.T) *tracetest.InMemoryExporter {
 	return spans
 }
 
-// projectAllSpan gives the one span of ProjectAll; the recorder also gets the database spans.
+// projectAllSpan returns the one span of ProjectAll; the recorder also receives the database spans.
 func projectAllSpan(t *testing.T, spans *tracetest.InMemoryExporter) tracetest.SpanStub {
 	t.Helper()
 

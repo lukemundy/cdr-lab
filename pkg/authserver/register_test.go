@@ -433,7 +433,7 @@ func TestTheTokenEndpointRefusesAClientThatItCannotTrust(t *testing.T) {
 	}
 }
 
-// skewedClaims gives an iat or an nbf that is skew in the future, or an exp that is skew in the past.
+// skewedClaims returns an iat or an nbf that is skew in the future, or an exp that is skew in the past.
 func skewedClaims(skew time.Duration) map[string]map[string]any {
 	now := time.Now()
 

@@ -43,7 +43,7 @@ func (l *labFlags) project(stdout io.Writer, env []string, d deps) compose.Proje
 
 const defaultImagePrefix = "ghcr.io/lukemundy/cdr-lab"
 
-// releaseImages gives, for each service image, the variable that sets its image in compose.yaml.
+// releaseImages lists, for each service image, the compose.yaml variable that sets it.
 var releaseImages = []struct{ name, variable string }{
 	{"register", "CDRLAB_REGISTER_IMAGE"},
 	{"dataholder", "CDRLAB_DATAHOLDER_IMAGE"},
@@ -52,20 +52,20 @@ var releaseImages = []struct{ name, variable string }{
 
 func up(ctx context.Context, args []string, stdout io.Writer, d deps) error {
 	lab, fs := newLabFlags("up")
-	source := fs.Bool("source", false, "use the compose project of the lab directory, and build the images")
+	source := fs.Bool("source", false, "use the lab directory's compose project, and build the images")
 	imagePrefix := fs.String(
 		"image-prefix",
 		defaultImagePrefix,
-		"the repository prefix of the images of the release mode",
+		"the repository prefix for the release mode images",
 	)
-	imageTag := fs.String("image-tag", "", "the image tag of the release mode (default: the version of cdrlab)")
+	imageTag := fs.String("image-tag", "", "the image tag for the release mode (default: the cdrlab version)")
 	allBanks := fs.Bool("all-banks", false, "also start the three other preset brands (compose profile all-banks)")
 	allRecipients := fs.Bool("all-recipients", false,
-		"also start the other preset brand of the data recipient (compose profile all-recipients)")
-	noBuild := fs.Bool("no-build", false, "use the images that are there, with no build")
-	noTelemetry := fs.Bool("no-telemetry", false, "start no telemetry backend, and export no telemetry")
+		"also start the other preset data recipient brand (compose profile all-recipients)")
+	noBuild := fs.Bool("no-build", false, "use the existing images without building")
+	noTelemetry := fs.Bool("no-telemetry", false, "do not start the telemetry backend or export telemetry")
 	waitTimeout := fs.Duration("wait-timeout", 60*time.Second,
-		"the maximum time of each wait until the services are healthy")
+		"the longest to wait for the services to become healthy")
 
 	if err := parseFlags(fs, args); err != nil {
 		return err
@@ -141,7 +141,7 @@ func releaseImageEnv(version, prefix, tag string) ([]string, error) {
 
 	if tag == "" {
 		if !buildinfo.IsReleaseVersion(version) {
-			return nil, fmt.Errorf("%w: this cdrlab has the version %s, which is not a release version, so it has "+
+			return nil, fmt.Errorf("%w: this cdrlab is version %s, which is not a release version, so it has "+
 				"no release images: in a checkout of the repository, use -source, or use a release binary",
 				errUsage, version)
 		}
@@ -157,8 +157,8 @@ func releaseImageEnv(version, prefix, tag string) ([]string, error) {
 	return env, nil
 }
 
-// builtImageEnv gives an empty value to each image variable, so that compose.yaml gives the names of the images that
-// Compose builds, also when the environment has a value.
+// builtImageEnv sets each image variable to empty, so that compose.yaml supplies the names of the images that Compose
+// builds, even when the environment has a value.
 func builtImageEnv() []string {
 	env := make([]string, 0, len(releaseImages))
 	for _, image := range releaseImages {
@@ -185,14 +185,14 @@ func composeEnv(environ []string, allBanks, allRecipients, noTelemetry bool) []s
 
 	set := []string{"COMPOSE_PROFILES=" + strings.Join(profiles, ",")}
 	if noTelemetry {
-		// An empty endpoint turns the telemetry export of each service off (compose.yaml).
+		// An empty endpoint turns off each service's telemetry export (compose.yaml).
 		set = append(set, "LAB_OTLP_ENDPOINT=")
 	}
 
 	return compose.SetEnv(environ, set...)
 }
 
-// makeCertificates does steps 2 and 3 of the start (CLI-0146).
+// makeCertificates performs steps 2 and 3 of the start (CLI-0146).
 func makeCertificates(ctx context.Context, labDir string, list certlist.List, stdout io.Writer, d deps) error {
 	pki := filepath.Join(labDir, pkiDir)
 
@@ -215,7 +215,7 @@ func makeCertificates(ctx context.Context, labDir string, list certlist.List, st
 	return nil
 }
 
-// issueCDRCertificates does step 5 of the start, with the flags of cert issue (CLI-0194).
+// issueCDRCertificates performs step 5 of the start, using the cert issue flags (CLI-0194).
 func issueCDRCertificates(ctx context.Context, labDir string, list certlist.List, stdout io.Writer, d deps) error {
 	getenv := d.getenv
 	d.getenv = func(key string) string {
@@ -268,7 +268,7 @@ func reset(ctx context.Context, args []string, stdout io.Writer, d deps) error {
 	return labproject.Remove(lab.dir, d.project)
 }
 
-// existingLab gives found false, and says so on stdout, when the lab directory has no compose file (CLI-0157).
+// existingLab returns found false, and says so on stdout, when the lab directory has no compose file (CLI-0157).
 func existingLab(name string, args []string, stdout io.Writer) (*labFlags, bool, error) {
 	lab, fs := newLabFlags(name)
 	if err := parse(fs, args, nil); err != nil {

@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useBrand, usePageTitle } from "./brand";
 import { BrandPhoto } from "./photo";
 
-// The landing page says what the app does before the consumer gives personal information
+// The landing page says what the app does before the consumer provides personal information
 // (services/datarecipient/design/web-app.md, DR-0214). It shows no account data.
 export function LandingPage() {
   usePageTitle("Home");
@@ -34,13 +34,12 @@ export function LandingPage() {
         <li>
           <h2>Your data, your choice</h2>
           <p>
-            {name} gets your bank data only with your consent, and only for the time that you
-            choose.
+            {name} only gets your bank data with your consent, and only for as long as you choose.
           </p>
         </li>
         <li>
           <h2>Stop sharing at any time</h2>
-          <p>Your bank shows each consent that you give, and you can stop the sharing there.</p>
+          <p>Your bank lists every consent you give, and you can stop sharing there.</p>
         </li>
       </ul>
     </div>

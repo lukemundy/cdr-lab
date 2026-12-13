@@ -11,7 +11,7 @@ import (
 type MemberDetailsStore interface {
 	// MemberDetails returns false when the member has no member details.
 	MemberDetails(ctx context.Context, memberID int64) (domain.MemberDetails, bool, error)
-	// SaveMemberDetails adds the member details, or replaces the earlier details of the member.
+	// SaveMemberDetails adds the member details, or replaces the member's earlier details.
 	SaveMemberDetails(ctx context.Context, memberID int64, details domain.MemberDetails, now time.Time) error
 }
 
@@ -23,13 +23,13 @@ type MemberDetails struct {
 func (m MemberDetails) Read(ctx context.Context, memberID int64) (domain.MemberDetails, bool, error) {
 	details, found, err := m.Store.MemberDetails(ctx, memberID)
 	if err != nil {
-		return domain.MemberDetails{}, false, fmt.Errorf("read the member details: %w", err)
+		return domain.MemberDetails{}, false, fmt.Errorf("read member details: %w", err)
 	}
 
 	return details, found, nil
 }
 
-// Save returns a domain.ValidationError for details that do not obey the rules, and then keeps nothing.
+// Save returns a domain.ValidationError for details that break the rules, and then stores nothing.
 func (m MemberDetails) Save(ctx context.Context, memberID int64, form domain.MemberDetailsForm) error {
 	now := m.Now()
 
@@ -39,7 +39,7 @@ func (m MemberDetails) Save(ctx context.Context, memberID int64, form domain.Mem
 	}
 
 	if err := m.Store.SaveMemberDetails(ctx, memberID, details, now); err != nil {
-		return fmt.Errorf("save the member details: %w", err)
+		return fmt.Errorf("save member details: %w", err)
 	}
 
 	return nil

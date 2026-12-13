@@ -16,8 +16,7 @@ import (
 	"github.com/lukemundy/cdr-lab/charts/internal/charttest"
 )
 
-// The chart cannot import the Register, so the test decodes only the fields of the seed that the values must agree
-// with.
+// The chart cannot import the Register, so the test decodes only the seed fields that the values must match.
 type seedBrand struct {
 	DataHolderBrandID string `json:"dataHolderBrandId"`
 	BrandName         string `json:"brandName"`
@@ -28,7 +27,7 @@ type seedBrand struct {
 	} `json:"endpointDetail"`
 }
 
-// exampleValues has only the values of a brand, so that a decode of an example file with other values fails.
+// exampleValues holds only a brand's values, so that decoding an example file with other values fails.
 type exampleValues struct {
 	Brand struct {
 		Preset string `yaml:"preset"`

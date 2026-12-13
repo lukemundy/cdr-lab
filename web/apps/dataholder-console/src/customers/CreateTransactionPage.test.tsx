@@ -12,7 +12,7 @@ const createUrl = `/customers/${number}/accounts/${accountId}/create-transaction
 
 type Result = { status: 201 } | { status: 400 | 409; body: unknown };
 
-// The list has the new transaction after a create.
+// The list has the new transaction after the create.
 function serve(results: Result[] = [], openStatus: "OPEN" | "CLOSED" = "OPEN") {
   const bodies: unknown[] = [];
   const listed: Transaction[] = [];
@@ -127,7 +127,7 @@ describe("the create of a transaction", () => {
     renderApp(transactionsUrl);
 
     await expect
-      .element(page.getByRole("heading", { level: 1, name: "Transactions of Everyday" }))
+      .element(page.getByRole("heading", { level: 1, name: "Transactions for Everyday" }))
       .toBeVisible();
     await expect.element(page.getByRole("link", { name: "Customer" })).toBeVisible();
     await expect
@@ -151,13 +151,13 @@ describe("the create of a transaction", () => {
     const router = renderApp(createUrl);
 
     await fillRequired();
-    // The browser of the tests is in Australia/Perth, UTC+8.
+    // The test browser is in Australia/Perth, UTC+8.
     await userEvent.fill(time("Posting time (optional)"), "2026-10-26T14:05:30");
     await userEvent.fill(field("Merchant name (optional)"), " Example Mart");
     await create().click();
 
     await expect
-      .element(page.getByRole("heading", { level: 1, name: "Transactions of Everyday" }))
+      .element(page.getByRole("heading", { level: 1, name: "Transactions for Everyday" }))
       .toBeVisible();
     expect(bodies).toEqual([
       {
@@ -244,7 +244,7 @@ describe("the create of a transaction", () => {
   });
 
   test("shows the refusal of a closed account in the summary", async () => {
-    const detail = "The account is closed. The data holder changed nothing.";
+    const detail = "The account is closed, so the data holder changed nothing.";
     serve([{ status: 409, body: { type: "about:blank", title: "Conflict", status: 409, detail } }]);
     renderApp(createUrl);
 
@@ -262,7 +262,7 @@ describe("the create of a transaction", () => {
     await page.getByRole("link", { name: "Cancel" }).click();
 
     await expect
-      .element(page.getByRole("heading", { level: 1, name: "Transactions of Everyday" }))
+      .element(page.getByRole("heading", { level: 1, name: "Transactions for Everyday" }))
       .toBeVisible();
     expect(router.state.location.pathname).toBe(transactionsUrl);
     expect(bodies).toEqual([]);

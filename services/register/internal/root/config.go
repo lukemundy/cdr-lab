@@ -22,7 +22,7 @@ type config struct {
 	secureBaseURL string
 	operator      operatorhttp.Config
 	publicCert    certificatePaths
-	// secureDNSNames are the DNS names of the certificate that the Register issues for its mTLS listener.
+	// secureDNSNames are the DNS names in the certificate that the Register issues for its mTLS listener.
 	secureDNSNames []string
 	cdrCAs         []*x509.Certificate
 	intermediate   ca.Authority
@@ -37,7 +37,7 @@ func (f certificatePaths) watch(ctx context.Context, name string) (*cds.ServerCe
 	return cds.WatchCertificateFiles(ctx, name, f.cert, f.key)
 }
 
-// loadConfig loads only the CA settings for a process with no APIs, because the workers only sign CRLs.
+// loadConfig loads only the CA settings for a process without APIs, because the workers only sign CRLs.
 func loadConfig(m mode) (config, error) {
 	if !m.api {
 		var cfg config
@@ -67,7 +67,7 @@ func loadConfig(m mode) (config, error) {
 	cfg.publicCert = certificatePaths{cert: os.Getenv("PUBLIC_TLS_CERT_FILE"), key: os.Getenv("PUBLIC_TLS_KEY_FILE")}
 	if cfg.publicCert.cert == "" || cfg.publicCert.key == "" {
 		return config{}, errors.New(
-			"set PUBLIC_TLS_CERT_FILE and PUBLIC_TLS_KEY_FILE to the TLS certificate and key of the public APIs",
+			"set PUBLIC_TLS_CERT_FILE and PUBLIC_TLS_KEY_FILE to the public APIs' TLS certificate and key",
 		)
 	}
 
@@ -95,7 +95,7 @@ func loadSecureDNSNames() ([]string, error) {
 	if value == "" || slices.Contains(names, "") {
 		return nil, errors.New(
 			"set SECURE_TLS_DNS_NAMES to the comma-separated DNS names of the certificate that the Register issues " +
-				"for the secure APIs, with the primary name first",
+				"for the secure APIs, primary name first",
 		)
 	}
 
@@ -106,7 +106,7 @@ func loadCA(cfg *config) error {
 	caBundleFile := os.Getenv("CDR_CA_BUNDLE_FILE")
 	if caBundleFile == "" {
 		return errors.New(
-			"set CDR_CA_BUNDLE_FILE to the CDR CA bundle that client certificates of the secure APIs must chain to",
+			"set CDR_CA_BUNDLE_FILE to the CDR CA bundle that the secure APIs' client certificates must chain to",
 		)
 	}
 
@@ -132,8 +132,8 @@ func loadIntermediate(cdrCAs []*x509.Certificate) (ca.Authority, error) {
 		)
 	case crlURL == "":
 		return ca.Authority{}, errors.New(
-			"set CDR_INTERMEDIATE_CRL_URL to the URL of the CRL of the mock CDR intermediate CA, which each " +
-				"certificate that the Register issues gives",
+			"set CDR_INTERMEDIATE_CRL_URL to the URL of the mock CDR intermediate CA's CRL, " +
+				"which the Register adds to each certificate that it issues",
 		)
 	}
 

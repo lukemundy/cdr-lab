@@ -30,7 +30,7 @@ const (
 		`"accountNumber":"12345678","creditLimit":"0.00","openStatus":"OPEN"}`
 )
 
-// httptest gives example.com as the host of a request.
+// httptest sets example.com as the host of a request.
 var access = operatorhttp.Config{Token: token, AllowedHosts: []string{"example.com"}}
 
 type fakeCustomers struct {
@@ -381,7 +381,7 @@ func TestErrors(t *testing.T) {
 			request: createCustomer(customerBody),
 			err:     errors.Join(errors.New("add the customer"), app.ErrEmailAddressUsed),
 			status:  http.StatusConflict,
-			detail:  "A customer has this emailAddress.",
+			detail:  "A customer with this emailAddress already exists.",
 		},
 		"account that is not valid": {
 			request: createAccount(accountBody),
@@ -399,7 +399,7 @@ func TestErrors(t *testing.T) {
 			request: createAccount(accountBody),
 			err:     errors.Join(errors.New("add the account"), app.ErrAccountExists),
 			status:  http.StatusConflict,
-			detail:  "An account has this bsb and accountNumber.",
+			detail:  "An account with this bsb and accountNumber already exists.",
 		},
 		"close of an account that the customer does not have": {
 			request: closeAccount(),

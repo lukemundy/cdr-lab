@@ -38,12 +38,11 @@ type DataHolderBrandChange struct {
 
 type DataHolderStatusActions struct {
 	DataHolder []StatusAction[DataHolderAction, DataHolderStatus, DataHolderBrandChange]
-	// Brands has an entry for each DataHolderBrand.ID, also when no action is permitted.
+	// Brands has an entry for each DataHolderBrand.ID, even when no action is permitted.
 	Brands map[string][]StatusAction[RecordAction, Status, DataHolderBrandChange]
 }
 
-// PermittedDataHolderStatusActions runs each status command on the state with the rules of the change, and stores
-// nothing.
+// PermittedDataHolderStatusActions runs each status command on the state with the change rules, and stores nothing.
 func PermittedDataHolderStatusActions(state DataHolderState) DataHolderStatusActions {
 	actions := DataHolderStatusActions{
 		DataHolder: []StatusAction[DataHolderAction, DataHolderStatus, DataHolderBrandChange]{},
@@ -79,7 +78,7 @@ func PermittedDataHolderStatusActions(state DataHolderState) DataHolderStatusAct
 			}
 
 			brand, _ := after.brand(id)
-			// The action gives the status of its own brand, so the brand is not in its own changes.
+			// The action's Status holds its own brand's status, so the brand is not in its own changes.
 			changes := brandChanges(state.DataHolder, after, id)
 			permitted = append(permitted, StatusAction[RecordAction, Status, DataHolderBrandChange]{
 				Action:       a,

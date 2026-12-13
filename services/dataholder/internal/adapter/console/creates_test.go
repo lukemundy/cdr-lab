@@ -24,7 +24,7 @@ const (
 		"productName": "Mock Everyday Account", "bsb": "654321", "accountNumber": "87654321", "creditLimit": "500.00"}`
 )
 
-// withCreates gives the ports the use case of the operator interface, so that a create has the same rules.
+// withCreates wires the operator interface use cases into the ports, so that a create follows the same rules.
 func (r records) withCreates() records {
 	r.ports.Customers = r.customers
 	r.ports.Creates = app.Customers{
@@ -84,7 +84,7 @@ func TestACustomerWithTheEmailAddressOfADifferentCustomerGivesAConflictAtTheEmai
 		"title": "Values in the request are not valid",
 		"status": 409,
 		"detail": "One or more values in the request are not valid.",
-		"errors": [{"pointer": "#/emailAddress", "detail": "A customer has this emailAddress."}]
+		"errors": [{"pointer": "#/emailAddress", "detail": "A customer with this emailAddress already exists."}]
 	}`, resp.body)
 	assert.Contains(t, get(t, r.ports, "/api/customers").body, `"totalRecords":1`)
 }
@@ -124,7 +124,7 @@ func TestACreateOfACustomerWithABodyThatIsNotValidIsABadRequestWithNoValue(t *te
 		require.Equal(t, http.StatusBadRequest, resp.status, body)
 		assert.JSONEq(t, `{
 			"type": "about:blank", "title": "Bad Request", "status": 400,
-			"detail": "The request body must be a JSON object with only the fields of the customer."
+			"detail": "The request body must be a JSON object with only the customer's fields."
 		}`, resp.body, body)
 	}
 
@@ -266,7 +266,10 @@ func TestAnAccountWithTheBSBAndAccountNumberOfADifferentAccountGivesAConflictAtT
 		"title": "Values in the request are not valid",
 		"status": 409,
 		"detail": "One or more values in the request are not valid.",
-		"errors": [{"pointer": "#/accountNumber", "detail": "An account has this bsb and accountNumber."}]
+		"errors": [{
+			"pointer": "#/accountNumber",
+			"detail": "An account with this bsb and accountNumber already exists."
+		}]
 	}`, resp.body)
 	assert.Empty(t, accountsOf(t, r.ports, "00000001").Accounts)
 }
@@ -297,14 +300,14 @@ func TestACreateOfAnAccountWithABodyThatIsNotValidIsABadRequestWithNoValue(t *te
 		require.Equal(t, http.StatusBadRequest, resp.status, body)
 		assert.JSONEq(t, `{
 			"type": "about:blank", "title": "Bad Request", "status": 400,
-			"detail": "The request body must be a JSON object with only the fields of the account."
+			"detail": "The request body must be a JSON object with only the account's fields."
 		}`, resp.body, body)
 	}
 
 	assert.Empty(t, accountsOf(t, r.ports, "00000001").Accounts)
 }
 
-// The UI gives the operator the values of the document, so they must be the values of the CDS.
+// The UI offers the operator the values in the document, so they must match the CDS values.
 func TestTheProductCategoriesOfTheDocumentAreTheValuesOfBankingProductCategoryV2(t *testing.T) {
 	cds, err := os.ReadFile("../../../../../conformance/dataholder/spec/cds_banking.json")
 	require.NoError(t, err)

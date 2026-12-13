@@ -12,7 +12,7 @@ export type TimelineEvent = {
   details?: ReactNode;
 };
 
-// The timeline does not sort: the app gives the events newest first.
+// The timeline does not sort: the app supplies the events newest first.
 export type TimelineProps = PaginationProps & {
   label: string;
   events: TimelineEvent[];

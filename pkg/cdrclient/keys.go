@@ -31,7 +31,7 @@ func checkSigningKeys(keys []authserver.SigningKey) error {
 	for _, k := range keys {
 		switch {
 		case k.Key == nil || k.Key.N.BitLen() < minKeyBits:
-			return fmt.Errorf("cdrclient: signing key %s is not an RSA key of %d bits or longer", k.ID, minKeyBits)
+			return fmt.Errorf("cdrclient: signing key %s is not an RSA key with at least %d bits", k.ID, minKeyBits)
 		case k.ID == "":
 			return errors.New("cdrclient: a signing key has no key ID")
 		case ids[k.ID]:
@@ -74,7 +74,7 @@ func (c *Client) jwtClaims(issuer, audience string) map[string]any {
 	}
 }
 
-// Each call gives a new jti, so that the library uses each assertion one time only.
+// Each call returns a new jti, so that the library uses each assertion once only.
 func (c *Client) clientAssertion(clientID, issuer string) (string, error) {
 	claims := c.jwtClaims(clientID, issuer)
 	claims["sub"] = clientID
@@ -82,7 +82,7 @@ func (c *Client) clientAssertion(clientID, issuer string) (string, error) {
 	return c.sign(claims)
 }
 
-// clientAuthentication gives the private_key_jwt form parameters for a token endpoint or a PAR endpoint.
+// clientAuthentication returns the private_key_jwt form parameters for a token endpoint or a PAR endpoint.
 func (c *Client) clientAuthentication(clientID, issuer string) (url.Values, error) {
 	assertion, err := c.clientAssertion(clientID, issuer)
 	if err != nil {

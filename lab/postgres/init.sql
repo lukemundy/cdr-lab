@@ -1,6 +1,6 @@
--- Lab-only users and passwords. The PostgreSQL image runs this file one time, when the volume is empty.
--- The owner users have CREATEROLE, because the migrations of each service create its roles.
--- All four preset banks and both preset data recipient brands have a database, also when their profile is off, so that
+-- Lab-only users and passwords. The PostgreSQL image runs this file once, when the volume is empty.
+-- The owner users have CREATEROLE, because each service's migrations create its roles.
+-- All four preset banks and both preset data recipient brands have a database, even when their profile is off, so that
 -- a lab can turn it on later.
 
 CREATE ROLE register_owner LOGIN CREATEROLE PASSWORD 'register_owner';

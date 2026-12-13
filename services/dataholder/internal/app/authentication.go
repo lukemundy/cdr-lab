@@ -9,8 +9,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// ErrOTPNotSent means that the data holder could not give the OTP to its mail server.
-var ErrOTPNotSent = errors.New("the data holder could not send the one-time password")
+// ErrOTPNotSent means that the data holder could not pass the OTP to its mail server.
+var ErrOTPNotSent = errors.New("could not send one-time password")
 
 type Mailer interface {
 	Send(ctx context.Context, to string, email domain.Email) error
@@ -20,15 +20,15 @@ type Mailer interface {
 type Authenticator struct {
 	Customers CustomerStore
 	Mail      Mailer
-	// Random gives a value that a person cannot predict.
+	// Random returns a value that a person cannot predict.
 	Random    func() uint64
 	FixedOTPs domain.FixedOTPs
 	Now       func() time.Time
 }
 
-// SendOTP sends a new OTP to the customer of the user identifier (see Customers.Identify), and gives the
-// authentication with that OTP. For an identifier that no customer has, it sends nothing and gives an authentication
-// that accepts no entry, with no error. It gives domain.ErrTooManyOTPs at the limit of the flow, and ErrOTPNotSent.
+// SendOTP sends a new OTP to the customer of the user identifier (see Customers.Identify), and returns the
+// authentication with that OTP. For an identifier that no customer has, it sends nothing and returns an authentication
+// that accepts no entry, with no error. It returns domain.ErrTooManyOTPs at the limit of the flow, and ErrOTPNotSent.
 func (a Authenticator) SendOTP(
 	ctx context.Context,
 	auth domain.Authentication,
@@ -40,7 +40,7 @@ func (a Authenticator) SendOTP(
 	}
 
 	if err != nil {
-		return auth, fmt.Errorf("read the customer: %w", err)
+		return auth, fmt.Errorf("read customer: %w", err)
 	}
 
 	otp := a.FixedOTPs.NewOTP(record.Customer.EmailAddress, a.Random())

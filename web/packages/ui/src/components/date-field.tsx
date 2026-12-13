@@ -8,7 +8,7 @@ import { controlClasses, FormField, type FormFieldProps } from "./form-field";
 export type DateFieldProps = Omit<FormFieldProps, "children"> &
   Omit<ComponentProps<"input">, "type" | "className" | "disabled">;
 
-// A native date control. Its value is a date with no time and no time zone, in the form YYYY-MM-DD.
+// A native date control. Its value is a date without a time or time zone, in the form YYYY-MM-DD.
 export function DateField({
   label,
   description,

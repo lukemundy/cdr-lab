@@ -72,7 +72,7 @@ test("a file that the browser cannot read shows an error at the field", async ()
   const texts: string[] = [];
   render(<FileInput label="Certificate file" onFileText={(text) => texts.push(text)} />);
   const input = page.getByLabelText("Certificate file");
-  // The upload gives the page a new File object, so the test makes each read fail.
+  // The upload supplies the page with a new File object, so the test makes each read fail.
   vi.spyOn(Blob.prototype, "text").mockRejectedValue(new DOMException("", "NotReadableError"));
 
   await userEvent.upload(input, certificateFile());

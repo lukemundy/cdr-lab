@@ -25,7 +25,7 @@ export function SignUpPage() {
         lastName: textOf(data, "lastName"),
         emailAddress: textOf(data, "emailAddress"),
       });
-      // A sign-up starts a session, so the customer of the session is the new customer.
+      // A sign-up starts a session, so the session's customer is the new customer.
       queryClient.setQueryData(sessionKey, customer);
       clearSessionEnded(queryClient);
     } catch (error) {
@@ -37,10 +37,10 @@ export function SignUpPage() {
 
   return (
     <ConsumerCard>
-      <h1>Become a customer of {name}</h1>
+      <h1>Sign up with {name}</h1>
       <p>
-        {name} is a demonstration bank, not a real bank. Give only invented details. The bank
-        creates your customer number, and asks for no password and no identity document.
+        {name} is a demonstration bank, not a real one. Use invented details only. {name} creates
+        your customer number, and asks for no password or identity document.
       </p>
       <Form label="Sign up" submitLabel="Sign up" cancel={<Link to="/" />} onSubmit={submit}>
         <TextField label="First name (optional)" name="firstName" autoComplete="given-name" />
@@ -51,7 +51,7 @@ export function SignUpPage() {
           type="email"
           autoComplete="email"
           spellCheck={false}
-          description="Use an invented address, for example name@example.test. The bank sends each one-time password to this address."
+          description={`Use an invented address, for example name@example.test. ${name} sends your one-time passwords to this address.`}
         />
       </Form>
       <p>

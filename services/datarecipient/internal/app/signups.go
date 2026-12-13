@@ -1,4 +1,4 @@
-// Package app contains the use cases of the data recipient and the ports that the adapters implement.
+// Package app contains the data recipient's use cases and the ports that the adapters implement.
 package app
 
 import (
@@ -12,13 +12,13 @@ import (
 )
 
 var (
-	// ErrMailNotSent is the error of an email that the mail server did not take. A sign-up then kept nothing.
-	ErrMailNotSent = errors.New("the email was not sent")
+	// ErrMailNotSent is the error for an email that the mail server did not accept. A sign-up then stored nothing.
+	ErrMailNotSent = errors.New("email not sent")
 	// ErrLinkNotValid is one error for a link that is not valid, has expired or was used, and for an address that
-	// got a member after the sign-up.
-	ErrLinkNotValid = errors.New("the link does not work")
-	// ErrMemberExists is the error of MemberStore.AddMember for an address that has a member.
-	ErrMemberExists = errors.New("the email address has a member")
+	// became a member after the sign-up.
+	ErrLinkNotValid = errors.New("link not valid")
+	// ErrMemberExists is the error that MemberStore.AddMember returns for an address that has a member.
+	ErrMemberExists = errors.New("email address already registered")
 )
 
 type MemberStore interface {
@@ -28,10 +28,10 @@ type MemberStore interface {
 	// PendingSignUp returns false when no pending sign-up that ends after now has the token hash.
 	PendingSignUp(ctx context.Context, tokenHash [sha256.Size]byte, now time.Time) (domain.PendingSignUp, bool, error)
 	// AddMember adds the member and ends each pending sign-up of its address, in one transaction, when the pending
-	// sign-up of tokenHash ends after now. It returns ErrLinkNotValid when it does not, and ErrMemberExists when the
+	// sign-up for tokenHash ends after now. It returns ErrLinkNotValid when it does not, and ErrMemberExists when the
 	// address has a member.
 	AddMember(ctx context.Context, member domain.Member, tokenHash [sha256.Size]byte, now time.Time) error
-	// DeleteEndedSignUps deletes each pending sign-up that ended at or before now, and returns their number.
+	// DeleteEndedSignUps deletes each pending sign-up that ended at or before now, and returns their count.
 	DeleteEndedSignUps(ctx context.Context, now time.Time) (int64, error)
 }
 
@@ -57,8 +57,8 @@ type SignUps struct {
 	Random func(b []byte)
 }
 
-// SignUp returns a domain.ValidationError for an address that is not valid, and ErrMailNotSent. For each other
-// address, the result does not show if the address has a member.
+// SignUp returns a domain.ValidationError for an invalid address, and ErrMailNotSent. For any other address, the result
+// does not reveal whether the address has a member.
 func (s SignUps) SignUp(ctx context.Context, address string) error {
 	email, err := domain.ParseEmailAddress(address)
 	if err != nil {
@@ -67,7 +67,7 @@ func (s SignUps) SignUp(ctx context.Context, address string) error {
 
 	member, err := s.Members.HasMember(ctx, email.Key)
 	if err != nil {
-		return fmt.Errorf("find the member of the address: %w", err)
+		return fmt.Errorf("find member by address: %w", err)
 	}
 
 	links := domain.EmailContext{BrandName: s.BrandName, BaseURI: s.BaseURI}
@@ -82,13 +82,13 @@ func (s SignUps) SignUp(ctx context.Context, address string) error {
 	// The pending sign-up goes first, so that the link works as soon as the email arrives (DR-0346).
 	pending := domain.NewPendingSignUp(email, token, s.Now())
 	if err := s.Members.AddPendingSignUp(ctx, pending); err != nil {
-		return fmt.Errorf("keep the pending sign-up: %w", err)
+		return fmt.Errorf("save pending sign-up: %w", err)
 	}
 
 	if err := s.send(ctx, email, links.VerificationEmail(token)); err != nil {
-		// The deletion runs also when the consumer leaves, so that a failed send keeps no pending sign-up (DR-0502).
+		// The deletion runs even when the consumer leaves, so that a failed send leaves no pending sign-up (DR-0502).
 		if deleteErr := s.Members.DeletePendingSignUp(context.WithoutCancel(ctx), pending.TokenHash); deleteErr != nil {
-			return errors.Join(err, fmt.Errorf("delete the pending sign-up: %w", deleteErr))
+			return errors.Join(err, fmt.Errorf("delete pending sign-up: %w", deleteErr))
 		}
 
 		return err
@@ -109,14 +109,14 @@ func send(ctx context.Context, mail Mailer, email domain.EmailAddress, message d
 	return nil
 }
 
-// Verification is the token of the link of a pending sign-up and the password that the consumer sets on its page.
+// Verification is the token from a pending sign-up's link and the password that the consumer sets on its page.
 type Verification struct {
 	Token    string
 	Password string
 }
 
-// Verify makes the member of the pending sign-up of the token, with the password. It returns ErrLinkNotValid, or a
-// domain.ValidationError for a password that does not obey the rules.
+// Verify creates the member from the token's pending sign-up, with the password. It returns ErrLinkNotValid, or a
+// domain.ValidationError for a password that breaks the rules.
 func (s SignUps) Verify(ctx context.Context, verification Verification) error {
 	hash, ok := domain.HashToken(verification.Token)
 	if !ok {
@@ -125,7 +125,7 @@ func (s SignUps) Verify(ctx context.Context, verification Verification) error {
 
 	pending, ok, err := s.Members.PendingSignUp(ctx, hash, s.Now())
 	if err != nil {
-		return fmt.Errorf("find the pending sign-up: %w", err)
+		return fmt.Errorf("find pending sign-up: %w", err)
 	}
 
 	if !ok {
@@ -141,7 +141,7 @@ func (s SignUps) Verify(ctx context.Context, verification Verification) error {
 
 	passwordHash, err := s.Hasher.Hash(password)
 	if err != nil {
-		return fmt.Errorf("hash the password: %w", err)
+		return fmt.Errorf("hash password: %w", err)
 	}
 
 	err = s.Members.AddMember(ctx, domain.Member{Email: pending.Email, PasswordHash: passwordHash}, hash, s.Now())
@@ -150,7 +150,7 @@ func (s SignUps) Verify(ctx context.Context, verification Verification) error {
 	}
 
 	if err != nil {
-		return fmt.Errorf("add the member: %w", err)
+		return fmt.Errorf("add member: %w", err)
 	}
 
 	return nil

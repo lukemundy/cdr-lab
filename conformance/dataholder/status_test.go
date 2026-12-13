@@ -15,8 +15,8 @@ import (
 
 const inactiveProduct = "2d4f6b8a-0c1e-4a3b-9d5f-7b9c1d3e5f70"
 
-// waitForStatus is the status interval of the data holder in the lab configuration, plus 2 s for the request to the
-// Register and the change.
+// waitForStatus is the data holder's status interval in the lab configuration, plus 2 s for the request to the Register
+// and the change.
 func waitForStatus(t *testing.T) time.Duration {
 	t.Helper()
 

@@ -1,6 +1,6 @@
-# The release of the cluster job: the default preset brand of the data holder and of the data recipient, with no
-# routes and no external host names. The cluster:up task adds the image tags and the participants of the conformance
-# suite from the Register seed. The cluster:seed task reads the consoles to compare two installs.
+# The cluster job's release: the default preset brand of the data holder and of the data recipient, with no routes or
+# external host names. The cluster:up task adds the image tags and the conformance suite's participants from the
+# Register seed. The cluster:seed task reads the consoles to compare two installs.
 operator:
   tokenSecret: lab-operator-token
 database:
@@ -11,20 +11,21 @@ publicTLS:
   rootSecret: public-root
 register:
   internal:
-    # The port-forward of the cluster:conformance and cluster:seed tasks.
+    # The port-forward for the cluster:conformance and cluster:seed tasks.
     allowedHosts: [localhost:18080]
   console:
     enabled: true
   database: {name: register, ownerSecret: register-owner, serviceSecret: register-service}
 dataHolders:
-  # The values of compose.yaml: the conformance suite gets the same status interval, and sees a revocation with no wait.
+  # The values from compose.yaml: the conformance suite uses the same status interval and sees a revocation without
+  # waiting.
   registerStatusInterval: 5s
   crlMaxAge: 0s
 brands:
   wattle-bank:
     database: {name: wattle_bank, ownerSecret: wattle-bank-owner, serviceSecret: wattle-bank-service}
     mail: {smtpAddress: "mail:1025", from: no-reply@wattlebank.test}
-    # The port-forward of the cluster:seed task.
+    # The port-forward for the cluster:conformance and cluster:seed tasks.
     internal:
       allowedHosts: [localhost:18180]
     console:
@@ -45,8 +46,8 @@ brands:
             creditLimit: "500.00"
             openStatus: CLOSED
 dataRecipients:
-  # The same as the REGISTER_CACHE_INTERVAL of sorrel in compose.yaml, because the Job of the suite gets the limit of
-  # its poll for the copy of the Register from the compose service (CONF-0074).
+  # The same as sorrel's REGISTER_CACHE_INTERVAL in compose.yaml, because the suite's Job takes the limit of its poll
+  # for the Register copy from the compose service (CONF-0074).
   registerCacheInterval: 1m
 recipientBrands:
   sorrel:

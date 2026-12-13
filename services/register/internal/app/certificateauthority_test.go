@@ -17,7 +17,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// caStore keeps the state of the CA in memory, as the database does across a restart.
+// caStore keeps the CA's state in memory, as the database does across a restart.
 type caStore struct {
 	mu    sync.Mutex
 	state app.CAState
@@ -63,7 +63,7 @@ func (s *caStore) Revocation(_ context.Context, serial *big.Int) (app.Revocation
 	return app.Revocation{}, false, nil
 }
 
-// Revocations gives the revocations in the sequence of the store, which is enough for the tests of the CA.
+// Revocations returns the revocations in store order, which is enough for the CA tests.
 func (s *caStore) Revocations(_ context.Context, query app.RevocationPageQuery) ([]app.Revocation, int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -125,7 +125,7 @@ func TestTheCRLNumbersIncreaseAcrossARestart(t *testing.T) {
 	store, c := &caStore{}, &clock{now: issueTime}
 
 	for want := issueTime.Unix(); want < issueTime.Unix()+3; want++ {
-		// Each start of the Register makes a new CA on the same store, and signs a CRL.
+		// Each start of the Register creates a new CA on the same store and signs a CRL.
 		require.NoError(t, newCA(store, c).SignCRL(t.Context()))
 
 		crl, err := newCA(store, c).CurrentCRL(t.Context())

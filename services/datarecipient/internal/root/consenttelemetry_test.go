@@ -39,27 +39,27 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// The values of the fake bank are invented, with values that a span has no other reason to contain.
+// The fake bank's values are invented, so that a span has no other reason to contain them.
 const (
 	flowBankBrandID  = "d7385786-d8b1-4d4b-bb80-b21616df1a4d"
 	flowClientID     = "client-of-fernleaf-at-wattle"
 	flowCode         = "code-quokkaword"
 	flowAccessToken  = "access-numbatword"
 	flowRefreshToken = "refresh-bilbyword"
-	// flowRefreshedToken is the access token of a refresh.
+	// flowRefreshedToken is the access token from a refresh.
 	flowRefreshedToken = "access-dunnartword"
 	flowArrangementID  = "8c4e1f2a-6b3d-4e5f-9a0b-7c6d5e4f3a2b"
-	// flowClientIP is the address of the browser of the member in the requests of the flow.
+	// flowClientIP is the member's browser address in the flow's requests.
 	flowClientIP = "198.51.100.77"
-	// The collected data of the fake bank.
+	// The fake bank's collected data.
 	flowAccountID   = "acc-wombatword"
 	flowDescription = "Echidna Espresso Bar"
 	flowAmount      = "-4321.87"
 	flowBalance     = "98765.43"
 )
 
-// fakeBank is a data holder with the endpoints of a flow on one TLS server. It keeps the state and the nonce of the
-// last pushed request, and the code verifier of the last token request.
+// fakeBank is a data holder with a flow's endpoints on one TLS server. It records the state and nonce of the last
+// pushed request, and the code verifier of the last token request.
 type fakeBank struct {
 	t      *testing.T
 	server *httptest.Server
@@ -191,7 +191,7 @@ func (b *fakeBank) sign(claims map[string]any) string {
 	return token
 }
 
-// response is the JARM response of the bank to the redirect URI, with the code of the flow.
+// response is the bank's JARM response to the redirect URI, with the code of the flow.
 func (b *fakeBank) response() string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -202,7 +202,7 @@ func (b *fakeBank) response() string {
 	})
 }
 
-// cdrClient trusts only the certificate of the fake bank, for the mTLS calls and for the TLS calls.
+// cdrClient trusts only the fake bank's certificate, for the mTLS calls and for the TLS calls.
 func (b *fakeBank) cdrClient() *cdrclient.Client {
 	b.t.Helper()
 
@@ -246,7 +246,7 @@ func selfSignedCertificate(t *testing.T) fixedCertificate {
 	return fixedCertificate{cert: tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}}
 }
 
-// flowRegister gives the fake bank as the only bank of the Register.
+// flowRegister returns the fake bank as the Register's only bank.
 type flowRegister struct{ issuer string }
 
 func (f flowRegister) Banks(context.Context) ([]domain.Bank, error) {
@@ -269,8 +269,8 @@ func (fixedRegistration) Ensure(context.Context, domain.Bank) (string, error) {
 	return flowClientID, nil
 }
 
-// firstRuns keeps the first runs that the projection inserts. A second insert for a consent inserts nothing, as the
-// unique job of collectionjobs does, for example after the record of the CDR receipt.
+// firstRuns records the first runs that the projection inserts. A second insert for a consent inserts nothing, as
+// collectionjobs's unique job does, for example after the record of the CDR receipt.
 type firstRuns struct {
 	mu       sync.Mutex
 	requests []app.CollectionRequest
@@ -293,8 +293,8 @@ func (f *firstRuns) InsertFirstRunTx(
 	return nil
 }
 
-// webAppWithBank gives the web app listener with the consents of a database, and the fake bank as the only bank. It
-// also gives the collection runs and the first runs that the projection inserts.
+// webAppWithBank returns the web app listener with a database's consents, and the fake bank as the only bank. It also
+// returns the collection runs and the first runs that the projection inserts.
 func webAppWithBank(
 	t *testing.T, server *emailtest.Server, bank *fakeBank,
 ) (httpserver.Listener, app.Collections, *firstRuns) {
@@ -343,7 +343,7 @@ func webAppWithBank(
 	return got[1], collections, runs
 }
 
-// callFrom is call with the address of the browser of the member as the peer.
+// callFrom is call with the member's browser address as the peer.
 func callFrom(
 	t *testing.T, listener httpserver.Listener, method, path, body string, status int, cookie *http.Cookie,
 ) *httptest.ResponseRecorder {
@@ -373,8 +373,8 @@ func jsonField(t *testing.T, rec *httptest.ResponseRecorder, name string) string
 	return value
 }
 
-// assertClientIPOnlyAsThePeer permits the client IP address only in the attributes of the peer of an HTTP server
-// span, which ADR 0006 permits.
+// assertClientIPOnlyAsThePeer permits the client IP address only in the peer attributes of an HTTP server span, which
+// ADR 0006 permits.
 func assertClientIPOnlyAsThePeer(t *testing.T, spans *tracetest.SpanRecorder, ip string) {
 	t.Helper()
 

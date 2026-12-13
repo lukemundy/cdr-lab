@@ -64,7 +64,7 @@ describe("the actions of a record", () => {
     await expect
       .element(dialog())
       .toHaveAccessibleDescription(
-        "Everyday changes from OPEN to CLOSED (1). You cannot reverse this action.",
+        "Everyday changes from OPEN to CLOSED (1). You can't undo this action.",
       );
     await dialog().getByRole("button", { name: "Close", exact: true }).click();
 
@@ -74,7 +74,7 @@ describe("the actions of a record", () => {
       .element(page.getByRole("dialog", { name: "Everyday is now CLOSED" }))
       .toBeVisible();
     expect(requests).toEqual([{ action: "close", count: 1 }]);
-    // The action does not exist now, so the focus goes to the group.
+    // The action no longer exists, so the focus goes to the group.
     await expect.poll(() => document.activeElement).toBe(group().element());
   });
 
@@ -91,7 +91,7 @@ describe("the actions of a record", () => {
     await expect
       .element(dialog())
       .toHaveAccessibleDescription(
-        "Everyday changes from OPEN to CLOSED (1). You cannot reverse this action.",
+        "Everyday changes from OPEN to CLOSED (1). You can't undo this action.",
       );
     expect(page.getByRole("dialog", { name: /is now/ }).query()).toBeNull();
     expect(requests).toHaveLength(1);

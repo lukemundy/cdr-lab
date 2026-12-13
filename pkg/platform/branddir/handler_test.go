@@ -65,7 +65,7 @@ func TestTheStylesSetTheCustomPropertiesOfTheDesignSystemForEachTokenOfTheBrand(
 	assert.Equal(t, "nosniff", rec.Header().Get("X-Content-Type-Options"))
 
 	css := rec.Body.String()
-	// The selector has a higher specificity than the :root of tokens.css, so the order of the stylesheets has no
+	// The selector has a higher specificity than the :root in tokens.css, so the order of the stylesheets has no
 	// effect.
 	assert.Contains(t, css, ":root:root {\n")
 	assert.Contains(t, css, "  --ds-color-page: oklch(0.985 0.002 260);\n")
@@ -132,7 +132,7 @@ func TestTheStylesPutALogoOnAWhitePlateOnlyInADarkBrand(t *testing.T) {
 	}
 }
 
-// The console of a data holder has the light shell of the lab brand, so its stylesheet sets no colour scheme.
+// A data holder's console has the lab brand's light shell, so its stylesheet sets no colour scheme.
 func TestStylesOfSetsNoColourScheme(t *testing.T) {
 	brand, err := load(t, validDir(t))
 	require.NoError(t, err)

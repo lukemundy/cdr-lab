@@ -1,5 +1,5 @@
-// Package eventsourcingtest keeps the event golden file of a service: one encoded sample of each event type that the
-// codecs of the service register (tools/release/DESIGN.md, Event golden files).
+// Package eventsourcingtest keeps a service's event golden file: one encoded sample of each event type that the
+// service's codecs register (tools/release/DESIGN.md, Event golden files).
 package eventsourcingtest
 
 import (
@@ -37,11 +37,11 @@ func NewGolden(path string) *Golden {
 	return &Golden{path: path, entries: map[string]entry{}, checks: map[string]func(eventsourcing.EventData) error{}}
 }
 
-// Add needs exactly one sample of each event type that the codec of the aggregate type registers.
+// Add needs exactly one sample of each event type that the aggregate type's codec registers.
 func Add[S, C, E any](g *Golden, aggregate eventsourcing.AggregateType[S, C, E], samples ...E) {
 	lister, ok := aggregate.Codec.(interface{ EventTypes() []string })
 	if !ok {
-		g.errs = append(g.errs, fmt.Errorf("%s: the codec has no EventTypes method", aggregate.StreamType))
+		g.errs = append(g.errs, fmt.Errorf("%s: codec has no EventTypes method", aggregate.StreamType))
 		return
 	}
 
@@ -59,18 +59,18 @@ func Add[S, C, E any](g *Golden, aggregate eventsourcing.AggregateType[S, C, E],
 		}
 
 		for _, field := range zeroFields(reflect.ValueOf(sample), "") {
-			g.errs = append(g.errs, fmt.Errorf("%s: the field %s has the zero value", key, field))
+			g.errs = append(g.errs, fmt.Errorf("%s: field %s has the zero value", key, field))
 		}
 
 		g.entries[key] = entry{SchemaVersion: data.SchemaVersion, Payload: data.Payload}
 		g.checks[key] = func(data eventsourcing.EventData) error {
 			decoded, err := aggregate.Codec.Decode(data)
 			if err != nil {
-				return fmt.Errorf("%s: the codec cannot decode the entry: %w", key, err)
+				return fmt.Errorf("%s: codec cannot decode entry: %w", key, err)
 			}
 
 			if !reflect.DeepEqual(any(decoded), any(sample)) {
-				return fmt.Errorf("%s: the codec does not decode the entry to its sample", key)
+				return fmt.Errorf("%s: codec does not decode entry to its sample", key)
 			}
 
 			return nil
@@ -79,7 +79,7 @@ func Add[S, C, E any](g *Golden, aggregate eventsourcing.AggregateType[S, C, E],
 
 	for _, eventType := range lister.EventTypes() {
 		if key := aggregate.StreamType + "/" + eventType; g.entries[key].Payload == nil {
-			g.errs = append(g.errs, fmt.Errorf("%s: the registered event type has no sample", key))
+			g.errs = append(g.errs, fmt.Errorf("%s: registered event type has no sample", key))
 		}
 	}
 }
@@ -132,9 +132,9 @@ func (g *Golden) Verify(update bool) error {
 	return g.difference(got)
 }
 
-const howToUpdate = "When the change of the stored events is intended, run the test again with the flag -update, " +
-	"and review the diff of the event golden file: " +
-	"a changed or removed entry makes the next release need a fresh deployment"
+const howToUpdate = "When the change to the stored events is intended, run the test again with the flag -update, " +
+	"and review the diff of the event golden file. " +
+	"A changed or removed entry means the next release needs a fresh deployment"
 
 func (g *Golden) difference(got []byte) error {
 	var file map[string]entry
@@ -181,7 +181,7 @@ func (g *Golden) difference(got []byte) error {
 		lines = append(lines, "the format of the file is not the expected format")
 	}
 
-	return fmt.Errorf("%s is not the same as the samples:\n%s\n%s", g.path, strings.Join(lines, "\n"), howToUpdate)
+	return fmt.Errorf("%s does not match the samples:\n%s\n%s", g.path, strings.Join(lines, "\n"), howToUpdate)
 }
 
 func jsonEqual(a, b json.RawMessage) bool {
@@ -195,8 +195,8 @@ var (
 	textMarshaler = reflect.TypeFor[encoding.TextMarshaler]()
 )
 
-// zeroFields gives the JSON path of each value in v that has the zero value, because the encoding can leave out such
-// a value, and then the golden file does not show its name and its type.
+// zeroFields returns the JSON path of each value in v that has the zero value, because the encoding can omit such a
+// value, and then the golden file does not show its name and type.
 func zeroFields(v reflect.Value, path string) []string {
 	if v.Type().Implements(jsonMarshaler) || v.Type().Implements(textMarshaler) {
 		if v.IsZero() {

@@ -37,7 +37,7 @@ function detailOf(change: Change): ReactNode {
   return null;
 }
 
-// Two changes can have the same time, kind and record, so each row has its position as its ID.
+// Two changes can have the same time, kind and record, so each row uses its position as its ID.
 type ChangeRow = Change & { position: number };
 
 const column = dataTableColumns<ChangeRow>();
@@ -103,9 +103,7 @@ function Counts({ overview }: { overview: Overview }) {
   return (
     <dl className="mb-6 grid grid-cols-4 rounded-lg border border-border bg-surface shadow-1">
       <Count term="Customers" value={overview.customerCount}>
-        <Link render={(props) => <RouterLink {...props} to="/customers" />}>
-          View the customers
-        </Link>
+        <Link render={(props) => <RouterLink {...props} to="/customers" />}>View customers</Link>
       </Count>
       <Count term="Open accounts" value={overview.openAccountCount}>
         {overview.closedAccountCount} closed
@@ -117,7 +115,7 @@ function Counts({ overview }: { overview: Overview }) {
         <span className="flex flex-col">
           <span>{notActive(overview.notActiveSoftwareProductCount)}</span>
           <Link render={(props) => <RouterLink {...props} to="/registrations" />}>
-            View the client registrations
+            View client registrations
           </Link>
         </span>
       </Count>
@@ -143,11 +141,11 @@ export function OverviewPage() {
     <>
       <PageHeader
         title="Overview"
-        description="The number of records of the bank, and the newest changes. The overview shows no name, email address or account number."
+        description="Record counts for this bank and its newest changes. The overview shows no names, email addresses or account numbers."
       />
       {overview.data && <Counts overview={overview.data} />}
       <Section title="Newest changes">
-        {/* The API gives only the newest changes, so the table has one page. */}
+        {/* The API returns only the newest changes, so the table has one page. */}
         <DataTable
           label="Newest changes"
           columns={columns}
@@ -155,7 +153,7 @@ export function OverviewPage() {
           getRowId={(row) => String(row.position)}
           empty={{
             title: "No changes",
-            description: "The bank has no customers and no registrations.",
+            description: "This bank has no customers or registrations yet.",
           }}
           status={status}
           page={1}

@@ -100,11 +100,9 @@ describe("the change of a software product", () => {
     await expect
       .element(field("Redirect URIs"))
       .toHaveValue("https://console-test.example/cb1\nhttps://console-test.example/cb2");
-    await expect
-      .element(field("Redirect URIs"))
-      .toHaveAccessibleDescription(/one URI on each line/);
+    await expect.element(field("Redirect URIs")).toHaveAccessibleDescription(/one URI per line/);
     await expect.element(field("Scopes")).toHaveValue("openid\nprofile");
-    await expect.element(field("Scopes")).toHaveAccessibleDescription(/one scope on each line/);
+    await expect.element(field("Scopes")).toHaveAccessibleDescription(/one scope per line/);
     await expectNoAxeViolations(document.body);
   });
 
@@ -123,7 +121,7 @@ describe("the change of a software product", () => {
     await save().click();
 
     await expect
-      .element(page.getByRole("dialog", { name: "Details of Console Test App changed" }))
+      .element(page.getByRole("dialog", { name: "Console Test App details changed" }))
       .toBeVisible();
     expect(bodies).toEqual([
       {

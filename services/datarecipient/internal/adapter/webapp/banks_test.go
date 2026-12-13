@@ -73,7 +73,7 @@ func TestTheBankListNeedsASessionAndTheMemberDetails(t *testing.T) {
 
 	r := s.do(t, http.MethodGet, "/api/banks", "", cookie)
 	assert.Equal(t, http.StatusForbidden, r.rec.Code, "no member details")
-	assert.Contains(t, r.rec.Body.String(), "Give your details")
+	assert.Contains(t, r.rec.Body.String(), "Enter your details")
 }
 
 // Verifies: DR-0722, DR-0724

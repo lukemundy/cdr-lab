@@ -1,4 +1,4 @@
-// Package smtpmail sends the emails of the data holder through an SMTP server, with the brand of the data holder.
+// Package smtpmail sends the data holder's emails through an SMTP server, with the data holder's brand.
 package smtpmail
 
 import (
@@ -20,21 +20,21 @@ var templateFiles embed.FS
 var page = template.Must(template.ParseFS(templateFiles, "templates/otp.html"))
 
 type Brand struct {
-	// Name is the brand name, which is also the display name of the sender.
+	// Name is the brand name, which is also the sender's display name.
 	Name string
 	// Logo is a PNG image, 2 times the height of the logo in the email.
 	Logo    []byte
 	Colours Colours
 }
 
-// Colours are the hex colours of the email. Each text colour is legible on its background: Text and Heading on Surface,
+// Colours are the email's hex colours. Each text colour is legible on its background: Text and Heading on Surface,
 // and Muted on Page. The logo is legible on Brand.
 type Colours struct {
 	Brand, Page, Surface, Border, Text, Heading, Muted string
 }
 
-// RoleColours gives the colours from the hex colours of the design system roles, with the lab colours in the body of a
-// dark brand. Each pair of the email is a pair that the contrast test of the design system checks.
+// RoleColours derives the colours from the design system roles' hex colours, with the lab colours in the body of a
+// dark brand. Each colour pair in the email is a pair that the design system's contrast test checks.
 func RoleColours(roles map[string]string, dark bool) Colours {
 	if dark {
 		return Colours{
@@ -56,7 +56,7 @@ type Mailer struct {
 
 var _ app.Mailer = Mailer{}
 
-// New gives a Mailer for the SMTP server at address (host:port), which sends each email from the address from, with
+// New returns a Mailer for the SMTP server at address (host:port), which sends each email from the address from, with
 // the brand name as the display name.
 func New(address, from string, brand Brand) (Mailer, error) {
 	sender, err := email.NewSender(email.Settings{SMTPAddress: address, From: from}, brand.Name, brand.Logo)
@@ -70,7 +70,7 @@ func New(address, from string, brand Brand) (Mailer, error) {
 func (m Mailer) Send(ctx context.Context, to string, message domain.Email) error {
 	var html bytes.Buffer
 	if err := page.Execute(&html, m.view(message)); err != nil {
-		return fmt.Errorf("make the HTML part: %w", err)
+		return fmt.Errorf("make HTML part: %w", err)
 	}
 
 	return m.sender.Send(ctx, email.Message{

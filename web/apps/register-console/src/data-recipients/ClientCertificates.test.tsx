@@ -64,7 +64,7 @@ function detailWith(...products: SoftwareProduct[]): DataRecipientDetail {
 
 const registered = detailWith({ ...web, clientCertificateThumbprints: [thumbprint] }, retired);
 
-// The detail depends on the action requests, not on the count of reads, because a read of a previous
+// The detail depends on the action requests, not on the count of reads, because a read from a previous
 // test can arrive late.
 function serveDetails(before: DataRecipientDetail, after: DataRecipientDetail = before) {
   const requests: unknown[] = [];
@@ -249,13 +249,13 @@ describe("the client certificates of a software product", () => {
     );
 
     const dialog = page.getByRole("alertdialog", {
-      name: "Remove the client certificate of Certificate Test Web?",
+      name: "Remove Certificate Test Web's client certificate?",
     });
     await expect
       .element(dialog)
       .toHaveAccessibleDescription(
         `The token endpoint refuses the client certificate ${thumbprint} for Certificate Test Web at the next token request. ` +
-          "Access tokens that exist stay valid until they expire. " +
+          "Existing access tokens stay valid until they expire. " +
           "To trust the certificate again, register its PEM certificate again.",
       );
     await expectNoAxeViolations(document.body);

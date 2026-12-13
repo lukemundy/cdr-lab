@@ -14,9 +14,9 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// Customers gives domain.ValidationError and app.ErrEmailAddressUsed from Create, and app.ErrCustomerNotFound from
+// Customers returns domain.ValidationError and app.ErrEmailAddressUsed from Create, and app.ErrCustomerNotFound from
 // Customer and Identify.
-// CloseAccountThatEnds gives app.ErrEndsChanged, app.ErrCustomerNotFound, app.ErrAccountNotFound and
+// CloseAccountThatEnds returns app.ErrEndsChanged, app.ErrCustomerNotFound, app.ErrAccountNotFound and
 // domain.ErrAccountClosed.
 type Customers interface {
 	Create(ctx context.Context, customer domain.Customer) (domain.Customer, error)
@@ -29,11 +29,11 @@ const (
 	// A sign-up, a sign-in or an open is a few hundred bytes.
 	maxBodyBytes = 4 << 10
 	notSignedIn  = "We could not sign you in. Check your email address or customer number."
-	emailInUse   = "A customer of the bank has this email address. Sign in, or enter a different email address."
+	emailInUse   = "A customer with this email address already exists. Sign in, or enter a different email address."
 )
 
-// sessions joins the store to the session cookie of the brand. Cookies are not isolated by port, so the name has the
-// brand ID: a different bank on the same host has a cookie of its own.
+// sessions joins the store to the brand's session cookie. Cookies are not isolated by port, so the name includes the
+// brand ID: a different bank on the same host has its own cookie.
 type sessions struct {
 	websession.Sessions[string]
 }
@@ -49,8 +49,8 @@ func newSessions(now func() time.Time, brandID string) sessions {
 	return sessions{websession.New(store, "bank-session-"+brandID, http.SameSiteStrictMode)}
 }
 
-// require gives 403 to a request with no valid session. With a session cookie, the problem has a type of its own, so
-// that the UI can say that the bank signed the consumer out, and the response expires the cookie.
+// require responds 403 to a request with no valid session. When the request has a session cookie, the problem has its
+// own type, so that the UI can say that the bank signed the consumer out, and the response expires the cookie.
 func (s sessions) require(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := s.SubjectOf(r); !ok {
@@ -62,7 +62,7 @@ func (s sessions) require(next http.Handler) http.Handler {
 	})
 }
 
-// refuse is the response of require, for a handler whose session ended after require.
+// refuse is require's response, for a handler whose session ended after require.
 func (s sessions) refuse(w http.ResponseWriter, r *http.Request) {
 	if !s.HasCookie(r) {
 		problem.Write(w, http.StatusForbidden, "Sign in to online banking to see this page.")
@@ -73,7 +73,7 @@ func (s sessions) refuse(w http.ResponseWriter, r *http.Request) {
 	problem.WriteSessionEnded(w, http.StatusForbidden, "The bank signed you out. Sign in again.")
 }
 
-// reserve gives a place for a sign-in or a sign-up, which replaces the session of the request. It writes 503 when the
+// reserve reserves a place for a sign-in or a sign-up, which replaces the request's session. It writes 503 when the
 // store is full.
 func (s sessions) reserve(w http.ResponseWriter, r *http.Request) (*websession.Place[string], bool) {
 	place, err := s.Reserve(r)
@@ -137,7 +137,7 @@ func signUp(customers Customers, s sessions) http.Handler {
 	})
 }
 
-// fieldTexts are for a consumer, who reads the labels of the page and not the names of the fields.
+// fieldTexts are for a consumer, who reads the page labels and not the field names.
 var fieldTexts = map[string]string{
 	"firstName": fmt.Sprintf(
 		"Enter a first name of %d characters or fewer, or leave the first name empty.", domain.MaxNameCharacters,
@@ -174,7 +174,7 @@ func writeSignUpError(w http.ResponseWriter, r *http.Request, err error) {
 	problem.WriteFieldErrors(w, http.StatusBadRequest, "", errs)
 }
 
-// signInRequest has no password: the UI does not send it, and a body with a password field is not valid.
+// signInRequest has no password: the UI does not send one, and a body with a password field is not valid.
 type signInRequest struct {
 	// Identifier is the email address or the customer number.
 	Identifier string `json:"identifier"`
@@ -233,7 +233,7 @@ func readSession(customers Customers, s sessions) http.Handler {
 	})
 }
 
-// signOut needs no session: the consumer is signed out after it in each case.
+// signOut needs no session: the consumer is always signed out afterwards.
 func signOut(s sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		s.EndOf(r)

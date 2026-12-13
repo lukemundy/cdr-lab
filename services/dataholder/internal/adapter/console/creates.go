@@ -12,10 +12,9 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// Creator gives a domain.ValidationError for a record that is not valid. Create also gives app.ErrEmailAddressUsed.
-// AddAccount also gives
-// app.ErrCustomerNotFound and app.ErrAccountExists. AddTransaction also gives app.ErrCustomerNotFound,
-// app.ErrAccountNotFound and domain.ErrAccountClosed.
+// Creator returns a domain.ValidationError for a record that is not valid. Create can also return
+// app.ErrEmailAddressUsed. AddAccount can also return app.ErrCustomerNotFound and app.ErrAccountExists.
+// AddTransaction can also return app.ErrCustomerNotFound, app.ErrAccountNotFound and domain.ErrAccountClosed.
 type Creator interface {
 	Create(ctx context.Context, customer domain.Customer) (domain.Customer, error)
 	AddAccount(ctx context.Context, customerNumber string, account domain.Account) (domain.Account, error)
@@ -27,11 +26,11 @@ type Creator interface {
 const (
 	// A customer, an account or a transaction is a few kilobytes at most.
 	maxCreateBodyBytes = 64 << 10
-	badCustomerBody    = "The request body must be a JSON object with only the fields of the customer."
-	badAccountBody     = "The request body must be a JSON object with only the fields of the account."
+	badCustomerBody    = "The request body must be a JSON object with only the customer's fields."
+	badAccountBody     = "The request body must be a JSON object with only the account's fields."
 )
 
-// The data holder creates the customer number, so a request does not have it.
+// The data holder creates the customer number, so a request has none.
 type customerCreate struct {
 	FirstName    string `json:"firstName"`
 	LastName     string `json:"lastName"`
@@ -98,12 +97,15 @@ func writeCreateError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, app.ErrAccountExists):
 		conflict = problem.FieldError{
-			Pointer: problem.FieldPointer("accountNumber"), Detail: "An account has this bsb and accountNumber.",
+			Pointer: problem.FieldPointer(
+				"accountNumber",
+			),
+			Detail: "An account with this bsb and accountNumber already exists.",
 		}
 	case errors.Is(err, app.ErrEmailAddressUsed):
 		conflict = problem.FieldError{
 			Pointer: problem.FieldPointer("emailAddress"),
-			Detail:  "A customer has this emailAddress.",
+			Detail:  "A customer with this emailAddress already exists.",
 		}
 	}
 

@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// signedInClose signs in the customer signedIn, and closes the account of the path with the body.
+// signedInClose signs in the customer signedIn, and closes the account in the path with the body.
 func signedInClose(t *testing.T, store *customers, accountID, body string) response {
 	t.Helper()
 

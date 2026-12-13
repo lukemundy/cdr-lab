@@ -73,7 +73,7 @@ test("problemOf gives the problem of the service, or the failure that the UI giv
 // Verifies: WCON-0012
 test("the read failure of a console names the service", () => {
   expect(consoleReadFailure("the data holder")).toEqual({
-    title: "The console cannot get data from the data holder",
-    detail: "Make sure that the data holder runs, and then try again.",
+    title: "The console can't load data from the data holder",
+    detail: "Check that the data holder is running, then try again.",
   });
 });

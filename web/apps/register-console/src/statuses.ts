@@ -33,7 +33,7 @@ export const brandAndProductStatusOptions = brandAndProductStatuses.map((status)
   label: status,
 }));
 
-// The form sends the value of its status select, which is one of the options.
+// The form sends its status select's value, which is one of the options.
 export function brandAndProductStatusOf(value: string): Status {
   const status = brandAndProductStatuses.find((s) => s === value);
   if (!status) throw new Error("the form has no status");

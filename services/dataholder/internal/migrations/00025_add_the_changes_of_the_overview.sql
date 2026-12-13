@@ -1,5 +1,5 @@
 -- +goose Up
--- The overview of the console gives the newest changes, so each change keeps its time.
+-- The console overview shows the newest changes, so each change keeps its time.
 ALTER TABLE customers ADD COLUMN created_at timestamptz;
 UPDATE customers SET created_at = last_updated;
 ALTER TABLE customers ALTER COLUMN created_at SET NOT NULL;
@@ -11,7 +11,7 @@ ALTER TABLE accounts ADD COLUMN closed_at timestamptz;
 CREATE INDEX accounts_created_at_idx ON accounts (created_at);
 CREATE INDEX accounts_closed_at_idx ON accounts (closed_at) WHERE closed_at IS NOT NULL;
 
--- The migrate command projects each stream again after the migrations, which gives these columns their values.
+-- The migrate command projects each stream again after the migrations, which sets the values of these columns.
 ALTER TABLE arrangements
     ADD COLUMN client_name text NOT NULL DEFAULT '',
     ADD COLUMN sharing_ends_at timestamptz NOT NULL DEFAULT 'epoch',
@@ -24,7 +24,7 @@ ALTER TABLE arrangements
 CREATE INDEX arrangements_confirmed_at_idx ON arrangements (confirmed_at);
 CREATE INDEX arrangements_ends_at_idx ON arrangements (ends_at);
 
--- One row for each event of a client registration, with the client_name of the registration at that event.
+-- One row for each event of a client registration, with the registration's client_name at that event.
 CREATE TABLE registration_changes (
     software_id text NOT NULL,
     stream_version bigint NOT NULL,

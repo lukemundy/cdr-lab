@@ -1,4 +1,4 @@
-// The stylesheet and the fonts of the consumer pages of the data holder, which its image copies and embeds.
+// The consumer pages' stylesheet and fonts for the data holder, which its image copies and embeds.
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 

@@ -8,8 +8,8 @@ import {
   uniqueName,
 } from "@cdr-lab/web-platform/e2e/dataholder-lab";
 
-// The lab browser tests make no arrangement (see detail.spec.ts), so the close of the last open account ends no
-// arrangement here. The unit tests of the console API and of the UI cover the arrangements that a close ends.
+// The lab browser tests create no arrangement (see detail.spec.ts), so closing the last open account ends no
+// arrangement here. Unit tests of the console API and UI cover the arrangements that a close ends.
 test("the operator closes an account and then the last open account of a customer", async ({
   page,
 }) => {
@@ -34,7 +34,7 @@ test("the operator closes an account and then the last open account of a custome
   await page.goto(`/customers/${customer.customerNumber}`);
   await page.getByRole("button", { name: "Show all accounts" }).click();
 
-  // The second close is of the last open account.
+  // The second close targets the last open account.
   await closeInConsole(page, `Everyday ${name}`);
   await closeInConsole(page, `Saver ${name}`);
 });
@@ -45,7 +45,7 @@ async function closeInConsole(page: Page, displayName: string) {
 
   const dialog = page.getByRole("alertdialog", { name: `Close ${displayName}?` });
   await expect(dialog).toContainText(`${displayName} changes from OPEN to CLOSED.`);
-  await expect(dialog).toContainText("You cannot reverse this action.");
+  await expect(dialog).toContainText("You can't undo this action.");
   await expectNoAxeViolations(page);
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
 

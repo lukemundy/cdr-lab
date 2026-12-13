@@ -25,7 +25,7 @@ async function expectCreated(
   expect(response.status(), await response.text()).toBe(201);
 }
 
-// Each run makes its own data recipient and its own CSR key, so the test runs in a lab with no conformance data,
+// Each run creates its own data recipient and CSR key, so the test runs in a lab with no conformance data,
 // and again in the same lab.
 test("the operator issues a client certificate from a CSR file, saves the chain, and revokes the certificate from the saved file", async ({
   page,
@@ -106,7 +106,7 @@ test("the operator issues a client certificate from a CSR file, saves the chain,
   ).toBeFocused();
   await expect(
     dialog.getByText(
-      "The Register does not keep the certificate, so the console cannot show it again.",
+      "The Register does not store the certificate, so the console cannot show it again.",
     ),
   ).toBeVisible();
   const chain = await dialog.getByRole("textbox", { name: "PEM chain" }).inputValue();
@@ -122,7 +122,7 @@ test("the operator issues a client certificate from a CSR file, saves the chain,
   expect(saved.suggestedFilename()).toBe(`client-certificate-${productId}.pem`);
   expect(readFileSync(await saved.path(), "utf8")).toBe(chain);
 
-  // The footer button comes before the close button of the dialog title.
+  // The footer button comes before the dialog title's close button.
   await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
 
   await expect(dialog).toBeHidden();
@@ -130,7 +130,7 @@ test("the operator issues a client certificate from a CSR file, saves the chain,
 
   const savedPath = testInfo.outputPath("client-certificate.pem");
   await saved.saveAs(savedPath);
-  // Node gives the serial number in the format of openssl x509 -serial, which the console also uses.
+  // Node returns the serial number in the format of openssl x509 -serial, which the console also uses.
   const { serialNumber } = new X509Certificate(chain);
 
   await page
@@ -155,7 +155,7 @@ test("the operator issues a client certificate from a CSR file, saves the chain,
   await expect(confirmation).toContainText(serialNumber);
   await expect(confirmation).toContainText(issued.thumbprint);
   await expect(confirmation).toContainText('"Cessation of operation"');
-  await expect(confirmation).toContainText("You cannot reverse this action.");
+  await expect(confirmation).toContainText("You can't undo this action.");
   await expectNoAxeViolations(page);
   await confirmation.getByRole("button", { name: "Revoke", exact: true }).click();
 

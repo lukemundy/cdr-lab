@@ -8,7 +8,7 @@ import (
 )
 
 // ErrArrangementNotValid is a 422: the data holder has no current arrangement with the ID.
-var ErrArrangementNotValid = errors.New("cdrclient: the arrangement is not valid at the data holder")
+var ErrArrangementNotValid = errors.New("cdrclient: arrangement is not valid at the data holder")
 
 type Revocation struct {
 	Issuer           string
@@ -23,7 +23,7 @@ func (c *Client) RevokeArrangement(ctx context.Context, revocation Revocation) e
 	}
 
 	if provider.RevocationEndpoint == "" {
-		return errors.New("cdrclient: the OpenID Provider configuration has no cdr_arrangement_revocation_endpoint")
+		return errors.New("cdrclient: OpenID Provider configuration has no cdr_arrangement_revocation_endpoint")
 	}
 
 	form, err := c.clientAuthentication(revocation.ClientID, revocation.Issuer)

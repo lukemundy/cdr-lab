@@ -25,7 +25,7 @@ func New[S comparable](store *Store[S], name string, sameSite http.SameSite) Ses
 	return Sessions[S]{store: store, name: "__Host-" + name, sameSite: sameSite}
 }
 
-// HasCookie is true when the request has the session cookie, also when its session is not valid.
+// HasCookie is true when the request has the session cookie, even when its session is not valid.
 func (s Sessions[S]) HasCookie(r *http.Request) bool {
 	_, err := r.Cookie(s.name)
 
@@ -42,7 +42,7 @@ func (s Sessions[S]) SubjectOf(r *http.Request) (S, bool) {
 	return s.store.Subject(cookie.Value)
 }
 
-// SessionOf gives the subject and the ID of the valid session of the request, for example to bind a flow to it.
+// SessionOf returns the subject and the ID of the request's valid session, for example to bind a flow to it.
 func (s Sessions[S]) SessionOf(r *http.Request) (S, string, bool) {
 	cookie, err := r.Cookie(s.name)
 	if err != nil {
@@ -58,7 +58,7 @@ func (s Sessions[S]) SessionOf(r *http.Request) (S, string, bool) {
 	return subject, cookie.Value, true
 }
 
-// Reserve gives a place for a sign-in or a sign-up, which replaces the session of the request, or ErrNoPlace.
+// Reserve reserves a place for a sign-in or a sign-up, which replaces the request's session, or returns ErrNoPlace.
 func (s Sessions[S]) Reserve(r *http.Request) (*Place[S], error) {
 	var current string
 	if cookie, err := r.Cookie(s.name); err == nil {
@@ -87,7 +87,7 @@ func (s Sessions[S]) Expire(w http.ResponseWriter) {
 	http.SetCookie(w, s.cookie("", -1))
 }
 
-// cookie has no Domain and no Expires. A maxAge of 0 gives no Max-Age, and -1 gives Max-Age=0.
+// cookie has no Domain and no Expires. A maxAge of 0 omits Max-Age, and -1 gives Max-Age=0.
 func (s Sessions[S]) cookie(value string, maxAge int) *http.Cookie {
 	//nolint:gosec // G124 cannot read the SameSite value of the service, and Secure and HttpOnly are set.
 	return &http.Cookie{

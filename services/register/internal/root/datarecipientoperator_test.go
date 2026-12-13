@@ -41,7 +41,7 @@ func newRecipientJSON() string {
 	}`
 }
 
-// productNames gives the name of each software product on Get Data Recipients, by ID.
+// productNames returns the name of each software product on Get Data Recipients, keyed by ID.
 func productNames(t *testing.T, handlers map[int]http.Handler) map[string]string {
 	t.Helper()
 
@@ -73,7 +73,7 @@ func productNames(t *testing.T, handlers map[int]http.Handler) map[string]string
 	return names
 }
 
-// changeRecipient checks the success status, and that the public APIs show the statuses after the request.
+// changeRecipient checks the success status and that the public APIs show the statuses after the request.
 func changeRecipient(
 	t *testing.T,
 	handlers map[int]http.Handler,
@@ -169,7 +169,7 @@ func TestTheOperatorCannotMakeADataRecipientChangeThatTheRulesDoNotAllow(t *test
 			name: "an active software product of an inactive brand", method: http.MethodPost,
 			path:   budget + "/brands/" + mockBudgetInactive + "/software-products",
 			body:   newProductJSON(newProduct, "New"),
-			status: http.StatusConflict, detail: "a software product of an INACTIVE data recipient brand",
+			status: http.StatusConflict, detail: "an INACTIVE data recipient brand's software products",
 		},
 		{
 			name: "details that are not complete", method: http.MethodPut, path: budget,

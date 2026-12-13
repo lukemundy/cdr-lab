@@ -18,7 +18,7 @@ function text(value: unknown, name: string): string {
   return got;
 }
 
-// The IDs of the emails to the address, with the newest first (Mailpit search API).
+// The IDs of the emails to the address, newest first (Mailpit search API).
 async function search(to: string): Promise<string[]> {
   const messages = field(
     await getJSON(`/api/v1/search?${new URLSearchParams({ query: `to:"${to}"` })}`),
@@ -33,8 +33,8 @@ async function read(id: string): Promise<SinkEmail> {
   return { subject: text(message, "Subject"), text: text(message, "Text") };
 }
 
-// waitForEmails waits until the mail sink of the lab (Mailpit) has count emails to the address, and gives them with
-// the newest first. Each test uses its own address, so that it finds only its own emails.
+// waitForEmails waits until the lab's mail sink (Mailpit) has count emails to the address, and returns them
+// newest first. Each test uses its own address, so it finds only its own emails.
 export async function waitForEmails(
   to: string,
   count = 1,

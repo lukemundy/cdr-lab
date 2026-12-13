@@ -14,7 +14,7 @@ import (
 )
 
 type Signer struct {
-	// Keys gives the keys that Get JWKS publishes, and the first key signs.
+	// Keys returns the keys that Get JWKS publishes. The first key signs.
 	Keys func(context.Context) ([]authserver.SigningKey, error)
 }
 

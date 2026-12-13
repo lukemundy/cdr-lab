@@ -69,7 +69,7 @@ func getBulkBalances(t *testing.T, client registeredClient, query, token string)
 	return page
 }
 
-// postBalances validates each response with a status that the pinned CDS banking OpenAPI specification documents.
+// postBalances validates each response whose status the pinned CDS banking OpenAPI specification documents.
 func postBalances(t *testing.T, client registeredClient, query, contentType, body, token string) response {
 	t.Helper()
 
@@ -287,7 +287,7 @@ func TestASoftwareProductReadsTheBalancesOfTheAccountsInAConsent(t *testing.T) {
 	t.Run("the balance APIs need the scope bank:accounts.basic:read", func(t *testing.T) {
 		noAccounts := customer.consents(client, noAccountScope, ninetyDays).tokens(t)["access_token"].(string)
 
-		const detail = "The consent does not have the scope bank:accounts.basic:read."
+		const detail = "The consent lacks the scope bank:accounts.basic:read."
 
 		for name, resp := range map[string]response{
 			"Get Account Balance": getBalance(t, client, ids["Everyday"], noAccounts),

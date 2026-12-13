@@ -160,7 +160,7 @@ func end(at time.Time) domain.RevokeArrangement {
 	return domain.RevokeArrangement{RevokedAt: at}
 }
 
-// endCause is one event of the end table, with the state that the event gives.
+// endCause is one event of the end table, with the state that the event produces.
 type endCause struct {
 	command func(at time.Time) domain.ArrangementCommand
 	event   func(at time.Time) domain.ArrangementEvent

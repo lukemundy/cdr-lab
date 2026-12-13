@@ -33,10 +33,13 @@ func TestLoadCustomersSendsTheFileAndCountsTheResults(t *testing.T) {
 // Verifies: CLI-0184
 func TestARefusedCustomerLoadGivesTheStatusAndTheDetail(t *testing.T) {
 	fake := dataholdertest.New(t)
-	fake.Refuse(http.StatusConflict, "customers[1].accounts[0]: An account has this bsb and accountNumber.")
+	fake.Refuse(
+		http.StatusConflict,
+		"customers[1].accounts[0]: An account with this bsb and accountNumber already exists.",
+	)
 
 	_, err := dataholder.New(fake.URL, dataholdertest.Token, fake.Client()).LoadCustomers(t.Context(), []byte(file))
 
-	require.EqualError(t, err, "load the customers into the data holder: the data holder gave 409 Conflict: "+
-		"customers[1].accounts[0]: An account has this bsb and accountNumber.")
+	require.EqualError(t, err, "load customers into data holder: the data holder returned 409 Conflict: "+
+		"customers[1].accounts[0]: An account with this bsb and accountNumber already exists.")
 }

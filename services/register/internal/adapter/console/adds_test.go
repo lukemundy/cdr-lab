@@ -114,7 +114,7 @@ func TestAnAddGivesTheLocationOfAnIdentifierWithCharactersOfAPath(t *testing.T) 
 
 // Verifies: REG-1329
 func TestAnAddWithAnIdentifierThatADifferentRecordHasGivesAnErrorAtTheIdentifier(t *testing.T) {
-	// A data recipient, a data holder, a brand and a software product have these IDs.
+	// These IDs belong to a data recipient, a data holder, a brand and a software product.
 	for _, id := range []string{"dr-1", "dh-1", "dr-1-b1", "sp-1"} {
 		for _, add := range []struct{ target, body, field string }{
 			{target: addBrand, body: newBrandRequest("1", id), field: "dataRecipientBrandId"},
@@ -131,7 +131,7 @@ func TestAnAddWithAnIdentifierThatADifferentRecordHasGivesAnErrorAtTheIdentifier
 				"status": 409,
 				"detail": "One or more values in the request are not valid.",
 				"errors": [
-					{"pointer": "#/`+add.field+`", "detail": "`+add.field+` is not unique: a different record has it"}
+					{"pointer": "#/`+add.field+`", "detail": "`+add.field+` is not unique: a different record uses it"}
 				]
 			}`, resp.body, "%s %s", add.field, id)
 			assert.Equal(t, int64(1), versionOf(t, ports), "%s %s", add.field, id)
@@ -231,7 +231,7 @@ func TestAnAddWithAVersionThatIsNotCurrentChangesNothingAndHasNoFieldErrors(t *t
 	ports := seedForCreates(t)
 	require.Equal(t, http.StatusNoContent, post(t, ports, changeDetails, newDetailsRequest).status)
 
-	// The brand name is not valid too, but the version comes first.
+	// The brand name is also invalid, but the version check comes first.
 	for _, add := range []struct{ target, body string }{
 		{target: addBrand, body: `{"version": 1, "dataRecipientBrandId": "brand-new", "brandName": "",
 			"logoUri": "https://gamma.example/brand.png", "status": "ACTIVE"}`},

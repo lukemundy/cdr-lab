@@ -63,7 +63,7 @@ func setLabSettings(t *testing.T) {
 		"PUBLIC_TLS_KEY_FILE":    keyFile,
 		"SECURE_TLS_DNS_NAMES":   "register,mtls.register.example",
 		"CDR_CA_BUNDLE_FILE":     certFile,
-		// The one certificate of the bundle is also the CA that issues.
+		// The bundle's one certificate is also the issuing CA.
 		"CDR_INTERMEDIATE_CERT_FILE": certFile,
 		"CDR_INTERMEDIATE_KEY_FILE":  keyFile,
 		"CDR_INTERMEDIATE_CRL_URL":   testCRLURL,
@@ -72,7 +72,7 @@ func setLabSettings(t *testing.T) {
 	}
 }
 
-// lab gives the handler of each listener of a Register that has the participants of seed/example.json.
+// lab returns the handler of each listener of a Register that has the participants in seed/example.json.
 func lab(t *testing.T) map[int]http.Handler {
 	t.Helper()
 
@@ -312,13 +312,13 @@ func observe(t *testing.T, handlers map[int]http.Handler) publicView {
 
 type statusChange struct {
 	action string
-	// recipients and products give the statuses that the public APIs must show after the action, by ID.
+	// recipients and products hold the statuses that the public APIs must show after the action, keyed by ID.
 	recipients, products map[string]string
 	changedAPIs          []string
 }
 
-// change checks that the public APIs show the status change at the end of the operator request, with a new ETag on
-// each changed API.
+// change checks that the public APIs show the status change at the end of the operator request, with a new ETag on each
+// changed API.
 func change(t *testing.T, handlers map[int]http.Handler, c statusChange) {
 	t.Helper()
 
@@ -385,7 +385,7 @@ func TestTheOperatorChangesStatusesWithTheStatusRules(t *testing.T) {
 				handlers,
 				productAction(statusChangeRecipient, statusChangeLegacy, "activate"),
 				http.StatusConflict,
-				"a software product of an INACTIVE data recipient brand must be INACTIVE or REMOVED",
+				"an INACTIVE data recipient brand's software products must be INACTIVE or REMOVED",
 			)
 		}},
 		{name: "suspend makes active software products inactive", run: func(t *testing.T) {
@@ -401,7 +401,7 @@ func TestTheOperatorChangesStatusesWithTheStatusRules(t *testing.T) {
 		}},
 		{name: "a software product of a suspended data recipient cannot be active", run: func(t *testing.T) {
 			refused(t, handlers, productAction(statusChangeRecipient, statusChangeWeb, "activate"), http.StatusConflict,
-				"a software product of a SUSPENDED data recipient must be INACTIVE or REMOVED")
+				"a SUSPENDED data recipient's software products must be INACTIVE or REMOVED")
 		}},
 		{name: "a suspended data recipient cannot be suspended", run: func(t *testing.T) {
 			refused(t, handlers, recipientAction(statusChangeRecipient, "suspend"), http.StatusConflict,
@@ -591,7 +591,7 @@ func TestTheRegisterDoesNotStartWithoutTheAllowedHostsOfTheOperatorInterface(t *
 	assert.ErrorContains(t, err, "INTERNAL_ALLOWED_HOSTS")
 }
 
-// The operator interface does not check the issuer, so a self-signed certificate is sufficient.
+// The operator interface does not check the issuer, so a self-signed certificate is enough.
 func clientCertificatePEM(t *testing.T) []byte {
 	t.Helper()
 

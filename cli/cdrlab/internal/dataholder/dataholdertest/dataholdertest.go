@@ -1,5 +1,5 @@
-// Package dataholdertest gives a fake of the customer load of the data holder operator interface, for tests. As the
-// data holder does, it creates each customer of a load whose email address it does not have.
+// Package dataholdertest provides a fake of the data holder operator interface's customer load, for tests. Like the
+// data holder, it creates each customer in a load whose email address it does not know.
 package dataholdertest
 
 import (
@@ -53,7 +53,7 @@ func (d *DataHolder) Refuse(status int, detail string) {
 	d.refusal, d.detail = status, detail
 }
 
-// Loads gives the body of each load request.
+// Loads returns the body of each load request.
 func (d *DataHolder) Loads() [][]byte {
 	d.mu.Lock()
 	defer d.mu.Unlock()

@@ -24,7 +24,7 @@ export type Sort = { column: string; direction: "ascending" | "descending" };
 
 export type DataTableStatus = ListStatus;
 
-// The sort and the page are controlled: the app keeps them, for example in the URL, and the callbacks ask for a change.
+// The sort and the page are controlled: the app keeps them, for example in the URL, and the callbacks request a change.
 export type DataTableProps<Row extends RowData> = PaginationProps & {
   label: string;
   columns: TableOptions<typeof features, Row>["columns"];

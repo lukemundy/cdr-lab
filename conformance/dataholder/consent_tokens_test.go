@@ -28,7 +28,7 @@ const (
 	// noAccountScope needs no account selection, so a consent with it needs no account.
 	noAccountScope = "openid profile"
 	ninetyDays     = 7_776_000
-	// oneHour is a sharing duration of a one-time collection, which has a refresh token.
+	// oneHour is the sharing duration of a one-time collection, which has a refresh token.
 	oneHour = 3600
 )
 
@@ -41,17 +41,17 @@ func introspectionEndpoint(t *testing.T, client registeredClient) string {
 	return endpoint.(string)
 }
 
-// authorisation is a consent of a customer for a software product, before the code exchange.
+// authorisation is a customer's consent for a software product, before the code exchange.
 type authorisation struct {
 	client   registeredClient
 	claims   map[string]any
 	code     string
 	verifier string
-	// before and after are the times around the confirmation of the consumer.
+	// before and after are the times around the consumer's confirmation.
 	before, after time.Time
 }
 
-// consents gives a new consent of the customer, who authenticates with a new browser and a new OTP each time.
+// consents returns a new consent for the customer, who authenticates with a new browser and a new OTP each time.
 func (a account) consents(
 	client registeredClient,
 	scope string,
@@ -81,7 +81,7 @@ func (a account) consents(
 	}
 }
 
-// tokenRequest sends a form with a new client assertion to an endpoint of the authorisation server.
+// tokenRequest sends a form with a new client assertion to an authorisation server endpoint.
 func (c registeredClient) tokenRequest(t *testing.T, endpoint string, form url.Values) labtest.TokenReply {
 	t.Helper()
 
@@ -109,7 +109,7 @@ func (a authorisation) exchange(t *testing.T) labtest.TokenReply {
 	return a.client.tokenRequest(t, tokenEndpoint(t, a.client), a.exchangeForm())
 }
 
-// tokens gives the token response of a code exchange that succeeds.
+// tokens returns the token response of a successful code exchange.
 func (a authorisation) tokens(t *testing.T) map[string]any {
 	t.Helper()
 
@@ -194,7 +194,7 @@ func requireNotActive(t *testing.T, r labtest.TokenReply) {
 	assert.Equal(t, map[string]any{"active": false}, r.Body)
 }
 
-// This test is the full sequence of a consent: the operator creates a customer and accounts, a software product
+// This test runs the full sequence of a consent: the operator creates a customer and accounts, a software product
 // registers and pushes a request, the consumer authenticates and gives consent, and the software product gets tokens,
 // refreshes and introspects.
 func TestASoftwareProductGetsTokensForAConsentThenRefreshesAndIntrospects(t *testing.T) {
@@ -224,7 +224,7 @@ func TestASoftwareProductGetsTokensForAConsentThenRefreshesAndIntrospects(t *tes
 	})
 
 	t.Run("the access token is bound to the client certificate of the token request", func(t *testing.T) {
-		// The test reads the binding in the token, which is a JWT of the data holder.
+		// The test reads the binding in the token, which is a JWT from the data holder.
 		claims := client.signedClaims(t, tokens["access_token"].(string))
 
 		assert.Equal(t, map[string]any{"x5t#S256": certificateThumbprint(t, client.cert)}, claims["cnf"])
@@ -421,7 +421,8 @@ func TestTheSubjectOfACustomerIsPairwiseAndStaysTheSame(t *testing.T) {
 	})
 
 	// This test registers the software product with the sector identifier, and no other test uses it. The data holder
-	// gets the sector identifier document from the JWKS server of this process.
+	// gets
+	// the sector identifier document from this process's JWKS server.
 	sector := newRegistrant(t, sectorProduct)
 
 	labtest.ServeSectorIdentifierDocument(http.StatusOK, `["https://conformance.example/other"]`)

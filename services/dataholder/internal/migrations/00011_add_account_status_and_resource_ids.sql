@@ -9,7 +9,7 @@ ALTER TABLE accounts
     ALTER COLUMN open_status DROP DEFAULT,
     ALTER COLUMN created_at DROP DEFAULT;
 
--- The accountId that each software product gets for an account, which does not change.
+-- The accountId that each software product receives for an account, which does not change.
 CREATE TABLE account_resource_ids (
     software_id text NOT NULL,
     account_id text NOT NULL,

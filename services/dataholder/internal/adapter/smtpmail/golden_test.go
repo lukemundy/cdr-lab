@@ -17,9 +17,9 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// Golden files: the test writes the HTML part of the OTP email of each preset brand to testdata, and fails when the
-// output is different from the file. Run the test with -update to write the files again, and review the change in the
-// diff. The browser tests of the design system (web/packages/ui/src/otp-email.test.ts) check the accessibility of
+// Golden files: the test writes the HTML part of each preset brand's OTP email to testdata, and fails when the
+// output differs from the file. Run the test with -update to write the files again, and review the change in the
+// diff. The design system's browser tests (web/packages/ui/src/otp-email.test.ts) check the accessibility of
 // these emails.
 var update = flag.Bool("update", false, "write the golden files in testdata")
 

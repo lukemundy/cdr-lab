@@ -94,9 +94,7 @@ describe("the add of a software product", () => {
     await expect.element(status().getByRole("option")).toHaveLength(3);
     await expect.element(field("Name")).toHaveValue("");
     await expect.element(field("Redirect URIs")).toHaveValue("");
-    await expect
-      .element(field("Redirect URIs"))
-      .toHaveAccessibleDescription(/one URI on each line/);
+    await expect.element(field("Redirect URIs")).toHaveAccessibleDescription(/one URI per line/);
     await expectNoAxeViolations(document.body);
   });
 

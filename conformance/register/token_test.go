@@ -22,7 +22,7 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// These participants of services/register/seed/example.json have https://conformance:8443/jwks as their JWKS URI.
+// These participants in services/register/seed/example.json have https://conformance:8443/jwks as their JWKS URI.
 const (
 	idpTestRecipient       = "bd653a0f-cf64-40ae-b914-aa479f5fb725"
 	idpTestActiveProduct   = "33bfd771-cac1-44c2-8940-a82f529b6170"

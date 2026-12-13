@@ -16,8 +16,8 @@ var _ app.HistoryReader = (*Queries)(nil)
 
 type historyOf func(streamID string, recorded []eventsourcing.RecordedEvent) ([]app.HistoryEntry, error)
 
-// projectHistory adds a row only for each event after the last row of the stream, because the events of a stream do
-// not change. The projection gets the full stream, because a name in an entry comes from the state.
+// projectHistory adds a row only for each event after the stream's last row, because a stream's events do not change.
+// The projection gets the full stream, because a name in an entry comes from the state.
 func projectHistory(streamType string, entriesOf historyOf) func(
 	context.Context, pgx.Tx, string, []eventsourcing.RecordedEvent,
 ) error {

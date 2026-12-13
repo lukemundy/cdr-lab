@@ -62,7 +62,7 @@ function extendedDataOf(data: FormData): TransactionCreate["extendedData"] {
   };
 }
 
-// An optional field or group with no value is not in the request.
+// An optional field or group with no value is left out of the request.
 function transactionOf(data: FormData): TransactionCreate {
   const create: TransactionCreate = {
     type: choiceOf(transactionTypeValues, data, "type"),
@@ -83,7 +83,7 @@ function transactionOf(data: FormData): TransactionCreate {
   return create;
 }
 
-const inBrowserTime = "In the time zone of this browser.";
+const inBrowserTime = "In this browser's time zone.";
 
 export function CreateTransactionPage() {
   const { customerNumber, accountId } = route.useParams();
@@ -106,7 +106,7 @@ export function CreateTransactionPage() {
     } catch (error) {
       return refusalOf(error);
     }
-    // The balances of the account change with the transaction.
+    // The account's balances change with the transaction.
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["transactions", customerNumber, accountId] }),
       queryClient.invalidateQueries({ queryKey: ["customer", customerNumber] }),
@@ -152,18 +152,18 @@ export function CreateTransactionPage() {
           name="amount"
           autoComplete="off"
           spellCheck={false}
-          description="In AUD, with 2 decimal digits. A debit has a minus sign, for example -12.50."
+          description="In AUD, with 2 decimal places. A debit is negative, such as -12.50."
         />
         <TextField label="Reference (optional)" name="reference" autoComplete="off" />
         <DateTimeField
           label="Posting time (optional)"
           name="postingDateTime"
-          description={`${inBrowserTime} A POSTED transaction must have it.`}
+          description={`${inBrowserTime} Required for a POSTED transaction.`}
         />
         <DateTimeField
           label="Execution time (optional)"
           name="executionDateTime"
-          description={`${inBrowserTime} A PENDING transaction must have it.`}
+          description={`${inBrowserTime} Required for a PENDING transaction.`}
         />
         <DateTimeField
           label="Value time (optional)"

@@ -185,7 +185,7 @@ function Arrangements({ clientId }: { clientId: string }) {
   const total = list.data?.totalRecords ?? 0;
 
   return (
-    <Section title="Arrangements" description="The arrangements of the client, newest first.">
+    <Section title="Arrangements" description="The client's arrangements, newest first.">
       <DataTable
         label="Arrangements"
         columns={columns}
@@ -213,7 +213,7 @@ export function RegistrationPage() {
     <>
       <PageHeader
         title={registration.data?.metadata.client_name ?? "Client registration"}
-        description="The registration of a software product with the data holder, with its metadata and each arrangement of its client."
+        description="A software product's registration with the data holder, with its metadata and its client's arrangements."
       />
       {registration.isPending && <LoadingState />}
       {registration.isError && <ErrorState problem={problemOf(registration.error)} />}

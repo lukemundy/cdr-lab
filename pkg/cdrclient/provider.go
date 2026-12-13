@@ -52,7 +52,7 @@ func (p *providerCache) entry(issuer string) *providerEntry {
 	return e
 }
 
-// After a failed fetch, the next fetch is after providerMinRetry, also when the copy is older than providerMaxAge.
+// After a failed fetch, the next fetch is after providerMinRetry, even when the copy is older than providerMaxAge.
 func (c *Client) provider(ctx context.Context, issuer string) (*providerConfiguration, error) {
 	e := c.providers.entry(issuer)
 
@@ -89,7 +89,7 @@ func (c *Client) provider(ctx context.Context, issuer string) (*providerConfigur
 func (c *Client) fetchProvider(ctx context.Context, issuer string) (*providerConfiguration, error) {
 	u, err := url.Parse(issuer)
 	if err != nil {
-		return nil, fmt.Errorf("cdrclient: the issuer is not a URL: %w", err)
+		return nil, fmt.Errorf("cdrclient: issuer is not a URL: %w", err)
 	}
 
 	resp, err := c.do(ctx, call{
@@ -101,11 +101,11 @@ func (c *Client) fetchProvider(ctx context.Context, issuer string) (*providerCon
 
 	var cfg providerConfiguration
 	if err := json.Unmarshal(resp.body, &cfg); err != nil {
-		return nil, fmt.Errorf("cdrclient: the OpenID Provider configuration of %s: %w", issuer, err)
+		return nil, fmt.Errorf("cdrclient: OpenID Provider configuration of %s: %w", issuer, err)
 	}
 
 	if cfg.Issuer != issuer {
-		return nil, fmt.Errorf("cdrclient: the OpenID Provider configuration of %s has a different issuer", issuer)
+		return nil, fmt.Errorf("cdrclient: OpenID Provider configuration of %s has a different issuer", issuer)
 	}
 
 	return &cfg, nil

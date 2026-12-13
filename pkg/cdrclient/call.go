@@ -23,9 +23,9 @@ import (
 type ResponseError struct {
 	Route  string
 	Status int
-	// Code is the OAuth error code of the body, or empty.
+	// Code is the OAuth error code from the body, or empty.
 	Code string
-	// Codes are the CDS error codes of the body of a resource API, for example
+	// Codes are the CDS error codes from a resource API's body, for example
 	// urn:au-cds:error:cds-all:Authorisation/RevokedConsent.
 	Codes []string
 }
@@ -43,7 +43,7 @@ func (e *ResponseError) Error() string {
 	return text
 }
 
-var errBodyTooLarge = errors.New("cdrclient: the response body is larger than 10 MiB")
+var errBodyTooLarge = errors.New("cdrclient: response body is larger than 10 MiB")
 
 type call struct {
 	method string
@@ -139,12 +139,12 @@ func (c *Client) do(ctx context.Context, cl call) (response, error) {
 	return response{header: resp.Header, body: data}, nil
 }
 
-// cdsErrorCode is the format of a code of the CDS error list, so that the error text cannot carry other data of the
+// cdsErrorCode is the format of a code in the CDS error list, so that the error text cannot carry other data from the
 // response.
 var cdsErrorCode = regexp.MustCompile(`^urn:au-cds:error:[a-z-]{1,32}:[A-Za-z]{1,32}/[A-Za-z]{1,64}$`)
 
-// oauthCode keeps only a value with the characters of an OAuth error code, so that the error text cannot carry other
-// data of the response.
+// oauthCode keeps only a value made of the characters of an OAuth error code, so that the error text cannot carry other
+// data from the response.
 func oauthCode(value string) string {
 	if len(value) > 64 || strings.ContainsFunc(value, func(r rune) bool {
 		return r != '_' && (r < 'a' || r > 'z')

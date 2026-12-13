@@ -22,7 +22,7 @@ test("a consumer sees what the app does, the statements and the two policies", a
   await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
   await page.getByRole("contentinfo").getByRole("link", { name: "CDR policy" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "CDR policy" })).toBeVisible();
-  await expect(page.getByRole("main")).toContainText("send an email to cdr@sorrel.test");
+  await expect(page.getByRole("main")).toContainText("email cdr@sorrel.test");
 });
 
 // Verifies: DR-0217

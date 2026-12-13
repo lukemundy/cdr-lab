@@ -5,8 +5,8 @@ function tokenOf(hash: string): string {
   return new URLSearchParams(hash).get("token") ?? "";
 }
 
-// useLinkToken reads the token from the fragment of an email link, which the browser does not send to the server. A
-// second link in the same tab changes only the fragment, so the page takes the token of each new fragment.
+// useLinkToken reads the token from an email link's fragment, which the browser does not send to the server. A
+// second link in the same tab changes only the fragment, so the page takes the token from each new fragment.
 export function useLinkToken(path: "/verify-email" | "/new-password") {
   const hash = useLocation({ select: (location) => location.hash });
   const [link, setLink] = useState(() => ({ token: tokenOf(hash), broken: tokenOf(hash) === "" }));

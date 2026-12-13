@@ -2,9 +2,8 @@ import type { components } from "../api/schema.gen";
 
 type Schemas = components["schemas"];
 
-// A label in plain language for each value of each enumeration of an account and a transaction, from the meaning that
-// the CDS gives (CDS: BankingAccountV3, BankingTransactionV2). The Record types make the build fail when a value has no
-// label.
+// A plain-language label for each value of each account and transaction enumeration, based on the meaning that the CDS
+// defines (CDS: BankingAccountV3, BankingTransactionV2). The Record types fail the build when a value has no label.
 
 export const openStatusLabels: Record<Schemas["OpenStatus"], string> = {
   OPEN: "Open",

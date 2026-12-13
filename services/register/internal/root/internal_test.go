@@ -13,10 +13,10 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
 )
 
-// The kubelet sends the IP address of the pod as the Host of a probe.
+// The kubelet sends the pod's IP address as the Host of a probe.
 const podHost = "10.1.2.3:8080"
 
-// internalListener gives the handler of the internal listener of a Register with the console on.
+// internalListener returns the handler of a Register's internal listener with the console on.
 func internalListener(t *testing.T, m mode) http.Handler {
 	t.Helper()
 

@@ -16,13 +16,13 @@ import (
 const scopeTransactions = "bank:transactions:read"
 
 type TransactionReader interface {
-	// Transactions and Transaction give app.ErrAccountNotFound when the arrangement does not give the account.
+	// Transactions and Transaction return app.ErrAccountNotFound when the arrangement does not include the account.
 	Transactions(
 		ctx context.Context,
 		arrangementID, accountID string,
 		filter app.TransactionFilter,
 	) ([]app.ConsentTransaction, int, error)
-	// Transaction gives app.ErrTransactionNotFound when the account has no transaction with the ID that has detail.
+	// Transaction returns app.ErrTransactionNotFound when the account has no transaction with that detailed ID.
 	Transaction(ctx context.Context, arrangementID, accountID, id string) (app.ConsentTransaction, error)
 }
 
@@ -124,7 +124,7 @@ func transactions(baseURL string, reader TransactionReader) http.Handler {
 	})
 }
 
-// transactionFilter writes the error response and gives false when a filter is not valid.
+// transactionFilter writes the error response and returns false when a filter is not valid.
 func transactionFilter(w http.ResponseWriter, r *http.Request) (app.TransactionFilter, url.Values, bool) {
 	params := r.URL.Query()
 	filters := url.Values{}

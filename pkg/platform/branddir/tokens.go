@@ -11,14 +11,14 @@ import (
 	"strings"
 )
 
-// fonts is the fixed font set, in the order of web/packages/tokens/fonts.json, which gives the font files.
+// fonts is the fixed font set, in the order of web/packages/tokens/fonts.json, which lists the font files.
 var fonts = []string{
 	"Inter Variable", "JetBrains Mono Variable", "Figtree Variable", "Public Sans Variable", "Geist Variable",
 	"DM Sans Variable", "Bricolage Grotesque Variable", "Source Serif 4 Variable", "Unbounded Variable",
 	"Fraunces Variable",
 }
 
-// genericFamilies are the CSS generic font families, which a font token can give after its font.
+// genericFamilies are the CSS generic font families, which a font token can name after its font.
 var genericFamilies = []string{
 	"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif",
 	"ui-monospace", "ui-rounded", "math", "emoji", "fangsong",
@@ -31,8 +31,8 @@ type tokenGroup struct {
 	toCSS  func(json.RawMessage) (string, error)
 }
 
-// contract has the groups and tokens of a brand of the design system (web/packages/tokens/tokens/brand/lab.json), in
-// the order of the stylesheet.
+// contract holds the groups and tokens of a design system brand (web/packages/tokens/tokens/brand/lab.json), in
+// stylesheet order.
 var contract = []tokenGroup{
 	{
 		name: "color", dtcg: "color", toCSS: colorCSS,
@@ -52,8 +52,8 @@ type declaration struct {
 	property, value string
 }
 
-// parseTokens gives the custom properties of the design system with the values of the brand, in the order of the
-// stylesheet. Each value comes only from numbers and fixed names, so a brand directory cannot add other CSS.
+// parseTokens returns the design system's custom properties with the brand's values, in stylesheet order. Each value
+// comes only from numbers and fixed names, so a brand directory cannot add other CSS.
 func parseTokens(data []byte) (declarations []declaration, errs []error) {
 	var groups map[string]json.RawMessage
 	if err := decodeStrict(data, &groups); err != nil {
@@ -62,14 +62,14 @@ func parseTokens(data []byte) (declarations []declaration, errs []error) {
 
 	for _, name := range slices.Sorted(maps.Keys(groups)) {
 		if !slices.ContainsFunc(contract, func(g tokenGroup) bool { return g.name == name }) {
-			errs = append(errs, fmt.Errorf("%s: the contract has no group of this name", name))
+			errs = append(errs, fmt.Errorf("%s: not a group in the contract", name))
 		}
 	}
 
 	for _, group := range contract {
 		raw, found := groups[group.name]
 		if !found {
-			errs = append(errs, fmt.Errorf("%s: the group is missing", group.name))
+			errs = append(errs, fmt.Errorf("%s: group is missing", group.name))
 			continue
 		}
 
@@ -86,11 +86,11 @@ func parseTokens(data []byte) (declarations []declaration, errs []error) {
 	return declarations, errs
 }
 
-// parseGroup gives the CSS value of each valid token of the group.
+// parseGroup returns the CSS value of each valid token in the group.
 func parseGroup(group tokenGroup, raw json.RawMessage) (map[string]string, []error) {
 	var members map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &members); err != nil {
-		return nil, []error{fmt.Errorf("%s: the group is not a JSON object", group.name)}
+		return nil, []error{fmt.Errorf("%s: group is not a JSON object", group.name)}
 	}
 
 	var errs []error
@@ -112,7 +112,7 @@ func parseGroup(group tokenGroup, raw json.RawMessage) (map[string]string, []err
 		switch {
 		case name == "$type" || name == "$description":
 		case !slices.Contains(group.tokens, name):
-			errs = append(errs, fmt.Errorf("%s: the contract has no token of this name", path))
+			errs = append(errs, fmt.Errorf("%s: not a token in the contract", path))
 		default:
 			value, err := parseToken(group, members[name])
 			if err != nil {
@@ -126,7 +126,7 @@ func parseGroup(group tokenGroup, raw json.RawMessage) (map[string]string, []err
 
 	for _, name := range group.tokens {
 		if _, found := members[name]; !found {
-			errs = append(errs, fmt.Errorf("%s.%s: the token is missing", group.name, name))
+			errs = append(errs, fmt.Errorf("%s.%s: token is missing", group.name, name))
 		}
 	}
 
@@ -155,11 +155,11 @@ type token struct {
 func parseToken(group tokenGroup, raw json.RawMessage) (string, error) {
 	var t token
 	if err := decodeStrict(raw, &t); err != nil {
-		return "", fmt.Errorf("the token has only $value and an optional $description: %w", err)
+		return "", fmt.Errorf("a token can have only $value and an optional $description: %w", err)
 	}
 
 	if t.Value == nil {
-		return "", errors.New("the token has no $value")
+		return "", errors.New("token has no $value")
 	}
 
 	return group.toCSS(t.Value)
@@ -174,30 +174,32 @@ type colorValue struct {
 func colorCSS(raw json.RawMessage) (string, error) {
 	var c colorValue
 	if err := decodeStrict(raw, &c); err != nil {
-		return "", errors.New("$value is not a literal OKLCH colour: give colorSpace, components and an optional alpha")
+		return "", errors.New(
+			"$value is not a literal OKLCH colour: it needs colorSpace, components and an optional alpha",
+		)
 	}
 
 	if c.ColorSpace != "oklch" {
-		return "", errors.New("the colour space is not oklch")
+		return "", errors.New("colour space is not oklch")
 	}
 
 	if len(c.Components) != 3 {
-		return "", errors.New("give 3 components: lightness, chroma and hue")
+		return "", errors.New("components must be 3 numbers: lightness, chroma and hue")
 	}
 
 	l, ch, h := c.Components[0], c.Components[1], c.Components[2]
 
 	switch {
 	case l < 0 || l > 1:
-		return "", errors.New("the lightness is not from 0 to 1")
+		return "", errors.New("lightness must be from 0 to 1")
 	case ch < 0:
-		return "", errors.New("the chroma is less than 0")
+		return "", errors.New("chroma must be 0 or more")
 	case h < 0 || h >= 360:
-		return "", errors.New("the hue is not from 0 to less than 360")
+		return "", errors.New("hue must be from 0 to less than 360")
 	case c.Alpha != nil && (*c.Alpha < 0 || *c.Alpha > 1):
-		return "", errors.New("the alpha is not from 0 to 1")
+		return "", errors.New("alpha must be from 0 to 1")
 	case !inSRGBGamut(l, ch, h):
-		return "", errors.New("the colour is not in the sRGB gamut")
+		return "", errors.New("colour is outside the sRGB gamut")
 	}
 
 	value := "oklch(" + number(l) + " " + number(ch) + " " + number(h)
@@ -208,8 +210,8 @@ func colorCSS(raw json.RawMessage) (string, error) {
 	return value + ")", nil
 }
 
-// gamutEpsilon is the tolerance of the inGamut function of colorjs.io, which the max-gamut lint of the design system
-// uses. Thus a colour that the lint accepts is also valid here.
+// gamutEpsilon is the tolerance of the inGamut function in colorjs.io, which the design system's max-gamut lint uses.
+// Thus a colour that the lint accepts is also valid here.
 const gamutEpsilon = 0.000075
 
 func inSRGBGamut(lightness, chroma, hue float64) bool {
@@ -223,7 +225,7 @@ func inSRGBGamut(lightness, chroma, hue float64) bool {
 }
 
 // oklchToSRGB converts the colour to gamma-encoded sRGB with the OKLab matrices of CSS Color 4. A channel of a colour
-// outside the gamut is less than 0 or more than 1.
+// outside the gamut is below 0 or above 1.
 func oklchToSRGB(lightness, chroma, hue float64) [3]float64 {
 	a := chroma * math.Cos(hue*math.Pi/180)
 	b := chroma * math.Sin(hue*math.Pi/180)
@@ -239,8 +241,8 @@ func oklchToSRGB(lightness, chroma, hue float64) [3]float64 {
 	}
 }
 
-// HexColours gives each opaque colour with a literal value of a tokens file in hex notation, for an email client that
-// does not support OKLCH. Each channel is clamped, because the gamut check permits a small tolerance.
+// HexColours returns each opaque colour with a literal value in a tokens file, in hex notation, for an email client
+// that does not support OKLCH. Each channel is clamped, because the gamut check permits a small tolerance.
 func HexColours(data []byte) map[string]string {
 	var tokens struct {
 		Color map[string]json.RawMessage `json:"color"`
@@ -269,7 +271,7 @@ func HexColours(data []byte) map[string]string {
 	return colours
 }
 
-// darkLightness is the OKLCH lightness of the page background below which a brand is a dark brand (UI-0037).
+// darkLightness is the OKLCH lightness of the page background below which a brand counts as dark (UI-0037).
 const darkLightness = 0.5
 
 func darkPage(data []byte) bool {
@@ -291,7 +293,7 @@ func channel(v float64) int { return int(math.Round(255 * min(max(v, 0), 1))) }
 
 func cube(v float64) float64 { return v * v * v }
 
-// gammaEncode is the sRGB transfer function (CSS Color 4), also for a negative value.
+// gammaEncode is the sRGB transfer function (CSS Color 4), including for a negative value.
 func gammaEncode(linear float64) float64 {
 	magnitude := math.Abs(linear)
 	if magnitude <= 0.0031308 {
@@ -308,20 +310,20 @@ func fontCSS(raw json.RawMessage) (string, error) {
 	if err := json.Unmarshal(raw, &one); err == nil {
 		families = []string{one}
 	} else if err := json.Unmarshal(raw, &families); err != nil {
-		return "", errors.New("$value is not a font family: give a string or a list of strings")
+		return "", errors.New("$value is not a font family: it must be a string or a list of strings")
 	}
 
 	if len(families) == 0 {
-		return "", errors.New("give one font or more")
+		return "", errors.New("at least one font is required")
 	}
 
 	if !slices.Contains(fonts, families[0]) {
-		return "", fmt.Errorf("%q is not a font of the design system: give one of %s", families[0], quoted(fonts))
+		return "", fmt.Errorf("%q is not a design system font: use one of %s", families[0], quoted(fonts))
 	}
 
 	for _, family := range families[1:] {
 		if !slices.Contains(genericFamilies, family) {
-			return "", fmt.Errorf("%q is not a generic font family: give only generic families after the font", family)
+			return "", fmt.Errorf("%q is not a generic font family: only generic families can follow the font", family)
 		}
 	}
 
@@ -345,15 +347,15 @@ type dimensionValue struct {
 func dimensionCSS(raw json.RawMessage) (string, error) {
 	var d dimensionValue
 	if err := decodeStrict(raw, &d); err != nil || d.Value == nil {
-		return "", errors.New("$value is not a dimension: give value and unit")
+		return "", errors.New("$value is not a dimension: it needs value and unit")
 	}
 
 	if d.Unit != "px" && d.Unit != "rem" {
-		return "", errors.New(`the unit is not "px" or "rem"`)
+		return "", errors.New(`unit must be "px" or "rem"`)
 	}
 
 	if *d.Value < 0 {
-		return "", errors.New("the value is less than 0")
+		return "", errors.New("value must be 0 or more")
 	}
 
 	return number(*d.Value) + d.Unit, nil

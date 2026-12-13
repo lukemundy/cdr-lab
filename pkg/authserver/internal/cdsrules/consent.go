@@ -22,7 +22,7 @@ const (
 
 type Consent struct {
 	ArrangementID string
-	// Subject is the final sub, because the function of go-oidc for a pairwise sub cannot fail.
+	// Subject is the final sub, because go-oidc's function for a pairwise sub cannot fail.
 	Subject         string
 	AuthenticatedAt time.Time
 	SharingEndsAt   time.Time
@@ -48,7 +48,7 @@ func StoreOf(consent Consent, sharingDuration time.Duration) map[string]any {
 	}
 }
 
-// ConsentOf also gives the sharing duration of the grant.
+// ConsentOf also returns the grant's sharing duration.
 func ConsentOf(grant *goidc.Grant) (Consent, time.Duration) {
 	return Consent{
 		ArrangementID:   ArrangementID(grant),
@@ -58,16 +58,16 @@ func ConsentOf(grant *goidc.Grant) (Consent, time.Duration) {
 	}, SharingDuration(grant.Store)
 }
 
-// ArrangementID gives the cdr_arrangement_id of a grant, and nothing for a grant with no consent.
+// ArrangementID returns a grant's cdr_arrangement_id, and nothing for a grant without consent.
 func ArrangementID(grant *goidc.Grant) string {
 	id, _ := grant.Store[arrangementIDClaim].(string)
 
 	return id
 }
 
-// RefreshTokenForSharingDuration sets the refresh token expiry for each grant, because go-oidc has one lifetime for
-// all grants; do not also use provider.WithRefreshTokenLifetime or provider.WithRefreshTokenRotation, because they
-// replace it.
+// RefreshTokenForSharingDuration sets the refresh token expiry for each grant, because go-oidc has one lifetime for all
+// grants. Do not also use provider.WithRefreshTokenLifetime or provider.WithRefreshTokenRotation, because they replace
+// it.
 func RefreshTokenForSharingDuration(_ context.Context, _ *goidc.Client, grant *goidc.Grant) bool {
 	if storedSeconds(grant.Store[SharingDurationClaim]) <= 0 {
 		return false
@@ -78,8 +78,8 @@ func RefreshTokenForSharingDuration(_ context.Context, _ *goidc.Client, grant *g
 	return true
 }
 
-// AccessTokenLifetime gives no seconds after the end of the sharing of a consent (CDR Rules, rule 4.26(1)(f) and (g)),
-// also for a consent with no sharing duration.
+// AccessTokenLifetime returns a lifetime that ends no later than the end of a consent's sharing (CDR Rules, rule
+// 4.26(1)(f) and (g)), even for a consent with no sharing duration.
 func AccessTokenLifetime(grant *goidc.Grant, lifetimeSeconds int, now time.Time) int {
 	if _, consent := grant.Store[sharingEndsAtKey]; !consent {
 		return lifetimeSeconds
@@ -90,7 +90,7 @@ func AccessTokenLifetime(grant *goidc.Grant, lifetimeSeconds int, now time.Time)
 	return max(0, min(lifetimeSeconds, remaining))
 }
 
-// IDTokenClaims gives the claims of the authentication, which go-oidc does not keep.
+// IDTokenClaims returns the authentication claims, which go-oidc does not store.
 func IDTokenClaims(_ context.Context, grant *goidc.Grant) map[string]any {
 	return map[string]any{
 		goidc.ClaimACR:      SingleFactorACR,
@@ -104,8 +104,8 @@ type refreshGrants struct {
 	clientCert goidc.ClientCertFunc
 }
 
-// RefreshWithAnyCertificate gives each grant the certificate of the request, because go-oidc refuses a refresh from a
-// certificate that is not that of the last token request, which ends a consent when a client replaces its certificate.
+// RefreshWithAnyCertificate gives each grant the request's certificate, because go-oidc refuses a refresh from a
+// certificate that differs from the last token request's, which ends a consent when a client replaces its certificate.
 func RefreshWithAnyCertificate(
 	grants goidc.RefreshTokenManager,
 	clientCert goidc.ClientCertFunc,
@@ -139,7 +139,7 @@ func thumbprint(cert *x509.Certificate) string {
 
 type issuedKey struct{}
 
-// issued carries the arrangement of a token from RecordArrangement to TokenResponse.
+// issued carries a token's arrangement from RecordArrangement to TokenResponse.
 type issued struct {
 	arrangementID string
 }
@@ -159,7 +159,7 @@ type oauthError struct {
 }
 
 // TokenResponse adds cdr_arrangement_id, for which go-oidc has no hook, and replaces the expired_token that go-oidc
-// gives for the code of a revoked grant with invalid_grant; it needs RecordArrangement.
+// returns for the code of a revoked grant with invalid_grant; it needs RecordArrangement.
 func TokenResponse(tokenPath string) goidc.MiddlewareFunc {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -190,7 +190,7 @@ func TokenResponse(tokenPath string) goidc.MiddlewareFunc {
 	}
 }
 
-// withMember gives body with no change when body is not a JSON object.
+// withMember returns body unchanged when body is not a JSON object.
 func withMember(body []byte, name, value string) []byte {
 	var object map[string]json.RawMessage
 	if json.Unmarshal(body, &object) != nil {
@@ -218,8 +218,8 @@ type introspection struct {
 	clientID string
 }
 
-// IntrospectingClient refuses no client, because go-oidc answers a refusal with an error where RFC 7662 requires a
-// response that is not active; go-oidc calls it only for an active token, and IntrospectionResponse decides.
+// IntrospectingClient refuses no client, because go-oidc answers a refusal with an error where RFC 7662 requires an
+// inactive response; go-oidc calls it only for an active token, and IntrospectionResponse decides.
 func IntrospectingClient(ctx context.Context, client *goidc.Client, _ goidc.TokenInfo) bool {
 	if i, ok := ctx.Value(introspectionKey{}).(*introspection); ok {
 		i.clientID = client.ID
@@ -235,8 +235,8 @@ type refreshTokenInfo struct {
 	ArrangementID string `json:"cdr_arrangement_id,omitempty"`
 }
 
-// IntrospectionResponse replaces the response of go-oidc, which is also active for access tokens and for the tokens
-// of other clients, and which has no hook for cdr_arrangement_id; it needs IntrospectingClient.
+// IntrospectionResponse replaces go-oidc's response, which also marks access tokens and other clients' tokens as
+// active, and which has no hook for cdr_arrangement_id; it needs IntrospectingClient.
 func IntrospectionResponse(introspectionPath string, grants goidc.RefreshTokenManager) goidc.MiddlewareFunc {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -267,8 +267,8 @@ func IntrospectionResponse(introspectionPath string, grants goidc.RefreshTokenMa
 	}
 }
 
-// refreshTokenOf gives a response that is not active when go-oidc found no active token (clientID is then empty), and
-// when the token is not a refresh token of the client.
+// refreshTokenOf returns an inactive response when go-oidc found no active token (clientID is then empty), and when the
+// token is not one of the client's refresh tokens.
 func refreshTokenOf(
 	ctx context.Context,
 	grants goidc.RefreshTokenManager,
@@ -299,7 +299,7 @@ func refreshTokenOf(
 	}, nil
 }
 
-// recorder keeps the response of go-oidc, so that a middleware can change it.
+// recorder stores go-oidc's response, so that a middleware can change it.
 type recorder struct {
 	header http.Header
 	status int

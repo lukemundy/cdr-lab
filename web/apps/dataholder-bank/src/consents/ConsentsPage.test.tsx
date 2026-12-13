@@ -19,7 +19,7 @@ import {
 
 const terms = termsOf;
 
-// CDS: Dashboard Standards, Data recipient handling details, with the brand name of the data recipient.
+// CDS: Dashboard Standards, Data recipient handling details, with the data recipient's brand name.
 const handling = (brandName: string) =>
   `You should check with ${brandName} for more information on how they are handling your data, and for any ` +
   `other permissions you may have given them. See ${brandName}'s CDR policy or their Dashboard for more ` +
@@ -131,7 +131,7 @@ test("a customer with no consent sees that they share no data", async () => {
   renderApp("/data-sharing");
 
   await expect
-    .element(page.getByText("You do not share your data under the Consumer Data Right."))
+    .element(page.getByText("You aren't sharing any data under the Consumer Data Right."))
     .toBeVisible();
   expect(page.getByRole("region", { name: "Current consents" }).query()).toBeNull();
 });

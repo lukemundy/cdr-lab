@@ -1,5 +1,5 @@
-// The rule of the consent page (services/dataholder/internal/adapter/consumerpages, durationText), so that the
-// dashboard gives the period that the consumer saw at the consent.
+// The consent page rule (services/dataholder/internal/adapter/consumerpages, durationText), so that the
+// dashboard shows the period that the consumer saw at consent.
 
 const hour = 3600;
 const hoursInDay = 24;

@@ -17,9 +17,9 @@ import (
 const maxBalancesRequestBytes = 64 << 10
 
 type BalanceReader interface {
-	// Balance gives app.ErrAccountNotFound when the arrangement does not give the account.
+	// Balance returns app.ErrAccountNotFound when the arrangement does not include the account.
 	Balance(ctx context.Context, arrangementID, id string) (app.ConsentBalance, error)
-	// Balances gives an app.UnknownAccountsError when query.IDs has an account that the arrangement does not give.
+	// Balances returns an app.UnknownAccountsError when query.IDs has an account that the arrangement does not include.
 	Balances(ctx context.Context, arrangementID string, query app.AccountQuery) ([]app.ConsentBalance, int, error)
 }
 
@@ -35,7 +35,7 @@ type balanceListJSON struct {
 	Balances []balanceJSON `json:"balances"`
 }
 
-// accountIDsRequest has pointers, so that an absent field is different from an empty field.
+// accountIDsRequest has pointers, so that an absent field differs from an empty field.
 type accountIDsRequest struct {
 	Data *struct {
 		AccountIDs *[]string `json:"accountIds"`
@@ -140,7 +140,7 @@ func writeBalancePage(
 	cds.WritePage(w, r, baseURL, page, total, filters, newBalanceListJSON(found))
 }
 
-// decodeAccountIDs writes the error response and gives false when the body is not a RequestAccountIds.
+// decodeAccountIDs writes the error response and returns false when the body is not a RequestAccountIds.
 func decodeAccountIDs(w http.ResponseWriter, r *http.Request) ([]string, bool) {
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBalancesRequestBytes))
 

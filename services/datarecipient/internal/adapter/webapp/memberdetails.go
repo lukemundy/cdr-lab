@@ -10,13 +10,13 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// MemberDetails gives a domain.ValidationError from Save for details that do not obey the rules.
+// MemberDetails returns a domain.ValidationError from Save for details that break the rules.
 type MemberDetails interface {
 	Read(ctx context.Context, memberID int64) (domain.MemberDetails, bool, error)
 	Save(ctx context.Context, memberID int64, form domain.MemberDetailsForm) error
 }
 
-// memberDetailsBody is the body of the read and of the save. The family name is empty when oneName is true.
+// memberDetailsBody is the body of both the read and the save. The family name is empty when oneName is true.
 type memberDetailsBody struct {
 	GivenNames   string `json:"givenNames"`
 	FamilyName   string `json:"familyName"`
@@ -44,9 +44,9 @@ func readMemberDetails(details MemberDetails, s sessions) http.HandlerFunc {
 		switch {
 		case err != nil:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not get your details. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't get your details. Try again in a few minutes.")
 		case !found:
-			problem.Write(w, http.StatusNotFound, "You have not given your details.")
+			problem.Write(w, http.StatusNotFound, "You haven't entered your details.")
 		default:
 			jsonhttp.Write(w, http.StatusOK, memberDetailsBody{
 				GivenNames:   d.GivenNames,
@@ -92,7 +92,7 @@ func saveMemberDetails(details MemberDetails, s sessions) http.HandlerFunc {
 		case writeValidation(w, r, err):
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not save your details. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't save your details. Try again in a few minutes.")
 		}
 	}
 }

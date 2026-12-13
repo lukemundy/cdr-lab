@@ -16,9 +16,9 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/branddir"
 )
 
-// Golden files: the test writes the stylesheet of each preset brand to testdata/brands, and fails when the stylesheet
-// is different from the file. Run the test with -update to write the files again, and review the change in the diff.
-// The browser tests of the web app (web/apps/datarecipient-app) show the pages with these stylesheets.
+// Golden files: the test writes each preset brand's stylesheet to testdata/brands, and fails when the stylesheet
+// differs from the file. Run the test with -update to rewrite the files, and review the change in the diff. The browser
+// tests of the web app (web/apps/datarecipient-app) show the pages with these stylesheets.
 var update = flag.Bool("update", false, "write the golden files in testdata")
 
 func TestTheStylesOfEachPresetBrandAreTheGoldenFiles(t *testing.T) {

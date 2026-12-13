@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 import { publicURL } from "./lab";
 
-// Only this test changes this record of services/register/seed/example.json, and it gives back its details.
+// Only this test changes this record of services/register/seed/example.json, and it restores its details.
 const recipient = {
   id: "1e3767b2-7bd8-435a-b0a4-e18a1be73b9a",
   name: "Console Change Test Pty Ltd",
@@ -62,9 +62,7 @@ test("the operator changes the name of a data recipient, and the CDR APIs and th
 
   await changeName(page, recipient.name, changedName);
 
-  await expect(
-    page.getByRole("dialog", { name: `Details of ${changedName} changed` }),
-  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: `${changedName} details changed` })).toBeVisible();
   await expectNoAxeViolations(page);
   expect(await cdrName(request)).toBe(changedName);
   await page.getByRole("link", { name: "History", exact: true }).click();

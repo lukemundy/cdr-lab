@@ -1,5 +1,4 @@
-// Package emailtest gives the tests of a service a minimal SMTP server and a parser for the emails of the email
-// library.
+// Package emailtest provides tests with a minimal SMTP server and a parser for the emails of the email library.
 package emailtest
 
 import (
@@ -21,13 +20,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Received is one message that the server got.
+// Received is one message that the server received.
 type Received struct {
 	From, To string
 	Data     string
 }
 
-// Server accepts one message for each connection.
+// Server accepts one message per connection.
 type Server struct {
 	Address  string
 	Messages chan Received
@@ -122,12 +121,12 @@ func readData(reader *bufio.Reader) string {
 	}
 }
 
-// Email is a message that the server got, with its parts decoded.
+// Email is a message that the server received, with its parts decoded.
 type Email struct {
 	Received
 
 	Header mail.Header
-	// Raw is the data of the message as the server got it.
+	// Raw is the data of the message as the server received it.
 	Raw        string
 	Text       string
 	HTML       string
@@ -137,7 +136,7 @@ type Email struct {
 	Related string
 }
 
-// Parse fails the test when the message does not have the structure of the email library.
+// Parse fails the test when the message does not have the structure that the email library produces.
 func Parse(t *testing.T, r Received) Email {
 	t.Helper()
 
@@ -204,7 +203,7 @@ func readAll(t *testing.T, part *multipart.Part) string {
 	return string(data)
 }
 
-// PNG gives an empty PNG image of the size.
+// PNG returns an empty PNG image of the given size.
 func PNG(width, height int) []byte {
 	var logo bytes.Buffer
 	if err := png.Encode(&logo, image.NewNRGBA(image.Rect(0, 0, width, height))); err != nil {

@@ -11,7 +11,7 @@ import {
 
 const payerError = "extendedData.payer must be present for a positive amount";
 
-// The test makes its customer and accounts with the operator interface, so it needs no other data in the lab. All
+// The test creates its customer and accounts through the operator interface, so it needs no other data in the lab. All
 // data is invented.
 test("the operator creates a transaction for an open account, and the data holder refuses a value of the extended data first", async ({
   page,
@@ -40,7 +40,7 @@ test("the operator creates a transaction for an open account, and the data holde
 
   await page.goto(`/customers/${customer.customerNumber}/accounts/${closed}/transactions`);
   await expect(
-    page.getByRole("heading", { level: 1, name: `Transactions of Saver ${name}` }),
+    page.getByRole("heading", { level: 1, name: `Transactions for Saver ${name}` }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Create transaction" })).toHaveCount(0);
 
@@ -75,7 +75,7 @@ test("the operator creates a transaction for an open account, and the data holde
   await page.getByRole("button", { name: "Create transaction" }).click();
 
   await expect(
-    page.getByRole("heading", { level: 1, name: `Transactions of Everyday ${name}` }),
+    page.getByRole("heading", { level: 1, name: `Transactions for Everyday ${name}` }),
   ).toBeFocused();
   await expect(page).toHaveURL(transactions);
   await expect(

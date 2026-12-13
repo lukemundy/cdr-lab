@@ -22,7 +22,7 @@ var approved = authserver.Consent{ArrangementID: "arrangement-1", Subject: "subj
 type pages struct {
 	interactions []authserver.Interaction
 	refusals     []int
-	// next gives the outcome of each interaction. With no next, an interaction continues with the state "page <n>".
+	// next returns the outcome of each interaction. Without next, an interaction continues with the state "page <n>".
 	next func(authserver.Interaction) authserver.Outcome
 }
 
@@ -68,7 +68,7 @@ func (b *bank) browse(method, target string) pageReply {
 	return pageReply{status: resp.StatusCode, body: string(body), location: resp.Header.Get("Location")}
 }
 
-// requestURI pushes a valid request object and gives its request_uri.
+// requestURI pushes a valid request object and returns its request_uri.
 func (b *bank) requestURI() string {
 	b.t.Helper()
 
@@ -204,7 +204,7 @@ func TestTheAuthorisationEndpointRefusesARequestThatItCannotTrustWithNoRedirect(
 	}
 }
 
-// jarmClaims verifies the response JWT of a redirect with the key of the data holder, and gives its claims.
+// jarmClaims verifies the response JWT of a redirect with the data holder's key, and returns its claims.
 func (b *bank) jarmClaims(location string) map[string]any {
 	b.t.Helper()
 

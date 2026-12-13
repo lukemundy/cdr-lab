@@ -83,8 +83,8 @@ type SoftwareProduct struct {
 	RevocationURI              string   `json:"revocationUri"`
 	RecipientBaseURI           string   `json:"recipientBaseUri"`
 	Scopes                     []string `json:"scopes"`
-	// ClientCertificates has the thumbprints of the client certificates
-	// that the Register trusts for the software product.
+	// ClientCertificates holds the thumbprints of the client certificates that the Register trusts for the software
+	// product.
 	ClientCertificates []string `json:"clientCertificates,omitempty"`
 }
 
@@ -307,7 +307,7 @@ func (p *problems) recipientStatusRule(
 	case recipientStatus == DataRecipientSuspended && productStatus == Active:
 		p.statusRuleBroken(
 			product,
-			"is %s, but %s is %s: a software product of a %s data recipient must be INACTIVE or REMOVED",
+			"is %s, but %s is %s: a %s data recipient's software products must be INACTIVE or REMOVED",
 			productStatus,
 			recipient,
 			recipientStatus,
@@ -316,7 +316,7 @@ func (p *problems) recipientStatusRule(
 	case final && productStatus != Removed:
 		p.statusRuleBroken(
 			product,
-			"is %s, but %s is %s: a software product of a %s data recipient must be REMOVED",
+			"is %s, but %s is %s: a %s data recipient's software products must be REMOVED",
 			productStatus,
 			recipient,
 			recipientStatus,
@@ -330,7 +330,7 @@ func (p *problems) brandStatusRule(product record, productStatus Status, brand r
 	case brandStatus == Inactive && productStatus == Active:
 		p.statusRuleBroken(
 			product,
-			"is %s, but %s is %s: a software product of an INACTIVE data recipient brand must be INACTIVE or REMOVED",
+			"is %s, but %s is %s: an INACTIVE data recipient brand's software products must be INACTIVE or REMOVED",
 			productStatus,
 			brand,
 			brandStatus,
@@ -338,7 +338,7 @@ func (p *problems) brandStatusRule(product record, productStatus Status, brand r
 	case brandStatus == Removed && productStatus != Removed:
 		p.statusRuleBroken(
 			product,
-			"is %s, but %s is %s: a software product of a REMOVED data recipient brand must be REMOVED",
+			"is %s, but %s is %s: a REMOVED data recipient brand's software products must be REMOVED",
 			productStatus,
 			brand,
 			brandStatus,

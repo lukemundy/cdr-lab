@@ -16,7 +16,7 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// softwareProduct has the fields of the Register record of the software product that the tests compare.
+// softwareProduct holds the fields of the software product's Register record that the tests compare.
 type softwareProduct struct {
 	SoftwareProductID   string   `json:"softwareProductId"`
 	Status              string   `json:"status"`
@@ -26,8 +26,8 @@ type softwareProduct struct {
 	RecipientBaseURI    string   `json:"recipientBaseUri"`
 }
 
-// registeredSoftwareProduct gets the software product of the settings from the operator interface of the Register,
-// because no public API of the Register gives its URIs.
+// registeredSoftwareProduct gets the software product from the settings through the Register's operator interface,
+// because no public Register API returns its URIs.
 func registeredSoftwareProduct(t *testing.T) softwareProduct {
 	t.Helper()
 
@@ -53,8 +53,8 @@ func registeredSoftwareProduct(t *testing.T) softwareProduct {
 	return softwareProduct{}
 }
 
-// webApp sends the requests of the browser of a member to the web app listener on the network of the deployment,
-// with the Host of the redirect URI, as a browser on the host sends them.
+// webApp sends a member's browser requests to the web app listener on the deployment network, with the Host of the
+// redirect URI, as a browser on the host sends them.
 type webApp struct {
 	t       *testing.T
 	browser *labtest.Browser

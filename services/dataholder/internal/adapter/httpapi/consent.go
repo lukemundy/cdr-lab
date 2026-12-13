@@ -26,7 +26,8 @@ const (
 )
 
 type ConsentTokenVerifier interface {
-	// VerifyConsentToken gives an error that wraps authserver.ErrInvalidToken when the caller must get a new token.
+	// VerifyConsentToken returns an error that wraps authserver.ErrInvalidToken when the caller must obtain a new
+	// token.
 	VerifyConsentToken(
 		ctx context.Context,
 		token string,
@@ -35,7 +36,7 @@ type ConsentTokenVerifier interface {
 }
 
 type ArrangementChecker interface {
-	// RequireCurrent gives app.ErrArrangementEnded for an arrangement that ended, and app.ErrArrangementNotFound.
+	// RequireCurrent returns app.ErrArrangementEnded for an arrangement that ended, and app.ErrArrangementNotFound.
 	RequireCurrent(ctx context.Context, arrangementID string) error
 }
 
@@ -47,8 +48,8 @@ type CustomerReader interface {
 	Customer(ctx context.Context, arrangementID string) (domain.Customer, error)
 }
 
-// notImplemented has the APIs of the pinned CDS specifications on the resource base URI that the data holder does not
-// serve.
+// notImplemented lists the APIs in the pinned CDS specifications, on the resource base URI, that the data holder does
+// not serve.
 var notImplemented = []string{
 	"GET /cds-au/v1/common/customer/detail",
 	"GET /cds-au/v1/banking/accounts/{accountId}/direct-debits",
@@ -119,7 +120,7 @@ func consentTokenOf(r *http.Request) authserver.ConsentToken {
 	return token
 }
 
-// notActiveRefusal is different on the UserInfo endpoint and on the resource base URI.
+// notActiveRefusal differs between the UserInfo endpoint and the resource base URI.
 type notActiveRefusal func(w http.ResponseWriter, status domain.SoftwareProductStatus)
 
 func userInfoNotActive(w http.ResponseWriter, _ domain.SoftwareProductStatus) { invalidToken(w) }
@@ -152,7 +153,7 @@ func consentToken(s Secure, scope string, notActive notActiveRefusal) httproute.
 			}
 
 			if err != nil {
-				cds.WriteUnexpected(w, r, err, "The data holder cannot read the arrangement of the access token.")
+				cds.WriteUnexpected(w, r, err, "The data holder cannot read the access token's arrangement.")
 				return
 			}
 
@@ -185,7 +186,7 @@ func writeNotActive(w http.ResponseWriter, status domain.SoftwareProductStatus) 
 
 func writeInvalidConsent(w http.ResponseWriter, scope string) {
 	cds.WriteError(
-		w, http.StatusForbidden, cds.InvalidConsent, "The consent does not have the scope "+scope+".",
+		w, http.StatusForbidden, cds.InvalidConsent, "The consent lacks the scope "+scope+".",
 	)
 }
 
@@ -199,7 +200,7 @@ func resourceHeaders(next http.Handler) http.Handler {
 			return
 		}
 
-		// http.ParseTime accepts the three formats of an HTTP-date (RFC 9110, section 5.6.7).
+		// http.ParseTime accepts the three HTTP-date formats (RFC 9110, section 5.6.7).
 		if _, err := http.ParseTime(date); err != nil {
 			cds.WriteError(w, http.StatusBadRequest, cds.HeaderInvalid, authDate)
 			return
@@ -239,14 +240,14 @@ func (s *statusRecorder) Write(b []byte) (int, error) {
 }
 
 // logInteraction logs each request with its x-fapi-interaction-id (FAPI 1.0 Baseline, section 6.2.1). The attribute
-// names are those of the OpenTelemetry semantic conventions for HTTP.
+// names come from the OpenTelemetry semantic conventions for HTTP.
 func logInteraction(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		recorder := &statusRecorder{ResponseWriter: w}
 		next.ServeHTTP(recorder, r)
 
 		slog.InfoContext(
-			r.Context(), "data of a consent requested",
+			r.Context(), "consent data requested",
 			"http.route", r.Pattern,
 			"http.response.status_code", max(recorder.status, http.StatusOK),
 			"http.response.header.x-fapi-interaction-id", w.Header().Values("x-fapi-interaction-id"),
@@ -286,7 +287,7 @@ func customer(baseURL string, customers CustomerReader) http.Handler {
 	})
 }
 
-// userInfoClaims gives the claims of OpenID Connect Core, section 5.1, that the CDS permits.
+// userInfoClaims returns the OpenID Connect Core, section 5.1, claims that the CDS permits.
 func userInfoClaims(customers CustomerReader) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		token := consentTokenOf(r)

@@ -14,11 +14,11 @@ import (
 	"time"
 )
 
-// ErrInvalidResourceResponse is a response of a resource API that the library refuses: a different x-v, a body that
-// is not JSON or a next link to a different place.
-var ErrInvalidResourceResponse = errors.New("cdrclient: the resource response is not valid")
+// ErrInvalidResourceResponse is a resource API response that the library refuses: a different x-v, a body that is not
+// JSON or a next link to a different place.
+var ErrInvalidResourceResponse = errors.New("cdrclient: resource response is not valid")
 
-// CustomerPresent has the values of the request of the customer, for a call that the customer is present for.
+// CustomerPresent holds the values of the customer's request, for a call made while the customer is present.
 type CustomerPresent struct {
 	IPAddress      string
 	UserAgent      string
@@ -36,18 +36,18 @@ type ResourceRequest struct {
 	Version     string
 	// PageSize is the page-size of the first request. 0 sends no page-size.
 	PageSize int
-	// AuthDate is the time of the last sign-in of the customer at the software product.
+	// AuthDate is the time of the customer's last sign-in at the software product.
 	AuthDate time.Time
-	// Customer is nil for a call that the customer is not present for.
+	// Customer is nil for a call made while the customer is absent.
 	Customer *CustomerPresent
-	// AccessToken gives the access token before each call. It lets the service count the calls, refresh the token
+	// AccessToken supplies the access token before each call. It lets the service count the calls, refresh the token
 	// and limit the rate.
 	AccessToken func(ctx context.Context) (string, error)
 }
 
 func (c *Client) GetPages(ctx context.Context, req ResourceRequest, page func(body []byte) error) error {
 	if req.AuthDate.IsZero() {
-		return errors.New("cdrclient: the resource request has no AuthDate")
+		return errors.New("cdrclient: resource request has no AuthDate")
 	}
 
 	header := http.Header{"X-Fapi-Auth-Date": {req.AuthDate.UTC().Format(http.TimeFormat)}}
@@ -94,7 +94,7 @@ func (c *Client) GetPages(ctx context.Context, req ResourceRequest, page func(bo
 			} `json:"links"`
 		}
 		if err := json.Unmarshal(resp.body, &links); err != nil {
-			return fmt.Errorf("%w: %s: the body is not JSON", ErrInvalidResourceResponse, req.Route)
+			return fmt.Errorf("%w: %s: body is not JSON", ErrInvalidResourceResponse, req.Route)
 		}
 
 		if err := page(resp.body); err != nil {
@@ -109,8 +109,8 @@ func (c *Client) GetPages(ctx context.Context, req ResourceRequest, page func(bo
 	return nil
 }
 
-// clientHeaders encodes only the permitted headers, and leaves out a value with a line break, so that the value
-// cannot add a different header.
+// clientHeaders encodes only the permitted headers, and omits a value with a line break, so that the value cannot add a
+// different header.
 func clientHeaders(customer CustomerPresent) string {
 	var lines []string
 

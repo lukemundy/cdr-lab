@@ -1,5 +1,5 @@
 -- +goose Up
--- The JWT IDs of SSAs are separate from those of other JWTs, because a different issuer gives them. Each stays until
+-- SSA JWT IDs are separate from other JWT IDs, because a different issuer issues them. Each stays until
 -- its SSA expires.
 CREATE TABLE consumed_ssa_jtis (
     jti text PRIMARY KEY,

@@ -6,7 +6,7 @@ import { expectBrandLook } from "./brand";
 import { bank, connect, newCustomer } from "./connection";
 import { newMember, newMemberWithDetails, password, signIn } from "./member";
 
-// The other browser tests run on sorrel only. This short test finds a part of the web app that ignores the colours of
+// The other browser tests run on sorrel only. This short test finds any part of the web app that ignores the colours of
 // the dark brand basalt (services/datarecipient/design/deployment.md, DR-0622).
 const baseURL = process.env.DATARECIPIENT_BASALT_WEB_APP_URL;
 if (!baseURL)
@@ -79,7 +79,7 @@ test("basalt shows each bank logo on a white plate", async ({ page }) => {
   await page.getByRole("main").getByRole("link", { name: "Connect a bank" }).click();
   await expectHeading(page, "Connect a bank");
 
-  // A bank that started after basalt gets its logo at the next refresh of the Register, which is 1 minute in the lab.
+  // A bank that started after basalt gets its logo at the next Register refresh, which is 1 minute in the lab.
   const logo = page.getByRole("main").locator("img.bank-logo").first();
   await expect(async () => {
     await page.reload();
@@ -93,7 +93,7 @@ test("basalt shows each bank logo on a white plate", async ({ page }) => {
 test("the dashboard of basalt with one current consent, its withdrawal dialog and the printable page pass the automated checks", async ({
   page,
 }) => {
-  // The wait for the copy of the logo can take one refresh of the Register.
+  // Waiting for the logo copy can take one Register refresh.
   test.setTimeout(120_000);
   const customer = await newCustomer();
   await signIn(page, await newMemberWithDetails(page), password);
@@ -114,7 +114,7 @@ test("the dashboard of basalt with one current consent, its withdrawal dialog an
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
 
-  // The printable page of the records of the dark brand passes the checks, and on paper it has dark text.
+  // The dark brand's printable records page passes the checks, and on paper it has dark text.
   await page
     .getByRole("region", { name: "Your records" })
     .getByRole("link", { name: "Print records" })

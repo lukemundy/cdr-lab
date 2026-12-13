@@ -413,9 +413,9 @@ func TestAStoreErrorHasItsOperation(t *testing.T) {
 	_, accountErr := customers.AddAccount(t.Context(), "00000001", account())
 
 	require.ErrorIs(t, createErr, store.err)
-	require.ErrorContains(t, createErr, "add the customer")
+	require.ErrorContains(t, createErr, "add customer")
 	require.ErrorIs(t, accountErr, store.err)
-	require.ErrorContains(t, accountErr, "add the account")
+	require.ErrorContains(t, accountErr, "add account")
 }
 
 func current(id string) domain.ArrangementState {

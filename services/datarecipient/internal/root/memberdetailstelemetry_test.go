@@ -9,11 +9,11 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/email/emailtest"
 )
 
-// The values are invented, with values that a span has no other reason to contain.
+// The values are invented, so that a span has no other reason to contain them.
 // Verifies: DR-0002, DR-0003
 func TestTheMemberDetailsAreNotInTheSpansMetricsOrLogs(t *testing.T) {
-	// The global providers take effect on the tracers and the meters that exist only at the first change, so the
-	// change is before the web app.
+	// The global providers affect only the tracers and meters that exist at the first change, so the change comes
+	// before the web app.
 	spans, metrics, logs := recordTelemetry(t)
 	server := emailtest.NewServer(t)
 	web, _ := webAppWithMail(t, server)

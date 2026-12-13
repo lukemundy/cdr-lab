@@ -85,7 +85,7 @@ describe("the change of a data recipient brand", () => {
     await save().click();
 
     await expect
-      .element(page.getByRole("dialog", { name: "Details of Console Test Budgeting changed" }))
+      .element(page.getByRole("dialog", { name: "Console Test Budgeting details changed" }))
       .toBeVisible();
     expect(bodies).toEqual([
       {

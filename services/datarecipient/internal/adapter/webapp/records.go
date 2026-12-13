@@ -15,7 +15,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// recordsFormatVersion is the version of the format of the copy of the records
+// recordsFormatVersion is the version of the records copy's format
 // (services/datarecipient/design/copy-of-the-records.md, DR-1313).
 const recordsFormatVersion = 1
 
@@ -52,7 +52,7 @@ type clusterTextBody struct {
 	Permissions []string `json:"permissions"`
 }
 
-// recordBody has the items of its kind only (DR-1319 to DR-1328).
+// recordBody has only the items of its kind (DR-1319 to DR-1328).
 type recordBody struct {
 	Kind                app.RecordKind           `json:"kind"`
 	RecordedAt          time.Time                `json:"recordedAt"`
@@ -128,7 +128,7 @@ func statusText(status app.ConsentStatus) string {
 	return string(status)
 }
 
-// recordsFileName gives the file name of the example of DR-1308 also for a brand name with spaces or capitals.
+// recordsFileName returns the file name of the DR-1308 example, even for a brand name with spaces or capitals.
 func recordsFileName(brandName string, at time.Time) string {
 	slug := strings.Map(func(r rune) rune {
 		if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
@@ -141,7 +141,7 @@ func recordsFileName(brandName string, at time.Time) string {
 	return slug + "-records-" + at.UTC().Format(time.DateOnly) + ".json"
 }
 
-// copyOfRecords puts no value of the copy in telemetry, only its format and its outcome (DR-1339).
+// copyOfRecords puts no value from the copy in telemetry, only its format and its outcome (DR-1339).
 func copyOfRecords(ports Ports, details MemberDetails, s sessions) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		trace.SpanFromContext(r.Context()).SetAttributes(attribute.String("app.records.format", "json"))
@@ -154,7 +154,7 @@ func copyOfRecords(ports Ports, details MemberDetails, s sessions) http.HandlerF
 		copied, err := ports.Consents.Records(r.Context(), memberID)
 		if err != nil {
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not get your records. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't get your records. Try again in a few minutes.")
 
 			return
 		}

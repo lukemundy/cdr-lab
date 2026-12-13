@@ -54,7 +54,7 @@ func TestImportDataRecipientAppliesTheStatusRules(t *testing.T) {
 			brand:       domain.Active,
 			product:     domain.Active,
 			wantErr: `software product "sp-1" is ACTIVE, but data recipient "dr-1" is SUSPENDED: ` +
-				`a software product of a SUSPENDED data recipient must be INACTIVE or REMOVED`,
+				`a SUSPENDED data recipient's software products must be INACTIVE or REMOVED`,
 		},
 		"suspended with an inactive product": {
 			legalEntity: domain.DataRecipientSuspended, brand: domain.Active, product: domain.Inactive,
@@ -64,14 +64,14 @@ func TestImportDataRecipientAppliesTheStatusRules(t *testing.T) {
 			brand:       domain.Active,
 			product:     domain.Inactive,
 			wantErr: `software product "sp-1" is INACTIVE, but data recipient "dr-1" is REVOKED: ` +
-				`a software product of a REVOKED data recipient must be REMOVED`,
+				`a REVOKED data recipient's software products must be REMOVED`,
 		},
 		"surrendered with an active product": {
 			legalEntity: domain.DataRecipientSurrendered,
 			brand:       domain.Active,
 			product:     domain.Active,
 			wantErr: `software product "sp-1" is ACTIVE, but data recipient "dr-1" is SURRENDERED: ` +
-				`a software product of a SURRENDERED data recipient must be REMOVED`,
+				`a SURRENDERED data recipient's software products must be REMOVED`,
 		},
 		"revoked with a removed product": {
 			legalEntity: domain.DataRecipientRevoked, brand: domain.Active, product: domain.Removed,
@@ -81,14 +81,14 @@ func TestImportDataRecipientAppliesTheStatusRules(t *testing.T) {
 			brand:       domain.Inactive,
 			product:     domain.Active,
 			wantErr: `software product "sp-1" is ACTIVE, but data recipient brand "drb-1" is INACTIVE: ` +
-				`a software product of an INACTIVE data recipient brand must be INACTIVE or REMOVED`,
+				`an INACTIVE data recipient brand's software products must be INACTIVE or REMOVED`,
 		},
 		"removed brand with an inactive product": {
 			legalEntity: domain.DataRecipientActive,
 			brand:       domain.Removed,
 			product:     domain.Inactive,
 			wantErr: `software product "sp-1" is INACTIVE, but data recipient brand "drb-1" is REMOVED: ` +
-				`a software product of a REMOVED data recipient brand must be REMOVED`,
+				`a REMOVED data recipient brand's software products must be REMOVED`,
 		},
 		"active with a removed product": {
 			legalEntity: domain.DataRecipientActive, brand: domain.Active, product: domain.Removed,

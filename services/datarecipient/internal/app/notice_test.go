@@ -163,8 +163,8 @@ func TestTheEndOfConsentsDeletesTheTokensOfTheEndedCollections(t *testing.T) {
 	assert.Equal(t, 1, notices.tokensDeleted)
 }
 
-// appendAfterRead appends a different command to the consent after read number after, or after each read from
-// that read when each is true, as a collection run does when it records its run while the request runs.
+// appendAfterRead appends a different command to the consent after read number after, or after every read from that
+// read on when each is true, as a collection run does when it records its run while the request runs.
 type appendAfterRead struct {
 	eventsourcing.Store
 	t       *testing.T

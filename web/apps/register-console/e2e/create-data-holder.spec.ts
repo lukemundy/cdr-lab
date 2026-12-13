@@ -4,9 +4,9 @@ import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 
 // Mock Holdings Ltd in services/register/seed/example.json. The refused create does not change it.
 const seededID = "a81975c6-1ac9-4fe4-88fc-68f50efd27cb";
-const idNotUnique = "legalEntityId is not unique: a different record has it";
+const idNotUnique = "legalEntityId is not unique: a different record uses it";
 
-// Each run makes a new data holder with the UUID of the form, so the test passes again on the same lab. The names sort
+// Each run creates a new data holder with the form's UUID, so the test passes again on the same lab. The names sort
 // after the seed data holders that other tests find on the first page, and fit the limit of 36 characters.
 test("the operator creates a data holder and changes its details, and the history shows them", async ({
   page,
@@ -61,9 +61,7 @@ test("the operator creates a data holder and changes its details, and the histor
     page.getByRole("heading", { level: 1, name: changedName, exact: true }),
   ).toBeFocused();
   await expect(page).toHaveURL(`/data-holders/${generated}`);
-  await expect(
-    page.getByRole("dialog", { name: `Details of ${changedName} changed` }),
-  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: `${changedName} details changed` })).toBeVisible();
   await expectNoAxeViolations(page);
 
   await page.getByRole("link", { name: "History", exact: true }).click();

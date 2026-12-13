@@ -32,7 +32,7 @@ func TestCheck(t *testing.T) {
 		{
 			fixture: "duplicate-identifier",
 			wantErrors: []string{
-				"pki/DESIGN.md:14: identifier PKI-0001 is not unique: pki/DESIGN.md:9 also has it",
+				"pki/DESIGN.md:14: identifier PKI-0001 is not unique: pki/DESIGN.md:9 also uses it",
 			},
 			wantWarnings: []string{
 				"pki/DESIGN.md:9: requirement PKI-0001 has no test that verifies it",
@@ -44,10 +44,10 @@ func TestCheck(t *testing.T) {
 			wantErrors: []string{
 				"pki/DESIGN.md:9: the anchor of identifier PKI-0001 must be pki-0001",
 				"pki/DESIGN.md:10: identifier PKI-002 does not match ^[A-Z]{2,5}-[0-9]{4}$",
-				"pki/DESIGN.md:11: identifier REG-0003 does not have the code PKI of component pki",
+				"pki/DESIGN.md:11: identifier REG-0003 does not contain the code PKI of component pki",
 				"pki/DESIGN.md:12: a list item in a group of requirements has no identifier",
 				"pki/DESIGN.md:14: a requirement table must have ID as its first column and Source as its last column",
-				"pki/DESIGN.md:16: a row of a requirement table has no identifier",
+				"pki/DESIGN.md:16: a requirement table row has no identifier",
 				"pki/DESIGN.md:20: a judgement heading has no identifier",
 				"pki/DESIGN.md:20: the text refers to PKI-0005 with no link",
 				"pki/DESIGN.md:26: judgement PKI-0006 must have the items Kind, Basis and Reason in their formats",
@@ -162,7 +162,7 @@ func TestCheck(t *testing.T) {
 			wantErrors: []string{
 				"pki/DESIGN.md:3: component pki imports pkg/platform/database, but the table does not list it",
 				"pki/DESIGN.md:8: the table lists pkg/cds, but component pki does not import it",
-				"pki/DESIGN.md:9: a row of the library table does not start with a pkg/ path in a code span",
+				"pki/DESIGN.md:9: a library table row does not start with a pkg/ path in a code span",
 				"web/packages/ui/DESIGN.md:1: the file has no Library specifications section",
 			},
 			wantWarnings: []string{

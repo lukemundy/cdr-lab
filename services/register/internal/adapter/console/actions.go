@@ -13,7 +13,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// Operator methods with a version give eventsourcing.ErrVersionConflict when the participant has a different version.
+// Operator methods that take a version return eventsourcing.ErrVersionConflict when the participant has a different
+// version.
 type Operator interface {
 	Execute(ctx context.Context, legalEntityID string, command domain.DataRecipientCommand) error
 	ExecuteAt(ctx context.Context, legalEntityID string, version int64, command domain.DataRecipientCommand) error
@@ -31,7 +32,7 @@ const (
 	noSoftwareProduct  = "The Register has no data recipient with this legal entity ID, " +
 		"or the data recipient has no software product with this ID."
 	staleVersion = "The participant changed after the version in the request. The Register changed nothing."
-	badBody      = "The request body must be a JSON object with only the version of the participant, " +
+	badBody      = "The request body must be a JSON object with only the participant's version, " +
 		"an integer of 1 or more."
 )
 
@@ -68,7 +69,7 @@ func registerStatusActions(routes *httproute.Routes, operator Operator) {
 	}
 }
 
-// The detail of a problem does not contain an ID, because the IDs are in the URL that the operator sent.
+// A problem's detail contains no ID, because the IDs are in the URL that the operator sent.
 func executeAction[Command any](
 	execute executeAt[Command],
 	notFound string,
@@ -104,7 +105,7 @@ func writeResult(w http.ResponseWriter, r *http.Request, notFound string, err er
 	}
 }
 
-var errFieldsNotValid = errors.New("the body does not have the fields of the action")
+var errFieldsNotValid = errors.New("the body lacks the action's fields")
 
 func decodeVersion(body io.Reader) (int64, error) {
 	var request struct {

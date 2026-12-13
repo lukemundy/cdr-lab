@@ -19,7 +19,7 @@ type Registrar interface {
 	RegisterWith(ctx context.Context, issuer string, redirectURIs []string) (string, error)
 }
 
-// Registrations gives the client ID of the registration of the software product at each bank.
+// Registrations returns the client ID of the software product's registration at each bank.
 type Registrations struct {
 	store       RegistrationStore
 	registrar   Registrar
@@ -33,7 +33,7 @@ func NewRegistrations(store RegistrationStore, registrar Registrar, redirectURI 
 	return &Registrations{store: store, registrar: registrar, redirectURI: redirectURI, banks: map[string]*sync.Mutex{}}
 }
 
-// Ensure registers at the bank when the software product has no registration there. A registration that fails keeps
+// Ensure registers at the bank when the software product has no registration there. A failed registration stores
 // nothing, so that the next call tries again.
 func (r *Registrations) Ensure(ctx context.Context, bank domain.Bank) (string, error) {
 	lock := r.lock(bank.BrandID)
@@ -42,7 +42,7 @@ func (r *Registrations) Ensure(ctx context.Context, bank domain.Bank) (string, e
 
 	clientID, found, err := r.store.Registration(ctx, bank.BrandID)
 	if err != nil {
-		return "", fmt.Errorf("read the registration at %s: %w", bank.Name, err)
+		return "", fmt.Errorf("read registration at %s: %w", bank.Name, err)
 	}
 
 	if found {
@@ -54,7 +54,7 @@ func (r *Registrations) Ensure(ctx context.Context, bank domain.Bank) (string, e
 	}
 
 	if err := r.store.SaveRegistration(ctx, bank.BrandID, clientID); err != nil {
-		return "", fmt.Errorf("save the registration at %s: %w", bank.Name, err)
+		return "", fmt.Errorf("save registration at %s: %w", bank.Name, err)
 	}
 
 	return clientID, nil
@@ -72,7 +72,7 @@ func (r *Registrations) EnsureEach(ctx context.Context, banks []domain.Bank) err
 	return errors.Join(errs...)
 }
 
-// lock gives one lock for each bank, so that two flows at one bank give one registration.
+// lock returns one lock per bank, so that two flows at one bank produce one registration.
 func (r *Registrations) lock(bankBrandID string) *sync.Mutex {
 	r.mu.Lock()
 	defer r.mu.Unlock()

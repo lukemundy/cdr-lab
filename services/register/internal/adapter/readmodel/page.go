@@ -9,7 +9,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/app"
 )
 
-// The "C" collation gives the same order in each database locale.
+// The "C" collation gives the same order in every database locale.
 type sortColumns map[app.ParticipantSort]string
 
 type pageQuery struct {

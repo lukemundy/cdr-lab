@@ -45,7 +45,7 @@ function serveCreate(...results: Result[]) {
   return bodies;
 }
 
-const idNotUnique = "legalEntityId is not unique: a different record has it";
+const idNotUnique = "legalEntityId is not unique: a different record uses it";
 
 const refusal = {
   type: "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0002",
@@ -130,7 +130,7 @@ describe("the create of a data holder", () => {
     await expect
       .element(field("Legal entity ID"))
       .toHaveAccessibleDescription(
-        `A new random UUID. Change it to give a known ID. ${idNotUnique}`,
+        `A new random UUID. Change it to set a known ID. ${idNotUnique}`,
       );
     await expect.element(field("Legal entity ID")).toHaveValue(id);
     await expect.element(field("Name")).toHaveValue(" Delta Ltd ");

@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// productsByID gives each product of the brand by its ID, also a product that is not current.
+// productsByID returns each of the brand's products by its ID, including a product that is not current.
 type productsByID map[string]domain.Product
 
 func (p productsByID) Products(context.Context, app.ProductQuery) ([]domain.Product, int, error) {
@@ -29,7 +29,7 @@ func (p productsByID) Product(_ context.Context, productID string) (domain.Produ
 	return product, nil
 }
 
-// loadWrites counts the writes, and writes into the fakes with no transaction.
+// loadWrites counts the writes, and writes into the fakes without a transaction.
 type loadWrites struct {
 	store        *fakeCustomerStore
 	transactions *memoryTransactions
@@ -139,7 +139,7 @@ func TestALoadChangesNothingForACustomerWhoseEmailAddressTheBrandHas(t *testing.
 // Verifies: DH-2659, DH-2665
 func TestALoadWithAnInvalidRecordGivesTheErrorsOfAllRecordsAtTheirPositionsAndWritesNothing(t *testing.T) {
 	writes := newLoadWrites()
-	// The existing customer has invalid records too, so that its records are also checked.
+	// The existing customer has invalid records too, so that its records are checked as well.
 	writes.store.customers["00000009"] = domain.Customer{CustomerNumber: "00000009", EmailAddress: "ada@mail.test"}
 
 	_, err := loader(writes, random(1)).Load(t.Context(), loadFile(t, `{"customers": [

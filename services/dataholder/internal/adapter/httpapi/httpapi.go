@@ -1,4 +1,4 @@
-// Package httpapi serves the CDR APIs of the data holder.
+// Package httpapi serves the data holder's CDR APIs.
 package httpapi
 
 import (
@@ -12,7 +12,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/app"
 )
 
-// Register adds the public APIs to mux; baseURL is the public and product base URI of the brand, for the links.
+// Register adds the public APIs to mux; baseURL is the brand's public and product base URI, for the links.
 func Register(mux *http.ServeMux, baseURL string, reader app.ProductReader, now func() time.Time) {
 	baseURL = strings.TrimSuffix(baseURL, "/")
 
@@ -28,7 +28,7 @@ func Register(mux *http.ServeMux, baseURL string, reader app.ProductReader, now 
 }
 
 type Secure struct {
-	// ResourceBaseURL is the resource base URI of the brand, for the links.
+	// ResourceBaseURL is the brand's resource base URI, for the links.
 	ResourceBaseURL  string
 	RegistrationPath string
 	UserInfoPath     string
@@ -62,7 +62,7 @@ func RegisterSecure(mux *http.ServeMux, s Secure) {
 
 const notFoundDetail = "The URL is not a data holder API endpoint."
 
-// AllowAnyOrigin does not apply to pagesPath and the paths below it, which serve pages to a consumer and not an API.
+// AllowAnyOrigin does not apply to pagesPath and the paths below it, which serve pages to a consumer, not an API.
 func AllowAnyOrigin(next http.Handler, pagesPath string) http.Handler {
 	allowed := cds.AllowAnyOrigin(next, "x-v", "Retry-After", "x-fapi-interaction-id")
 

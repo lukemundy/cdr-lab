@@ -61,7 +61,7 @@ runs:
         # A storage record needs one more permission, and the registry already has the attestation.
         create-storage-record: false
 
-    # The SBOM lists the Go modules of the binary, but not the npm packages of the web UIs.
+    # The SBOM lists the binary's Go modules, but not the web UIs' npm packages.
     - name: Attest the SBOM
       uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
       with:

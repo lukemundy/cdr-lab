@@ -197,6 +197,6 @@ func TestAnErrorOfARequestThatTheClientEndedIsInformationNotAnError(t *testing.T
 	)
 
 	assert.Contains(t, logs.String(), `"level":"INFO"`)
-	assert.Contains(t, logs.String(), "the client ended the request before the response")
+	assert.Contains(t, logs.String(), "client ended the request before the response")
 	assert.NotContains(t, logs.String(), "request failed")
 }

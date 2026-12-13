@@ -17,16 +17,16 @@ function effectsOf({ account, action, lastOpen }: Confirmation, brandName: strin
   const effects = [
     `${account.displayName}, account number ${account.maskedNumber}, has a balance of ` +
       `${formatAmount(account.balance.currentBalance)}.`,
-    "This is a demonstration bank, so it pays out no balance.",
+    "This is a demonstration bank, so it doesn't pay out your balance.",
   ];
   if (lastOpen) {
     effects.push(
-      "This is your last open account. After the close, you cannot share your data under the Consumer Data Right.",
+      "This is your last open account. After you close it, you can't share your data under the Consumer Data Right.",
     );
   }
   for (const end of action.ends) {
     effects.push(
-      `Your consent for ${end.clientName} ends, and ${brandName} tells ${end.clientName}.`,
+      `Your consent for ${end.clientName} ends, and ${brandName} will tell ${end.clientName}.`,
     );
   }
   return effects;

@@ -18,7 +18,7 @@ const customerFile = `{"customers": [
 		"accounts": [{"productId": "saver", "accountNumber": "11112222"}]},
 	{"firstName": "Grace", "lastName": "Hopper", "emailAddress": "grace@mail.test"}]}`
 
-// customerValues are the values of customerFile, and the customer numbers of the fake.
+// customerValues are customerFile's values and the fake's customer numbers.
 var customerValues = []string{
 	"Ada", "Lovelace", "ada@mail.test", "saver", "11112222", "Grace", "Hopper", "grace@mail.test", "00000001",
 	"00000002",

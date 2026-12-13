@@ -61,8 +61,8 @@ function Layout() {
   );
 }
 
-// Each page shows if the consumer is signed in: the accounts, the data sharing and a sign-out control, or a link to
-// the sign-in page.
+// Each page shows the accounts, the data sharing and a sign-out control when the consumer is signed in, or a link to
+// the sign-in page when not.
 function SessionNavItem() {
   const session = useSession();
   const queryClient = useQueryClient();
@@ -126,7 +126,7 @@ const openAccountRoute = createRoute({
   component: OpenAccountPage,
 });
 
-// The sign-up and the sign-in show the hero photo of the brand next to the form.
+// The sign-up and sign-in pages show the brand's hero photo next to the form.
 const heroPhoto = <BrandPhoto file="hero.webp" eager />;
 
 const signUpRoute = createRoute({

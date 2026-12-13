@@ -13,14 +13,14 @@ const (
 	ScopeAccountsBasic = "bank:accounts.basic:read"
 	ScopeTransactions  = "bank:transactions:read"
 
-	// ConsentTextVersion is the version of the text of the consent page that the web app shows now. The web app keeps
+	// ConsentTextVersion is the version of the consent page text that the web app currently shows. The web app keeps
 	// the text of each version (services/datarecipient/design/consent.md, DR-0832).
 	ConsentTextVersion = 3
 
 	day = 24 * time.Hour
 )
 
-// The error codes of a flow with no authorisation, when the bank gives no error code.
+// The error codes of a flow with no authorisation, for when the bank returns no error code.
 const (
 	FlowRegistrationFailed = "registration_failed"
 	FlowPARFailed          = "par_failed"
@@ -34,17 +34,17 @@ var (
 
 	oauthErrorCode = regexp.MustCompile(`^[a-z_]{1,64}$`)
 
-	ErrConsentNotFound = errors.New("the consent does not exist")
-	ErrConsentExists   = errors.New("the consent exists")
-	// ErrFlowEnded is a second outcome for the flow of a consent.
-	ErrFlowEnded = errors.New("the authorisation flow of the consent ended")
-	// ErrConsentNotEnded is an end or a deletion that the state of the consent does not permit yet, or a second one.
-	ErrConsentNotEnded = errors.New("the consent has not ended, or it ended before")
+	ErrConsentNotFound = errors.New("consent not found")
+	ErrConsentExists   = errors.New("consent already exists")
+	// ErrFlowEnded is a second outcome for a consent's flow.
+	ErrFlowEnded = errors.New("consent authorisation flow ended")
+	// ErrConsentNotEnded is an end or a deletion that the consent's state does not yet permit, or a second one.
+	ErrConsentNotEnded = errors.New("consent has not ended, or already ended")
 	// ErrConsentEnded is a withdrawal of a consent that expired, that was withdrawn or that has no authorisation.
-	ErrConsentEnded = errors.New("the consent ended")
-	// ErrArrangementNotCurrent is a notice of a different bank, or of a consent whose collection consent is not
+	ErrConsentEnded = errors.New("consent ended")
+	// ErrArrangementNotCurrent is a notice from a different bank, or for a consent whose collection consent is not
 	// current.
-	ErrArrangementNotCurrent = errors.New("the bank cannot end the arrangement of the consent")
+	ErrArrangementNotCurrent = errors.New("bank cannot end the consent's arrangement")
 )
 
 // WithdrawalMethod is how the member withdrew a consent (services/datarecipient/design/consent.md, DR-1196).
@@ -60,11 +60,11 @@ type ConsentForm struct {
 	Transactions      bool
 	SharingPeriodDays int
 	ConsentVersion    int
-	// ReplacesConsentID is the connection that needs attention that the member connects again, or empty.
+	// ReplacesConsentID is the connection that needs attention that the member is connecting again, or empty.
 	ReplacesConsentID string
 }
 
-// ConsentChoices are the choices of a consent. Scopes has the scopes of the data clusters only.
+// ConsentChoices are the choices for a consent. Scopes holds only the data cluster scopes.
 type ConsentChoices struct {
 	BankBrandID    string   `json:"bankBrandId"`
 	Scopes         []string `json:"scopes"`
@@ -72,7 +72,7 @@ type ConsentChoices struct {
 	ConsentVersion int      `json:"consentVersion"`
 }
 
-// NewConsentChoices does not check the bank, because the list of banks is not in the domain.
+// NewConsentChoices does not check the bank, because the domain has no list of banks.
 func NewConsentChoices(form ConsentForm) (ConsentChoices, error) {
 	var errs []FieldError
 
@@ -112,13 +112,13 @@ func (c ConsentChoices) SharesTransactions() bool {
 	return slices.Contains(c.Scopes, ScopeTransactions)
 }
 
-// RequestScopes are the scopes of the request object: openid and the scopes of the data clusters.
+// RequestScopes are the scopes of the request object: openid and the data cluster scopes.
 func (c ConsentChoices) RequestScopes() []string {
 	return append([]string{ScopeOpenID}, c.Scopes...)
 }
 
-// FlowErrorCode keeps an OAuth error code of the bank, and gives FlowUnknownError for a value with a different format,
-// so that an event has no text from the bank.
+// FlowErrorCode keeps the bank's OAuth error code, and returns FlowUnknownError for a value with a different format, so
+// that an event holds no text from the bank.
 func FlowErrorCode(bankCode string) string {
 	if oauthErrorCode.MatchString(bankCode) {
 		return bankCode
@@ -147,14 +147,14 @@ type ConsentState struct {
 	Expired          bool
 	Withdrawn        bool
 	WithdrawnAt      time.Time
-	// CollectionEnded is true after a notice of the bank, which ends the collection consent only (DR-1243).
+	// CollectionEnded is true after a notice of the bank, which ends only the collection consent (DR-1243).
 	CollectionEnded   bool
 	CollectionEndedAt time.Time
 	DataDeleted       bool
 	Collection        CollectionState
 	// Replaces is the consent that needs attention that this consent replaces (DR-0921).
 	Replaces string
-	// Notified has the time of the last send of each kind of notification (DR-1288).
+	// Notified holds the time of the last send of each notification kind (DR-1288).
 	Notified map[NotificationKind]time.Time
 }
 
@@ -174,8 +174,8 @@ type GrantAuthorisation struct {
 	ExpiresAt        time.Time
 }
 
-// RefuseAuthorisation records a flow with no authorisation. EndedAt is the time of the end of a flow that expired,
-// and zero for an end at the time of the command.
+// RefuseAuthorisation records a flow with no authorisation. EndedAt is when a flow that expired ended, and zero for an
+// end at the command's time.
 type RefuseAuthorisation struct {
 	ErrorCode string
 	EndedAt   time.Time
@@ -190,17 +190,17 @@ type ExpireConsent struct {
 type WithdrawConsent struct {
 	Method     WithdrawalMethod
 	ReplacedBy string
-	// At is the time of the request, or of the new connection for a replacement.
+	// At is the request time, or the new connection's time for a replacement.
 	At time.Time
 }
 
-// RecordNotice records a notice of the bank at its CDR Arrangement Revocation endpoint. At is the time of the receipt.
+// RecordNotice records a bank's notice at its CDR Arrangement Revocation endpoint. At is the time of receipt.
 type RecordNotice struct {
 	BankBrandID string
 	At          time.Time
 }
 
-// RecordDataDeletion records the deletion of the collected data and of the tokens of a consent that ended.
+// RecordDataDeletion records the deletion of an ended consent's collected data and tokens.
 type RecordDataDeletion struct{}
 
 func (GiveConsent) isConsentCommand()         {}
@@ -230,12 +230,12 @@ type AuthorisationNotGranted struct {
 	EndedAt   time.Time `json:"endedAt,omitzero"`
 }
 
-// ConsentExpired has the time of the end of the sharing period, which is before the time of its record.
+// ConsentExpired carries the end time of the sharing period, which is before its record time.
 type ConsentExpired struct {
 	ExpiredAt time.Time `json:"expiredAt"`
 }
 
-// ConsentWithdrawn of a replacement has the time of the new connection, which can be before the time of its record.
+// ConsentWithdrawn of a replacement carries the new connection's time, which can be before its record time.
 type ConsentWithdrawn struct {
 	Method      WithdrawalMethod `json:"method"`
 	ReplacedBy  string           `json:"replacedBy,omitempty"`
@@ -314,20 +314,20 @@ func HandleConsent(state ConsentState, command ConsentCommand) ([]ConsentEvent, 
 	}
 }
 
-// ReplaceableBy is true for a connection of the member at the bank that needs attention (DR-0921).
+// ReplaceableBy is true for a member's connection at the bank that needs attention (DR-0921).
 func (s ConsentState) ReplaceableBy(memberID int64, bankBrandID string) bool {
 	return s.Outcome == ConsentAuthorised && !s.Expired && !s.Withdrawn && !s.CollectionEnded &&
 		s.Collection.NeedsAttention && s.MemberID == memberID && s.Choices.BankBrandID == bankBrandID
 }
 
-// CollectionCurrent is true for an authorised consent before its expiry time, also when it needs attention, with no
+// CollectionCurrent is true for an authorised consent before its expiry time, even when it needs attention, with no
 // withdrawal and no notice (DR-1231, DR-1249).
 func (s ConsentState) CollectionCurrent(at time.Time) bool {
 	return s.Outcome == ConsentAuthorised && at.Before(s.ExpiresAt) && !s.Expired && !s.Withdrawn &&
 		!s.CollectionEnded
 }
 
-// handleExpiry gives the end of the sharing period as the time of the fact.
+// handleExpiry sets the end of the sharing period as the fact's time.
 func handleExpiry(state ConsentState, c ExpireConsent) ([]ConsentEvent, error) {
 	if state.Outcome != ConsentAuthorised || state.Expired || state.Withdrawn || c.At.Before(state.ExpiresAt) {
 		return nil, ErrConsentNotEnded

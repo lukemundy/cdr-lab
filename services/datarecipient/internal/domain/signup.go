@@ -9,13 +9,13 @@ import (
 const (
 	// TokenBytes is the size of the random part of a link: 256 bits.
 	TokenBytes = 32
-	// VerificationValidity is the time for which a verification link is valid, after the sign-up.
+	// VerificationValidity is how long a verification link is valid, after the sign-up.
 	VerificationValidity = 24 * time.Hour
 )
 
-// Token is the secret of a link. Only its hash goes to the database.
+// Token is the secret in a link. Only its hash goes to the database.
 type Token struct {
-	// Value goes in the fragment of the link, in base64url with no padding.
+	// Value goes in the link's fragment, in unpadded base64url.
 	Value string
 	Hash  [sha256.Size]byte
 }
@@ -24,7 +24,7 @@ func NewToken(random [TokenBytes]byte) Token {
 	return Token{Value: base64.RawURLEncoding.EncodeToString(random[:]), Hash: sha256.Sum256(random[:])}
 }
 
-// HashToken returns false when value is not the value of a token.
+// HashToken returns false when value is not a token value.
 func HashToken(value string) ([sha256.Size]byte, bool) {
 	random, err := base64.RawURLEncoding.Strict().DecodeString(value)
 	if err != nil || len(random) != TokenBytes {
@@ -49,6 +49,6 @@ type Member struct {
 	// ID is zero before the store adds the member.
 	ID    int64
 	Email EmailAddress
-	// PasswordHash is a PHC string that includes the parameters of the hash.
+	// PasswordHash is a PHC string that includes the hash parameters.
 	PasswordHash string
 }

@@ -21,7 +21,7 @@ const (
 	secondCustomer = "00000002"
 )
 
-// newPool gives a database with two customers.
+// newPool returns a database with two customers.
 func newPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 

@@ -1,6 +1,6 @@
 -- +goose Up
--- The revocations of the mock CDR intermediate: a record of the CA, not an event of a participant. The serial number
--- is hexadecimal, and the subject is in the RFC 4514 format.
+-- The mock CDR intermediate's revocations: a record of the CA, not a participant event. The serial number is
+-- hexadecimal, and the subject is in the RFC 4514 format.
 CREATE TABLE cdr_revocations (
     serial text PRIMARY KEY,
     subject text NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE cdr_revocations (
     reason smallint NOT NULL
 );
 
--- The newest CRL of the mock CDR intermediate. The table has one row at most.
+-- The mock CDR intermediate's newest CRL. The table has at most one row.
 CREATE TABLE cdr_crl (
     one_row boolean PRIMARY KEY DEFAULT true CHECK (one_row),
     crl_number bigint NOT NULL,

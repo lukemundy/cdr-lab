@@ -61,15 +61,15 @@ type flow struct {
 	step step
 	// token is in the cookie of the browser that started the flow and in each form of the flow.
 	token string
-	// identifier is the entry of the consumer: an email address or a customer number. It is only for a new OTP. After
-	// the authentication, auth gives the customer.
+	// identifier is what the consumer entered: an email address or a customer number. It is only for a new OTP. After
+	// authentication, auth identifies the customer.
 	identifier string
 	auth       domain.Authentication
-	// authenticatedAt is the time of the correct OTP entry.
+	// authenticatedAt is the time the consumer entered the correct OTP.
 	authenticatedAt time.Time
 }
 
-// Authenticator has the contract of app.Authenticator.
+// Authenticator follows the contract of app.Authenticator.
 type Authenticator interface {
 	SendOTP(
 		ctx context.Context,
@@ -79,14 +79,14 @@ type Authenticator interface {
 	Verify(auth domain.Authentication, entry string) (domain.Authentication, domain.OTPResult)
 }
 
-// Consenter has the contract of app.Consents.
+// Consenter follows the contract of app.Consents.
 type Consenter interface {
 	Accounts(ctx context.Context, customerNumber string) ([]domain.Account, error)
 	Confirm(ctx context.Context, request domain.ConsentRequest, selected []string) (app.Confirmation, error)
 }
 
 type Pages struct {
-	// bank is the brand name of the data holder.
+	// bank is the data holder's brand name.
 	bank          string
 	registrations app.RegistrationReader
 	authenticator Authenticator
@@ -107,11 +107,11 @@ func New(
 }
 
 type view struct {
-	// Bank is the brand name of the data holder, and Recipient is the brand name of the data recipient.
+	// Bank is the data holder's brand name, and Recipient is the data recipient's brand name.
 	Bank      string
 	Recipient string
 	Title     string
-	// Step is the step of the page in the flow, or 0 for a page that is not a step.
+	// Step is the page's step in the flow, or 0 for a page that is not a step.
 	Step   int
 	Action string
 	Token  string
@@ -124,9 +124,9 @@ type view struct {
 	Consent      consentView
 }
 
-// consentView has the request of the software product in the language that the CDR Rules and the CDS require.
+// consentView holds the software product's request in the language that the CDR Rules and the CDS require.
 type consentView struct {
-	// LegalEntity is the name of the accredited person, and Software is the name of its software product.
+	// LegalEntity is the accredited person's name, and Software is the name of its software product.
 	LegalEntity string
 	Software    string
 	Clusters    []domain.DataCluster
@@ -134,7 +134,7 @@ type consentView struct {
 	Eligible      bool
 	NeedsAccounts bool
 	Accounts      []accountView
-	// ClosedAccounts are on the page with no control, because the data holder does not share their data.
+	// ClosedAccounts appear on the page without a control, because the data holder does not share their data.
 	ClosedAccounts []accountView
 	OneOccasion    bool
 	// Duration and EndDate are for a consent that is not for one occasion. The EndDate is in UTC.
@@ -142,7 +142,7 @@ type consentView struct {
 	EndDate  string
 }
 
-// Page is for a template, which gives its title and its step.
+// Page is for a template, which sets its title and its step.
 func (v view) Page(title string, step int) view {
 	v.Title, v.Step = title, step
 
@@ -157,9 +157,9 @@ type accountView struct {
 
 const (
 	noticeIncorrect  = "That one-time password is not correct or is no longer valid. Try again."
-	noticeResent     = "We sent you a new one-time password. The one before it is no longer valid."
-	noticeNoAccount  = "Select one account or more to share your data."
-	noticeNotAccount = "%s cannot share an account that you selected. Select your accounts again."
+	noticeResent     = "We sent you a new one-time password. The previous one no longer works."
+	noticeNoAccount  = "Select at least one account to share your data."
+	noticeNotAccount = "%s cannot share one of the accounts you selected. Select your accounts again."
 )
 
 const (
@@ -168,7 +168,7 @@ const (
 	endDateLayout = "2 January 2006"
 )
 
-// consentStep has the values of one request at the OTP step or the consent step.
+// consentStep holds the values of one request at the OTP step or the consent step.
 type consentStep struct {
 	in           authserver.Interaction
 	registration domain.Registration
@@ -275,8 +275,8 @@ func (p Pages) verify(w http.ResponseWriter, r *http.Request, step consentStep) 
 	return p.showOTP(w, http.StatusOK, current, page, noticeIncorrect)
 }
 
-// sendOTP gives the OTP page also for an identifier that no customer has, so that the page does not show which email
-// addresses and customer numbers exist.
+// sendOTP returns the OTP page even for an identifier that no customer has, so that the page does not reveal which
+// email addresses and customer numbers exist.
 func (p Pages) sendOTP(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -324,7 +324,7 @@ func (p Pages) showConsent(
 		Duration:      durationText(in.SharingDuration),
 		EndDate:       p.now().UTC().Add(in.SharingDuration).Format(endDateLayout),
 	}
-	// A registration from an SSA with no legal entity name has only the brand name.
+	// A registration from an SSA without a legal entity name has only the brand name.
 	if consent.LegalEntity == "" {
 		consent.LegalEntity = registration.OrgName
 	}
@@ -394,7 +394,7 @@ func (p Pages) confirm(w http.ResponseWriter, r *http.Request, step consentStep)
 	})
 }
 
-// durationText counts a part of an hour as one hour, and gives the longest duration of the CDS as "1 year".
+// durationText counts part of an hour as one hour, and renders the CDS's longest duration as "1 year".
 func durationText(sharing time.Duration) string {
 	totalHours := int((sharing + time.Hour - 1) / time.Hour)
 	days, hours := totalHours/hoursInDay, totalHours%hoursInDay
@@ -427,7 +427,7 @@ func (p Pages) Refused(w http.ResponseWriter, _ *http.Request, status int) {
 	render(w, status, "refused", view{Bank: p.bank})
 }
 
-// browserToken gives the token of the cookie that the browser has, or sets a cookie with a new token.
+// browserToken returns the token in the browser's cookie, or sets a cookie with a new token.
 func browserToken(w http.ResponseWriter, r *http.Request) string {
 	if cookie, err := r.Cookie(cookieName); err == nil && cookie.Value != "" {
 		return cookie.Value
@@ -464,7 +464,7 @@ func render(w http.ResponseWriter, status int, name string, page view) {
 	header := w.Header()
 	header.Set("Content-Type", "text/html; charset=utf-8")
 	header.Set("Cache-Control", "no-store")
-	// No form-action: a browser applies it also to the redirect to the data recipient after a form.
+	// No form-action: a browser also applies it to the redirect to the data recipient after a form.
 	header.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; "+
 		"frame-ancestors 'none'; base-uri 'none'")
 	// The path of a page identifies its flow, so the browser must not send it to the software product.

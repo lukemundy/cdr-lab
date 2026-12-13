@@ -29,11 +29,11 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// The values are invented, with values that a span has no other reason to contain. The data holder creates the
+// The values are invented, and a span has no other reason to contain them. The data holder creates the
 // customer number 00058314 from the random value 58314, tries 00027182 for the sign-up with the email address in use,
-// and makes the account numbers 71942068 and 63518204 of the opens from the random values 71942068 and 63518204. 2846,
-// 2068 and 8204 are the ends of the masked numbers of the accounts. 48213.77 is the loan amount of the open of the
-// loan, and the drawdown is -48213.77. The comparison has no difference for upper and lower case.
+// and creates the account numbers 71942068 and 63518204 for the opens from the random values 71942068 and 63518204.
+// 2846, 2068 and 8204 are the last digits of the masked account numbers. 48213.77 is the loan amount for the loan
+// open, and the drawdown is -48213.77. The comparison ignores case.
 var siteValues = []string{
 	"00058314", "58314", "bandicoot", "wallaby", "bilby@mail.test", "kookaburra", "correct-horse-battery",
 	"00027182", "27182", "numbat.unknown@mail.test", "numbat.unknown",
@@ -44,7 +44,7 @@ var siteValues = []string{
 	"63518204", "xxx-xxx xxxx8204", "account-dingo", "transaction-dingo", "48213.77", "4821377", "dingo loan",
 }
 
-// siteProducts gives a deposit product and a lending product for the opens of the site.
+// siteProducts returns a deposit product and a lending product for the site's opens.
 func siteProducts(t *testing.T, pool *pgxpool.Pool) *productstore.Store {
 	t.Helper()
 
@@ -64,7 +64,7 @@ func siteProducts(t *testing.T, pool *pgxpool.Pool) *productstore.Store {
 	return products
 }
 
-// siteRequest gives the session cookie of the response, if any.
+// siteRequest returns the response's session cookie, if any.
 func siteRequest(
 	t *testing.T, handler http.Handler, method, target, body string, status int, cookies ...*http.Cookie,
 ) []*http.Cookie {
@@ -150,8 +150,8 @@ func TestTheBankSitePutsNoCustomerDataSessionIDOrPasswordInTheSpansMetricsOrLogs
 		`{"identifier": "Bilby@Mail.test"}`, http.StatusNoContent, numberSignIn...)
 	siteRequest(t, handler, http.MethodGet, "/api/session", "", http.StatusOK, signIn...)
 
-	// The operator opens the account after the sign-up, so that the spans of the requests also have account data.
-	// The consent makes the close of the account an end of eligibility, with a notice.
+	// The operator opens the account after the sign-up, so that the request spans also have account data.
+	// The consent makes closing the account an end of eligibility, with a notice.
 	addSiteAccount(t, store, transactions)
 	require.NoError(t, app.ArrangementType.Execute(t.Context(), events, "arrangement-wombat", domain.CreateArrangement{
 		Arrangement: domain.Arrangement{
@@ -170,7 +170,7 @@ func TestTheBankSitePutsNoCustomerDataSessionIDOrPasswordInTheSpansMetricsOrLogs
 		},
 	}))
 
-	// A call of an API of the consent records a disclosure, which the consents then show.
+	// A call to a consent API records a disclosure, which the consents then show.
 	consentData := app.ConsentData{
 		Arrangements: events, Customers: store, TransactionStore: transactions, Now: time.Now,
 	}

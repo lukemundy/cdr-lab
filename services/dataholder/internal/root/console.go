@@ -15,7 +15,7 @@ func registerConsole(internal *http.ServeMux, cfg consolehttp.Config, ui fs.FS, 
 	}
 
 	if err := console.Register(internal, ui, cfg.AllowedHosts, ports); err != nil {
-		return fmt.Errorf("serve the operator console: %w", err)
+		return fmt.Errorf("serve operator console: %w", err)
 	}
 
 	return nil

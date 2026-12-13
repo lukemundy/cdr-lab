@@ -14,7 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// The method is a constant, because gosec takes a literal value of a field with "token" in its name for a credential.
+// The method is a constant, because gosec treats a literal value of a field with "token" in its name as a credential.
 const privateKeyJWT = "private_key_jwt"
 
 func registration(clientID, softwareID string) domain.Registration {

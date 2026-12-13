@@ -1,12 +1,12 @@
 # The lab in CI
 
-This guide is for the CI of a different repository, for example the tests of a software product against the lab. It gives the compose lab on a hosted runner, the pin of a release version, the onboarding in the job, and a kind cluster as an option.
+This guide is for the CI of a different repository, for example tests of a software product against the lab. It covers the compose lab on a hosted runner, pinning a release version, onboarding in the job, and a kind cluster as an option.
 
 ## The compose lab on a hosted runner
 
-A GitHub-hosted Ubuntu runner has Docker with Compose and the GitHub CLI, so `cdrlab up` needs no other tool. The images of a release are public on `ghcr.io`, so the job needs no registry login.
+A GitHub-hosted Ubuntu runner includes Docker with Compose and the GitHub CLI, so `cdrlab up` needs no other tool. A release's images are public on `ghcr.io`, so the job needs no registry login.
 
-The job below starts the compose lab of a pinned release, with no telemetry backend, onboards a software product, runs the tests and then deletes the lab. The files `example-budget.json` and `customers.json` are in your repository, in the formats of the [ADR developers guide](adr-developers.md):
+The job below starts the compose lab from a pinned release without a telemetry backend, onboards a software product, runs the tests and then deletes the lab. The files `example-budget.json` and `customers.json` are in your repository, in the formats from the [ADR developers guide](adr-developers.md):
 
 ```yaml
 jobs:
@@ -57,16 +57,16 @@ jobs:
 
 Notes:
 
-- `gh attestation verify` checks the provenance of the archive: the release workflow of `lukemundy/cdr-lab` built it on `main`. The [install guide](install.md#the-compose-lab-from-a-release) also gives the cosign check of the checksum file, which needs cosign on the runner.
-- `-no-telemetry` starts no telemetry backend, and the services export no telemetry ([cdrlab: telemetry off](../../cli/cdrlab/design/compose-lab.md#cli-0152)). A cold runner pulls each image, so `-wait-timeout 3m` gives more than the default 60 seconds ([cdrlab: the wait](../../cli/cdrlab/design/compose-lab.md#cli-0153)).
-- The lab directory is the working directory of the job. `cdrlab up` refuses a directory that has a file of its compose project and no record of `cdrlab`, for example a `compose.yaml` of your repository at the same path ([cdrlab: the release mode changes only a lab of its own version](../../cli/cdrlab/design/compose-lab.md#cli-0144)). Then give a different directory with `-dir`.
-- A test that does an authorisation must run on the compose network, in a container, as the [ADR developers guide](adr-developers.md#run-your-software-on-the-lab-network) says. The tests on the runner can use the ports on `localhost` ([README: lab deployment](../../README.md#lab-deployment)).
-- Each CI run starts a new lab, so the job needs no fresh deployment.
+- `gh attestation verify` checks the archive's provenance: the `lukemundy/cdr-lab` release workflow built it on `main`. The [install guide](install.md#the-compose-lab-from-a-release) also describes the cosign check of the checksum file, which needs cosign on the runner.
+- `-no-telemetry` starts no telemetry backend, so the services export no telemetry ([cdrlab: telemetry off](../../cli/cdrlab/design/compose-lab.md#cli-0152)). A cold runner pulls every image, so `-wait-timeout 3m` allows more time than the default 60 seconds ([cdrlab: the wait](../../cli/cdrlab/design/compose-lab.md#cli-0153)).
+- The lab directory is the working directory of the job. `cdrlab up` refuses a directory that contains a file from its compose project but has no `cdrlab` record, such as your repository's own `compose.yaml` at the same path ([cdrlab: the release mode changes only a lab of its own version](../../cli/cdrlab/design/compose-lab.md#cli-0144)). In that case, set a different directory with `-dir`.
+- A test that performs authorisation must run in a container on the compose network, as the [ADR developers guide](adr-developers.md#run-your-software-on-the-lab-network) explains. Tests on the runner can use the ports on `localhost` ([README: lab deployment](../../README.md#lab-deployment)).
+- Each CI run starts a new lab, so the job needs no separate fresh deployment.
 
 ## Pin a release version
 
-Give the version in one place, for example `CDRLAB_VERSION`. The binary starts the images of its own version, so one value pins the whole lab. To change the version, read the release notes of the new version first ([upgrade guide](upgrade.md)), then change the value in a pull request, so that its CI runs the tests against the new version.
+Set the version in one place, for example `CDRLAB_VERSION`. The binary starts the images of its own version, so one value pins the whole lab. To change the version, first read the new version's release notes ([upgrade guide](upgrade.md)), then change the value in a pull request so that its CI runs the tests against the new version.
 
 ## A kind cluster as an option
 
-When your tests need the cluster deployment, make a [kind](https://kind.sigs.k8s.io) cluster in the job, for example with the `helm/kind-action` action. Then do the steps of a [cluster deployment](install.md#a-cluster-deployment): the prerequisites, the values with your seed data, and `helm install` of the chart version that you pin. The cluster job of this repository does the same steps (`mise run cluster:up`). A kind cluster takes more time and more memory than the compose lab, so use it only for a test that needs Kubernetes.
+When your tests need the cluster deployment, create a [kind](https://kind.sigs.k8s.io) cluster in the job, for example with the `helm/kind-action` action. Then follow the steps for a [cluster deployment](install.md#a-cluster-deployment): the prerequisites, the values with your seed data, and `helm install` of the chart version you pin. This repository's cluster job does the same (`mise run cluster:up`). A kind cluster needs more time and memory than the compose lab, so use it only for tests that need Kubernetes.

@@ -15,7 +15,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/authserver/internal/cdsrules"
 )
 
-// The paths are the default paths of the OpenID Provider library, so that the library can serve them.
+// These are the OpenID Provider library's default paths, so that the library can serve them.
 const (
 	dataHolderConfigPath                = "/.well-known/openid-configuration"
 	dataHolderJWKSPath                  = "/jwks"
@@ -32,18 +32,18 @@ const (
 // RegistrationScope is the scope of an access token for registration management.
 const RegistrationScope = cdsrules.RegistrationScope
 
-// AccessTokenLifetime is also the sharing of a once-off arrangement, so that the data recipient can collect the data
-// with its only access token.
+// AccessTokenLifetime is also how long a once-off arrangement shares data, so that the data recipient can collect the
+// data with its single access token.
 const AccessTokenLifetime = 5 * time.Minute
 
 const (
 	dataHolderTokenLifetimeSeconds = int(AccessTokenLifetime / time.Second)
-	// A JTIStore must keep a JWT ID for longer than the 60 minutes of a request object plus ClockLeeway.
+	// A JTIStore must keep a JWT ID for longer than a request object's 60 minutes plus ClockLeeway.
 	dataHolderAssertionLifetimeSeconds = 600
 	// The CDS permits 10 to 90 seconds.
 	dataHolderRequestURILifetimeSeconds = 60
 	dataHolderCodeLifetimeSeconds       = 60
-	// A session is some kilobytes, so the sessions use some tens of megabytes at most.
+	// A session takes a few kilobytes, so sessions use at most a few tens of megabytes.
 	dataHolderSessionLimit = 10_000
 )
 
@@ -51,7 +51,7 @@ const (
 type DataHolderClient struct {
 	ID      string
 	JWKSURI string
-	// Scopes, GrantTypes and RedirectURIs are those of the registration.
+	// Scopes, GrantTypes and RedirectURIs come from the registration.
 	Scopes       []string
 	GrantTypes   []string
 	RedirectURIs []string
@@ -62,7 +62,7 @@ type DataHolderClient struct {
 }
 
 type DataHolderClientStore interface {
-	// Client gives ErrClientNotFound when the client does not exist.
+	// Client returns ErrClientNotFound when the client does not exist.
 	Client(ctx context.Context, id string) (DataHolderClient, error)
 }
 
@@ -71,18 +71,18 @@ type DataHolderConfig struct {
 	Issuer string
 	// SecureBaseURL is the base URL of the mTLS endpoints.
 	SecureBaseURL string
-	// BrowserBaseURL is optional. With no value, the authorisation endpoint is on the issuer.
+	// BrowserBaseURL is optional. When empty, the authorisation endpoint is on the issuer.
 	BrowserBaseURL string
 	Scopes         []string
 	Clients        DataHolderClientStore
 	JTIs           JTIStore
-	// SigningKeys gives the keys of the data holder. The first key signs. The JWKS publishes all keys.
+	// SigningKeys returns the data holder's keys. The first key signs. The JWKS publishes all keys.
 	SigningKeys func(context.Context) ([]SigningKey, error)
 	// JWKSTransport is optional: nil is http.DefaultTransport.
 	JWKSTransport http.RoundTripper
-	// Pages serves the pages on which a consumer authenticates and gives consent.
+	// Pages serves the pages where a consumer authenticates and consents.
 	Pages ConsumerPages
-	// Grants keeps the authorisation code and the refresh token of each consent.
+	// Grants stores the authorisation code and refresh token of each consent.
 	Grants         GrantStore
 	RevokedTokens  RevokedTokenStore
 	Arrangements   ArrangementRevoker
@@ -107,7 +107,7 @@ func NewDataHolder(cfg DataHolderConfig) (*DataHolder, error) {
 		cfg.Grants == nil || cfg.RevokedTokens == nil ||
 		cfg.Arrangements == nil || cfg.ClientStatuses == nil {
 		return nil, errors.New(
-			"authserver: all fields of DataHolderConfig except JWKSTransport and BrowserBaseURL are required",
+			"authserver: DataHolderConfig requires all fields except JWKSTransport and BrowserBaseURL",
 		)
 	}
 
@@ -177,7 +177,7 @@ func NewDataHolder(cfg DataHolderConfig) (*DataHolder, error) {
 			provider.WithClaimsParameter(),
 			provider.WithAuthPolicies(consumerPolicy(cfg.Pages, d.requireActive)),
 		),
-		// The CDS forbids a new refresh token at a refresh, so the grant has no rotation option.
+		// The CDS forbids issuing a new refresh token on refresh, so the grant has no rotation option.
 		provider.WithRefreshTokenGrant(
 			cdsrules.RefreshWithAnyCertificate(d.grants, clientCertFromContext),
 			provider.WithRefreshTokenShouldIssue(cdsrules.RefreshTokenForSharingDuration),
@@ -193,10 +193,10 @@ func NewDataHolder(cfg DataHolderConfig) (*DataHolder, error) {
 
 			return goidc.NewJWTTokenOptions(goidc.SigAlgPS256, lifetime)
 		}),
-		// The library finds clients that are not static only through its DCR
-		// manager. The data holder serves the registration endpoints itself.
+		// The library finds non-static clients only through its DCR manager, but the data holder serves the
+		// registration endpoints itself.
 		provider.WithDCR(registeredClients{cfg.Clients}),
-		// The library does not call this handler at the exchange of a code, so flows.GrantByAuthCode checks it.
+		// The library does not call this handler when it exchanges a code, so flows.GrantByAuthCode checks it.
 		provider.WithGrantHandler(func(ctx context.Context, grantType goidc.GrantType, grant *goidc.Grant) error {
 			if grantType == goidc.GrantRefreshToken {
 				if err := d.requireActive(ctx, grant.ClientID); err != nil {
@@ -245,11 +245,11 @@ func (d *DataHolder) RegisterAuthorisation(mux *http.ServeMux) {
 	mux.Handle("POST "+dataHolderAuthorisationPath+"/{flow}", d.provider)
 }
 
-// defaultRegistrationScope gives a client credentials request with no scope the only scope of that grant, because the
+// defaultRegistrationScope gives a client credentials request that has no scope the grant's only scope, because the
 // library has no default scope.
 func defaultRegistrationScope(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// The library reads the form again, and gets the changed values.
+		// The library rereads the form and sees the changed values.
 		if err := r.ParseForm(); err == nil &&
 			r.PostForm.Get("grant_type") == string(goidc.GrantClientCredentials) && r.PostForm.Get("scope") == "" {
 			r.PostForm.Set("scope", RegistrationScope)
@@ -260,7 +260,7 @@ func defaultRegistrationScope(next http.Handler) http.Handler {
 	})
 }
 
-// The library gives 401 for unauthorized_client, but RFC 6749 gives 400 for it in a token error response.
+// The library returns 401 for unauthorized_client, but RFC 6749 specifies 400 for it in a token error response.
 func (d *DataHolder) requireActive(ctx context.Context, clientID string) error {
 	active, err := d.cfg.ClientStatuses.Active(ctx, clientID)
 	if err != nil {
@@ -275,7 +275,7 @@ func (d *DataHolder) requireActive(ctx context.Context, clientID string) error {
 	return nil
 }
 
-// registrationScopeOnly keeps the scopes of the data APIs out of a client credentials token: that grant has no
+// registrationScopeOnly keeps the data API scopes out of a client credentials token, because that grant has no
 // consumer.
 func registrationScopeOnly(_ context.Context, grantType goidc.GrantType, grant *goidc.Grant) error {
 	if grantType == goidc.GrantClientCredentials && grant.Scopes != RegistrationScope {
@@ -306,7 +306,7 @@ func (d *DataHolder) VerifyAccessToken(
 type ConsentToken struct {
 	ClientID string
 	Scopes   []string
-	// Subject is the sub of the ID token of the consent.
+	// Subject is the sub of the consent's ID token.
 	Subject       string
 	ArrangementID string
 }
@@ -322,10 +322,10 @@ func (d *DataHolder) VerifyConsentToken(
 		return ConsentToken{}, err
 	}
 
-	// The library does not keep a client credentials grant, so a client credentials token has no grant.
+	// The library does not store a client credentials grant, so a client credentials token has no grant.
 	grant, err := d.cfg.Grants.Grant(ctx, claims.GrantID)
 	if errors.Is(err, ErrGrantNotFound) {
-		return ConsentToken{}, fmt.Errorf("%w: it is not a token of a consent", ErrInvalidToken)
+		return ConsentToken{}, fmt.Errorf("%w: it is not a consent token", ErrInvalidToken)
 	}
 
 	if err != nil {
@@ -337,7 +337,7 @@ func (d *DataHolder) VerifyConsentToken(
 	}
 
 	if grant.ClientID != claims.ClientID {
-		return ConsentToken{}, fmt.Errorf("%w: its grant is of a different client", ErrInvalidToken)
+		return ConsentToken{}, fmt.Errorf("%w: its grant belongs to a different client", ErrInvalidToken)
 	}
 
 	return ConsentToken{
@@ -405,7 +405,7 @@ func (r registeredClients) Client(ctx context.Context, id string) (*goidc.Client
 		ResponseTypes:    []goidc.ResponseType{goidc.ResponseTypeCode},
 		JARSigAlg:        goidc.SignatureAlgorithm(c.RequestObjectSigningAlg),
 		TokenAuthnMethod: goidc.AuthnMethodPrivateKeyJWT,
-		// The library reads a separate algorithm for each endpoint. The CDR arrangement revocation endpoint
+		// The library reads a separate algorithm for each endpoint, and the CDR arrangement revocation endpoint
 		// authenticates the client at the token revocation endpoint.
 		TokenAuthnSigAlg:              goidc.SignatureAlgorithm(c.TokenEndpointAuthSigningAlg),
 		TokenIntrospectionAuthnSigAlg: goidc.SignatureAlgorithm(c.TokenEndpointAuthSigningAlg),
@@ -414,11 +414,11 @@ func (r registeredClients) Client(ctx context.Context, id string) (*goidc.Client
 }
 
 func (registeredClients) SaveClient(context.Context, *goidc.Client) error {
-	return errors.New("authserver: the library does not register clients")
+	return errors.New("authserver: library does not register clients")
 }
 
 func (registeredClients) DeleteClient(context.Context, string) error {
-	return errors.New("authserver: the library does not register clients")
+	return errors.New("authserver: library does not register clients")
 }
 
 func (d *DataHolder) RegisterPublic(mux *http.ServeMux) {
@@ -426,13 +426,13 @@ func (d *DataHolder) RegisterPublic(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+dataHolderJWKSPath, jwksHandler(d.cfg.SigningKeys))
 }
 
-// AuthorisationPath is the path of the authorisation endpoint. The pages of a flow are below it.
+// AuthorisationPath is the path of the authorisation endpoint. The flow's pages are below it.
 func (d *DataHolder) AuthorisationPath() string {
 	return dataHolderAuthorisationPath
 }
 
 // UserInfoPath is the path of the UserInfo endpoint on the mTLS listener. The caller serves the endpoint, because the
-// claims are data of the customer.
+// claims are customer data.
 func (d *DataHolder) UserInfoPath() string {
 	return dataHolderUserInfoPath
 }
@@ -497,7 +497,7 @@ func (d *DataHolder) configuration(w http.ResponseWriter, _ *http.Request) {
 			"given_name",
 			"family_name",
 			"updated_at",
-			// The CDS calls the sharing duration of a request object a claim, and the request object has it in claims.
+			// The CDS calls a request object's sharing duration a claim, and the request object holds it in claims.
 			"sharing_duration",
 		},
 		ClaimsParameterSupported: true,

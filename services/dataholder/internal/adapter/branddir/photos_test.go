@@ -20,7 +20,7 @@ const (
 	animated
 )
 
-// webp gives the header of a WebP file (RFC 9649) with the size of the image, and size bytes in all. The library
+// webp returns the header of a WebP file (RFC 9649) with the image size, and size bytes in all. The library
 // reads only the header.
 func webp(kind webpKind, width, height, size int) []byte {
 	var chunk []byte
@@ -67,7 +67,7 @@ func withPhotos(t *testing.T, photos map[string][]byte) fstest.MapFS {
 	return dir
 }
 
-// testdata/valid has the layout meadow, which has a hero photo of 4:3.
+// testdata/valid uses the layout meadow, which has a 4:3 hero photo.
 func TestLoadGivesTheLayoutAndThePhotosOfTheBrand(t *testing.T) {
 	dir := withPhotos(t, map[string][]byte{
 		"hero.webp":                   webp(extended, 1600, 1200, 1000),
@@ -105,7 +105,7 @@ func TestTheBrandFileHasALayoutOfTheSite(t *testing.T) {
 
 			_, err := load(t, dir)
 
-			require.ErrorContains(t, err, `brand.json: layout: give one of "meadow", "ledger", "horizon", "updraft"`)
+			require.ErrorContains(t, err, `brand.json: layout: must be one of "meadow", "ledger", "horizon", "updraft"`)
 		})
 	}
 }
@@ -137,44 +137,44 @@ func TestEachPhotoIsAWebPImageOfItsSizeAndAspectRatio(t *testing.T) {
 	}{
 		"not WebP": {
 			"hero.webp", append([]byte("\x89PNG\r\n\x1a\n"), make([]byte, 40)...),
-			"hero.webp: the file is not a WebP image",
+			"hero.webp: file is not a WebP image",
 		},
-		"short": {"hero.webp", []byte("RIFF\x04\x00\x00\x00WEBP"), "hero.webp: the file is not a WebP image"},
+		"short": {"hero.webp", []byte("RIFF\x04\x00\x00\x00WEBP"), "hero.webp: file is not a WebP image"},
 		"animated": {
-			"hero.webp", webp(animated, 1600, 1200, 100), "hero.webp: give an image that is not animated",
+			"hero.webp", webp(animated, 1600, 1200, 100), "hero.webp: animated images are not allowed",
 		},
 		"hero too narrow": {
 			"hero.webp", webp(lossy, 1000, 750, 100),
-			"hero.webp: the image is 1000 pixels wide: give an image 1200 to 2400 pixels wide",
+			"hero.webp: image is 1000 pixels wide: it must be 1200 to 2400 pixels wide",
 		},
 		"hero too wide": {
 			"hero.webp", webp(lossless, 2800, 2100, 100),
-			"hero.webp: the image is 2800 pixels wide: give an image 1200 to 2400 pixels wide",
+			"hero.webp: image is 2800 pixels wide: it must be 1200 to 2400 pixels wide",
 		},
 		"hero aspect ratio": {
 			"hero.webp", webp(lossy, 1600, 1000, 100),
-			"hero.webp: the aspect ratio of the image is 1.6, and the layout meadow needs 1.33, " +
+			"hero.webp: image aspect ratio is 1.6, but the layout meadow needs 1.33, " +
 				"with a tolerance of 2 %",
 		},
 		"category too narrow": {
 			"category-term-deposits.webp", webp(lossy, 640, 480, 100),
-			"category-term-deposits.webp: the image is 640 pixels wide: give an image 800 to 1200 pixels wide",
+			"category-term-deposits.webp: image is 640 pixels wide: it must be 800 to 1200 pixels wide",
 		},
 		"category aspect ratio": {
 			"category-term-deposits.webp", webp(extended, 1000, 1000, 100),
-			"category-term-deposits.webp: the aspect ratio of the image is 1, and a category photo needs 1.33, " +
+			"category-term-deposits.webp: image aspect ratio is 1, but a category photo needs 1.33, " +
 				"with a tolerance of 2 %",
 		},
 		"hero size": {
-			"hero.webp", webp(lossy, 1600, 1200, 256<<10+1), "hero.webp: the file is more than 256 KiB",
+			"hero.webp", webp(lossy, 1600, 1200, 256<<10+1), "hero.webp: file is larger than 256 KiB",
 		},
 		"category size": {
 			"category-term-deposits.webp", webp(lossy, 1000, 750, 96<<10+1),
-			"category-term-deposits.webp: the file is more than 96 KiB",
+			"category-term-deposits.webp: file is larger than 96 KiB",
 		},
 		"unknown category": {
 			"category-pets.webp", webp(lossy, 1000, 750, 100),
-			"category-pets.webp: the brand directory contract has no file of this name",
+			"category-pets.webp: not a file in the brand directory contract",
 		},
 	}
 	for name, tc := range tests {

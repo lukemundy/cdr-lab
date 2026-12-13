@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// connectForAYear gives the time of the agreement, which the store takes from its own clock.
+// connectForAYear returns the agreement time, which the store takes from its own clock.
 func connectForAYear(t *testing.T, events *eventstore.Store, consentID string) time.Time {
 	t.Helper()
 

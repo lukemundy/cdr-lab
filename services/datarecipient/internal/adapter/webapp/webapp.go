@@ -1,4 +1,4 @@
-// Package webapp serves the web app of the data recipient: the embedded web UI and its API, on the web app listener.
+// Package webapp serves the data recipient's web app: the embedded web UI and its API, on the web app listener.
 //
 // The specification is services/datarecipient/design/web-app.md.
 package webapp
@@ -14,7 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/websession"
 )
 
-// The data recipient image copies the build of web/apps/datarecipient-app into dist, so a plain Go build has no UI.
+// The data recipient image copies the web/apps/datarecipient-app build into dist, so a plain Go build has no UI.
 //
 //go:embed all:dist
 var dist embed.FS
@@ -36,36 +36,35 @@ func UI() fs.FS {
 }
 
 type Ports struct {
-	// BrandFiles adds the stylesheet, the logo, the mark and the photos of the brand; a test can leave it nil.
+	// BrandFiles adds the brand's stylesheet, logo, mark and photos; a test can leave it nil.
 	BrandFiles  func(*httproute.Routes)
 	BrandName   string
 	BrandPhotos []string
-	// ContactEmail is the address for a withdrawal of a consent and for a request for copies of records.
+	// ContactEmail is the address for withdrawing a consent and for requesting copies of records.
 	ContactEmail string
-	// CDRPolicyURL is the absolute URL of the CDR policy page of the web app, for the copy of the records.
+	// CDRPolicyURL is the absolute URL of the web app's CDR policy page, for the copy of the records.
 	CDRPolicyURL string
-	// SignUps is the sign-up and the verification of the email address; a test can leave it nil.
+	// SignUps handles sign-up and email address verification; a test can leave it nil.
 	SignUps SignUps
-	// SignIns is the sign-in; a test can leave it nil. The session routes then have no handler.
+	// SignIns handles sign-in; a test can leave it nil. The session routes then have no handler.
 	SignIns SignIns
-	// Resets is the password reset; a test can leave it nil.
+	// Resets handles password reset; a test can leave it nil.
 	Resets Resets
-	// Sessions has the sessions of the members. The password reset ends them too.
+	// Sessions holds the members' sessions. The password reset also ends them.
 	Sessions *websession.Store[int64]
-	// BrandID is the brand ID of the instance, which names the session cookie.
+	// BrandID is the instance's brand ID, which names the session cookie.
 	BrandID string
-	// MemberDetails is the read and the save of the member details; a test can leave it nil. The routes need
-	// SignIns too.
+	// MemberDetails reads and saves the member details; a test can leave it nil. The routes need SignIns too.
 	MemberDetails MemberDetails
-	// Banks is the bank selection; a test can leave it nil. The bank list needs SignIns and MemberDetails too.
+	// Banks handles bank selection; a test can leave it nil. The bank list needs SignIns and MemberDetails too.
 	Banks Banks
-	// Consents is the consent and the authorisation flow; a test can leave it nil. Its routes need Banks too.
+	// Consents handles consents and the authorisation flow; a test can leave it nil. Its routes need Banks too.
 	Consents Consents
-	// Withdrawals is the withdrawal of a consent; a test can leave it nil. Its route needs Consents too.
+	// Withdrawals handles consent withdrawal; a test can leave it nil. Its route needs Consents too.
 	Withdrawals Withdrawals
 }
 
-// Register returns an error when ui has no build of the UI or allowedHosts is empty.
+// Register returns an error when ui has no UI build or allowedHosts is empty.
 func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) error {
 	return Settings.Register(mux, ui, allowedHosts, func(routes *httproute.Routes) {
 		if ports.BrandFiles != nil {

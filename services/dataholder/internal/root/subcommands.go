@@ -27,7 +27,7 @@ import (
 
 const seedUsage = "usage: dataholder seed [-if-empty] [<file.json>]"
 
-// seed loads the product catalogue of the brand, or the products of a file of the same format.
+// seed loads the brand's product catalogue, or the products in a file of the same format.
 func seed(ctx context.Context, pool *pgxpool.Pool, args []string) error {
 	flags := flag.NewFlagSet("seed", flag.ContinueOnError)
 
@@ -58,7 +58,7 @@ func seed(ctx context.Context, pool *pgxpool.Pool, args []string) error {
 
 	err = app.Seed(ctx, productstore.New(pool), products)
 	if errors.Is(err, app.ErrNotEmpty) && *ifEmpty {
-		slog.InfoContext(ctx, "products not loaded: the data holder already has products")
+		slog.InfoContext(ctx, "products not loaded: products already exist")
 		return nil
 	}
 
@@ -109,10 +109,10 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 
 	inserter, err := jobs.NewInsertOnlyClient(pool)
 	if err != nil {
-		return fmt.Errorf("create the job inserter: %w", err)
+		return fmt.Errorf("create job inserter: %w", err)
 	}
 
-	// A migration can add a read model, which then has no rows for the streams that exist.
+	// A migration can add a read model, which then has no rows for the existing streams.
 	if err := newEventStore(pool, inserter).ProjectAll(ctx); err != nil {
 		return fmt.Errorf("project all streams: %w", err)
 	}

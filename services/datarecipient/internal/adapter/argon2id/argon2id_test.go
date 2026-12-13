@@ -18,7 +18,7 @@ func TestTheHashIsArgon2idWith19MiB2IterationsParallelism1AndASaltOf16Bytes(t *t
 	hash, err := argon2id.Hasher{}.Hash(password)
 	require.NoError(t, err)
 
-	// 16 bytes of salt are 22 characters of base64 with no padding, and 32 bytes of key are 43.
+	// 16 bytes of salt are 22 characters of unpadded base64, and 32 bytes of key are 43.
 	assert.Regexp(
 		t,
 		`^\$argon2id\$v=19\$m=19456,t=2,p=1\$[A-Za-z0-9+/]{22}\$[A-Za-z0-9+/]{43}$`,
@@ -44,7 +44,7 @@ func TestAHashVerifiesOnlyItsPassword(t *testing.T) {
 	assert.False(t, ok)
 }
 
-// A hash with parameters that are different from the current parameters.
+// A hash with parameters that differ from the current ones.
 // Verifies: DR-0319
 func TestAHashWithOtherParametersStillVerifies(t *testing.T) {
 	salt := []byte("somesalt-16bytes")

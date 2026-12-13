@@ -1,7 +1,7 @@
 package ca_test
 
 import (
-	"crypto/sha1" //nolint:gosec // RFC 5280 gives SHA-1 for the subject key identifier, not for security.
+	"crypto/sha1" //nolint:gosec // RFC 5280 specifies SHA-1 for the subject key identifier, not for security.
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"

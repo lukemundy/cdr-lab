@@ -87,7 +87,7 @@ func TestTheSearchMatchesAPartOfEachFieldWithNoDifferenceForCase(t *testing.T) {
 		"mcsam":        {"87654321"},
 		"Post.EXAMPLE": {"87654321"},
 		"example":      {"12345678", "87654321", "11112222"},
-		// strpos, not LIKE: the characters % and _ are text.
+		// strpos, not LIKE: the characters % and _ are literal text.
 		"%":   {},
 		"_":   {},
 		"zzz": {},
@@ -235,7 +235,7 @@ func TestTheCustomersSortByTheCountsAndThenByTheCustomerNumber(t *testing.T) {
 	_, err := store.CloseAccount(t.Context(), closed, closedAt, nil)
 	require.NoError(t, err)
 
-	// The arrangements of 00000001 ended: the first at the end of its sharing, and the second with an end event.
+	// The arrangements of 00000001 ended: the first when its sharing ended, and the second by an end event.
 	arrangementOf(t, events, "expired", "00000001", pageTime.Add(-time.Hour))
 	arrangementOf(t, events, "withdrawn", "00000001", pageTime.Add(-time.Minute))
 	require.NoError(t, app.ArrangementType.Execute(t.Context(), events, "withdrawn", domain.WithdrawArrangement{

@@ -10,8 +10,8 @@ import (
 
 var ErrMoreThanOneValue = errors.New("more than one JSON value")
 
-// Decode refuses a field that v does not have, and a value after the first value. It returns an error of body, for
-// example *http.MaxBytesError, as it is.
+// Decode refuses a field that v lacks, and a value after the first value. It returns an error from the body, for
+// example *http.MaxBytesError, unchanged.
 func Decode(body io.Reader, v any) error {
 	decoder := json.NewDecoder(body)
 	decoder.DisallowUnknownFields()

@@ -15,7 +15,7 @@ test("the home page names the bank, says what the site has and links to the prod
   await expect
     .element(
       page.getByText(
-        "See the products that Example Bank offers now, with their rates, fees and features.",
+        "See the products that Example Bank offers, with their rates, fees and features.",
       ),
     )
     .toBeVisible();
@@ -57,7 +57,7 @@ test("the home page says that the bank shares data under the CDR only with the c
   await expect
     .element(
       page.getByText(
-        "Example Bank shares your data under the Consumer Data Right only when you give your consent.",
+        "Example Bank shares your data under the Consumer Data Right only with your consent.",
       ),
     )
     .toBeVisible();

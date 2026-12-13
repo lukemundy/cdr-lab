@@ -17,10 +17,10 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// All customer, account and transaction data in this file is invented. The brand of the test configuration has the
+// All customer, account and transaction data in this file is invented. The test configuration's brand has the
 // bsb 376100.
 
-// seedFile has a customer with an open account and a closed account, and a customer with no accounts. The last
+// seedFile has a customer with an open account and a closed account, and a customer without accounts. The last
 // transaction is older than the default window of Get Transactions.
 const seedFile = `{"customers": [
 	{"firstName": "Ada", "lastName": "Lovelace", "emailAddress": "ada@mail.test", "accounts": [
@@ -238,7 +238,7 @@ func TestALoadAccountOfAProductThatTheBrandDoesNotHaveCreatesNothing(t *testing.
 	assert.Equal(t, rowCounts{}, l.rows(t))
 }
 
-// The conflict is in the second customer, so that the load undoes the writes of the first customer.
+// The conflict is in the second customer, so that the load undoes the first customer's writes.
 //
 // Verifies: DH-2664, DH-2665
 func TestALoadAccountWithTheBSBAndAccountNumberOfADifferentAccountGives409AndCreatesNothing(t *testing.T) {
@@ -259,7 +259,7 @@ func TestALoadAccountWithTheBSBAndAccountNumberOfADifferentAccountGives409AndCre
 				{"lastName": "Hopper", "emailAddress": "grace@mail.test", "accounts": [
 					{"productId": "everyday", "accountNumber": "`+accountNumber+`"}]}]}`)
 
-			assert.Equal(t, "customers[1].accounts[0]: An account has this bsb and accountNumber.",
+			assert.Equal(t, "customers[1].accounts[0]: An account with this bsb and accountNumber already exists.",
 				reply.problemDetail(t, http.StatusConflict))
 			assert.Equal(t, before, l.rows(t))
 		})
@@ -278,7 +278,7 @@ func TestALoadWithTwoCustomersOfTheSameEmailAddressGives400(t *testing.T) {
 	assert.Equal(t, rowCounts{}, l.rows(t))
 }
 
-// sameCustomer has the values of a customer that do not depend on the data holder: no customer number, account ID,
+// sameCustomer has the customer values that do not depend on the data holder: no customer number, account ID,
 // transaction ID or absolute time.
 type sameCustomer struct {
 	FirstName, LastName, EmailAddress string

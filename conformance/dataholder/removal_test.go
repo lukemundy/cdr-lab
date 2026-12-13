@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// The data holder sends the notices of removedProduct to the tests, so that a test can see that none comes.
+// The data holder sends removedProduct's notices to the tests, so that a test can see that none arrive.
 const removedProduct = "4f6a8c0e-2b4d-4c6e-8f0a-9b1c3d5e7f81"
 
 func TestTheRemovalOfASoftwareProductEndsItsConsentsAndItsRegistrationWithNoNotice(t *testing.T) {
@@ -24,7 +24,7 @@ func TestTheRemovalOfASoftwareProductEndsItsConsentsAndItsRegistrationWithNoNoti
 	require.IsType(t, "", tokens["refresh_token"], tokens)
 	refreshToken := tokens["refresh_token"].(string)
 	arrangementID := arrangementIDOf(t, tokens)
-	// The Register gives an SSA only to an ACTIVE software product, so the SSA of the new registration comes first.
+	// The Register issues an SSA only to an ACTIVE software product, so the new registration's SSA comes first.
 	again := newRegistrant(t, removedProduct)
 
 	changeStatus(t, removedProduct, "remove")

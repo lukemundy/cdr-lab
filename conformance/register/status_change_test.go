@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// These participants of services/register/seed/example.json cannot change back, so the test passes only one time
-// after a load.
+// These participants in services/register/seed/example.json cannot change back, so the test passes only once after a
+// load.
 const (
 	statusChangeRecipient = "9a99b5d7-fd53-49e7-8a1c-152fcd8f380b"
 	statusChangeWeb       = "89fcb232-f453-4f9a-9ea9-5655d9203c3c"
@@ -114,13 +114,13 @@ func (v view) shows(recipients, products map[string]string) bool {
 type statusChange struct {
 	// action is the path of the operator action.
 	action string
-	// recipients and products give the statuses that the public APIs must show after the action, by ID.
+	// recipients and products hold the statuses that the public APIs must show after the action, keyed by ID.
 	recipients, products map[string]string
 	changedAPIs          []string
 }
 
-// change checks that the public APIs show a status change within the
-// propagation time, with a new ETag on each changed API.
+// change checks that the public APIs show a status change within the propagation time, with a new ETag on each changed
+// API.
 func change(t *testing.T, c statusChange) {
 	t.Helper()
 	before := observe(t)
@@ -150,8 +150,8 @@ func change(t *testing.T, c statusChange) {
 	}
 }
 
-// The operator interface only makes each status change: the subject is the CDS status rules and ETags of the public
-// APIs.
+// The operator interface only triggers each status change: the subject under test is the CDS status rules and the
+// public APIs' ETags.
 // Verifies: REG-0227, REG-0328
 func TestThePublicAPIsShowEachStatusChangeWithItsCascadeAndANewETag(t *testing.T) {
 	steps := []struct {

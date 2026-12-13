@@ -169,7 +169,7 @@ function TransactionItem({ transaction }: { transaction: Transaction }) {
   );
 }
 
-// The fields that are not in the row, in the sequence of BankingTransactionV2. Each field with no value is left out.
+// The fields that are not in the row, in BankingTransactionV2 order. Each field with no value is left out.
 function OtherFields({ transaction: t }: { transaction: Transaction }) {
   return (
     <>

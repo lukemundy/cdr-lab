@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	// noticeProduct has the address of the JWKS server of the tests as its recipient base URI.
+	// noticeProduct uses the address of the tests' JWKS server as its recipient base URI.
 	noticeProduct = "5c7e9a1b-3d5f-4b7d-9e1f-2a3b4c5d6e7f"
 	// The data holder sends the first attempt at once. The test does not wait for a second attempt.
 	waitForNotice = labtest.PollLimit
@@ -26,7 +26,7 @@ const (
 	jwtLifetime   = 300
 )
 
-// withdrawn gives the customer and the arrangement after a withdrawal of a consent of the notice product, whose
+// withdrawn returns the customer and the arrangement after a withdrawal of consent for the notice product, whose
 // notices get the response status.
 func withdrawn(t *testing.T, client registeredClient, status int) (account, string) {
 	t.Helper()

@@ -8,7 +8,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-var ErrTransactionNotFound = errors.New("the account has no transaction with this identifier")
+var ErrTransactionNotFound = errors.New("transaction not found")
 
 // TransactionQuery has inclusive time limits, and an absent amount limit matches each amount.
 type TransactionQuery struct {
@@ -16,7 +16,7 @@ type TransactionQuery struct {
 	Oldest, Newest time.Time
 	MinAmount      *domain.Amount
 	MaxAmount      *domain.Amount
-	// Text matches the description or the reference, with no difference between upper case and lower case.
+	// Text matches the description or the reference, ignoring case.
 	Text string
 	// Page starts at 1.
 	Page     int
@@ -25,9 +25,9 @@ type TransactionQuery struct {
 
 type TransactionStore interface {
 	AddTransaction(ctx context.Context, accountID string, transaction domain.Transaction) error
-	// Transactions are in the sequence of their creation.
+	// Transactions are in the order of their creation.
 	Transactions(ctx context.Context, accountID string) ([]domain.Transaction, error)
-	// FindTransactions gives one page in descending order of the effective time, then of the creation, and the count
+	// FindTransactions returns one page in descending order of the effective time, then of the creation, and the count
 	// of all matches.
 	FindTransactions(ctx context.Context, query TransactionQuery) ([]domain.Transaction, int, error)
 	// Totals has no entry for an account with no transactions.

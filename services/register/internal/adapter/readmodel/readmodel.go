@@ -1,4 +1,4 @@
-// Package readmodel keeps the read models of the Register in PostgreSQL and queries them.
+// Package readmodel stores the Register's read models in PostgreSQL and queries them.
 package readmodel
 
 import (
@@ -16,8 +16,8 @@ import (
 )
 
 func Projections() []eventstore.Projection {
-	// The ID projections are first, so that an ID that is not unique gives their error, and not a key error of a
-	// different read model.
+	// The ID projections run first, so that a non-unique ID returns their error, not a key error from a different read
+	// model.
 	return []eventstore.Projection{
 		{
 			StreamType: app.DataHolderType.StreamType,
@@ -158,8 +158,8 @@ func industryStrings(industries []domain.Industry) []string {
 	return s
 }
 
-// projectDataRecipient replaces the rows of one data recipient from its
-// state, so that it needs no code for each event type.
+// projectDataRecipient replaces the rows of one data recipient from its state, so that it needs no code for each event
+// type.
 func projectDataRecipient(
 	ctx context.Context,
 	tx pgx.Tx,

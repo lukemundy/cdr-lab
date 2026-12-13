@@ -14,7 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// CertificateIssuer gives the certificate and then the certificate of its issuer.
+// CertificateIssuer returns the certificate, then its issuer's certificate.
 type CertificateIssuer interface {
 	IssueClientAt(
 		ctx context.Context,
@@ -40,10 +40,10 @@ type issueFunc func(
 	csr *x509.CertificateRequest,
 ) ([]*x509.Certificate, error)
 
-// maxIssueBodyBytes is twice the CSR limit of the operator interface, because JSON escapes each line break.
+// maxIssueBodyBytes is twice the operator interface's CSR limit, because JSON escapes each line break.
 const (
 	maxIssueBodyBytes = 32 << 10
-	badIssueBody      = "The request body must be a JSON object with only the version of the participant, " +
+	badIssueBody      = "The request body must be a JSON object with only the participant's version, " +
 		"an integer of 1 or more, and the PEM CSR as a string."
 	notOneCSR = "The CSR must be one PEM CSR, with no other text."
 )
@@ -54,7 +54,7 @@ type issueResponse struct {
 }
 
 func registerCertificateIssues(routes *httproute.Routes, issuer CertificateIssuer) {
-	// The handlers call the issuer through a function literal, because a method value of a nil issuer panics.
+	// The handlers call the issuer through a function literal, because a method value on a nil issuer panics.
 	routes.Handle("POST /api/data-recipients/{legalEntityId}/software-products/{softwareProductId}/certificates/issue",
 		issueCertificate("softwareProductId", noSoftwareProduct, func(
 			ctx context.Context, legalEntityID string, version int64, id string, csr *x509.CertificateRequest,

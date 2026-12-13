@@ -40,7 +40,7 @@ func newParticipantsFile(holderBrand string) string {
 	}`
 }
 
-// seedIDs gives the IDs of the participants in the sequence of the file.
+// seedIDs returns the IDs of the participants in file order.
 func seedIDs(p domain.Participants) []string {
 	var ids []string
 

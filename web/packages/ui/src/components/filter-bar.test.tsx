@@ -49,7 +49,7 @@ test("the filter bar is a search landmark, and each field has a visible label", 
 // The debounce of the filter bar is 300 ms.
 const afterTheDebounce = () => new Promise((resolve) => setTimeout(resolve, 400));
 
-// The parent gives the applied search back to the filter bar after a delay, as the router of a list page does.
+// The parent returns the applied search to the filter bar after a delay, as a list page's router does.
 function ControlledFilterBar({
   initial = "",
   onSearch,
@@ -77,7 +77,7 @@ function ControlledFilterBar({
   );
 }
 
-// Fake timers, so that a slow test machine does not make a pause between two key presses. The tests type with
+// Fake timers, so a slow test machine does not create a pause between two key presses. The tests type with
 // userEvent.keyboard, because userEvent.type advances fake timers.
 function fakeTimers() {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });

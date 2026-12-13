@@ -167,7 +167,7 @@ func TestAnIssueGivesTheChainAndTheThumbprintOfTheCertificate(t *testing.T) {
 func TestAnIssueRefusesABodyThatIsNotTheVersionAndTheCSR(t *testing.T) {
 	_, csrText := csrPEM(t)
 
-	const want = "The request body must be a JSON object with only the version of the participant, " +
+	const want = "The request body must be a JSON object with only the participant's version, " +
 		"an integer of 1 or more, and the PEM CSR as a string."
 
 	for routeName, route := range issueRoutes {

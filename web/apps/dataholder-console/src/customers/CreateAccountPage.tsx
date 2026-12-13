@@ -38,7 +38,7 @@ function AccountForm({ customerNumber }: { customerNumber: string }) {
     } catch (error) {
       return refusalOf(error);
     }
-    // The list of the customers has the count of the open accounts.
+    // The customer list shows the count of open accounts.
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["customer", customerNumber] }),
       queryClient.invalidateQueries({ queryKey: ["customers"] }),
@@ -81,7 +81,7 @@ function AccountForm({ customerNumber }: { customerNumber: string }) {
         name="creditLimit"
         autoComplete="off"
         spellCheck={false}
-        description="An amount in AUD, for example 500.00. With no value, the credit limit is 0.00."
+        description="An amount in AUD, such as 500.00. Defaults to 0.00."
       />
     </Form>
   );
@@ -95,7 +95,7 @@ export function CreateAccountPage() {
     <>
       <PageHeader
         title={`Create an account for ${detail.data ? nameOf(detail.data) : "a customer"}`}
-        description="The data holder checks each value and creates the account ID. The account is open."
+        description="The data holder checks each value and creates the account ID. The new account is open."
       />
       {detail.isPending && <LoadingState />}
       {detail.isError && <ErrorState problem={problemOf(detail.error)} />}

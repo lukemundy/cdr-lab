@@ -36,7 +36,7 @@ import { validatePageSearch } from "@cdr-lab/web-platform/list-search";
 
 type Section = "data-recipients" | "data-holders" | "signing-keys" | "cdr-certificates";
 
-// A form page has a URL that is not under the URL of its section, so each route gives its section.
+// A form page has a URL that is not under its section's URL, so each route names its section.
 function Layout() {
   const section = useMatches({ select: (matches) => matches.at(-1)?.staticData.section });
 
@@ -116,7 +116,7 @@ const dataRecipientRoute = createRoute({
   component: DataRecipientPage,
 });
 
-// The URL of a form is never the URL of a record (services/register/design/operator-console-forms.md, REG-1405).
+// A form's URL is never a record's URL (services/register/design/operator-console-forms.md, REG-1405).
 const changeDataRecipientDetailsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/data-recipients/$legalEntityId/change",

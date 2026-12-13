@@ -19,7 +19,7 @@ const datarecipientApp = {
   browserName: "chromium",
   baseURL: requiredURL("DATARECIPIENT_WEB_APP_URL"),
   timezoneId: "Australia/Perth",
-  // As for the online bank site: Chromium cannot verify the certificate of the lab public CA.
+  // As for the online bank site: Chromium cannot verify the lab public CA's certificate.
   ignoreHTTPSErrors: true,
 } as const;
 
@@ -32,7 +32,7 @@ export default defineConfig({
     {
       name: "register-console",
       testMatch: "register-console/e2e/**/*.spec.ts",
-      // A fixed time zone, so that the times show the same on each computer.
+      // A fixed time zone, so the times look the same on every computer.
       use: {
         browserName: "chromium",
         baseURL: requiredURL("REGISTER_INTERNAL_URL"),
@@ -46,7 +46,7 @@ export default defineConfig({
       use: dataholderConsole,
     },
     {
-      // These tests count the records of the data holder, so they run after each test that creates records there.
+      // These tests count the data holder's records, so they run after each test that creates records there.
       name: "dataholder-console-serial",
       testMatch: "dataholder-console/e2e/**/*.serial.spec.ts",
       dependencies: ["dataholder-console", "dataholder-bank"],
@@ -60,7 +60,7 @@ export default defineConfig({
         baseURL: requiredURL("BANK_SITE_URL"),
         timezoneId: "Australia/Perth",
         viewport: { width: 360, height: 800 },
-        // Chromium does not read NODE_EXTRA_CA_CERTS, so it cannot verify the certificate of the lab public CA. The
+        // Chromium does not read NODE_EXTRA_CA_CERTS, so it cannot verify the lab public CA's certificate. The
         // calls from Node to the CDS APIs verify it.
         ignoreHTTPSErrors: true,
       },

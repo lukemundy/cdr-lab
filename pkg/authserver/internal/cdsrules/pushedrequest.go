@@ -20,14 +20,14 @@ const (
 	arrangementIDClaim   = "cdr_arrangement_id"
 	// RegistrationScope is for registration management only: the CDS forbids it in a token with a data scope.
 	RegistrationScope = "cdr:registration"
-	// SingleFactorACR is the level of assurance that a one-time password gives.
+	// SingleFactorACR is the level of assurance that a one-time password provides.
 	SingleFactorACR = "urn:cds.au:cdr:2"
 )
 
 const (
-	// The CDS uses one year when sharing_duration is longer.
+	// The CDS treats a longer sharing_duration as one year.
 	maxSharingDuration = 365 * 24 * time.Hour
-	// The CDS limit between the nbf and the exp of a request object.
+	// The CDS limit between a request object's nbf and exp.
 	maxRequestObjectLifetime = 60 * time.Minute
 )
 
@@ -35,15 +35,15 @@ var requestObjectAlgs = []jose.SignatureAlgorithm{jose.PS256, jose.ES256}
 
 type requestObjectKey struct{}
 
-// requestObject has the members of a request object that go-oidc drops or does not give to a session handler.
+// requestObject holds the request object members that go-oidc drops or does not pass to a session handler.
 type requestObject struct {
 	NotBefore *jwt.NumericDate `json:"nbf"`
 	Expiry    *jwt.NumericDate `json:"exp"`
-	// Claims has the CDS members next to id_token and userinfo.
+	// Claims holds the CDS members next to id_token and userinfo.
 	Claims map[string]any `json:"claims"`
 }
 
-// RequestObjectClaims gives PushedRequest the request object of a PAR request; it does not verify the request object,
+// RequestObjectClaims passes a PAR request's request object to PushedRequest; it does not verify the request object,
 // because go-oidc verifies it before it calls a session handler.
 func RequestObjectClaims(parPath string) goidc.MiddlewareFunc {
 	return func(next http.Handler) http.Handler {
@@ -109,7 +109,7 @@ func reachable(acr goidc.ClaimObjectInfo) bool {
 	return !acr.IsEssential || len(values) == 0 || slices.Contains(values, SingleFactorACR)
 }
 
-// sharingDuration keeps the value in the session store, which go-oidc copies to the grant.
+// sharingDuration stores the value in the session store, which go-oidc copies to the grant.
 func sharingDuration(as *goidc.AuthnSession, claims map[string]any) error {
 	value, ok := claims[SharingDurationClaim]
 	if !ok {
@@ -130,12 +130,12 @@ func sharingDuration(as *goidc.AuthnSession, claims map[string]any) error {
 	return nil
 }
 
-// SharingDuration reads the store of a session or a grant, and gives zero when the request has no sharing_duration.
+// SharingDuration reads a session's or grant's store, and returns zero when the request has no sharing_duration.
 func SharingDuration(store map[string]any) time.Duration {
 	return time.Duration(storedSeconds(store[SharingDurationClaim])) * time.Second
 }
 
-// A grant store can give a float64 after a round trip through JSON.
+// A grant store can return a float64 after a round trip through JSON.
 func storedSeconds(v any) int {
 	switch v := v.(type) {
 	case int:

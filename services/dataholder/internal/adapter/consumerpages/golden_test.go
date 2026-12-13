@@ -19,9 +19,9 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/branddir"
 )
 
-// Golden files: a test writes its output to testdata, and fails when the output is different from the file. Run the
-// test with -update to write the files again, and review the change in the diff. The browser tests of the design
-// system (web/packages/ui/src/consumer-pages.test.ts) check the accessibility and the reflow of these pages.
+// Golden files: a test writes its output to testdata, and fails when the output differs from the file. Run the
+// test with -update to write the files again, and review the change in the diff. The design system's browser tests
+// (web/packages/ui/src/consumer-pages.test.ts) check the accessibility and reflow of these pages.
 var update = flag.Bool("update", false, "write the golden files in testdata")
 
 func golden(t *testing.T, name, got string) {
@@ -41,12 +41,12 @@ func golden(t *testing.T, name, got string) {
 	assert.Equal(t, string(want), got, "run the test with -update, and review the change")
 }
 
-// stableBody replaces the random form token, so that a golden file is the same in each run.
+// stableBody replaces the random form token, so that a golden file is the same in every run.
 func stableBody(body string) string {
 	return hiddenToken.ReplaceAllString(body, `<input type="hidden" name="csrf_token" value="form-token">`)
 }
 
-// goldenPages gives each page and each state of a page that looks different.
+// goldenPages returns each page, and each state of a page that looks different.
 func goldenPages(t *testing.T) map[string]page {
 	t.Helper()
 
@@ -93,7 +93,7 @@ func TestThePagesAreTheGoldenFiles(t *testing.T) {
 	noStaleGoldenFiles(t, "pages", names)
 }
 
-// noStaleGoldenFiles fails for a golden file in the directory of testdata that no test writes. -update removes it.
+// noStaleGoldenFiles fails for a golden file in testdata that no test writes. -update removes it.
 func noStaleGoldenFiles(t *testing.T, dir string, names []string) {
 	t.Helper()
 
@@ -114,7 +114,7 @@ func noStaleGoldenFiles(t *testing.T, dir string, names []string) {
 	}
 }
 
-// The browser tests show the pages with the styles of each preset brand.
+// The browser tests show the pages with each preset brand's styles.
 func TestTheStylesOfEachPresetBrandAreTheGoldenFiles(t *testing.T) {
 	var names []string
 

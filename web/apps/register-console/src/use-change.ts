@@ -50,5 +50,5 @@ export function useSend(participant: Participant) {
 export function useChange(participant: Participant, legalEntityId: string) {
   const send = useSend(participant);
   return (change: () => Promise<void>, name: string, open?: string) =>
-    send(legalEntityId, change, `Details of ${name} changed`, open);
+    send(legalEntityId, change, `${name} details changed`, open);
 }

@@ -51,7 +51,7 @@ func send(t *testing.T, handlers map[int]http.Handler, method, path, body string
 	return serveOperatorHost(t, handlers, operatorHost, method, path, authorisedOperator(), []byte(body))
 }
 
-// sendOK checks the success status, and gives the public view of the data holders after the request.
+// sendOK checks the success status and returns the public view of the data holders after the request.
 func sendOK(t *testing.T, handlers map[int]http.Handler, method, path, body string, want int) holderView {
 	t.Helper()
 

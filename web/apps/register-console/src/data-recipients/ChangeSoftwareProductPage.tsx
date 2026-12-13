@@ -27,7 +27,7 @@ const noSoftwareProduct = {
 
 type ProductFormProps = { legalEntityId: string; version: number; loaded: SoftwareProduct };
 
-// The form keeps the values and the version that it loaded, also when the query gets the data recipient again.
+// The form keeps the values and the version that it loaded, even when the query fetches the data recipient again.
 function ProductForm(props: ProductFormProps) {
   const [{ legalEntityId, version, loaded }] = useState(props);
   const softwareProductId = loaded.softwareProductId;
@@ -77,7 +77,7 @@ export function ChangeSoftwareProductPage() {
     <>
       <PageHeader
         title={`Change the details of ${product?.softwareProductName ?? "a software product"}`}
-        description="The Register checks each value. The software product ID, the status and the client certificates do not change."
+        description="The Register checks each value. The software product ID, status and client certificates do not change."
       />
       {detail.isPending && <LoadingState />}
       {detail.isError && <ErrorState problem={problemOf(detail.error)} />}

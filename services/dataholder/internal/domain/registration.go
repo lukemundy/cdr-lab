@@ -192,7 +192,7 @@ type Registration struct {
 	Scope                          string      `json:"scope"`
 }
 
-// NewRegistration gives a registration with no client ID; ssa must be valid, and issuer is the issuer of the data
+// NewRegistration returns a registration with no client ID; ssa must be valid, and issuer is the issuer of the data
 // holder.
 func NewRegistration(
 	ssa SSA,
@@ -292,7 +292,7 @@ func (r RegistrationRequest) validateJWT(softwareID, issuer string, now time.Tim
 	return nil
 }
 
-// clientMetadata gives the part of a registration that comes from the request.
+// clientMetadata returns the part of a registration that comes from the request.
 func (r RegistrationRequest) clientMetadata() (Registration, error) {
 	if r.TokenEndpointAuthMethod != authMethodPrivateKeyJWT {
 		return Registration{}, invalidMetadata("token_endpoint_auth_method is not %s", authMethodPrivateKeyJWT)
@@ -374,7 +374,7 @@ func grantTypes(values []string) ([]GrantType, error) {
 	return grants, nil
 }
 
-// supportedScopesOf keeps the sequence of the SSA.
+// supportedScopesOf keeps the order of the SSA.
 func supportedScopesOf(ssaScope string) string {
 	supported := SupportedScopes()
 
@@ -397,7 +397,7 @@ type ClientRegistrationState struct {
 }
 
 // ErrNoRegistration means that the software product has no registration with the client ID of the command.
-var ErrNoRegistration = errors.New("the software product has no registration with this client ID")
+var ErrNoRegistration = errors.New("registration not found")
 
 type ClientRegistrationCommand interface{ isClientRegistrationCommand() }
 
@@ -474,7 +474,7 @@ func HandleClientRegistration(
 
 		return []ClientRegistrationEvent{ClientDeleted(c)}, nil
 	default:
-		return nil, fmt.Errorf("the command %T is not a client registration command", command)
+		return nil, fmt.Errorf("command %T is not a client registration command", command)
 	}
 }
 

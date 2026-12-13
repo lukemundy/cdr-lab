@@ -13,7 +13,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// CustomerDetails gives app.ErrCustomerNotFound, and for the transactions also app.ErrAccountNotFound.
+// CustomerDetails returns app.ErrCustomerNotFound, and for the transactions also app.ErrAccountNotFound.
 type CustomerDetails interface {
 	Detail(ctx context.Context, customerNumber string) (app.CustomerDetail, error)
 	TransactionPage(
@@ -97,7 +97,7 @@ type transactionPage struct {
 	TotalRecords int                  `json:"totalRecords"`
 }
 
-// A 404 detail does not repeat the identifier, because it is customer data.
+// A 404 detail omits the identifier, because it is customer data.
 func writeDetailError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, app.ErrCustomerNotFound):
@@ -153,7 +153,7 @@ func readCustomer(details CustomerDetails, now func() time.Time) http.Handler {
 				CurrentBalance:   a.Balance.Current,
 				AvailableBalance: a.Balance.Available,
 				OpenStatus:       a.Account.OpenStatus,
-				// The same value as the creationDate of the banking APIs.
+				// The same value as the banking APIs' creationDate.
 				CreationDate: a.Account.CreatedAt.UTC().Format(time.DateOnly),
 				Actions:      actionsOf(actions[a.Account.AccountID]),
 			})

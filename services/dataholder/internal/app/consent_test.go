@@ -22,7 +22,7 @@ func openAccount(id string) domain.Account {
 	return domain.Account{AccountID: id, OpenStatus: domain.OpenStatusOpen}
 }
 
-// newConsents gives a customer with two open accounts and a closed account, and a second customer with one account.
+// newConsents returns a customer with two open accounts and a closed account, and a second customer with one account.
 func newConsents(t *testing.T) (app.Consents, *memoryStore) {
 	t.Helper()
 
@@ -177,7 +177,7 @@ func TestAStoreErrorOfAConfirmationHasItsOperation(t *testing.T) {
 	_, err := consents.Confirm(t.Context(), consentRequest(), []string{"account-1"})
 
 	require.ErrorIs(t, err, failure)
-	require.ErrorContains(t, err, "create the arrangement")
+	require.ErrorContains(t, err, "create arrangement")
 }
 
 // Verifies: DH-0509
@@ -226,7 +226,7 @@ func TestAConfirmationWithNoSubjectCreatesNoArrangement(t *testing.T) {
 	_, err := consents.Confirm(t.Context(), consentRequest(), []string{"account-1"})
 
 	require.ErrorIs(t, err, failure)
-	require.ErrorContains(t, err, "get the subject identifier")
+	require.ErrorContains(t, err, "get subject identifier")
 	assert.Empty(t, store.streams)
 }
 

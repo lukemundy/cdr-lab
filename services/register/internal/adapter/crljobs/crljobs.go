@@ -1,4 +1,4 @@
-// Package crljobs renews the CRL of the mock CDR intermediate as a periodic River job.
+// Package crljobs renews the mock CDR intermediate's CRL as a periodic River job.
 package crljobs
 
 import (
@@ -20,7 +20,7 @@ type Args struct{}
 
 func (Args) Kind() string { return "cdr_crl_renewal" }
 
-// InsertOpts has no retry and no unique completed state, so that the next interval runs the job again.
+// InsertOpts sets no retry and no unique completed state, so that the next interval runs the job again.
 func (Args) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{MaxAttempts: 1, UniqueOpts: river.UniqueOpts{ByArgs: true, ByState: []rivertype.JobState{
 		rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRunning,
@@ -45,9 +45,9 @@ type Worker struct {
 func (w Worker) Work(ctx context.Context, _ *river.Job[Args]) error {
 	if err := w.CRLs.RenewCRL(ctx); err != nil {
 		// River keeps the text in the job and in telemetry, and a database error can contain connection details.
-		slog.ErrorContext(ctx, "the CRL was not renewed", "error.type", fmt.Sprintf("%T", err))
+		slog.ErrorContext(ctx, "CRL not renewed", "error.type", fmt.Sprintf("%T", err))
 
-		return errors.New("the CRL was not renewed")
+		return errors.New("CRL not renewed")
 	}
 
 	return nil

@@ -14,8 +14,7 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 )
 
-// assertNoSecretInTelemetry compares with no difference for upper and lower case. It gives the number of spans with
-// each app.outcome.
+// assertNoSecretInTelemetry compares ignoring case. It returns the number of spans with each app.outcome.
 func assertNoSecretInTelemetry(
 	t *testing.T, spans *tracetest.SpanRecorder, metrics *sdkmetric.ManualReader, logs *bytes.Buffer, secrets []string,
 ) map[string]int {
@@ -58,8 +57,8 @@ func assertNoSecretInTelemetry(
 	return outcomes
 }
 
-// secretPattern matches a value with only digits as a whole word, because a time, a duration, a random hex ID or a
-// group of a UUID can contain a short run of digits by chance. It matches each other value in any place.
+// secretPattern matches a value with only digits as a whole word, because a time, a duration, a random hex ID or a UUID
+// group can contain a short run of digits by chance. It matches any other value anywhere.
 func secretPattern(secret string) *regexp.Regexp {
 	quoted := regexp.QuoteMeta(secret)
 	if strings.Trim(secret, "0123456789") == "" {

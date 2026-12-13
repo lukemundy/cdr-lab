@@ -212,7 +212,7 @@ func decode(t *testing.T, mux *http.ServeMux, target, version string, into any) 
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), into))
 }
 
-// canonical gives each JSON value with sorted keys and no white space, so that equal values are equal strings.
+// canonical returns each JSON value with sorted keys and no white space, so that equal values are equal strings.
 func canonical(t *testing.T, values []json.RawMessage) []string {
 	t.Helper()
 
@@ -259,7 +259,7 @@ func TestTheBankSitePutsNoQueryStringAndNoPathValueInTheSpansMetricsOrLogs(t *te
 	}
 }
 
-// Each preset has a future and a past product, so that the test checks both reasons for a 404 of the site.
+// Each preset has a future and a past product, so that the test checks both reasons for a 404 from the site.
 func requireFutureAndPastProducts(t *testing.T, products []domain.Product, now time.Time) {
 	t.Helper()
 

@@ -19,7 +19,7 @@ const fieldClasses = cn(
   focusRing,
 );
 
-// design/components.md, UI-0271: when the search of the filter bar applies.
+// design/components.md, UI-0271: when the filter bar's search applies.
 const searchDelayMs = 300;
 
 type SearchProps =
@@ -35,11 +35,11 @@ export function FilterBar({ label, searchLabel, search = "", onSearch, children 
   const searchId = useId();
   const field = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(search);
-  // The search that the field applied last, or that it got last from the parent.
+  // The search that the field applied last, or that it last received from the parent.
   const [applied, setApplied] = useState(search);
   const [previousSearch, setPreviousSearch] = useState(search);
 
-  // A new search that this field did not apply, for example from the URL after Back, replaces the text of the field.
+  // A new search that this field did not apply, for example from the URL after Back, replaces the field's text.
   if (search !== previousSearch) {
     setPreviousSearch(search);
     if (search !== applied) {
@@ -55,7 +55,7 @@ export function FilterBar({ label, searchLabel, search = "", onSearch, children 
     onSearch?.(trimmed);
   }
 
-  // An effect event, so that the timer calls the onSearch of the latest render, and a new render does not restart the timer.
+  // An effect event, so the timer calls the latest render's onSearch, and a new render does not restart the timer.
   const applyLater = useEffectEvent(apply);
 
   useEffect(() => {
@@ -96,7 +96,7 @@ export function FilterBar({ label, searchLabel, search = "", onSearch, children 
               type="search"
               value={value}
               onChange={(event) => setValue(event.target.value)}
-              // The clear button replaces the cancel button of the browser.
+              // The clear button replaces the browser's cancel button.
               className={cn(
                 fieldClasses,
                 "w-64 pr-control [&::-webkit-search-cancel-button]:appearance-none",

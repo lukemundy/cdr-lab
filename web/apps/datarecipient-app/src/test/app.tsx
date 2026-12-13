@@ -1,4 +1,4 @@
-// The stylesheets of the app (main.tsx), so that the checks see the pages as a browser shows them.
+// The app's stylesheets (main.tsx), so the checks see the pages as a browser shows them.
 import "@cdr-lab/ui/consumer.css";
 import "../app.css";
 
@@ -21,7 +21,7 @@ export function serveBrand(brand: Brand) {
   worker.use(http.get("/api/brand", ({ response }) => response(200).json(brand)));
 }
 
-// Invented member details, as the data recipient gives them.
+// Invented member details, as the data recipient returns them.
 export const savedDetails: MemberDetails = {
   givenNames: "Alex",
   familyName: "Citizen",
@@ -36,8 +36,8 @@ export const savedDetails: MemberDetails = {
   postcode: "2000",
 };
 
-// The brand, the session and the member details are initial handlers, so that a test can give a different one with
-// worker.use. The browser has no session at the start of each test. A member of a session has the member details.
+// The brand, the session and the member details are initial handlers, so a test can supply a different one with
+// worker.use. The browser has no session at the start of each test. A session's member has member details.
 export const worker = setupWorker(
   http.get("/api/brand", ({ response }) =>
     response(200).json({ brandName: "Fernleaf", photos: [], contactEmail: "cdr@fernleaf.test" }),
@@ -65,17 +65,17 @@ export function serveNoMemberDetails() {
         type: "about:blank",
         title: "Not Found",
         status: 404,
-        detail: "You have not given your details.",
+        detail: "You haven't entered your details.",
       }),
     ),
   );
 }
 
-// services/datarecipient/design/web-app.md, DR-0217: each page has no horizontal scroll at 320 CSS px.
+// services/datarecipient/design/web-app.md, DR-0217: no page scrolls horizontally at 320 CSS px.
 export const narrowWidth = 320;
 export const wideWidth = 1280;
 
-// No worker.stop() after the file: in Firefox, it also stops the mocks of the next test file.
+// No worker.stop() after the file: in Firefox, it stops the mocks of the next test file too.
 beforeAll(async () => {
   await worker.start({ quiet: true });
 });
@@ -93,7 +93,7 @@ export function renderApp(url: string) {
   return router;
 }
 
-// The stylesheet, the logo, the brand name and the photos of each preset brand, as the data recipient serves them
+// The stylesheet, logo, brand name and photos of each preset brand, as the data recipient serves them
 // (services/datarecipient/internal/adapter/branddir/golden_test.go writes the stylesheets).
 const brandStyles = import.meta.glob<string>(
   "../../../../../services/datarecipient/internal/adapter/branddir/testdata/brands/*.css",
@@ -154,7 +154,7 @@ function loaded(image: HTMLImageElement): Promise<unknown> {
 }
 
 // The test server has no /brand/logo.svg, so the first load of the logo fails. Firefox can send that error event after
-// the change of the source, so the change starts again after an error.
+// the source changes, so showLogo sets the source again after an error, up to attempts times.
 function showLogo(image: HTMLImageElement, url: string, attempts = 3): Promise<unknown> {
   const done = loaded(image);
   image.src = url;
@@ -164,9 +164,9 @@ function showLogo(image: HTMLImageElement, url: string, attempts = 3): Promise<u
   });
 }
 
-// showPreset serves the brand and the photos of the preset, and loads its stylesheet. The logo of the page has the URL
-// of the data recipient, so the test changes it to the URL of the test server. (The browser keeps an image for its
-// URL, so one URL cannot give the logo of each preset.)
+// showPreset serves the preset's brand and photos, and loads its stylesheet. The page's logo has the data recipient's
+// URL, so the test changes it to the test server's URL. (The browser keeps an image for its URL, so one URL cannot
+// supply the logo of each preset.)
 export async function showPreset(preset: Preset, url: string) {
   serveBrand({
     brandName: preset.brandName,

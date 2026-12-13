@@ -77,7 +77,7 @@ func TestARequestWithTheOperatorTokenReachesTheHandler(t *testing.T) {
 func TestARequestWithoutTheOperatorTokenIsUnauthorised(t *testing.T) {
 	const (
 		noErrorChallenge, invalidChallenge = `Bearer`, `Bearer error="invalid_token"`
-		missing                            = "The request must have the operator token as a bearer token."
+		missing                            = "The request must carry the operator token as a bearer token."
 		invalid                            = "The bearer token is not the operator token."
 	)
 

@@ -17,7 +17,7 @@ import {
   worker,
 } from "./test/app";
 
-// An invented copy, as the data recipient gives it. The tests run in Australia/Perth (vitest.config.ts).
+// An invented copy, as the data recipient returns it. The tests run in Australia/Perth (vitest.config.ts).
 const copy: RecordsCopy = {
   formatVersion: 1,
   brandName: "Fernleaf",
@@ -193,7 +193,7 @@ test("the printable page gives each consent in the sequence of the copy, with it
 
   await expect.element(consent("Wattle Bank")).toBeVisible();
   const headings = [...document.querySelectorAll("main h2")].map((h) => h.textContent);
-  expect(headings).toEqual(["harbour", "Wattle Bank", "Records that we do not keep"]);
+  expect(headings).toEqual(["harbour", "Wattle Bank", "Records we don't keep"]);
 
   const wattle = consent("Wattle Bank").element();
   expect(valueOf(wattle, "Consent ID")).toBe("c-1");
@@ -228,7 +228,7 @@ test("the printable page gives each record of a consent, the oldest first, with 
     "The bank gave the authorisation",
     "We sent you an email",
     "We collected your data",
-    "A collection of your data failed",
+    "We couldn't collect your data",
     "The bank ended the sharing",
     "You withdrew the consent",
     "We deleted your collected data",
@@ -263,7 +263,7 @@ test("the printable page gives each record of a consent, the oldest first, with 
 
   const notGranted = itemAt(recordsOf("harbour"), 1);
   expect(notGranted.querySelector(".record-name")?.textContent).toBe(
-    "The connection ended with no authorisation",
+    "The connection ended without authorisation",
   );
   expect(valueOf(notGranted, "Error code")).toBe("access_denied");
 });
@@ -306,7 +306,7 @@ test("the printable page gives the records with no content, with the reason", as
 
   renderApp("/data-sharing/records");
 
-  const none = main().getByRole("region", { name: "Records that we do not keep" });
+  const none = main().getByRole("region", { name: "Records we don't keep" });
   await expect.element(none).toBeVisible();
   const items = [...none.element().querySelectorAll("li")].map((li) => li.textContent);
   expect(items).toEqual([
@@ -349,7 +349,7 @@ test("on paper, the printable page has no header, no footer and no action", asyn
   ];
   expect(hidden).not.toContain(null);
   expect(hidden.length).toBeGreaterThan(3);
-  // The media query of the print rules applies at a print of the page only, so the test reads the rules.
+  // The print rules' media query applies only when the page is printed, so the test reads the rules.
   const rules = [...document.styleSheets].flatMap((sheet) => Array.from(sheet.cssRules));
   const print = rules.filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule);
   const printText = print
@@ -368,7 +368,7 @@ test("the printable page says when it cannot get the records", async () => {
 
   renderApp("/data-sharing/records");
 
-  await expect.element(page.getByText("We could not get your records")).toBeVisible();
+  await expect.element(page.getByText("We couldn't load your records")).toBeVisible();
 });
 
 // Verifies: DR-0213, DR-1307

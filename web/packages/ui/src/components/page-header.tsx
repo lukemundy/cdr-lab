@@ -16,7 +16,7 @@ export function PageHeader({ title, description, actions, focusTitle = false }: 
   }, [focusTitle]);
 
   return (
-    // The band has the full width of the main area, so it cancels the padding of the main area.
+    // The band spans the full width of the main area, so it cancels the main area's padding.
     <header className="-mx-6 -mt-6 mb-6 flex items-end justify-between gap-4 border-b border-border bg-shell-band px-6 py-4">
       <div className="flex flex-col gap-1">
         <h1

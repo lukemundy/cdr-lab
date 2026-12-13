@@ -19,8 +19,8 @@ import (
 const (
 	// A job that needs more time sets its own Timeout.
 	jobTimeout = 30 * time.Second
-	// A job that runs at a hard stop of the process gets its next attempt after this time, which River requires to be
-	// longer than jobTimeout.
+	// A job that is running at a hard stop gets its next attempt after this time, which River requires to be longer
+	// than jobTimeout.
 	rescueStuckJobsAfter = time.Minute
 	// A hard stop cancels each running job at once, so the client stops quickly.
 	stopTimeout = 2 * time.Second
@@ -59,7 +59,7 @@ func middleware() []rivertype.Middleware {
 // Run gives client the context of serve, so that the two stop at the same time and their stop times do not add up.
 func Run(ctx context.Context, client *river.Client[pgx.Tx], serve func(context.Context) error) error {
 	if err := client.Start(ctx); err != nil {
-		return fmt.Errorf("start the job client: %w", err)
+		return fmt.Errorf("start job client: %w", err)
 	}
 
 	err := serve(ctx)
@@ -68,7 +68,7 @@ func Run(ctx context.Context, client *river.Client[pgx.Tx], serve func(context.C
 	defer cancel()
 
 	if stopErr := client.StopAndCancel(stopCtx); stopErr != nil {
-		err = errors.Join(err, fmt.Errorf("stop the job client: %w", stopErr))
+		err = errors.Join(err, fmt.Errorf("stop job client: %w", stopErr))
 	}
 
 	return err

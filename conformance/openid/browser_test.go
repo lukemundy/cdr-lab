@@ -2,8 +2,8 @@
 
 package openid
 
-// consumerPages gives the browser tasks for the pages of the data holder, which all have the path of the authorisation
-// endpoint, so each task and each command for an element that can be absent is optional.
+// consumerPages holds the browser tasks for the data holder's pages, which all share the authorisation endpoint's
+// path, so each task and each command for an element that can be absent is optional.
 type consumerPages struct {
 	authorise      string
 	customerNumber string
@@ -12,11 +12,12 @@ type consumerPages struct {
 const (
 	continueButton = "//button[@value='continue']"
 	// errorPageTitle matches the heading of the page that the data holder shows when it does not redirect to the
-	// client. The heading starts with the brand name of the data holder, and the suite finds the pattern in the text.
+	// client.
+	// The heading starts with the data holder's brand name, and the suite finds the pattern in the text.
 	errorPageTitle = "cannot continue"
 )
 
-// callback matches only the redirect URI, not an authorisation URL that has the redirect URI as a parameter.
+// callback matches only the redirect URI, not an authorisation URL that carries the redirect URI as a parameter.
 const callback = redirectURI + "*"
 
 func task(name, match string, commands ...[]any) map[string]any {
@@ -32,8 +33,7 @@ func verifyComplete() map[string]any {
 	return task("Verify Complete", callback, []any{"wait", "id", "submission_complete", 10})
 }
 
-// consent does the flow with the fixed OTP; on the error page of the data holder, only the error page task does
-// something.
+// consent runs the flow with the fixed OTP; on the data holder's error page, only the error page task does anything.
 func (p consumerPages) consent() map[string]any {
 	return map[string]any{
 		"match": p.authorise,

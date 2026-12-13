@@ -76,7 +76,7 @@ func TestARefusalGivesTheStatusAndTheDetailOfTheProblem(t *testing.T) {
 		IssueServer(t.Context(), "le-1", "brand-1", csr(t, ca.Server))
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "the Register gave 400 Bad Request: O must be Wattle Bank.")
+	assert.Contains(t, err.Error(), "the Register returned 400 Bad Request: O must be Wattle Bank.")
 }
 
 // Verifies: CLI-0060
@@ -112,7 +112,7 @@ func TestARefusedParticipantLoadGivesTheStatusAndTheDetail(t *testing.T) {
 	_, err := register.New(fake.URL, registertest.Token, fake.Client()).LoadParticipants(t.Context(), []byte("{}"))
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "the Register gave 409 Conflict: dr-1: the identifier is in use.")
+	assert.Contains(t, err.Error(), "the Register returned 409 Conflict: dr-1: the identifier is in use.")
 }
 
 func TestAResponseThatIsNotACertificateChainIsAnError(t *testing.T) {

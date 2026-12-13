@@ -24,12 +24,12 @@
 //	SOFTWARE_PRODUCT_ID                           the software product of the instance on the Register
 //	REGISTER_PUBLIC_BASE_URI                      the base URI of the public APIs of the Register
 //	REGISTER_SECURE_BASE_URI                      the base URI of the secure APIs of the Register
-//	REGISTER_CACHE_INTERVAL                       the interval of the copy of the banks and the accreditation number
+//	REGISTER_CACHE_INTERVAL                       how often to refresh the copy of banks and accreditation number
 //	CLIENT_TLS_CERT_FILE, CLIENT_TLS_KEY_FILE     the client certificate and key that the Register issued
 //	CDR_CA_BUNDLE_FILE                            the CA bundle of the CDR CA
 //	PUBLIC_TLS_CERT_FILE, PUBLIC_TLS_KEY_FILE     the certificate and key of the public listener, from the public CA
 //
-// SSL_CERT_FILE is optional. It gives the public CAs that the data recipient trusts, instead of the system roots.
+// SSL_CERT_FILE is optional. It names the public CAs that the data recipient trusts, instead of the system roots.
 package main
 
 import (

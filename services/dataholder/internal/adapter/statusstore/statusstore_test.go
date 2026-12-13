@@ -84,7 +84,7 @@ func TestAResponseWithNoStatusesCountsAsTheStatuses(t *testing.T) {
 	assert.True(t, got, "the Register can have no software product")
 }
 
-// removals records each call of the hook, and makes the hook fail with err.
+// removals records each call to the hook, and makes the hook fail with err.
 type removals struct {
 	products []string
 	at       []time.Time

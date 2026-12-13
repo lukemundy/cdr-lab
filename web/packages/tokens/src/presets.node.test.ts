@@ -6,8 +6,8 @@ import { consoleColor, participantConsoleRoles } from "./shell.ts";
 import { loadTokens, toColor } from "./tokens.ts";
 
 // The preset brands of the data holder (services/dataholder/brands) and of the data recipient
-// (services/datarecipient/brands). Each one has the colour roles of the design system, and the specification of each
-// service requires the same contrast as for the brands here. Only the data holder has a console.
+// (services/datarecipient/brands). Each one has the design system's colour roles, and each service's specification
+// requires the same contrast as for the brands here. Only the data holder has a console.
 const services = [
   { service: "dataholder", hasConsole: true },
   { service: "datarecipient", hasConsole: false },
@@ -51,7 +51,7 @@ test.each(services)("$service has a preset brand", ({ service }) => {
   expect(presets.filter((preset) => preset.service === service).length).toBeGreaterThan(0);
 });
 
-// The console of a preset uses the lab brand for each role that the brand does not give to its console.
+// A preset's console uses the lab brand for each role that the brand does not supply to its console.
 const { resolver, permutations } = await loadTokens();
 const lab = resolver.apply(permutations[0] ?? {});
 

@@ -1,4 +1,4 @@
-// Package console serves the operator console of the Register: the embedded web UI and the console API.
+// Package console serves the Register's operator console: the embedded web UI and the console API.
 package console
 
 import (
@@ -44,7 +44,7 @@ type Ports struct {
 	CABundle             []*x509.Certificate
 }
 
-// Register returns an error when ui has no build of the UI or allowedHosts is empty.
+// Register returns an error when ui lacks a UI build or allowedHosts is empty.
 func Register(mux *http.ServeMux, ui fs.FS, allowedHosts []string, ports Ports) error {
 	readers, keys := ports.Readers, ports.Keys
 

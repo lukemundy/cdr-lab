@@ -99,7 +99,7 @@ describe("the add of a data recipient brand", () => {
 
   // Verifies: REG-1436, REG-1441
   test("shows a brand ID in use at its field, and keeps the values", async () => {
-    const notUnique = "dataRecipientBrandId is not unique: a different record has it";
+    const notUnique = "dataRecipientBrandId is not unique: a different record uses it";
     serve({
       status: 409,
       body: {

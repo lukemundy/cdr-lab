@@ -8,12 +8,12 @@ import (
 
 var ErrExists = errors.New("already exists")
 
-// IDNotUniqueError is for an ID that a different record has, also a REMOVED record or a record of a different
+// IDNotUniqueError is for an ID that a different record already has, even a REMOVED record or a record in a different
 // aggregate.
 type IDNotUniqueError struct{ ID string }
 
 func (e IDNotUniqueError) Error() string {
-	return fmt.Sprintf("the ID %q is not unique: a different record has it", e.ID)
+	return fmt.Sprintf("the ID %q is not unique: a different record uses it", e.ID)
 }
 
 func firstIDInUse(existing, added []string) error {

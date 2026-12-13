@@ -4,7 +4,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { http, recipient, renderApp, worker } from "../test/app";
 
-// Each request of the page, as the search of its URL.
+// Each page request, as the search string of its URL.
 function serve(body: { data: ReturnType<typeof recipient>[]; totalRecords: number }) {
   const requests: string[] = [];
   worker.use(
@@ -122,7 +122,7 @@ describe("the data recipients page", () => {
     await userEvent.type(searchbox, "budget");
 
     await expect.poll(() => router.state.location.searchStr).toBe("?q=budget");
-    // The filter bar tests prove one search for each pause. A slow machine can make a pause here.
+    // The filter bar tests prove one search per pause. A slow machine can cause a pause here.
     await expect.poll(() => requests.at(-1)).toBe("?q=budget&pageSize=25");
     expect(router.history.length).toBe(historyLength);
     expect(document.activeElement).toBe(searchbox.element());
@@ -210,7 +210,7 @@ describe("the data recipients page", () => {
     renderApp("/data-recipients");
 
     await expect
-      .element(page.getByRole("alert").getByText("The console cannot get data from the Register"))
+      .element(page.getByRole("alert").getByText("The console can't load data from the Register"))
       .toBeVisible();
   });
 
@@ -236,7 +236,7 @@ describe("a page that does not exist", () => {
       .element(page.getByRole("heading", { level: 1, name: "Page not found" }))
       .toBeVisible();
     await expect
-      .element(page.getByRole("link", { name: "Go to the data recipients" }))
+      .element(page.getByRole("link", { name: "View data recipients" }))
       .toHaveAttribute("href", "/data-recipients");
   });
 });

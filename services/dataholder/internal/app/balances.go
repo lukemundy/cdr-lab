@@ -14,7 +14,7 @@ type ConsentBalance struct {
 	Balance domain.Balance
 }
 
-// UnknownAccountsError has each requested accountId that the arrangement does not give, one time each, in the
+// UnknownAccountsError has each requested accountId that the arrangement does not include, once each, in the
 // sequence of the request.
 type UnknownAccountsError struct {
 	IDs []string
@@ -24,7 +24,7 @@ func (e UnknownAccountsError) Error() string {
 	return fmt.Sprintf("the arrangement does not give %d of the requested accounts", len(e.IDs))
 }
 
-// Balance gives the errors of Account.
+// Balance returns the errors of Account.
 func (c ConsentData) Balance(ctx context.Context, arrangementID, id string) (ConsentBalance, error) {
 	account, err := c.Account(ctx, arrangementID, id)
 	if err != nil {
@@ -39,8 +39,8 @@ func (c ConsentData) Balance(ctx context.Context, arrangementID, id string) (Con
 	return balances[0], nil
 }
 
-// Balances gives the balances of the accounts that Accounts gives, or an UnknownAccountsError when query.IDs has an
-// accountId that the arrangement does not give.
+// Balances returns the balances of the accounts that Accounts returns, or an UnknownAccountsError when query.IDs has an
+// accountId that the arrangement does not include.
 func (c ConsentData) Balances(
 	ctx context.Context,
 	arrangementID string,
@@ -94,8 +94,8 @@ func (c ConsentData) withBalances(ctx context.Context, accounts []ConsentAccount
 	return balances, nil
 }
 
-// balancesOf gives the balance of each account, in the sequence of accounts. The online bank site also uses it, so
-// that the site gives the same balances as a consent.
+// balancesOf returns the balance of each account, in the order of accounts. The online bank site also uses it, so
+// that the site shows the same balances as a consent.
 func balancesOf(ctx context.Context, store TransactionStore, accounts []domain.Account) ([]domain.Balance, error) {
 	ids := make([]string, 0, len(accounts))
 	for _, a := range accounts {
@@ -104,7 +104,7 @@ func balancesOf(ctx context.Context, store TransactionStore, accounts []domain.A
 
 	totals, err := store.Totals(ctx, ids)
 	if err != nil {
-		return nil, fmt.Errorf("sum the transactions: %w", err)
+		return nil, fmt.Errorf("sum transactions: %w", err)
 	}
 
 	balances := make([]domain.Balance, 0, len(accounts))

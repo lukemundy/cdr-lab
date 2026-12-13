@@ -11,13 +11,13 @@ RUN --mount=type=cache,target=/go/pkg/mod go mod download
 
 COPY pkg/ pkg/
 COPY cli/cdrlab/ cli/cdrlab/
-# The compose project of the release mode, which the binary embeds.
+# The release mode's compose project, which the binary embeds.
 COPY composeproject.go compose.yaml ./
 COPY lab/ lab/
 COPY services/register/seed/example.json services/register/seed/
 
 COPY tools/notices/ tools/notices/
-# The notices tool runs on the build platform, but it lists the dependencies of the target platform.
+# The notices tool runs on the build platform, but it lists the target platform's dependencies.
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     go build -o /tmp/notices ./tools/notices && mkdir -p /out && \
     GOOS=$TARGETOS GOARCH=$TARGETARCH /tmp/notices ./cli/cdrlab/cmd/cdrlab > /out/third-party-notices.txt
@@ -39,6 +39,6 @@ LABEL org.opencontainers.image.source=https://github.com/lukemundy/cdr-lab \
 COPY --from=build /out/cdrlab /cdrlab
 # The Apache License 2.0 requires the licence and the NOTICE file with each copy of the work.
 COPY LICENSE NOTICE /licenses/
-# The licences of the Go modules require their notices with each copy of their code.
+# The Go modules' licences require their notices with each copy of their code.
 COPY --from=build /out/third-party-notices.txt /licenses/go/
 ENTRYPOINT ["/cdrlab"]

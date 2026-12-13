@@ -12,14 +12,14 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// CRLRenewalAge is less than the 24 hours of the ACCC CP, section 4.9.7, by more than the interval of the renewal
-// job, so that each CRL has a successor no later than 24 hours after its thisUpdate.
+// CRLRenewalAge is less than the 24 hours in the ACCC CP, section 4.9.7, by more than the renewal job's interval, so
+// that each CRL has a successor no later than 24 hours after its thisUpdate.
 const CRLRenewalAge = 23 * time.Hour
 
 var (
 	ErrNotIssuedByTheIntermediate = errors.New("the mock CDR intermediate did not sign the certificate")
-	ErrNoCurrentCRL               = errors.New("the Register has no current CRL of the mock CDR intermediate")
-	ErrCertificateRevoked         = errors.New("the certificate is revoked")
+	ErrNoCurrentCRL               = errors.New("the Register has no current CRL from the mock CDR intermediate")
+	ErrCertificateRevoked         = errors.New("certificate is revoked")
 )
 
 type AlreadyRevokedError struct{ Reason ca.Reason }
@@ -37,7 +37,7 @@ type Revocation struct {
 	Reason     ca.Reason
 }
 
-// CRL is a CRL of the mock CDR intermediate, in DER. The zero CRL is no CRL.
+// CRL is a CRL of the mock CDR intermediate, in DER. The zero value means no CRL.
 type CRL struct {
 	Number     int64
 	ThisUpdate time.Time
@@ -71,12 +71,12 @@ type RevocableCertificate struct {
 }
 
 type CAStore interface {
-	// ChangeCA calls change with the state of the CA, one change at a time, and stores the change that it gives in
-	// one transaction. It stores nothing when change gives an error.
+	// ChangeCA calls change with the CA's state, one change at a time, and stores the change that it returns in one
+	// transaction. It stores nothing when change returns an error.
 	ChangeCA(ctx context.Context, change func(CAState) (CAChange, error)) error
 	NewestCRL(ctx context.Context) (CRL, error)
 	Revocation(ctx context.Context, serial *big.Int) (r Revocation, found bool, err error)
-	// Revocations gives the revocations newest first, then by serial number.
+	// Revocations returns the revocations newest first, then by serial number.
 	Revocations(ctx context.Context, query RevocationPageQuery) (page []Revocation, total int, err error)
 }
 
@@ -137,7 +137,7 @@ func (a CertificateAuthority) Revoke(ctx context.Context, cert *x509.Certificate
 	})
 }
 
-// CheckRevocable gives the errors of Revoke, and changes nothing.
+// CheckRevocable returns the errors that Revoke would return, and changes nothing.
 func (a CertificateAuthority) CheckRevocable(
 	ctx context.Context,
 	cert *x509.Certificate,
@@ -193,7 +193,7 @@ func (a CertificateAuthority) CheckRevocation(ctx context.Context, cert *x509.Ce
 
 	list, err := x509.ParseRevocationList(crl.DER)
 	if err != nil {
-		return fmt.Errorf("parse the CRL: %w", err)
+		return fmt.Errorf("parse CRL: %w", err)
 	}
 
 	for _, entry := range list.RevokedCertificateEntries {
@@ -211,7 +211,7 @@ func (a CertificateAuthority) sign(lastNumber int64, revoked []Revocation) (CRL,
 		entries = append(entries, ca.Revocation{Serial: r.Serial, Time: r.Time, Reason: r.Reason})
 	}
 
-	// A number from the time is higher than each number of an earlier lab, which has the same issuer DN.
+	// A number derived from the time is higher than any number from an earlier lab with the same issuer DN.
 	thisUpdate := a.time()
 	number := max(lastNumber+1, thisUpdate.Unix())
 
@@ -228,7 +228,7 @@ func (a CertificateAuthority) sign(lastNumber int64, revoked []Revocation) (CRL,
 	return CRL{Number: number, ThisUpdate: list.ThisUpdate.UTC(), NextUpdate: list.NextUpdate.UTC(), DER: der}, nil
 }
 
-// time has no fractional seconds, because X.509 times do not keep them.
+// time has no fractional seconds, because X.509 times cannot store them.
 func (a CertificateAuthority) time() time.Time {
 	return a.now().UTC().Truncate(time.Second)
 }

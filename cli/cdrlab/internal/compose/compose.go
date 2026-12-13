@@ -20,7 +20,7 @@ import (
 type Exec func(ctx context.Context, dir string, env []string, stdout, stderr io.Writer, argv []string) error
 
 func OSExec(ctx context.Context, dir string, env []string, stdout, stderr io.Writer, argv []string) error {
-	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // G204: the user gives the Compose command.
+	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // G204: the user supplies the Compose command.
 	cmd.Dir, cmd.Env, cmd.Stdout, cmd.Stderr = dir, env, stdout, stderr
 
 	if err := cmd.Run(); err != nil {
@@ -30,7 +30,7 @@ func OSExec(ctx context.Context, dir string, env []string, stdout, stderr io.Wri
 	return nil
 }
 
-// Command gives the Compose command from the value of CDRLAB_COMPOSE (CLI-0136).
+// Command returns the Compose command from the value of CDRLAB_COMPOSE (CLI-0136).
 func Command(value string) []string {
 	if fields := strings.Fields(value); len(fields) > 0 {
 		return fields
@@ -39,7 +39,7 @@ func Command(value string) []string {
 	return []string{"docker", "compose"}
 }
 
-// SetEnv gives env with each KEY=value of set, in place of an earlier value of the same key.
+// SetEnv returns env with each KEY=value from set, replacing any earlier value for the same key.
 func SetEnv(env []string, set ...string) []string {
 	out := slices.DeleteFunc(slices.Clone(env), func(kv string) bool {
 		key, _, _ := strings.Cut(kv, "=")
@@ -106,7 +106,7 @@ func (p Project) run(ctx context.Context, stdout io.Writer, args ...string) erro
 	return p.Exec(ctx, p.Dir, p.Env, stdout, p.Stderr, append(slices.Clone(p.Command), args...))
 }
 
-// container is an object of compose ps --format json, which gives one object on each line.
+// container is an object of compose ps --format json, which prints one object per line.
 type container struct {
 	Service  string `json:"Service"`
 	State    string `json:"State"`
@@ -139,7 +139,7 @@ func (p Project) unhealthy(ctx context.Context) ([]string, error) {
 	return slices.Compact(names), lines.Err()
 }
 
-// ok is the condition of compose up --wait: healthy, or running with no health check, or completed with status 0.
+// ok is the compose up --wait condition: healthy, or running with no health check, or completed with status 0.
 func (c container) ok() bool {
 	switch c.State {
 	case "running":

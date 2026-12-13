@@ -1,5 +1,5 @@
 -- +goose Up
--- One row for each event of a participant, with only the fields that the console history gives. No payload.
+-- One row for each participant event, with only the fields that the console history returns. No payload.
 CREATE TABLE participant_history (
     stream_type text NOT NULL,
     legal_entity_id text NOT NULL,

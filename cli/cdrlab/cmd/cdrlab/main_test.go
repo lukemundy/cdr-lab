@@ -26,7 +26,7 @@ type harness struct {
 	environ   []string
 	compose   *fakeCompose
 	kubeCalls int
-	// project and version are the compose project and the version of the binary in the release mode.
+	// project and version are the release mode's compose project and binary version.
 	project fstest.MapFS
 	version string
 }
@@ -153,7 +153,7 @@ func TestCAInitFailsWithTheCauseOnTheErrorOutput(t *testing.T) {
 	)
 
 	assert.Equal(t, 1, code)
-	assert.Contains(t, stderr, `"cdr-ca-bundle" is absent`)
+	assert.Contains(t, stderr, `"cdr-ca-bundle" is missing`)
 }
 
 func TestCAInitNeedsTheNamesOfTheSecrets(t *testing.T) {

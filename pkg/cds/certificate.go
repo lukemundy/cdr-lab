@@ -21,7 +21,7 @@ type ServerCertificate struct {
 	current atomic.Pointer[tls.Certificate]
 }
 
-// NewServerCertificate gives a certificate that only the service replaces. The name identifies it in the log.
+// NewServerCertificate returns a certificate that only the service replaces. The name identifies it in the log.
 func NewServerCertificate(ctx context.Context, name string, cert tls.Certificate) (*ServerCertificate, error) {
 	c := &ServerCertificate{name: name}
 	if err := c.Replace(ctx, cert); err != nil {
@@ -34,19 +34,19 @@ func NewServerCertificate(ctx context.Context, name string, cert tls.Certificate
 func (c *ServerCertificate) Replace(ctx context.Context, cert tls.Certificate) error {
 	if cert.Leaf == nil {
 		if len(cert.Certificate) == 0 {
-			return fmt.Errorf("replace the %s TLS certificate: the replacement has no certificate", c.name)
+			return fmt.Errorf("replace %s TLS certificate: replacement has no certificate", c.name)
 		}
 
 		leaf, err := x509.ParseCertificate(cert.Certificate[0])
 		if err != nil {
-			return fmt.Errorf("replace the %s TLS certificate: %w", c.name, err)
+			return fmt.Errorf("replace %s TLS certificate: %w", c.name, err)
 		}
 
 		cert.Leaf = leaf
 	}
 
 	c.current.Store(&cert)
-	slog.InfoContext(ctx, "the TLS listeners use a new certificate",
+	slog.InfoContext(ctx, "TLS listeners now use a new certificate",
 		slog.String("app.tls.certificate.name", c.name),
 		slog.String("app.tls.server.serial_number", strings.ToUpper(cert.Leaf.SerialNumber.Text(16))),
 		slog.String("tls.server.not_after", cert.Leaf.NotAfter.UTC().Format(time.RFC3339)),
@@ -59,8 +59,8 @@ func (c *ServerCertificate) GetCertificate(*tls.ClientHelloInfo) (*tls.Certifica
 	return c.current.Load(), nil
 }
 
-// WatchCertificateFiles reads the files again at each check until ctx ends, because a file system watch
-// does not always see the symlink swap of a mounted Kubernetes Secret.
+// WatchCertificateFiles rereads the files at each check until ctx ends, because a file system watch does not always see
+// the symlink swap of a mounted Kubernetes Secret.
 func WatchCertificateFiles(ctx context.Context, name, certFile, keyFile string) (*ServerCertificate, error) {
 	return watchCertificateFiles(ctx, name, certFile, keyFile, certificateCheckInterval)
 }
@@ -70,12 +70,12 @@ func watchCertificateFiles(
 ) (*ServerCertificate, error) {
 	files, err := readCertificateFiles(certFile, keyFile)
 	if err != nil {
-		return nil, fmt.Errorf("load the %s TLS certificate: %w", name, err)
+		return nil, fmt.Errorf("load %s TLS certificate: %w", name, err)
 	}
 
 	cert, err := files.keyPair()
 	if err != nil {
-		return nil, fmt.Errorf("load the %s TLS certificate: %w", name, err)
+		return nil, fmt.Errorf("load %s TLS certificate: %w", name, err)
 	}
 
 	c, err := NewServerCertificate(ctx, name, cert)
@@ -110,7 +110,7 @@ func (w *certificateWatch) run(ctx context.Context, interval time.Duration) {
 }
 
 func (w *certificateWatch) check(ctx context.Context) {
-	// A file that cannot be read gives no content, so a file that stays missing gives only one warning.
+	// A file that cannot be read yields no content, so a file that stays missing causes only one warning.
 	files, err := readCertificateFiles(w.certFile, w.keyFile)
 	if files == w.last {
 		return
@@ -134,7 +134,7 @@ func (w *certificateWatch) check(ctx context.Context) {
 }
 
 func (w *certificateWatch) warn(ctx context.Context, err error) {
-	slog.WarnContext(ctx, "the TLS certificate files are not valid; the last valid certificate stays in use",
+	slog.WarnContext(ctx, "TLS certificate files are not valid; the last valid certificate stays in use",
 		slog.String("app.tls.certificate.name", w.cert.name), slog.Any("error", err))
 }
 

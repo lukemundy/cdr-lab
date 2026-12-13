@@ -15,7 +15,7 @@ import (
 	"github.com/go-jose/go-jose/v4/jwt"
 )
 
-var errUnknownKey = errors.New("the JWKS of the data holder has no key with the key ID of the signature")
+var errUnknownKey = errors.New("data holder JWKS has no key that matches the signature key ID")
 
 type jwksCache struct {
 	mu      sync.Mutex
@@ -41,7 +41,7 @@ func (j *jwksCache) entry(issuer string) *jwksEntry {
 	return e
 }
 
-// verificationKey gets the JWKS again when the copy is older than providerMaxAge or has no key with the key ID, but
+// verificationKey fetches the JWKS again when the copy is older than providerMaxAge or has no key with the key ID, but
 // not within providerMinRetry of the last fetch.
 func (c *Client) verificationKey(ctx context.Context, issuer, keyID string) (*jose.JSONWebKey, error) {
 	e := c.jwks.entry(issuer)
@@ -98,7 +98,7 @@ func (c *Client) fetchJWKS(ctx context.Context, issuer string) (*jose.JSONWebKey
 	}
 
 	if provider.JWKSURI == "" {
-		return nil, errors.New("cdrclient: the OpenID Provider configuration has no jwks_uri")
+		return nil, errors.New("cdrclient: OpenID Provider configuration has no jwks_uri")
 	}
 
 	resp, err := c.do(ctx, call{
@@ -110,18 +110,18 @@ func (c *Client) fetchJWKS(ctx context.Context, issuer string) (*jose.JSONWebKey
 
 	var keys jose.JSONWebKeySet
 	if err := json.Unmarshal(resp.body, &keys); err != nil {
-		return nil, fmt.Errorf("cdrclient: the JWKS of %s: %w", issuer, err)
+		return nil, fmt.Errorf("cdrclient: JWKS of %s: %w", issuer, err)
 	}
 
 	return &keys, nil
 }
 
-// expectedJWT is the issuer of the data holder and the client ID of the registration.
+// expectedJWT is the data holder's issuer and the registration's client ID.
 type expectedJWT struct {
 	issuer, clientID string
 }
 
-// verifyJWT wraps each fault of the JWT in invalid, so that a failure to get the JWKS is not a fault of the JWT.
+// verifyJWT wraps each fault in the JWT in invalid, so that a failure to fetch the JWKS is not a fault in the JWT.
 func (c *Client) verifyJWT(ctx context.Context, token string, expected expectedJWT, invalid error, into ...any) error {
 	if strings.Count(token, ".") == 4 {
 		return fmt.Errorf("%w: it is encrypted", invalid)
@@ -148,9 +148,9 @@ func (c *Client) verifyJWT(ctx context.Context, token string, expected expectedJ
 
 	switch {
 	case registered.Issuer != expected.issuer:
-		return fmt.Errorf("%w: the iss is not the issuer of the data holder", invalid)
+		return fmt.Errorf("%w: iss is not the data holder issuer", invalid)
 	case !slices.Contains(registered.Audience, expected.clientID):
-		return fmt.Errorf("%w: the aud is not the client ID", invalid)
+		return fmt.Errorf("%w: aud is not the client ID", invalid)
 	case registered.Expiry == nil || !registered.Expiry.Time().After(c.now()):
 		return fmt.Errorf("%w: it has expired", invalid)
 	}

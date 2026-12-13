@@ -10,10 +10,8 @@ export function NotFoundPage() {
     <div className="app-page">
       <ConsumerCard>
         <h1>Page not found</h1>
-        <p>This page does not exist, or it is not available now.</p>
-        <ConsumerButton render={(props) => <Link {...props} to="/" />}>
-          Go to the home page
-        </ConsumerButton>
+        <p>This page doesn&apos;t exist or isn&apos;t available right now.</p>
+        <ConsumerButton render={(props) => <Link {...props} to="/" />}>Back to home</ConsumerButton>
       </ConsumerCard>
     </div>
   );

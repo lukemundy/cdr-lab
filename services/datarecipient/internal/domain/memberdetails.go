@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	// The age of a member is on the date in Sydney on each server, also on a server with no time zone database.
+	// A member's age is calculated on the date in Sydney on every server, even a server with no time zone database.
 	_ "time/tzdata"
 	"unicode"
 	"unicode/utf8"
@@ -45,7 +45,7 @@ func mustLoadLocation(name string) *time.Location {
 	return location
 }
 
-// MemberDetailsForm has the values of the member details as the member gave them.
+// MemberDetailsForm holds the member details values as the member entered them.
 type MemberDetailsForm struct {
 	GivenNames   string
 	FamilyName   string
@@ -80,8 +80,8 @@ func (d MemberDetails) OneName() bool {
 	return d.FamilyName == ""
 }
 
-// CheckMemberDetails returns a ValidationError with an error for each field that does not obey the rules, in the
-// sequence of the page. now gives the date of the age check, in Sydney.
+// CheckMemberDetails returns a ValidationError with an error for each field that breaks the rules, in page order. now
+// supplies the date for the age check, in Sydney.
 func CheckMemberDetails(form MemberDetailsForm, now time.Time) (MemberDetails, error) {
 	var c checker
 
@@ -110,8 +110,7 @@ func CheckMemberDetails(form MemberDetailsForm, now time.Time) (MemberDetails, e
 	return details, nil
 }
 
-// checker collects the field errors of a form. No detail has a value of the form, because the text can go to
-// telemetry.
+// checker collects a form's field errors. No detail holds a form value, because the text can go to telemetry.
 type checker struct {
 	errors []FieldError
 }
@@ -120,7 +119,7 @@ func (c *checker) refuse(field, detail string) {
 	c.errors = append(c.errors, FieldError{Field: field, Detail: detail})
 }
 
-// length refuses a value with more than maximum characters, and an empty value when empty is not "".
+// length rejects a value with more than maximum characters, and an empty value when empty is not "".
 func (c *checker) length(field, value string, maximum int, empty, tooLong string) string {
 	switch {
 	case value == "" && empty != "":
@@ -173,7 +172,7 @@ func (c *checker) street(field, value string, maximum int, empty, tooLong string
 	return c.length(field, value, maximum, empty, tooLong)
 }
 
-// dateOfBirth compares dates, not times: the date of now in Sydney with the date of birth.
+// dateOfBirth compares dates, not times: the date of now in Sydney against the date of birth.
 func (c *checker) dateOfBirth(value string, now time.Time) time.Time {
 	if value == "" {
 		c.refuse("dateOfBirth", "Enter your date of birth")
@@ -188,7 +187,7 @@ func (c *checker) dateOfBirth(value string, now time.Time) time.Time {
 
 	year, month, day := now.In(sydney).Date()
 	today := time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
-	// time.Date makes 29 February of a year that is not a leap year into 1 March (DR-0327).
+	// time.Date turns 29 February of a non-leap year into 1 March (DR-0327).
 	adult := time.Date(born.Year()+minimumAge, born.Month(), born.Day(), 0, 0, 0, 0, time.UTC)
 
 	switch {
@@ -231,7 +230,7 @@ func (c *checker) postcode(value string) string {
 	case value == "":
 		c.refuse("postcode", "Enter your postcode")
 	case !postcode.MatchString(value):
-		c.refuse("postcode", "Enter a postcode of 4 digits")
+		c.refuse("postcode", "Enter a postcode with 4 digits")
 	}
 
 	return value

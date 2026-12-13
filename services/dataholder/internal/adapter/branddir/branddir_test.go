@@ -14,7 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/adapter/branddir"
 )
 
-// validDir gives a copy of testdata/valid, which each test can change.
+// validDir returns a copy of testdata/valid, which each test can change.
 func validDir(t *testing.T) fstest.MapFS {
 	t.Helper()
 
@@ -71,10 +71,10 @@ func TestLoadRefusesAFileThatTheContractDoesNotNameAndAMissingFile(t *testing.T)
 	require.Error(t, err)
 
 	message := err.Error()
-	assert.Contains(t, message, "favicon.ico: the brand directory contract has no file of this name")
-	assert.Contains(t, message, "extra: the brand directory contract has no file of this name")
-	assert.Contains(t, message, "mark.svg: the file is missing")
-	assert.Contains(t, message, "products.json: the file is missing")
+	assert.Contains(t, message, "favicon.ico: not a file in the brand directory contract")
+	assert.Contains(t, message, "extra: not a file in the brand directory contract")
+	assert.Contains(t, message, "mark.svg: file is missing")
+	assert.Contains(t, message, "products.json: file is missing")
 }
 
 // Verifies: DH-0331
@@ -86,7 +86,7 @@ func TestTheBrandFileHasOnlyTheFieldsOfTheDataHolder(t *testing.T) {
 		},
 		"brand name": {
 			`{"brandName": " ", "bsb": "376100", "layout": "meadow"}`,
-			"brand.json: brandName: give 1 to 200 characters",
+			"brand.json: brandName: must be 1 to 200 characters",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -110,7 +110,7 @@ func TestLoadGivesTheSharedPartsOfTheBrand(t *testing.T) {
 	assert.NotEmpty(t, brand.Colours["brand"])
 }
 
-// The bsb has the rule of a bsb of an account in the operator interface.
+// The bsb follows the same rule as an account bsb in the operator interface.
 // Verifies: DH-0334
 func TestTheBrandFileHasABSBOf6Digits(t *testing.T) {
 	for name, file := range map[string]string{
@@ -139,7 +139,7 @@ func TestABSBThatIsNotValidNamesItsRule(t *testing.T) {
 
 	_, err := branddir.Load(dir, noProductCheck)
 
-	require.ErrorContains(t, err, "brand.json: bsb: give 6 digits")
+	require.ErrorContains(t, err, "brand.json: bsb: must be 6 digits")
 }
 
 func TestLoadGivesTheProductsToTheProductCheck(t *testing.T) {

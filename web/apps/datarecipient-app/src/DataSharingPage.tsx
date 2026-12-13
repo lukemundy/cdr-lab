@@ -17,7 +17,7 @@ import { WithdrawConsent } from "./WithdrawConsent";
 
 type Status = ConsentSummary["status"];
 
-// The text and the tone of the status badge of each state (services/datarecipient/design/consumer-dashboard.md,
+// The text and tone of the status badge for each state (services/datarecipient/design/consumer-dashboard.md,
 // DR-1162 to DR-1167 and DR-1254).
 const statuses: Record<
   Status,
@@ -32,14 +32,14 @@ const statuses: Record<
   not_connected: { label: "Not connected", tone: "neutral", current: false },
 };
 
-// The term of the time of the end of each ended state (DR-1165 to DR-1167).
+// The term for the end time of each ended state (DR-1165 to DR-1167).
 const endTerms: Partial<Record<Status, string>> = {
   expired: "Expired",
   withdrawn: "Withdrawn",
   not_connected: "Ended",
 };
 
-// The query runs at each load of the page, so that the page shows the state at the time of the request
+// The query runs at each page load, so the page shows the state at the time of the request
 // (services/datarecipient/design/consumer-dashboard.md, DR-1160).
 export function DataSharingPage() {
   usePageTitle("Data sharing");
@@ -59,14 +59,14 @@ export function DataSharingPage() {
       {consents.isError && (
         <ErrorState
           problem={{
-            title: "We could not get your data sharing",
+            title: "We couldn't load your data sharing",
             detail: "Try again in a few minutes.",
           }}
         />
       )}
       {consents.data?.length === 0 && (
         <>
-          <p>You share no data with {name}.</p>
+          <p>You aren&apos;t sharing any data with {name}.</p>
           <ConsumerButton render={<Link to="/connect" />}>Connect a bank</ConsumerButton>
         </>
       )}
@@ -77,7 +77,7 @@ export function DataSharingPage() {
   );
 }
 
-// The server gives the JSON file as an attachment with its file name, so the download is a plain link (DR-1308).
+// The server returns the JSON file as an attachment with its file name, so the download is a plain link (DR-1308).
 function YourRecords({ contactEmail }: { contactEmail: string }) {
   const id = useId();
 
@@ -85,8 +85,8 @@ function YourRecords({ contactEmail }: { contactEmail: string }) {
     <section aria-labelledby={id} className="consent-group">
       <h2 id={id}>Your records</h2>
       <p>
-        You can get copies of the records of your consents and of our collections of your data at
-        any time, at no cost. Download or print them here, or send an email to {contactEmail}.
+        You can get free copies of your consent records and our records of collecting your data at
+        any time. Download or print them here, or email {contactEmail}.
       </p>
       <div className="records-actions">
         <ConsumerButton href="/api/records" download>
@@ -133,10 +133,10 @@ function ConsentCard({ consent }: { consent: ConsentSummary }) {
         </h3>
         <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
       </div>
-      {consent.status === "needs_attention" && <p>{consent.brandName} stopped the sharing.</p>}
+      {consent.status === "needs_attention" && <p>{consent.brandName} stopped sharing.</p>}
       {consent.status === "ended_by_bank" && consent.expiresAt && (
         <p>
-          {consent.brandName} stopped the sharing. {name} keeps your data until{" "}
+          {consent.brandName} stopped sharing. {name} keeps your data until{" "}
           {formatDate(consent.expiresAt)}, or until you delete it.
         </p>
       )}
@@ -153,8 +153,8 @@ function ConsentCard({ consent }: { consent: ConsentSummary }) {
       <text.Use brand={name} />
       <p>
         {consent.status === "active"
-          ? "We collect your data one time each day, and also when you ask for new data."
-          : "We do not collect your data."}
+          ? "We collect your data once a day, and whenever you ask for new data."
+          : "We don't collect your data."}
       </p>
       <h4>Data</h4>
       <ul className="consent-clusters">
@@ -169,7 +169,7 @@ function ConsentCard({ consent }: { consent: ConsentSummary }) {
   );
 }
 
-// The time of the notice of the bank shows also after the end of the consent (DR-1255).
+// The time of the bank's notice shows even after the consent ends (DR-1255).
 function EndItems({ consent }: { consent: ConsentSummary }) {
   return (
     <>
@@ -196,7 +196,7 @@ function EndOfConsent({ consent }: { consent: ConsentSummary }) {
           {consent.dataDeletedAt ? (
             <LocalTime value={consent.dataDeletedAt} seconds />
           ) : (
-            "We delete your data within 1 hour of the end of the consent."
+            "We delete your data within 1 hour after the consent ends."
           )}
         </DescriptionItem>
       </>
@@ -207,7 +207,7 @@ function EndOfConsent({ consent }: { consent: ConsentSummary }) {
     <DescriptionItem term={consent.status === "ended_by_bank" ? "Data kept until" : "Sharing ends"}>
       {consent.expiresAt
         ? formatDate(consent.expiresAt)
-        : `We show the date when ${consent.brandName} completes the connection.`}
+        : `We'll show the date when ${consent.brandName} completes the connection.`}
     </DescriptionItem>
   );
 }

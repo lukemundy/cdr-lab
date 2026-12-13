@@ -2,8 +2,8 @@
 # The chart also accepts the values of the bjw-s common library chart, for example defaultPodOptions.
 
 images:
-  # Optional tags. The default tag of each image is the appVersion of the chart. With a digest, the image cannot change
-  # under the tag.
+  # Optional tags. The default tag of each image is the chart's appVersion. With a digest, the image cannot change under
+  # the tag.
   register:
     repository: ghcr.io/lukemundy/cdr-lab/register
     tag: ""
@@ -25,7 +25,7 @@ operator:
   # An existing Secret with the operator token in the key token. The Register, each brand and each Job use it.
   tokenSecret: ""
 
-# The PostgreSQL server of the release. The Register and each brand give their database and users.
+# The PostgreSQL server of the release. The Register and each brand set their own database and users.
 database:
   host: ""
   port: 5432
@@ -36,8 +36,8 @@ telemetry:
   otlpEndpoint: ""
 
 publicTLS:
-  # Optional. A cert-manager issuer, for example {name: lab-ca, kind: ClusterIssuer}. With it, the chart makes a
-  # Certificate for each public listener. Without it, the Secrets that the chart README gives must exist.
+  # Optional. A cert-manager issuer, for example {name: lab-ca, kind: ClusterIssuer}. With it, the chart creates a
+  # Certificate for each public listener. Without it, the Secrets that the chart README lists must exist.
   issuerRef: {}
   # Optional. An existing Secret with a public root in the key ca.crt. The Register and each brand then trust that root
   # instead of the system roots.
@@ -49,16 +49,16 @@ routes:
   # The parent Gateways of the TLSRoutes. The Gateway listener must have tls.mode Passthrough.
   tls:
     parentRefs: []
-  # The parent Gateways of the HTTPRoute of the CRL path of the Register, on its public host.
+  # The parent Gateways of the Register's CRL path HTTPRoute, on its public host.
   crl:
     parentRefs: []
 
-# The CronJob of each brand gets a new CDR server certificate when the current one expires within 30 days.
+# The CronJob of each brand obtains a new CDR server certificate when the current one expires within 30 days.
 certificates:
   schedule: "0 3 * * *"
 
-# A listener with no host has the Service name and the port of the listener. A listener with a host has the port 443
-# when it gives no port.
+# A listener with no host uses the Service name and the listener's port. A listener with a host uses port 443 when it
+# sets no port.
 register:
   public:
     host: ""
@@ -79,14 +79,14 @@ register:
     serviceSecret: ""
 
 dataHolders:
-  # The interval of the requests for the statuses of the software products, more than 0s and at most 4m.
+  # The interval between requests for software product statuses, more than 0s and at most 4m.
   registerStatusInterval: ""
-  # Optional. The maximum age of a CRL in the revocation check of the client certificates of each brand, 0s or more,
-  # for example 30s. Without a value, each brand uses the default of the data holder, 1m.
+  # Optional. The maximum age of a CRL in each brand's client certificate revocation check, 0s or more, for example 30s.
+  # Without a value, each brand uses the data holder default, 1m.
   crlMaxAge: ""
 
 # The brands of the release. Each key is the name of a preset brand: wattle-bank, redgum-bank, harbour-bank or
-# kestrel-bank. The chart gives each brand its Register record. Each brand has these values:
+# kestrel-bank. The chart creates each brand's Register record. Each brand has these values:
 #
 #   public: {host: "", port: null}
 #   secure: {host: "", port: null}
@@ -95,10 +95,10 @@ dataHolders:
 #   console: {enabled: false}
 #   database: {name: "", ownerSecret: "", serviceSecret: ""}   # required
 #   mail: {smtpAddress: "", from: ""}   # required
-#   customers: []   # the seed customers, in the format of the customer load file of the data holder
+#   customers: []   # the seed customers, in the data holder customer load file format
 #
-# After each install and upgrade, a Job adds the seed customers that the brand does not have. An account names a
-# product of the brand by its productId, and a transaction has an age in place of its times, for example:
+# After each install and upgrade, a Job adds the seed customers that the brand lacks. An account names a brand product
+# by its productId, and a transaction has an age instead of times, for example:
 #
 #   customers:
 #     - firstName: Jordan
@@ -112,12 +112,12 @@ dataHolders:
 brands: {}
 
 dataRecipients:
-  # The interval of the copy of the banks and of the accreditation number in each data recipient brand, for example 6h.
-  # Required when the release has a data recipient brand.
+  # The interval at which each data recipient brand refreshes its copy of the banks and the accreditation number, for
+  # example 6h. Required when the release has a data recipient brand.
   registerCacheInterval: ""
 
 # The data recipient brands of the release. Each key is the name of a preset brand of the data recipient: sorrel or
-# basalt. The chart gives each brand its Register record. Each brand has these values:
+# basalt. The chart creates each brand's Register record. Each brand has these values:
 #
 #   webApp: {host: "", port: null}   # the web app listener; its base URI is also the base URI of the links in emails
 #   public: {host: "", port: null}   # the public listener of the JWKS and the sector identifier document
@@ -126,9 +126,9 @@ dataRecipients:
 #   contactEmail: ""   # required: the contact address for a withdrawal and for a request for copies of records
 recipientBrands: {}
 
-# More participant records for the Register seed, in the format of the load file of the Register, for example the
-# data recipients of the conformance suite. A record must not have an identifier of a preset brand. After each install
-# and upgrade, a Job adds the records of the seed that the Register does not have.
+# More participant records for the Register seed, in the Register load file format, for example the conformance suite's
+# data recipients. A record must not use a preset brand's identifier. After each install and upgrade, a Job adds the
+# seed records that the Register lacks.
 participants:
   dataHolders: []
   dataRecipients: []

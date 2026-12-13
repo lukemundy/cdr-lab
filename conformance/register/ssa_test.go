@@ -30,8 +30,8 @@ const mockBudgetWeb = "66b83c54-e4f4-434d-aa9b-789f64358022"
 
 const registerJWKSPath = "/cdr-register/v1/jwks"
 
-// The SSA body is a JWT with no JSON quotes, so the 200 response cannot be
-// validated against the string schema of the OpenAPI specification.
+// The SSA body is a JWT without JSON quotes, so the 200 response cannot be validated against the OpenAPI
+// specification's string schema.
 var validatedSSAStatuses = []int{
 	http.StatusBadRequest,
 	http.StatusUnauthorized,

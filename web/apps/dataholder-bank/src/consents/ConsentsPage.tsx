@@ -13,7 +13,7 @@ import { formatPeriod } from "./period";
 import { StopSharing } from "./StopSharing";
 import { useConsents } from "./useConsents";
 
-// The consumer dashboard of rule 1.15 of the CDR Rules (services/dataholder/design/consumer-dashboard.md).
+// The consumer dashboard that rule 1.15 of the CDR Rules requires (services/dataholder/design/consumer-dashboard.md).
 export function ConsentsPage() {
   usePageTitle("Data sharing");
 
@@ -33,7 +33,7 @@ function Consents() {
       {(consents.isPending || ended) && <LoadingState label="Loading your data sharing" />}
       {consents.isError && !ended && <ErrorState problem={problemOf(consents.error)} />}
       {consents.data && all.length === 0 && (
-        <p>You do not share your data under the Consumer Data Right.</p>
+        <p>You aren't sharing any data under the Consumer Data Right.</p>
       )}
       {current.length > 0 && <ConsentGroup heading="Current consents" consents={current} />}
       {past.length > 0 && <ConsentGroup heading="Ended consents" consents={past} />}
@@ -59,7 +59,7 @@ function ConsentGroup({ heading, consents }: { heading: string; consents: Consen
   );
 }
 
-// actions has the controls of a current consent, for example the withdrawal.
+// actions renders the controls of a current consent, for example the withdrawal.
 export function ConsentCard({ consent, actions }: { consent: Consent; actions?: ReactNode }) {
   return (
     <article aria-label={consent.clientName} className="flex flex-col gap-3">
@@ -106,7 +106,7 @@ export function ConsentCard({ consent, actions }: { consent: Consent; actions?: 
   );
 }
 
-// CDS: Dashboard Standards, Data recipient handling details: the suggested text of the DSB, word for word.
+// CDS: Dashboard Standards, Data recipient handling details: the DSB's suggested text, word for word.
 function handlingMessage(brandName: string): string {
   return (
     `You should check with ${brandName} for more information on how they are handling your data, and for any ` +

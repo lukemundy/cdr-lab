@@ -149,9 +149,13 @@ func TestTheOperatorCannotGetAServerCertificateForACSRThatBreaksARuleOrForABrand
 	}{
 		"not a CSR": {seedDataHolder, seedHolderBrand, []byte("not a CSR"), http.StatusBadRequest, "one PEM CSR"},
 		"names that are not host names, and other O": {
-			seedDataHolder, seedHolderBrand, badNames, http.StatusBadRequest,
-			`subject CN "*.mock-energy.example" is not a host name: use only letters, digits and hyphens in labels ` +
-				`of 1 to 63 characters, with a dot between two labels and no hyphen at the start or end of a label; ` +
+			seedDataHolder,
+			seedHolderBrand,
+			badNames,
+			http.StatusBadRequest,
+			`subject CN "*.mock-energy.example" is not a host name: ` +
+				`labels must be 1 to 63 letters, digits or hyphens, separated by dots, ` +
+				`and must not start or end with a hyphen; ` +
 				`DNS name "10.0.0.1" is an IP address, not a host name; ` +
 				`subject O must be the brand name "Mock Energy" or the legal entity name "Mock Holdings Ltd"`,
 		},

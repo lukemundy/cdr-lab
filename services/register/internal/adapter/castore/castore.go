@@ -1,4 +1,4 @@
-// Package castore keeps the revocations and the newest CRL of the mock CDR intermediate in PostgreSQL.
+// Package castore stores the mock CDR intermediate's revocations and newest CRL in PostgreSQL.
 package castore
 
 import (
@@ -33,8 +33,9 @@ func (s *Store) NewestCRL(ctx context.Context) (app.CRL, error) {
 
 func (s *Store) ChangeCA(ctx context.Context, change func(app.CAState) (app.CAChange, error)) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		// The lock also covers a CA that has no CRL row yet, so that two instances that start together do not sign
-		// two CRLs with the same number.
+		// The lock covers even a CA that has no CRL row yet, so that two instances that start together do not sign two
+		// CRLs
+		// with the same number.
 		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtext('cdr_crl'))"); err != nil {
 			return err
 		}
@@ -116,7 +117,7 @@ func (s *Store) Revocation(ctx context.Context, serial *big.Int) (app.Revocation
 	return r, err == nil, err
 }
 
-// Revocations sorts by the length of the serial number first, which makes the sort numeric with no leading zeros.
+// Revocations sorts by serial number length first, which makes the sort numeric when there are no leading zeros.
 func (s *Store) Revocations(ctx context.Context, query app.RevocationPageQuery) ([]app.Revocation, int, error) {
 	var total int
 	if err := s.pool.QueryRow(ctx, "SELECT count(*) FROM cdr_revocations").Scan(&total); err != nil {
@@ -158,7 +159,7 @@ func scanRevocation(row pgx.CollectableRow) (app.Revocation, error) {
 
 	var ok bool
 	if r.Serial, ok = new(big.Int).SetString(serial, 16); !ok {
-		return app.Revocation{}, fmt.Errorf("the serial number %q of a revocation is not hexadecimal", serial)
+		return app.Revocation{}, fmt.Errorf("revocation serial number %q is not hexadecimal", serial)
 	}
 
 	r.Time, r.Reason = at.UTC(), ca.Reason(reason)

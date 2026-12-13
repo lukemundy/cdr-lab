@@ -10,8 +10,8 @@ type Participants struct {
 	DataRecipients []DataRecipient `json:"dataRecipients"`
 }
 
-// Validate applies the rules between aggregates. Its error matches ErrNotValid. The import of each aggregate applies
-// the rules in it.
+// Validate applies the rules between aggregates. Its error matches ErrNotValid. Importing each aggregate applies the
+// rules within it.
 func (p Participants) Validate() error {
 	var errs []error
 

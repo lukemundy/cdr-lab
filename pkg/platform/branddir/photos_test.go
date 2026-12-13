@@ -20,8 +20,8 @@ const (
 	animated
 )
 
-// webp gives the header of a WebP file (RFC 9649) with the size of the image, and size bytes in all. The library reads
-// only the header.
+// webp returns the header of a WebP file (RFC 9649) with the image size, and size bytes in all. The library reads only
+// the header.
 func webp(kind webpKind, width, height, size int) []byte {
 	var chunk []byte
 
@@ -78,9 +78,9 @@ func TestEachPhotoIsAWebPImageThatIsNotAnimated(t *testing.T) {
 		data []byte
 		want string
 	}{
-		"not WebP": {append([]byte("\x89PNG\r\n\x1a\n"), make([]byte, 40)...), "the file is not a WebP image"},
-		"short":    {[]byte("RIFF\x04\x00\x00\x00WEBP"), "the file is not a WebP image"},
-		"animated": {webp(animated, 1600, 1200, 100), "give an image that is not animated"},
+		"not WebP": {append([]byte("\x89PNG\r\n\x1a\n"), make([]byte, 40)...), "file is not a WebP image"},
+		"short":    {[]byte("RIFF\x04\x00\x00\x00WEBP"), "file is not a WebP image"},
+		"animated": {webp(animated, 1600, 1200, 100), "animated images are not allowed"},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -95,14 +95,14 @@ func TestCheckPhotoNamesTheWidthAndTheAspectRatioOfTheRule(t *testing.T) {
 		want string
 	}{
 		"too narrow": {
-			webp(lossy, 1000, 750, 100), "the image is 1000 pixels wide: give an image 1200 to 2400 pixels wide",
+			webp(lossy, 1000, 750, 100), "image is 1000 pixels wide: it must be 1200 to 2400 pixels wide",
 		},
 		"too wide": {
-			webp(lossless, 2800, 2100, 100), "the image is 2800 pixels wide: give an image 1200 to 2400 pixels wide",
+			webp(lossless, 2800, 2100, 100), "image is 2800 pixels wide: it must be 1200 to 2400 pixels wide",
 		},
 		"aspect ratio": {
 			webp(lossy, 1600, 1000, 100),
-			"the aspect ratio of the image is 1.6, and the hero photo needs 1.33, with a tolerance of 2 %",
+			"image aspect ratio is 1.6, but the hero photo needs 1.33, with a tolerance of 2 %",
 		},
 	}
 	for name, tc := range tests {

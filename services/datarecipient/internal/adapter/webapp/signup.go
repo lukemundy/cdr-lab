@@ -15,10 +15,10 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// maxBodyBytes is more than each valid body, also with 4 bytes for each character (web-app.md).
+// maxBodyBytes exceeds any valid body, even at 4 bytes per character (web-app.md).
 const maxBodyBytes = 16 << 10
 
-// The outcomes of an operation, in the span attribute app.outcome. No outcome shows if an address has a member.
+// The outcomes of an operation, in the span attribute app.outcome. No outcome reveals whether an address has a member.
 type outcome string
 
 const (
@@ -42,7 +42,7 @@ type verificationRequest struct {
 	Password string `json:"password"`
 }
 
-const badBody = "The request body is not valid. Reload the page and try again."
+const badBody = "The request isn't valid. Reload the page and try again."
 
 func signUp(signUps SignUps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -64,10 +64,10 @@ func signUp(signUps SignUps) http.HandlerFunc {
 		case errors.Is(err, app.ErrMailNotSent):
 			failed(r, err)
 			problem.Write(w, http.StatusServiceUnavailable,
-				"We could not send the email. Try again in a few minutes.")
+				"We couldn't send the email. Try again in a few minutes.")
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not sign you up. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't sign you up. Try again in a few minutes.")
 		}
 	}
 }
@@ -92,15 +92,15 @@ func verify(signUps SignUps) http.HandlerFunc {
 		case errors.Is(err, app.ErrLinkNotValid):
 			setOutcome(r, outcomeLinkNotValid)
 			problem.Write(w, http.StatusGone,
-				"This link does not work. It is not valid, it has expired or it was used. Sign up again, or sign in.")
+				"This link doesn't work. It's not valid, has expired or was already used. Sign up again, or sign in.")
 		default:
 			failed(r, err)
-			problem.WriteUnexpected(w, r, err, "We could not confirm your email address. Try again in a few minutes.")
+			problem.WriteUnexpected(w, r, err, "We couldn't confirm your email address. Try again in a few minutes.")
 		}
 	}
 }
 
-// writeValidation writes the field errors of a domain.ValidationError, and returns false for each other error.
+// writeValidation writes the field errors of a domain.ValidationError, and returns false for any other error.
 func writeValidation(w http.ResponseWriter, r *http.Request, err error) bool {
 	validation, ok := errors.AsType[domain.ValidationError](err)
 	if !ok {
@@ -123,8 +123,8 @@ func setOutcome(r *http.Request, value outcome) {
 	trace.SpanFromContext(r.Context()).SetAttributes(attribute.String("app.outcome", string(value)))
 }
 
-// failed records only the type of each error in the chain, because the text of an SMTP or a database error can
-// contain the email address.
+// failed records only the type of each error in the chain, because the text of an SMTP or database error can contain
+// the email address.
 func failed(r *http.Request, err error) {
 	setOutcome(r, outcomeFailed)
 

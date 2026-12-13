@@ -41,7 +41,7 @@ const fieldErrorsType =
 
 type Requests = { checks: unknown[]; revocations: unknown[]; pages: (string | null)[] };
 
-// The list depends on the revocation requests, not on the count of reads, because a read of a previous test can
+// The list depends on the revocation requests, not on the count of reads, because a read from a previous test can
 // arrive late.
 function serve(after: Revocation[] = [revoked, older]): Requests {
   const requests: Requests = { checks: [], revocations: [], pages: [] };
@@ -185,7 +185,7 @@ describe("the revocation of a CDR certificate", () => {
     await expect
       .element(certificateField())
       .toHaveAccessibleDescription(
-        "Paste one PEM certificate, or choose the file of an issue. The Register revokes the first certificate.",
+        "Paste a PEM certificate, or choose the file saved when it was issued. The Register revokes the first certificate.",
       );
     await expect.element(reasonField()).toHaveValue("");
     const options = reasonField().element().querySelectorAll("option");
@@ -220,14 +220,12 @@ describe("the revocation of a CDR certificate", () => {
     expect(text).toContain(checked.serialNumber);
     expect(text).toContain(thumbprint);
     expect(text).toContain('"Key compromise"');
-    expect(text).toContain("its validity ends at");
+    expect(text).toContain("it is valid until");
     expect(text).toContain(
-      "The Register refuses it at once, and other relying parties refuse it within 1 minute.",
+      "The Register refuses it immediately, and other relying parties refuse it within 1 minute.",
     );
-    expect(text).toContain(
-      "A registration of the certificate for a software product does not change.",
-    );
-    expect(text).toContain("You cannot reverse this action.");
+    expect(text).toContain("A software product's registration of the certificate does not change.");
+    expect(text).toContain("You can't undo this action.");
     await expect.element(confirmation().getByRole("button", { name: "Cancel" })).toHaveFocus();
     await expectNoAxeViolations(document.body);
 

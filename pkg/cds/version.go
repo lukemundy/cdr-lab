@@ -59,7 +59,7 @@ func Versioned(minV, maxV int) httproute.Middleware {
 	}
 }
 
-// PositiveInteger gives math.MaxInt for a value that is too large for an int, which is still a positive integer.
+// PositiveInteger returns math.MaxInt for a value that is too large for an int, which is still a positive integer.
 func PositiveInteger(s string) (int, bool) {
 	for _, c := range s {
 		if c < '0' || c > '9' {

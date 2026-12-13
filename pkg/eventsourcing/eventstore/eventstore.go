@@ -37,7 +37,7 @@ type Store struct {
 // Projection updates a read model in the append transaction, so that the read model is correct when the append commits.
 type Projection struct {
 	StreamType string
-	// Project gets all the events of one stream that the append changed.
+	// Project receives all the events of one stream that the append changed.
 	Project func(ctx context.Context, tx pgx.Tx, streamID string, recorded []eventsourcing.RecordedEvent) error
 }
 
@@ -145,12 +145,12 @@ func (s *Store) Append(ctx context.Context, appends ...eventsourcing.Append) err
 	return conflictOr(tx.Commit(ctx))
 }
 
-// Write changes rows that are not a read model, in the transaction of an append.
+// Write changes rows that are not a read model, in an append's transaction.
 type Write func(ctx context.Context, tx pgx.Tx) error
 
 type writeKey struct{}
 
-// WithWrite gives a context in which each Append also runs write in its transaction, so that the write commits only
+// WithWrite returns a context in which each Append also runs write in its transaction, so that the write commits only
 // with the events that record it.
 func WithWrite(ctx context.Context, write Write) context.Context {
 	return context.WithValue(ctx, writeKey{}, write)
@@ -172,7 +172,7 @@ func (s *Store) project(ctx context.Context, tx pgx.Tx, appends []eventsourcing.
 	return nil
 }
 
-// projectStream gives the number of events of the stream.
+// projectStream returns the number of events in the stream.
 func projectStream(ctx context.Context, tx pgx.Tx, p Projection, streamID string) (int, error) {
 	recorded, err := read(ctx, tx, p.StreamType, streamID)
 	if err != nil {
@@ -208,8 +208,8 @@ func (s *Store) ProjectAll(ctx context.Context) error {
 
 func (s *Store) projectAll(ctx context.Context) (streams, events int, err error) {
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		// The lock blocks appends, so that no append changes a stream between the read and the projection.
-		// It needs more than SELECT and INSERT on events, thus only the owner role can run ProjectAll.
+		// The lock blocks appends, so that no append changes a stream between the read and the projection. It needs
+		// more than SELECT and INSERT on events, so only the owner role can run ProjectAll.
 		if _, err := tx.Exec(ctx, "LOCK TABLE events IN SHARE MODE"); err != nil {
 			return err
 		}

@@ -14,9 +14,9 @@ const (
 	maxPasswordCharacters = 128
 )
 
-// blocklistFile has the passwords of 15 to 128 characters of the SecLists file
-// Passwords/Common-Credentials/xato-net-10-million-passwords-1000000.txt (commit ba0ab41), in the sequence of the
-// file, after NFC and in lower case, with no duplicates. blocklist/LICENCE.md is the licence of SecLists.
+// blocklistFile holds the passwords of 15 to 128 characters from the SecLists file
+// Passwords/Common-Credentials/xato-net-10-million-passwords-1000000.txt (commit ba0ab41), in file order, after NFC and
+// lowercasing, with no duplicates. blocklist/LICENCE.md is the SecLists licence.
 //
 //go:embed blocklist/blocklist.txt
 var blocklistFile string
@@ -36,13 +36,13 @@ func Blocklist() []string {
 	return strings.Fields(blocklistFile)
 }
 
-// PasswordContext has the values that a password must not be.
+// PasswordContext holds the values that a password must not equal.
 type PasswordContext struct {
 	BrandName string
 	Email     EmailAddress
 }
 
-// NormalisePassword gives the password in NFC, the form of each hash.
+// NormalisePassword returns the password in NFC, the form of every hash.
 func NormalisePassword(password string) string {
 	return norm.NFC.String(password)
 }
@@ -58,9 +58,9 @@ func CheckPassword(password string, context PasswordContext) (string, error) {
 	case length == 0:
 		return refuse("Enter a password")
 	case length < minPasswordCharacters:
-		return refuse("Enter a password of 15 characters or more")
+		return refuse("Enter a password with at least 15 characters")
 	case length > maxPasswordCharacters:
-		return refuse("Enter a password of 128 characters or less")
+		return refuse("Enter a password with no more than 128 characters")
 	}
 
 	folded := fold(password)
@@ -71,7 +71,7 @@ func CheckPassword(password string, context PasswordContext) (string, error) {
 	case folded == fold(context.BrandName):
 		return refuse("This password is the name of " + context.BrandName + ". Choose a different password")
 	case slices.Contains([]string{fold(context.Email.Key), fold(context.Email.LocalPart())}, folded):
-		return refuse("This password is your email address or a part of it. Choose a different password")
+		return refuse("This password is your email address or part of it. Choose a different password")
 	}
 
 	if _, common := blocklist[folded]; common {
@@ -87,7 +87,7 @@ func isOneRepeatedCharacter(password string) bool {
 	return strings.Trim(password, string(first)) == ""
 }
 
-// fold gives the form of a value for a comparison with no difference of case, the form of the blocklist.
+// fold returns a value's form for a case-insensitive comparison, the form of the blocklist.
 func fold(value string) string {
 	return strings.ToLower(norm.NFC.String(value))
 }

@@ -19,7 +19,7 @@ import { useChange } from "../use-change";
 
 const route = getRouteApi("/data-holders/$legalEntityId/change");
 
-// The form keeps the values and the version that it loaded, also when the query gets the data holder again.
+// The form keeps the values and the version that it loaded, even when the query fetches the data holder again.
 function DetailsForm(props: { loaded: DataHolderDetail }) {
   const [loaded] = useState(props.loaded);
   const { legalEntityId, version } = loaded;

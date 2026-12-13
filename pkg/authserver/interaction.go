@@ -16,24 +16,24 @@ import (
 const (
 	interactionPolicyID = "consumer"
 	interactionStateKey = "consumer_interaction"
-	// The limit from the authorisation request to the end of the flow.
+	// The time limit from the authorisation request to the end of the flow.
 	dataHolderFlowLifetimeSeconds = 600
 )
 
-// Interaction is one request of a consumer in an authorisation flow.
+// Interaction is one consumer request in an authorisation flow.
 type Interaction struct {
 	ClientID string
 	Scopes   []string
-	// SharingDuration is zero when the request has no sharing_duration, and one year at most.
+	// SharingDuration is zero when the request has no sharing_duration, and at most one year.
 	SharingDuration time.Duration
-	// Path is the path on the public listener that the pages of the flow send their forms to. It identifies the flow,
-	// so it must not go to telemetry.
+	// Path is the path on the public listener that the flow's pages post their forms to. It identifies the flow, so it
+	// must not go to telemetry.
 	Path string
-	// State is the value that the last Outcome of the flow kept. It is nil in the first request of a flow.
+	// State is the value that the flow's last Outcome stored. It is nil in the first request of a flow.
 	State any
 }
 
-// Denial is the error that the software product gets when a flow ends with no consent.
+// Denial is the error that the software product receives when a flow ends without consent.
 type Denial string
 
 const (
@@ -44,13 +44,13 @@ const (
 )
 
 type Consent struct {
-	// ArrangementID is the cdr_arrangement_id of the token responses.
+	// ArrangementID is the cdr_arrangement_id in token responses.
 	ArrangementID string
-	// Subject is the final sub of the consumer for the software product: the authorisation server does not change it.
+	// Subject is the consumer's final sub for the software product: the authorisation server does not change it.
 	Subject         string
 	AuthenticatedAt time.Time
-	// SharingEndsAt is the expiry of the refresh token, when the Interaction has a SharingDuration. No access token
-	// expires after it. For an Interaction with no SharingDuration, it is AccessTokenLifetime after the consent.
+	// SharingEndsAt is the refresh token's expiry when the Interaction has a SharingDuration. No access token outlives
+	// it. Without a SharingDuration, it is AccessTokenLifetime after the consent.
 	SharingEndsAt time.Time
 }
 
@@ -61,7 +61,7 @@ type Outcome struct {
 	consent *Consent
 }
 
-// Continue keeps state for the next request of the flow. The caller wrote a page to the response.
+// Continue stores state for the flow's next request. The caller wrote a page to the response.
 func Continue(state any) Outcome {
 	return Outcome{state: state}
 }
@@ -77,7 +77,7 @@ func Approve(consent Consent) Outcome {
 	return Outcome{consent: &consent}
 }
 
-// Continues gives the state that the outcome keeps, and false when the outcome ends the flow.
+// Continues returns the state that the outcome stores, and false when the outcome ends the flow.
 func (o Outcome) Continues() (state any, ok bool) {
 	return o.state, o.denial == "" && o.consent == nil
 }
@@ -93,7 +93,7 @@ func (o Outcome) Approved() (Consent, bool) {
 // ConsumerPages serves the pages of an authorisation flow.
 type ConsumerPages interface {
 	Interact(w http.ResponseWriter, r *http.Request, in Interaction) Outcome
-	// Refused writes the page for a request that the authorisation server refuses with no redirect to the software
+	// Refused writes the page for a request that the authorisation server refuses without redirecting to the software
 	// product, because it has no authorisation request that it can trust.
 	Refused(w http.ResponseWriter, r *http.Request, status int)
 }
@@ -143,7 +143,7 @@ func consumerPolicy(pages ConsumerPages, requireActive func(context.Context, str
 			}
 
 			if outcome.consent != nil {
-				// The library copies the session store to the grant, so the state of the pages is removed.
+				// The library copies the session store to the grant, so the pages' state is removed.
 				delete(session.Store, interactionStateKey)
 				cdsrules.Approve(session, cdsrules.Consent(*outcome.consent))
 				// The library does not refuse a request for a flow that ended, so the session expires now.
@@ -159,7 +159,7 @@ func consumerPolicy(pages ConsumerPages, requireActive func(context.Context, str
 	)
 }
 
-// refusedPage is the error renderer of the library, for an authorisation request that it cannot answer with a redirect.
+// refusedPage is the library's error renderer, for an authorisation request that it cannot answer with a redirect.
 func refusedPage(pages ConsumerPages) goidc.RenderErrorFunc {
 	return func(w http.ResponseWriter, r *http.Request, err error) error {
 		pages.Refused(w, r, refusalStatus(err))
@@ -168,8 +168,8 @@ func refusedPage(pages ConsumerPages) goidc.RenderErrorFunc {
 	}
 }
 
-// The library gives access_denied with no redirect only for a request_uri of a different client, which DSB guidance
-// answers with 401.
+// The library returns access_denied without a redirect only for a request_uri that belongs to a different client, which
+// DSB guidance answers with 401.
 var unauthorisedRefusals = []goidc.ErrorCode{
 	goidc.ErrorCodeAccessDenied,
 	goidc.ErrorCodeInvalidClient,

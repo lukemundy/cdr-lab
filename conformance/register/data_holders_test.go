@@ -15,7 +15,7 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// The data holders and the brands of services/register/seed/example.json, except the preset brands.
+// The data holders and brands in services/register/seed/example.json, except the preset brands.
 const (
 	wattleBankBrand      = "d7385786-d8b1-4d4b-bb80-b21616df1a4d"
 	mockEnergy           = "293b45de-2a40-4e1b-ac77-324dacccb2c8"
@@ -25,7 +25,7 @@ const (
 	brightEnergyInterim  = "7e1b355e-af51-4c7e-8525-645c2a9da175"
 	brightEnergyBusiness = "71badab5-29d3-435c-a336-66c4b969e423" // interim ID only
 	quietMobile          = "51afeac6-c330-4d7e-891f-198e81524257" // INACTIVE
-	// noticeTestEnergyBrand is the test data holder brand of the data recipient tests (CONF-0072).
+	// noticeTestEnergyBrand is the test data holder brand for the data recipient tests (CONF-0072).
 	noticeTestEnergyBrand = "190d9834-ca17-4118-bbc2-6c55053bccd4"
 
 	mockHoldings     = "a81975c6-1ac9-4fe4-88fc-68f50efd27cb"
@@ -48,7 +48,7 @@ var presetBrands = map[string]presetBrand{
 	"kestrel-bank": {"0ed9945f-022e-4dca-9d05-ce327566e3de", "1ee54312-624b-4679-bf33-cf4af113f934"},
 }
 
-// registerPresets gives the preset brands in the Register, which are different in compose and in the cluster job.
+// registerPresets returns the preset brands in the Register, which differ between compose and the cluster job.
 func registerPresets(t *testing.T) []presetBrand {
 	t.Helper()
 

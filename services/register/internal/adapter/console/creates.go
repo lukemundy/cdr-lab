@@ -14,16 +14,16 @@ import (
 )
 
 const (
-	badCreateBody = "The request body must be a JSON object with only the fields of the record, " +
+	badCreateBody = "The request body must be a JSON object with only the record's fields, " +
 		"with no child records."
-	badAddBody = "The request body must be a JSON object with only the version of the participant, " +
-		"an integer of 1 or more, and the fields of the record, with no child records and no client certificates."
+	badAddBody = "The request body must be a JSON object with only the participant's version, " +
+		"an integer of 1 or more, and the record's fields, with no child records and no client certificates."
 )
 
 type newID struct{ field, value string }
 
-// The body has no child records, so an ID that a different record has is always one of ids, and the first ID with a
-// value is the record of the field errors.
+// The body has no child records, so an ID that belongs to a different record is always one of ids, and the first ID
+// with a value identifies the record that the field errors belong to.
 type creation struct {
 	ids      []newID
 	location string
@@ -40,8 +40,8 @@ func (c creation) recordID() string {
 	return ""
 }
 
-// fieldOf gives the field of the identifier that a different record has, or the first field when the error does not
-// name the identifier.
+// fieldOf returns the field of the identifier that a different record already uses, or the first field when the error
+// does not name the identifier.
 func (c creation) fieldOf(notUnique domain.IDNotUniqueError) string {
 	for _, id := range c.ids {
 		if notUnique.ID != "" && id.value == notUnique.ID {
@@ -177,7 +177,7 @@ func (execute executeAt[Command]) addTo(r *http.Request, version int64, command 
 
 func executeCreate[R any](create func(R) creation) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// A pointer is nil after the JSON null, which decodes into a struct with no error.
+		// A pointer is nil after a JSON null, which decodes into a struct without an error.
 		var request *R
 
 		err := jsonhttp.Decode(http.MaxBytesReader(w, r.Body, maxChangeBodyBytes), &request)
@@ -227,7 +227,7 @@ func writeCreation(w http.ResponseWriter, r *http.Request, c creation, notFound 
 	case errors.Is(err, domain.ErrExists), errors.As(err, &notUnique):
 		field := c.fieldOf(notUnique)
 		problem.WriteFieldErrors(w, http.StatusConflict, "", []problem.FieldError{{
-			Pointer: problem.FieldPointer(field), Detail: field + " is not unique: a different record has it",
+			Pointer: problem.FieldPointer(field), Detail: field + " is not unique: a different record uses it",
 		}})
 	case errors.Is(err, domain.ErrNotValid):
 		writeRefusedValues(w, http.StatusBadRequest, c.recordID(), err)

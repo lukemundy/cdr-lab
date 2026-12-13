@@ -20,8 +20,8 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// This data recipient of services/register/seed/example.json is only
-// for the caller status test, which changes its status.
+// This data recipient in services/register/seed/example.json is only for the caller status test, which changes its
+// status.
 const (
 	statusTestRecipient = "41090368-a571-41df-a2c2-a9ad32dfa512"
 	statusTestProduct   = "8bbe8ce3-3d90-44b2-b97d-383d7fa7e579"
@@ -29,14 +29,14 @@ const (
 
 const dataHolderBrandsPath = "/cdr-register/v1/all/data-holders/brands"
 
-// registeredBrands gives the number of data holder brands with a dataHolderBrandId. The seed file has 9 of them that
-// are not preset brands, and 2 more brands with only an interimId.
+// registeredBrands returns the number of data holder brands that have a dataHolderBrandId. The seed file has 9 of them
+// that are not preset brands, and 2 more brands with only an interimId.
 func registeredBrands(t *testing.T) int {
 	t.Helper()
 	return 9 + len(registerPresets(t))
 }
 
-// The CDS OpenAPI specification gives only these statuses for Get Data Holder Brands.
+// The CDS OpenAPI specification documents only these statuses for Get Data Holder Brands.
 var specifiedBrandStatuses = []int{
 	http.StatusOK,
 	http.StatusBadRequest,

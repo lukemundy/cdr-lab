@@ -52,13 +52,13 @@ func TestImportDataHolderAppliesTheStatusRules(t *testing.T) {
 			legalEntity: domain.DataHolderRemoved,
 			brand:       domain.Active,
 			wantErr: `data holder brand "dhb-1" is ACTIVE, but data holder "dh-1" is REMOVED: ` +
-				`a brand of a REMOVED data holder must be REMOVED`,
+				`a REMOVED data holder's brands must be REMOVED`,
 		},
 		"removed with an inactive brand": {
 			legalEntity: domain.DataHolderRemoved,
 			brand:       domain.Inactive,
 			wantErr: `data holder brand "dhb-1" is INACTIVE, but data holder "dh-1" is REMOVED: ` +
-				`a brand of a REMOVED data holder must be REMOVED`,
+				`a REMOVED data holder's brands must be REMOVED`,
 		},
 		"removed with a removed brand":  {legalEntity: domain.DataHolderRemoved, brand: domain.Removed},
 		"active with an inactive brand": {legalEntity: domain.DataHolderActive, brand: domain.Inactive},

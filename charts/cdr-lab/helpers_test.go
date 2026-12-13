@@ -19,8 +19,8 @@ var lintArgs = []string{
 	"--api-versions", "gateway.networking.k8s.io/v1/HTTPRoute",
 }
 
-// rendered keeps each render of the package by its arguments, because a render takes about one second. The tests do
-// not change the objects.
+// rendered caches each render by its arguments, because a render takes about one second. The tests never modify the
+// cached objects.
 var rendered = map[string][]object{}
 
 func render(t *testing.T, args ...string) []object {
@@ -45,7 +45,7 @@ func renderLint(t *testing.T, args ...string) []object {
 	return render(t, append(slices.Clone(lintArgs), args...)...)
 }
 
-// The route render time of the common library grows with the square of the routes: about 20 s for the lint values.
+// The common library's route render time grows with the square of the number of routes: about 20 s for the lint values.
 func renderLintNoRoutes(t *testing.T, args ...string) []object {
 	t.Helper()
 
@@ -175,7 +175,7 @@ func container(t *testing.T, o object, name string) any {
 	return nil
 }
 
-// env gives the value of each variable, and secret:key for a variable from a Secret.
+// env returns each variable's value, or secret:key for a variable that comes from a Secret.
 func env(c any) map[string]string {
 	vars := map[string]string{}
 
@@ -201,7 +201,7 @@ func envNames(c any) []string {
 	return names
 }
 
-// mountedSecrets gives the Secret of each volume that a container of the pod mounts.
+// mountedSecrets returns the Secret of each volume that a pod container mounts.
 func mountedSecrets(o object) []string {
 	spec := podSpec(o)
 	volumes := map[string]string{}

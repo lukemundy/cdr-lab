@@ -10,7 +10,7 @@ import { AccessLayout } from "./access";
 import { requestPasswordReset } from "./api/client";
 import { usePageTitle } from "./brand";
 
-// The request asks for the email address only, and its page is the same for each address
+// The request asks for the email address only, and its page is the same for every address
 // (services/datarecipient/design/sign-in.md, DR-0440 and DR-0441).
 export function ResetPasswordPage() {
   usePageTitle("Reset your password");
@@ -31,11 +31,11 @@ export function ResetPasswordPage() {
       <AccessLayout>
         <h1>Check your email</h1>
         <p>
-          If a member has this email address, we sent an email with a link to it. The link is valid
-          for 30 minutes.
+          If this email address belongs to a member, we&apos;ve sent it a link. The link works for
+          30 minutes.
         </p>
         <p>
-          If you do not get the email, check your spam folder, or{" "}
+          If you don&apos;t get the email, check your spam folder or{" "}
           <TextLink
             render={(props) => <button {...props} type="button" onClick={() => setSent(false)} />}
           >
@@ -50,10 +50,10 @@ export function ResetPasswordPage() {
   return (
     <AccessLayout>
       <h1>Reset your password</h1>
-      <p>Enter the email address of your membership. We send you an email with a link.</p>
+      <p>Enter the email address for your membership and we&apos;ll email you a link.</p>
       <Form
         label="Reset your password"
-        submitLabel="Send the link"
+        submitLabel="Send link"
         cancel={<Link to="/sign-in" />}
         onSubmit={submit}
       >

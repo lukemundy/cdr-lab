@@ -20,13 +20,13 @@ var (
 )
 
 type SSAIssuer interface {
-	// Issue gives app.ErrNotBrandOfSoftwareProduct or an error that wraps
+	// Issue returns app.ErrNotBrandOfSoftwareProduct or an error that wraps
 	// domain.ErrNotActive when it refuses the request.
 	Issue(ctx context.Context, softwareProductID, dataRecipientBrandID string) (string, error)
 }
 
-// softwareStatementAssertion writes the JWT with no JSON quotes, as the ACCC
-// implementations expect, with the content type that the CDS gives.
+// softwareStatementAssertion writes the JWT without JSON quotes, as the ACCC implementations expect, with the content
+// type that the CDS specifies.
 func softwareStatementAssertion(ssa SSAIssuer) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		caller := callerID(r.Context())

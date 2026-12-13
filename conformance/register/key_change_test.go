@@ -30,7 +30,7 @@ func keyIDs(set *jose.JSONWebKeySet) []string {
 	return ids
 }
 
-// signedBy verifies the JWT with the key in the JWKS that has its kid, and gives the kid.
+// signedBy verifies the JWT with the JWKS key that has its kid, and returns the kid.
 func signedBy(t *testing.T, token string, set *jose.JSONWebKeySet) string {
 	t.Helper()
 
@@ -49,7 +49,7 @@ func signedBy(t *testing.T, token string, set *jose.JSONWebKeySet) string {
 	return kid
 }
 
-// publishNextKey completes a key change that an earlier run did not complete, so that the test can run again.
+// publishNextKey completes a key change that an earlier run left unfinished, so that the test can run again.
 func publishNextKey(t *testing.T, keySet string) {
 	t.Helper()
 
@@ -63,9 +63,9 @@ func publishNextKey(t *testing.T, keySet string) {
 	require.Equal(t, http.StatusNoContent, status, p.Detail)
 }
 
-// A data holder gets the Register JWKS again not more than one time each second. The new key is thus published for
-// longer than that before it signs, so that a data holder that got the JWKS immediately before the publication can
-// get it again for the first JWT of the new key.
+// A data holder fetches the Register JWKS at most once each second. The new key is therefore published for longer than
+// that before it signs, so that a data holder that fetched the JWKS just before the publication can fetch it again for
+// the first JWT of the new key.
 const publishedBeforeActive = 1100 * time.Millisecond
 
 // activateNextKey is for a key that the test published immediately before.
@@ -78,7 +78,7 @@ func activateNextKey(t *testing.T, keySet string) {
 	require.Equal(t, http.StatusNoContent, status, p.Detail)
 }
 
-// keyChange does a full key change, where issue gives a new JWT that the Register signs with the key set at jwksURL.
+// keyChange runs a full key change, where issue returns a new JWT that the Register signs with the key set at jwksURL.
 func keyChange(t *testing.T, keySet, jwksURL string, issue func() string) (before, after string) {
 	t.Helper()
 
@@ -137,7 +137,7 @@ func TestAChangeOfTheSSAKeyDoesNotBreakVerification(t *testing.T) {
 	requireTheDataHolderAcceptsAnSSAOfTheKeyOf(t, after)
 }
 
-// These participants of services/register/seed/example.json are for the registration at the data holder.
+// These participants in services/register/seed/example.json are for the registration at the data holder.
 const (
 	registrationTestRecipient = "6f1d2a57-0c5e-4b0e-9d0a-3f6c1b7e8a41"
 	registrationTestBrand     = "b2c4e6a8-1d3f-4a5b-8c7d-9e0f1a2b3c4d"
@@ -145,7 +145,7 @@ const (
 )
 
 // requireTheDataHolderAcceptsAnSSAOfTheKeyOf is in this test because only the test that changes the SSA key knows when
-// the change is complete: a data holder that keeps the Register JWKS must get it again for the new key, with no
+// the change is complete: a data holder that caches the Register JWKS must fetch it again for the new key, without a
 // restart.
 func requireTheDataHolderAcceptsAnSSAOfTheKeyOf(t *testing.T, ssaOfNewKey string) {
 	t.Helper()
@@ -161,7 +161,7 @@ func requireTheDataHolderAcceptsAnSSAOfTheKeyOf(t *testing.T, ssaOfNewKey string
 	configuration := labtest.OpenIDConfiguration(t, brand.EndpointDetail.InfosecBaseURI)
 	endpoint, issuer := configuration["registration_endpoint"].(string), configuration["issuer"].(string)
 
-	// The data holder gets the Register JWKS again not more than one time each second.
+	// The data holder fetches the Register JWKS at most once each second.
 	require.EventuallyWithT(t, func(c *assert.CollectT) {
 		request := labtest.SignJWT(
 			t, jose.PS256, recipientKeys(t).RSA, "rsa", labtest.RegistrationClaims(keyChangeProduct, issuer, ssa),

@@ -1,4 +1,4 @@
-// Package kubetest gives a fake of the Secrets API of Kubernetes for one namespace, for tests.
+// Package kubetest provides a fake of the Kubernetes Secrets API for one namespace, for tests.
 package kubetest
 
 import (
@@ -44,7 +44,7 @@ type object struct {
 type API struct {
 	*httptest.Server
 
-	// TokenFile has Token, as the projected token of a ServiceAccount has.
+	// TokenFile holds Token, as a ServiceAccount's projected token file does.
 	TokenFile string
 
 	mu      sync.Mutex
@@ -60,7 +60,7 @@ func New(t *testing.T) *API {
 	return newAPI(t, httptest.NewServer)
 }
 
-// NewTLS gives the fake with TLS, as the API server of a cluster has.
+// NewTLS returns the fake with TLS, as a cluster's API server has.
 func NewTLS(t *testing.T) *API {
 	t.Helper()
 
@@ -86,7 +86,7 @@ func newAPI(t *testing.T, start func(http.Handler) *httptest.Server) *API {
 	return api
 }
 
-// CAPEM gives the CA certificate of a fake from NewTLS.
+// CAPEM returns the CA certificate of a fake from NewTLS.
 func (a *API) CAPEM() []byte {
 	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: a.Certificate().Raw})
 }
@@ -139,7 +139,7 @@ func (a *API) Names() []string {
 	return names
 }
 
-// Calls gives the method and the Secret name of each request, for example "PUT tls".
+// Calls returns the method and the Secret name of each request, for example "PUT tls".
 func (a *API) Calls() []string {
 	a.mu.Lock()
 	defer a.mu.Unlock()

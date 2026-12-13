@@ -5,7 +5,7 @@ import { expectNoAxeViolations, expectTargetSize, expectVisibleFocus } from "../
 import { render } from "../test/render";
 import { DateTimeField, utcOf } from "./date-time-field";
 
-// The tests run in more than one time zone, so the local parts of the UTC time must be the parts that the user typed.
+// The tests run in more than one time zone, so the local parts of the UTC time must match what the user typed.
 function localParts(utc: string): number[] {
   const date = new Date(utc);
   return [
@@ -49,7 +49,7 @@ test("a date-time field has a visible label, help text and error, and the keyboa
   const container = render(
     <DateTimeField
       label="Posting time"
-      description="In the time zone of this browser."
+      description="In this browser's time zone."
       error="Give a posting time."
       name="postingDateTime"
     />,
@@ -61,7 +61,7 @@ test("a date-time field has a visible label, help text and error, and the keyboa
   await expect.element(field).toHaveAttribute("aria-invalid", "true");
   await expect
     .element(field)
-    .toHaveAccessibleDescription("In the time zone of this browser. Give a posting time.");
+    .toHaveAccessibleDescription("In this browser's time zone. Give a posting time.");
   await userEvent.tab();
   expectVisibleFocus(field.element());
   expectTargetSize(field.element());

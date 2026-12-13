@@ -65,7 +65,7 @@ func registerDataHolders(routes *httproute.Routes, operator Operator) {
 	}
 }
 
-// create executes the command on the legal entity ID of the body, and gives the path of the new legal entity.
+// create runs the command on the body's legal entity ID and returns the path of the new legal entity.
 func create[B, C any](execute executor[C], participant string, command func(B) (string, C)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body B
@@ -88,7 +88,7 @@ func created(location string) func(http.ResponseWriter) {
 
 type executor[C any] func(ctx context.Context, legalEntityID string, command C) error
 
-// participant names the aggregate in the detail of a version conflict.
+// participant names the aggregate in a version conflict's detail.
 func executeCommandOf[C any](execute executor[C], participant string, command func(*http.Request) C) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		err := execute(r.Context(), r.PathValue("legalEntityId"), command(r))
@@ -113,10 +113,10 @@ func executeBody[B, C any](
 	})
 }
 
-// maxBodyBytes is much more than the full seed data of a participant load, which is less than 60 KiB.
+// maxBodyBytes is much more than the full seed data of a participant load, which is under 60 KiB.
 const maxBodyBytes = 1 << 20
 
-// decodeBody writes the problem when the body is not one JSON object with only the fields of v.
+// decodeBody writes the problem when the body is not a single JSON object with only the fields of v.
 func decodeBody(w http.ResponseWriter, r *http.Request, v any) bool {
 	err := jsonhttp.Decode(http.MaxBytesReader(w, r.Body, maxBodyBytes), v)
 	if err == nil {

@@ -55,7 +55,7 @@ const refusal = (pointer: string, detail: string, status: 400 | 409) => ({
   errors: [{ pointer, detail }],
 });
 
-const idNotUnique = "legalEntityId is not unique: a different record has it";
+const idNotUnique = "legalEntityId is not unique: a different record uses it";
 const noLevel = 'accreditationLevel "" is not UNRESTRICTED or SPONSORED';
 
 const field = (name: string) => page.getByRole("textbox", { name, exact: true });
@@ -167,7 +167,7 @@ describe("the create of a data recipient", () => {
     await expect
       .element(field("Legal entity ID"))
       .toHaveAccessibleDescription(
-        `A new random UUID. Change it to give a known ID. ${idNotUnique}`,
+        `A new random UUID. Change it to set a known ID. ${idNotUnique}`,
       );
     await expect.element(field("Legal entity ID")).toHaveValue(id);
     await expect.element(field("Name")).toHaveValue(" Gamma Pty Ltd ");

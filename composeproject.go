@@ -1,5 +1,5 @@
-// Package cdrlab holds the compose project of the lab, so that the release mode of cdrlab up can write it into a
-// directory with no checkout. The embed is at the root because the files are in four directories.
+// Package cdrlab holds the lab's compose project, so that cdrlab up in release mode can write it into a directory that
+// has no checkout. The embed is at the root because the files are in four directories.
 package cdrlab
 
 import "embed"

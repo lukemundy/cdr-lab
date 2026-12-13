@@ -1,6 +1,6 @@
 import { useBrand } from "./brand";
 
-// With no such photo in the brand, a shape in the brand colour is in its place, so the site never asks for a missing file.
+// When the brand has no such photo, a shape in the brand colour replaces it, so the site never requests a missing file.
 export function BrandPhoto({
   file,
   className,

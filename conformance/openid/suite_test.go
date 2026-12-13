@@ -16,13 +16,13 @@ import (
 )
 
 const (
-	// moduleTimeout is longer than the longest wait of a module of the plan for a callback.
+	// moduleTimeout is longer than the longest time that any module of the plan waits for a callback.
 	moduleTimeout = 10 * time.Minute
 	pollInterval  = time.Second
 )
 
-// suite is a client of the API of the OpenID conformance suite, through its TLS front. The dev profile of the suite
-// permits the API with no login.
+// suite is a client of the OpenID conformance suite's API, through its TLS front. The suite's dev profile permits API
+// access without a login.
 type suite struct {
 	t       *testing.T
 	baseURL string
@@ -44,7 +44,7 @@ type moduleInfo struct {
 	Result string `json:"result"`
 }
 
-// The final statuses and the results of a test module of the suite.
+// The final statuses and results of a suite test module.
 const (
 	statusConfigured  = "CONFIGURED"
 	statusFinished    = "FINISHED"

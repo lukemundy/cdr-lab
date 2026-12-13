@@ -10,8 +10,7 @@ import (
 
 const signingAlg = "PS256"
 
-// RegisterWith gives a *ResponseError with the error code of the response when the data holder refuses the
-// registration.
+// RegisterWith returns a *ResponseError with the response's error code when the data holder refuses the registration.
 func (c *Client) RegisterWith(ctx context.Context, issuer string, redirectURIs []string) (string, error) {
 	provider, err := c.provider(ctx, issuer)
 	if err != nil {
@@ -19,7 +18,7 @@ func (c *Client) RegisterWith(ctx context.Context, issuer string, redirectURIs [
 	}
 
 	if provider.RegistrationEndpoint == "" {
-		return "", errors.New("cdrclient: the OpenID Provider configuration has no registration_endpoint")
+		return "", errors.New("cdrclient: OpenID Provider configuration has no registration_endpoint")
 	}
 
 	ssa, err := c.softwareStatement(ctx)
@@ -60,7 +59,7 @@ func (c *Client) RegisterWith(ctx context.Context, issuer string, redirectURIs [
 		ClientID string `json:"client_id"`
 	}
 	if err := json.Unmarshal(resp.body, &registration); err != nil || registration.ClientID == "" {
-		return "", errors.New("cdrclient: the registration response has no client_id")
+		return "", errors.New("cdrclient: registration response has no client_id")
 	}
 
 	return registration.ClientID, nil

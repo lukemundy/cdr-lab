@@ -8,13 +8,13 @@ import (
 
 const NotACertificate = "The certificate must be one PEM certificate, or a PEM chain with the certificate first."
 
-// RevocationFieldError has the Field certificate or reason, and its Detail never contains the certificate.
+// RevocationFieldError names the field, certificate or reason, and its Detail never contains the certificate.
 type RevocationFieldError struct {
 	Field  string
 	Detail string
 }
 
-// ParseRevocationRequest gives the first certificate of the PEM text, and a nil value is a field that is not there.
+// ParseRevocationRequest returns the first certificate in the PEM text, and a nil value is a field that is absent.
 func ParseRevocationRequest(certificate, reason *string) (*x509.Certificate, ca.Reason, []RevocationFieldError) {
 	var (
 		errs   []RevocationFieldError

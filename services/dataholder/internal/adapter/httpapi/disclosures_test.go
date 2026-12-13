@@ -19,7 +19,7 @@ type disclosure struct {
 	scope         string
 }
 
-// disclosureRecords keeps each record, or gives err and keeps none.
+// disclosureRecords keeps each record, or returns err and keeps none.
 type disclosureRecords struct {
 	records []disclosure
 	err     error
@@ -176,7 +176,7 @@ func TestAResponseThatDisclosesNoDataClusterRecordsNoDisclosure(t *testing.T) {
 func TestAResponseWhoseDisclosureTheDataHolderCannotRecordSendsNoData(t *testing.T) {
 	tests := map[string]struct {
 		target string
-		// version is the x-v of the response of the API, and empty for UserInfo, which has no version.
+		// version is the x-v of the API response, and empty for UserInfo, which has no version.
 		version string
 	}{
 		"Get Customer": {target: customerPath, version: "1"},

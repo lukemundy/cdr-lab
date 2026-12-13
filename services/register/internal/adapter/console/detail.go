@@ -118,7 +118,7 @@ type endpointDetail struct {
 	WebsiteURI       string `json:"websiteUri,omitempty"`
 }
 
-// The handlers call the reader through a function literal, because a method value of a nil reader panics.
+// The handlers call the reader through a function literal, because a method value on a nil reader panics.
 func dataRecipient(reader app.DataRecipientDetailReader) http.Handler {
 	return detail(
 		func(ctx context.Context, id string) (app.DataRecipientItem, error) {
@@ -142,7 +142,7 @@ const (
 	noDataHolder    = "The Register has no data holder with this legal entity ID."
 )
 
-// The detail of a problem does not contain the legal entity ID, because the ID is in the URL that the operator sent.
+// A problem's detail does not contain the legal entity ID, because the ID is in the URL that the operator sent.
 func detail[Item, Body any](
 	read func(ctx context.Context, legalEntityID string) (Item, error),
 	notFound string,
@@ -288,7 +288,7 @@ func dataHolderBrandChangeOf(c domain.DataHolderBrandChange) dataHolderBrandChan
 	return dataHolderBrandChange(c)
 }
 
-// list gives [] and not null for a nil slice.
+// list returns [] and not null for a nil slice.
 func list[T any](values []T) []T {
 	return append([]T{}, values...)
 }

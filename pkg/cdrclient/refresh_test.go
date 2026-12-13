@@ -17,7 +17,7 @@ func (p *participants) refresh() cdrclient.Refresh {
 	return cdrclient.Refresh{Issuer: p.bankIssuer(), ClientID: clientID, RefreshToken: refreshToken}
 }
 
-// refreshIDToken is an ID token of a refresh response, which has no nonce.
+// refreshIDToken is the ID token of a refresh response, which has no nonce.
 func (p *participants) refreshIDToken() string {
 	return p.bankJWT(p.bankKeys[0], with(p.idTokenClaims(), map[string]any{"nonce": nil}))
 }

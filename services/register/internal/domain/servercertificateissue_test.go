@@ -185,7 +185,7 @@ func TestABrandNameOfMoreThan64CharactersPermitsOnlyTheLegalEntityName(t *testin
 	require.NoError(t, err)
 	assert.Equal(t, []string{
 		`subject O must be the legal entity name "Holder Pty Ltd": the brand name has more than 64 characters, ` +
-			"and a certificate O can have 64 or fewer",
+			"and a certificate O allows at most 64",
 	}, rules)
 
 	rules, err = domain.ServerCertificateSubjectRules(state, "dhb-1", serverSubject("Holder Pty Ltd"))

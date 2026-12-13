@@ -424,7 +424,7 @@ export interface components {
              * @enum {string}
              */
             action: "withdraw";
-            /** @description The arrangement that the action ends: a withdrawal ends only its own arrangement. The data holder sends a notice to the data recipient. */
+            /** @description The arrangement that the action ends: a withdrawal ends only its own arrangement. The data holder notifies the data recipient. */
             ends: components["schemas"]["ArrangementEnd"][];
         };
         NoticeAttempt: {
@@ -1013,7 +1013,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The account is closed. The data holder changed nothing. */
+            /** @description The account is closed, so the data holder changed nothing. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1053,7 +1053,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description The arrangement ended. The data holder changed nothing. */
+            /** @description The arrangement ended, so the data holder changed nothing. */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -40,7 +40,7 @@ func newResource(ctx context.Context, serviceName string) *resource.Resource {
 	return res
 }
 
-// instanceID is the host name, so that a restart of the container keeps the same metric series.
+// instanceID is the host name, so that a container restart keeps the same metric series.
 func instanceID() string {
 	if host, err := os.Hostname(); err == nil && host != "" {
 		return host

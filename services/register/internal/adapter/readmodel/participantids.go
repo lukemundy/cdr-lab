@@ -10,8 +10,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// projectParticipantIDs gives a domain.IDNotUniqueError when a different stream has an ID of the stream. The insert
-// waits for a concurrent append with the same ID, so that only one of the two appends gets it.
+// projectParticipantIDs returns a domain.IDNotUniqueError when a different stream already has one of the stream's IDs.
+// The insert waits for a concurrent append with the same ID, so that only one of the two appends gets it.
 func projectParticipantIDs(streamType string, idsOf func(streamID string, recorded []eventsourcing.RecordedEvent) (
 	[]string, error,
 ),

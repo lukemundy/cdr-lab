@@ -1,4 +1,4 @@
-// Package migrations contains the goose SQL migrations of the data holder database.
+// Package migrations contains the goose SQL migrations for the data holder database.
 package migrations
 
 import "embed"

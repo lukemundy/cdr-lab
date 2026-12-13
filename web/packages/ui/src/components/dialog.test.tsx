@@ -53,7 +53,7 @@ test("the keyboard opens the dialog, Tab stays in it, and Escape closes it and g
   for (let i = 0; i < 5; i++) {
     // oxlint-disable-next-line no-await-in-loop -- each Tab key press starts from the focus that the previous one gave.
     await userEvent.tab();
-    // The focus trap of Base UI moves the focus from a guard element at the edge of the dialog, after the key press.
+    // Base UI's focus trap moves the focus from a guard element at the edge of the dialog, after the key press.
     // oxlint-disable-next-line no-await-in-loop -- the check is for this Tab key press.
     await expect.poll(() => dialog.element().contains(document.activeElement)).toBe(true);
   }

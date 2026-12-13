@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectNoAxeViolations } from "@cdr-lab/web-platform/e2e/checks";
 import { showAllBrands } from "./lab";
 
-// Only this test changes this record of services/register/seed/example.json, and it gives back its redirect URIs.
+// Only this test changes this record of services/register/seed/example.json, and it restores its redirect URIs.
 const recipientId = "38ec0d0d-dde5-45c2-a3e1-7db8994a50d5";
 const productName = "Console Product Change Test Web";
 const seededURI = "https://console-product-change-test.example/callback";
@@ -49,9 +49,7 @@ test("the operator changes the redirect URIs of a software product, and the deta
 
   await saveRedirectURIs(page, ` ${newURIs[0]}\n\n${newURIs[1]} \n`);
 
-  await expect(
-    page.getByRole("dialog", { name: `Details of ${productName} changed` }),
-  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: `${productName} details changed` })).toBeVisible();
   await Promise.all(
     newURIs.map((uri) => expect(product(page).getByText(uri, { exact: true })).toBeVisible()),
   );

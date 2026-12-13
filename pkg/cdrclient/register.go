@@ -46,12 +46,12 @@ type AuthDetail struct {
 }
 
 type EndpointDetail struct {
-	// InfosecBaseURI is the issuer of the authorisation server of the brand.
+	// InfosecBaseURI is the issuer of the brand's authorisation server.
 	InfosecBaseURI  string `json:"infosecBaseUri"`
 	ResourceBaseURI string `json:"resourceBaseUri"`
 }
 
-// DataRecipient is a legal entity of Get Data Recipients.
+// DataRecipient is a legal entity from Get Data Recipients.
 type DataRecipient struct {
 	LegalEntityID       string               `json:"legalEntityId"`
 	LegalEntityName     string               `json:"legalEntityName"`
@@ -117,7 +117,7 @@ func (c *Client) registerAccessToken(ctx context.Context) (string, error) {
 		ExpiresIn   int64  `json:"expires_in"`
 	}
 	if err := json.Unmarshal(resp.body, &token); err != nil || token.AccessToken == "" || token.ExpiresIn <= 0 {
-		return "", errors.New("cdrclient: the Register token response has no access_token or no expires_in")
+		return "", errors.New("cdrclient: Register token response has no access_token or no expires_in")
 	}
 
 	c.token = registerToken{
@@ -149,8 +149,8 @@ func (c *Client) softwareStatement(ctx context.Context) (string, error) {
 	return strings.TrimSpace(string(resp.body)), nil
 }
 
-// RecipientBaseURI gets a new SSA and gives its recipient_base_uri. It does not check the signature of the SSA,
-// because the SSA comes from the Register on the mTLS connection.
+// RecipientBaseURI fetches a new SSA and returns its recipient_base_uri. It does not check the SSA's signature, because
+// the SSA comes from the Register over the mTLS connection.
 func (c *Client) RecipientBaseURI(ctx context.Context) (string, error) {
 	ssa, err := c.softwareStatement(ctx)
 	if err != nil {
@@ -159,14 +159,14 @@ func (c *Client) RecipientBaseURI(ctx context.Context) (string, error) {
 
 	parsed, err := jwt.ParseSigned(ssa, []jose.SignatureAlgorithm{jose.PS256})
 	if err != nil {
-		return "", fmt.Errorf("cdrclient: the SSA is not a signed JWT: %w", err)
+		return "", fmt.Errorf("cdrclient: SSA is not a signed JWT: %w", err)
 	}
 
 	var claims struct {
 		RecipientBaseURI string `json:"recipient_base_uri"`
 	}
 	if err := parsed.UnsafeClaimsWithoutVerification(&claims); err != nil || claims.RecipientBaseURI == "" {
-		return "", errors.New("cdrclient: the SSA has no recipient_base_uri")
+		return "", errors.New("cdrclient: SSA has no recipient_base_uri")
 	}
 
 	return claims.RecipientBaseURI, nil
@@ -212,8 +212,8 @@ func (c *Client) DataHolderBrands(ctx context.Context) ([]DataHolderBrand, error
 	return brands, nil
 }
 
-// nextPage refuses a next link that is not on the path of the first request, because the link could take the
-// token to a different host.
+// nextPage refuses a next link that is not on the path of the first request, because the link could send the token to a
+// different host.
 func nextPage(base, next string) (string, error) {
 	if next == "" {
 		return "", nil
@@ -221,7 +221,7 @@ func nextPage(base, next string) (string, error) {
 
 	u, err := url.Parse(next)
 	if err != nil || u.Scheme+"://"+u.Host+u.Path != base {
-		return "", errors.New("cdrclient: the next link is not on the base URI of the first request")
+		return "", errors.New("cdrclient: next link is not on the base URI of the first request")
 	}
 
 	return next, nil

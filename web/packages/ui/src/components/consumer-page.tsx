@@ -6,15 +6,15 @@ import { useRef, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { focusRing } from "../lib/focus";
 
-// The parts of the consumer pages of the data holder (design/consumer-pages.md). They use the classes of
-// consumer-pages.css, so that the Go pages and a React consumer UI have one source for the look. A UI imports
+// The data holder's consumer page parts (design/consumer-pages.md). They use the classes in
+// consumer-pages.css, so the Go pages and a React consumer UI share one source for the look. A UI imports
 // consumer.css for them.
 
 export type ConsumerShellProps = {
   brandName: string;
-  // The URL of the logo of the brand, which shows on the brand colour with the brand name as its text alternative.
+  // The brand logo's URL, which shows on the brand colour with the brand name as its text alternative.
   logo: string;
-  // The link of the logo to the home page, for example the link element of a router.
+  // The logo's link to the home page, for example a router's link element.
   homeLink?: useRender.ComponentProps<"a">["render"];
   navigationLabel: string;
   navigation: ReactNode;
@@ -22,8 +22,8 @@ export type ConsumerShellProps = {
   children: ReactNode;
 };
 
-// The shell has no "Secure" label, no hero and no step: those are the parts of the CDR authentication pages only. A
-// consumer UI has the comfortable density (design/tokens-and-brands.md, UI-0029).
+// The shell has no "Secure" label, no hero and no step: those belong to the CDR authentication pages only. A
+// consumer UI uses the comfortable density (design/tokens-and-brands.md, UI-0029).
 export function ConsumerShell({
   brandName,
   logo,
@@ -48,7 +48,7 @@ export function ConsumerShell({
     <div data-density="comfortable" className="flex min-h-svh flex-col">
       <a
         href="#main-content"
-        // The handler moves the focus itself, so that a router does not act on the fragment.
+        // The handler moves the focus itself, so the router does not act on the fragment.
         onClick={(event) => {
           event.preventDefault();
           main.current?.focus();
@@ -76,7 +76,7 @@ export function ConsumerShell({
 
 export type ConsumerNavItemProps = useRender.ComponentProps<"a">;
 
-// The render prop takes the link element of a router, which can set aria-current itself.
+// The render prop takes a router's link element, which can set aria-current itself.
 export function ConsumerNavItem({ className, render, ...props }: ConsumerNavItemProps) {
   const link = useRender({
     defaultTagName: "a",
@@ -97,7 +97,7 @@ export function ConsumerNavItem({ className, render, ...props }: ConsumerNavItem
 }
 
 export function ConsumerCard({ className, children }: { className?: string; children: ReactNode }) {
-  // The width is full up to the maximum of the card, also in a flex column.
+  // The width is full up to the card's maximum, even in a flex column.
   return <div className={cn("cp-card w-full", className)}>{children}</div>;
 }
 
@@ -105,7 +105,7 @@ export type ConsumerButtonProps = useRender.ComponentProps<"a"> & {
   variant?: "primary" | "secondary" | "quiet";
 };
 
-// A link that looks like a button of the consumer pages. The render prop takes the link element of a router.
+// A link styled as a consumer pages button. The render prop takes a router's link element.
 export function ConsumerButton({
   variant = "primary",
   className,

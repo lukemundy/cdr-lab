@@ -63,11 +63,9 @@ func ServeSectorIdentifierDocument(status int, body string) {
 	sectorDocument.status, sectorDocument.body = status, body
 }
 
-// ServeJWKS starts the JWKS server of the test process one time, and the
-// server runs until the process ends. Each test package has its own address,
-// because the packages run at the same time. The server is also the CDR
-// arrangement revocation endpoint of the software products whose recipient
-// base URI is its address.
+// ServeJWKS starts the test process's JWKS server once, and the server runs until the process ends. Each test package
+// has its own address, because the packages run at the same time. The server is also the CDR arrangement revocation
+// endpoint of the software products whose recipient base URI is its address.
 func ServeJWKS(t *testing.T, addressVariable string) *RecipientKeys {
 	t.Helper()
 
@@ -144,7 +142,7 @@ type ClientAssertion struct {
 	Claims map[string]any
 }
 
-// NewAssertion gives a valid PS256 assertion, which a test can change before it signs.
+// NewAssertion returns a valid PS256 assertion, which a test can change before it signs.
 func NewAssertion(keys *RecipientKeys, clientID, audience string) ClientAssertion {
 	now := time.Now()
 
@@ -189,7 +187,7 @@ func RequestToken(t *testing.T, endpoint string, cert tls.Certificate, form url.
 	data, err := io.ReadAll(resp.Body)
 	require.NoError(t, err)
 
-	// A token revocation that succeeds has no body (RFC 7009, section 2.2).
+	// A successful token revocation has no body (RFC 7009, section 2.2).
 	var body map[string]any
 	if len(data) > 0 {
 		require.NoError(t, json.Unmarshal(data, &body), string(data))
@@ -198,24 +196,24 @@ func RequestToken(t *testing.T, endpoint string, cert tls.Certificate, form url.
 	return TokenReply{Status: resp.StatusCode, Header: resp.Header, Body: body}
 }
 
-// RegisterClientCertificate uses the operator interface of the Register, as
-// the CDR Registrar registers the certificate of a software product in production.
+// RegisterClientCertificate uses the Register's operator interface, as the CDR Registrar registers a software product's
+// certificate in production.
 func RegisterClientCertificate(t *testing.T, legalEntityID, softwareProductID, certVariable string) {
 	t.Helper()
 
 	cert := leafCertificate(t, certVariable)
 	target := certificatesURL(t, legalEntityID, softwareProductID)
 
-	// A registration takes one PEM certificate, and the file has the chain of the issue.
+	// A registration takes one PEM certificate, and the file contains the issued chain.
 	status, body := operatorRetry(t, http.MethodPost, target,
 		pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert}))
 
 	require.Equal(t, http.StatusNoContent, status, string(body))
 }
 
-// RemoveClientCertificate removes a registration of the certificate, through the operator interface of the Register.
-// The Register registers each client certificate that it issues, so a test that needs a certificate that the
-// Register does not accept removes its registration first.
+// RemoveClientCertificate removes a certificate's registration through the Register's operator interface. The Register
+// registers every client certificate that it issues, so a test that needs a certificate the Register does not accept
+// removes its registration first.
 func RemoveClientCertificate(t *testing.T, legalEntityID, softwareProductID, certVariable string) {
 	t.Helper()
 
@@ -234,7 +232,7 @@ func certificatesURL(t *testing.T, legalEntityID, softwareProductID string) stri
 		"/software-products/" + softwareProductID + "/certificates"
 }
 
-// leafCertificate gives the DER of the first certificate of the file.
+// leafCertificate returns the DER of the first certificate in the file.
 func leafCertificate(t *testing.T, certVariable string) []byte {
 	t.Helper()
 
@@ -247,8 +245,8 @@ func leafCertificate(t *testing.T, certVariable string) []byte {
 	return block.Bytes
 }
 
-// operatorRetry sends the request again when the Register gives 409, because a different request changes the same
-// data recipient at the same time. The test packages change software products of one data recipient at the same time.
+// operatorRetry sends the request again when the Register returns 409, because a concurrent request changed the same
+// data recipient. The test packages change software products of one data recipient concurrently.
 func operatorRetry(t *testing.T, method, target string, request []byte) (status int, body []byte) {
 	t.Helper()
 
@@ -276,8 +274,8 @@ func ChangeSoftwareProductStatus(t *testing.T, legalEntityID, softwareProductID,
 	require.Equal(t, http.StatusNoContent, status, string(body))
 }
 
-// ReadDataRecipient reads the record of a data recipient from the operator interface of the Register, in the format
-// of the load file of the Register.
+// ReadDataRecipient reads a data recipient's record from the Register's operator interface, in the format of the
+// Register's load file.
 func ReadDataRecipient(t *testing.T, legalEntityID string, into any) {
 	t.Helper()
 

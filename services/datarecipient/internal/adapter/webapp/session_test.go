@@ -28,7 +28,7 @@ const (
 	sessionEndedType = "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010"
 )
 
-// fakeSignIns signs in each address with the password "correct", as the member memberID.
+// fakeSignIns signs in each address with the password "correct", as member memberID.
 type fakeSignIns struct {
 	err      error
 	address  string
@@ -83,8 +83,8 @@ type result struct {
 	span map[string]string
 }
 
-// do validates the response against the OpenAPI document, and gives the attributes of the span of the request.
-// browserAgent is the User-Agent of each request of a test.
+// do validates the response against the OpenAPI document, and returns the attributes of the request's span.
+// browserAgent is the User-Agent of each test request.
 const browserAgent = "Mozilla/5.0 (X11; Linux x86_64) Firefox/146.0"
 
 func (s site) do(t *testing.T, method, path, body string, cookies ...*http.Cookie) result {
@@ -183,7 +183,7 @@ func TestAnUnknownAddressAndAnIncorrectPasswordGiveTheSameRefusal(t *testing.T) 
 	r := s.signIn(t, "incorrect")
 
 	require.Equal(t, http.StatusBadRequest, r.rec.Code)
-	assert.JSONEq(t, `{"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "We could not sign `+
+	assert.JSONEq(t, `{"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "We couldn't sign `+
 		`you in. Check your email address and password. If you signed up, confirm your email address first."}`,
 		r.rec.Body.String())
 	assert.Empty(t, r.rec.Header().Values("Set-Cookie"))
@@ -343,7 +343,7 @@ func TestAResetLinkThatDoesNotWorkGives410AndSaysToAskForANewLink(t *testing.T) 
 		"/api/password-resets/confirmation", `{"token": "abc", "password": "a long password"}`)
 
 	assert.Equal(t, http.StatusGone, r.rec.Code)
-	assert.Contains(t, r.rec.Body.String(), "This link does not work.")
+	assert.Contains(t, r.rec.Body.String(), "This link doesn't work.")
 	assert.Contains(t, r.rec.Body.String(), "Ask for a new link.")
 	assert.Equal(t, "link_not_valid", r.span["app.outcome"])
 }

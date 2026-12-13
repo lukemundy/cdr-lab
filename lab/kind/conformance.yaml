@@ -1,5 +1,5 @@
-# The Service of the Job of the suite, with the JWKS ports of compose.yaml (JWKS_LISTEN_ADDRESS,
-# DATAHOLDER_JWKS_LISTEN_ADDRESS and DATARECIPIENT_JWKS_LISTEN_ADDRESS).
+# The suite Job's Service, with the JWKS ports from compose.yaml (JWKS_LISTEN_ADDRESS, DATAHOLDER_JWKS_LISTEN_ADDRESS
+# and DATARECIPIENT_JWKS_LISTEN_ADDRESS).
 apiVersion: v1
 kind: Service
 metadata:

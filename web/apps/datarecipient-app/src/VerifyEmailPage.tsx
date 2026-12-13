@@ -18,7 +18,7 @@ declare module "@tanstack/react-router" {
   }
 }
 
-// The token is in the fragment of the link, which the browser does not send to the server
+// The token is in the link's fragment, which the browser does not send to the server
 // (services/datarecipient/design/sign-up.md, DR-0330 and DR-0333). The page sends no request before the submit.
 export function VerifyEmailPage() {
   usePageTitle("Set your password");
@@ -44,12 +44,13 @@ export function VerifyEmailPage() {
     return (
       <AccessLayout>
         <h1>This link does not work</h1>
-        <Alert title="The link is not valid, it has expired or it was used.">
-          A link is valid for 24 hours, and you can use it one time.
+        <Alert title="The link isn't valid, has expired or was already used.">
+          A link works for 24 hours and you can use it once.
         </Alert>
         <p>
           <TextLink render={<Link to="/sign-up" />}>Sign up again</TextLink> to get a new link, or{" "}
-          <TextLink render={<Link to="/sign-in" />}>sign in</TextLink> if you are a member.
+          <TextLink render={<Link to="/sign-in" />}>sign in</TextLink> if you&apos;re already a
+          member.
         </p>
       </AccessLayout>
     );
@@ -58,7 +59,7 @@ export function VerifyEmailPage() {
   return (
     <AccessLayout>
       <h1>Set your password</h1>
-      <p>Your password confirms your email address and makes your {name} membership.</p>
+      <p>Your password confirms your email address and creates your {name} membership.</p>
       <Form
         label="Set your password"
         submitLabel="Set password"
@@ -69,7 +70,7 @@ export function VerifyEmailPage() {
           label="New password"
           name="password"
           autoComplete="new-password"
-          description="Use 15 characters or more. A phrase of some words is easy to remember. Do not use a common password, your email address or the name of the app."
+          description="Use at least 15 characters. A phrase of a few words is easy to remember. Avoid common passwords, your email address and the app's name."
         />
       </Form>
     </AccessLayout>

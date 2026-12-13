@@ -13,8 +13,8 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/email"
 )
 
-// The constants are the colours of the lab brand, so that each pair of the body of an email is a pair that the design
-// system checks.
+// The constants are the lab brand's colours, so that each pair in an email body is a pair that the design system
+// checks.
 func TestTheLabColoursAreTheColoursOfTheLabBrand(t *testing.T) {
 	roles := labRoles(t)
 
@@ -25,7 +25,7 @@ func TestTheLabColoursAreTheColoursOfTheLabBrand(t *testing.T) {
 	}, email.Lab)
 }
 
-// labRoles resolves the references of the lab brand to the primitive tokens, and gives the hex colour of each role.
+// labRoles resolves the lab brand's references to the primitive tokens, and returns the hex colour of each role.
 func labRoles(t *testing.T) map[string]string {
 	t.Helper()
 

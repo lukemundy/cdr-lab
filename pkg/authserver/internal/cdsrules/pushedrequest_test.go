@@ -173,7 +173,7 @@ func TestAnACRThatTheDataHolderReachesOrThatIsVoluntaryIsAccepted(t *testing.T) 
 	}
 }
 
-// cdsClaims gives the claims member of a request object, where the CDS puts sharing_duration and cdr_arrangement_id.
+// cdsClaims returns the claims member of a request object, where the CDS puts sharing_duration and cdr_arrangement_id.
 func cdsClaims(members map[string]any) map[string]any {
 	return map[string]any{"claims": members}
 }

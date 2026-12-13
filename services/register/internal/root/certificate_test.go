@@ -14,7 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
 )
 
-// renewableTLSFiles are the certificate file and the key file of one listener.
+// renewableTLSFiles are one listener's certificate file and key file.
 type renewableTLSFiles struct{ cert, key string }
 
 func newRenewableTLSFiles(t *testing.T, certSetting, keySetting string) renewableTLSFiles {
@@ -29,7 +29,7 @@ func newRenewableTLSFiles(t *testing.T, certSetting, keySetting string) renewabl
 	return files
 }
 
-// renew writes a new certificate and key, and gives the DER of the certificate.
+// renew writes a new certificate and key, and returns the certificate's DER.
 func (f renewableTLSFiles) renew(t *testing.T) []byte {
 	t.Helper()
 
@@ -121,5 +121,5 @@ func TestTheAPIsDoNotStartWhenTheIssueOfTheMTLSCertificateFails(t *testing.T) {
 
 	_, err = newProcess(t.Context(), pool, cfg, apiMode)
 
-	assert.ErrorContains(t, err, "issue the certificate of the mTLS listener")
+	assert.ErrorContains(t, err, "issue mTLS listener certificate")
 }

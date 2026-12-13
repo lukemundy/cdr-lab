@@ -17,8 +17,8 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// lifecycleProduct is only for the test that updates and deletes its registration, so that the registrations that
-// the other tests share do not change.
+// lifecycleProduct is only for the test that updates and deletes its registration, so that the registrations the other
+// tests share stay unchanged.
 const lifecycleProduct = "b8d0e2f4-6c8a-4a0b-9c2d-4e5f6a7b8c93"
 
 func signedRegistration(t *testing.T, claims map[string]any) string {
@@ -55,14 +55,14 @@ func TestASoftwareProductUpdatesAndDeletesItsRegistrationAndRegistersAgain(t *te
 		return client.manageRegistration(t, method, client.cert, client.clientID, token, requestJWT)
 	}
 
-	// The arrangement is before the update, because the update changes the algorithm of the request object.
+	// The arrangement comes before the update, because the update changes the request object's algorithm.
 	customer := newEligibleAccount(t)
 	tokens := customer.consents(client, noAccountScope, ninetyDays).tokens(t)
 	arrangementID := arrangementIDOf(t, tokens)
 	require.IsType(t, "", tokens["refresh_token"], tokens)
 	refreshToken := tokens["refresh_token"].(string)
 
-	// A new SSA has a new jti, so it is different from the SSA of the registration.
+	// A new SSA has a new jti, so it differs from the registration's SSA.
 	newSSA := newRegistrant(t, lifecycleProduct).ssa
 	require.NotEqual(t, r.ssa, newSSA)
 

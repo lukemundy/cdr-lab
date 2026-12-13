@@ -13,8 +13,8 @@ import (
 )
 
 var (
-	ErrArrangementNotFound = errors.New("the data holder has no arrangement with this identifier")
-	ErrArrangementEnded    = errors.New("the arrangement ended")
+	ErrArrangementNotFound = errors.New("arrangement not found")
+	ErrArrangementEnded    = errors.New("arrangement ended")
 )
 
 type ConsentData struct {
@@ -35,7 +35,7 @@ const (
 // noNewestLimit is after each effective time, because a transaction in the future also has detail.
 var noNewestLimit = time.Date(9999, time.December, 31, 0, 0, 0, 0, time.UTC)
 
-// TransactionFilter gives an absent time its CDS default.
+// TransactionFilter applies the CDS default to an absent time.
 type TransactionFilter struct {
 	Oldest, Newest *time.Time
 	MinAmount      *domain.Amount
@@ -71,7 +71,7 @@ func (q AccountQuery) matches(a ConsentAccount) bool {
 		(q.IDs == nil || slices.Contains(q.IDs, a.ID))
 }
 
-// page gives one page of the matches, and the count of all matches.
+// page returns one page of the matches, and the count of all matches.
 func (q AccountQuery) page(accounts []ConsentAccount) ([]ConsentAccount, int) {
 	matching := slices.DeleteFunc(accounts, func(a ConsentAccount) bool { return !q.matches(a) })
 	start := min((q.Page-1)*q.PageSize, len(matching))
@@ -86,11 +86,11 @@ type ConsentAccount struct {
 	Account domain.Account
 }
 
-// RequireCurrent gives ErrArrangementNotFound, or ErrArrangementEnded for an arrangement that ended for any reason.
+// RequireCurrent returns ErrArrangementNotFound, or ErrArrangementEnded for an arrangement that ended for any reason.
 func (c ConsentData) RequireCurrent(ctx context.Context, arrangementID string) error {
 	state, _, err := ArrangementType.Load(ctx, c.Arrangements, arrangementID)
 	if err != nil {
-		return fmt.Errorf("load the arrangement: %w", err)
+		return fmt.Errorf("load arrangement: %w", err)
 	}
 
 	if !state.Created {
@@ -104,7 +104,7 @@ func (c ConsentData) RequireCurrent(ctx context.Context, arrangementID string) e
 	return nil
 }
 
-// Customer gives ErrArrangementNotFound.
+// Customer returns ErrArrangementNotFound.
 func (c ConsentData) Customer(ctx context.Context, arrangementID string) (domain.Customer, error) {
 	arrangement, err := c.arrangement(ctx, arrangementID)
 	if err != nil {
@@ -113,13 +113,13 @@ func (c ConsentData) Customer(ctx context.Context, arrangementID string) (domain
 
 	record, err := c.Customers.Customer(ctx, arrangement.CustomerNumber)
 	if err != nil {
-		return domain.Customer{}, fmt.Errorf("read the customer: %w", err)
+		return domain.Customer{}, fmt.Errorf("read customer: %w", err)
 	}
 
 	return record.Customer, nil
 }
 
-// Accounts gives one page in the sequence of creation, the count of all matches, or ErrArrangementNotFound.
+// Accounts returns one page in the order of creation, the count of all matches, or ErrArrangementNotFound.
 func (c ConsentData) Accounts(
 	ctx context.Context,
 	arrangementID string,
@@ -135,14 +135,14 @@ func (c ConsentData) Accounts(
 	return found, total, nil
 }
 
-// Account gives ErrArrangementNotFound, or ErrAccountNotFound when the arrangement does not give the ID.
+// Account returns ErrArrangementNotFound, or ErrAccountNotFound when the arrangement does not include the ID.
 func (c ConsentData) Account(ctx context.Context, arrangementID, id string) (ConsentAccount, error) {
 	_, account, err := c.consentAccount(ctx, arrangementID, id)
 
 	return account, err
 }
 
-// Transactions gives one page and the count of all matches, or the errors of Account.
+// Transactions returns one page and the count of all matches, or the errors of Account.
 func (c ConsentData) Transactions(
 	ctx context.Context,
 	arrangementID, accountID string,
@@ -161,7 +161,7 @@ func (c ConsentData) Transactions(
 	return c.withIDs(arrangement, found), total, nil
 }
 
-// Transaction gives the errors of Account, or ErrTransactionNotFound when no transaction with detail has the ID.
+// Transaction returns the errors of Account, or ErrTransactionNotFound when no transaction with detail has the ID.
 func (c ConsentData) Transaction(
 	ctx context.Context,
 	arrangementID, accountID, id string,
@@ -173,7 +173,7 @@ func (c ConsentData) Transaction(
 
 	now := c.Now().UTC()
 
-	// An ID cannot give its transaction, so the data holder calculates the ID of each transaction of the period.
+	// An ID cannot identify its transaction, so the data holder calculates the ID of each transaction in the period.
 	found, _, err := c.TransactionStore.FindTransactions(ctx, TransactionQuery{
 		AccountID: account.Account.AccountID,
 		Oldest:    now.AddDate(-sharedTransactionYears, 0, 0),
@@ -182,7 +182,7 @@ func (c ConsentData) Transaction(
 		PageSize:  allTransactions,
 	})
 	if err != nil {
-		return ConsentTransaction{}, fmt.Errorf("find the transactions: %w", err)
+		return ConsentTransaction{}, fmt.Errorf("find transactions: %w", err)
 	}
 
 	for _, transaction := range c.withIDs(arrangement, found) {
@@ -212,7 +212,7 @@ func (c ConsentData) withIDs(arrangement domain.Arrangement, found []domain.Tran
 }
 
 // sharedTransactions is the query of Get Transactions For Account: the CDS defaults of the period and the 2-year
-// limit. The online bank site also uses it, so that the site gives the same transactions as a consent.
+// limit. The online bank site also uses it, so that the site shows the same transactions as a consent.
 func sharedTransactions(
 	ctx context.Context,
 	store TransactionStore,
@@ -243,7 +243,7 @@ func sharedTransactions(
 		PageSize:  filter.PageSize,
 	})
 	if err != nil {
-		return nil, 0, fmt.Errorf("find the transactions: %w", err)
+		return nil, 0, fmt.Errorf("find transactions: %w", err)
 	}
 
 	return found, total, nil
@@ -277,7 +277,7 @@ func (c ConsentData) consentAccount(
 func (c ConsentData) arrangement(ctx context.Context, arrangementID string) (domain.Arrangement, error) {
 	state, _, err := ArrangementType.Load(ctx, c.Arrangements, arrangementID)
 	if err != nil {
-		return domain.Arrangement{}, fmt.Errorf("load the arrangement: %w", err)
+		return domain.Arrangement{}, fmt.Errorf("load arrangement: %w", err)
 	}
 
 	if !state.Created {
@@ -287,7 +287,7 @@ func (c ConsentData) arrangement(ctx context.Context, arrangementID string) (dom
 	return state.Arrangement, nil
 }
 
-// accounts gives the accounts of the arrangement in the sequence of their creation.
+// accounts returns the accounts of the arrangement in the order of their creation.
 func (c ConsentData) accounts(
 	ctx context.Context,
 	arrangementID string,
@@ -299,7 +299,7 @@ func (c ConsentData) accounts(
 
 	record, err := c.Customers.Customer(ctx, arrangement.CustomerNumber)
 	if err != nil {
-		return domain.Arrangement{}, nil, fmt.Errorf("read the customer: %w", err)
+		return domain.Arrangement{}, nil, fmt.Errorf("read customer: %w", err)
 	}
 
 	accounts := []ConsentAccount{}

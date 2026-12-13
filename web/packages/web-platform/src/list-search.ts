@@ -4,7 +4,7 @@ const orders = ["asc", "desc"] as const;
 
 export type Order = (typeof orders)[number];
 
-// The URL search of a list has the names and values of the API query, without the page size.
+// A list's URL search has the names and values of the API query, without the page size.
 export type ListSearch<Status extends string, Column extends string> = {
   status?: Status;
   q?: string;
@@ -21,7 +21,7 @@ export function oneOf<T extends string>(values: readonly T[], value: unknown): T
   return values.find((v) => v === value);
 }
 
-// A value that is not valid is removed, so that a changed or old link still shows a list.
+// An invalid value is removed, so a changed or old link still shows a list.
 export function listSearchValidator<Status extends string, Column extends string>(
   statuses: readonly Status[],
   columns: readonly Column[],
@@ -44,13 +44,13 @@ export function listSearchValidator<Status extends string, Column extends string
 
 export type PageSearch = { page?: number };
 
-// A page that is not valid is removed, so that a changed or old link still shows the page list.
+// An invalid page is removed, so a changed or old link still shows the page list.
 export function validatePageSearch(raw: Record<string, unknown>): PageSearch {
   const page = Number(raw["page"]);
   return Number.isInteger(page) && page > 1 ? { page } : {};
 }
 
-// A change of the filter, the search or the sort goes back to page 1, and the validation gives one parameter order.
+// A change to the filter, the search or the sort goes back to page 1, and the validation gives one parameter order.
 export function changedSearch<Search extends ListSearch<string, string>>(
   validate: (raw: Record<string, unknown>) => Search,
   search: Search,

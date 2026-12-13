@@ -8,7 +8,7 @@ import { focusRing, focusRingOnHero } from "../lib/focus";
 
 export type AppShellProps = {
   name: string;
-  // The URL of the logo of a brand. The header then shows the logo, with the name as its text alternative, on the brand
+  // The URL of a brand's logo. The header then shows the logo, with the name as its text alternative, on the brand
   // colour.
   logo?: string;
   // The text after the logo, for example the kind of UI.
@@ -32,7 +32,7 @@ export function AppShell({
     <div className="grid min-h-svh grid-cols-[16rem_1fr] grid-rows-[auto_1fr] bg-shell-page">
       <a
         href="#main-content"
-        // The handler moves the focus itself, so that a router does not act on the fragment.
+        // The handler moves the focus itself, so the router does not act on the fragment.
         onClick={(event) => {
           event.preventDefault();
           main.current?.focus();
@@ -74,7 +74,7 @@ export type AppShellNavItemProps = useRender.ComponentProps<"a"> & {
   icon?: LucideIcon;
 };
 
-// The render prop takes the link element of a router, which can set aria-current itself.
+// The render prop takes a router's link element, which can set aria-current itself.
 export function AppShellNavItem({
   className,
   render,
@@ -91,7 +91,7 @@ export function AppShellNavItem({
         className: cn(
           "flex min-h-control items-center gap-2 rounded-md border-l-3 border-transparent px-control-x text-sm",
           "text-fg-on-hero hover:bg-shell-nav-hover",
-          // The bar is in the text colour, so that the current item does not depend on the accent.
+          // The bar is in the text colour, so the current item does not depend on the accent.
           "aria-[current=page]:border-fg-on-hero aria-[current=page]:bg-shell-nav-current aria-[current=page]:font-semibold",
           focusRingOnHero,
           className,

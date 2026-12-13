@@ -7,12 +7,12 @@ import (
 	"time"
 )
 
-// ErrAccountNotFound is an account that does not exist, or that is not of a current connection of the member
+// ErrAccountNotFound means the account does not exist, or does not belong to a current connection of the member
 // (services/datarecipient/design/accounts-and-transactions.md, DR-1114).
-var ErrAccountNotFound = errors.New("the member has no account with the ID")
+var ErrAccountNotFound = errors.New("member has no account with this ID")
 
-// CollectedAccount has the stored data of an account. AccountID is the ID of the data recipient (DR-1115). The amounts
-// are CDS AmountStrings, and nil when the bank gave no balance.
+// CollectedAccount holds an account's stored data. AccountID is the data recipient's ID (DR-1115). The amounts are CDS
+// AmountStrings, and nil when the bank returned no balance.
 type CollectedAccount struct {
 	AccountID        string
 	ConsentID        string
@@ -31,7 +31,7 @@ type CollectedTransaction struct {
 	Pending       bool
 }
 
-// PageRequest has a page number from 1.
+// PageRequest holds a page number, starting at 1.
 type PageRequest struct {
 	Page int
 	Size int
@@ -51,13 +51,13 @@ type AccountView struct {
 	Connection Connection
 }
 
-// Account gives the account with its connection, or ErrAccountNotFound.
+// Account returns the account with its connection, or ErrAccountNotFound.
 func (c Consents) Account(ctx context.Context, memberID int64, accountID string) (AccountView, error) {
 	now := c.Now()
 
 	account, found, err := c.Connections.Account(ctx, memberID, now, accountID)
 	if err != nil {
-		return AccountView{}, fmt.Errorf("read the account: %w", err)
+		return AccountView{}, fmt.Errorf("read account: %w", err)
 	}
 
 	if !found {
@@ -66,7 +66,7 @@ func (c Consents) Account(ctx context.Context, memberID int64, accountID string)
 
 	connections, err := c.Connections.Connections(ctx, memberID, now)
 	if err != nil {
-		return AccountView{}, fmt.Errorf("read the connections: %w", err)
+		return AccountView{}, fmt.Errorf("read connections: %w", err)
 	}
 
 	for _, connection := range connections {
@@ -78,7 +78,7 @@ func (c Consents) Account(ctx context.Context, memberID int64, accountID string)
 	return AccountView{}, ErrAccountNotFound
 }
 
-// Transactions gives a page of the transactions of the account, or ErrAccountNotFound.
+// Transactions returns a page of the account's transactions, or ErrAccountNotFound.
 func (c Consents) Transactions(
 	ctx context.Context, memberID int64, accountID string, page PageRequest,
 ) (TransactionPage, error) {
@@ -86,7 +86,7 @@ func (c Consents) Transactions(
 
 	_, found, err := c.Connections.Account(ctx, memberID, now, accountID)
 	if err != nil {
-		return TransactionPage{}, fmt.Errorf("read the account: %w", err)
+		return TransactionPage{}, fmt.Errorf("read account: %w", err)
 	}
 
 	if !found {
@@ -95,7 +95,7 @@ func (c Consents) Transactions(
 
 	transactions, err := c.Connections.Transactions(ctx, memberID, now, accountID, page)
 	if err != nil {
-		return TransactionPage{}, fmt.Errorf("read the transactions: %w", err)
+		return TransactionPage{}, fmt.Errorf("read transactions: %w", err)
 	}
 
 	return transactions, nil

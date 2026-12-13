@@ -1,9 +1,9 @@
-# Keep this stage the same in each service Dockerfile, so that BuildKit builds it one time for all images.
+# Keep this stage the same in each service Dockerfile, so that BuildKit builds it once for all images.
 # Keep the Node version the same as in mise.toml; mise run lint checks it.
 # The web output does not depend on the target platform, so the stage runs on the build platform.
 FROM --platform=$BUILDPLATFORM docker.io/library/node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS web
 
-# mise.toml pins pnpm, and compose.yaml gives its version from the environment that mise sets.
+# mise.toml pins pnpm, and compose.yaml takes its version from the environment that mise sets.
 ARG PNPM_VERSION
 RUN test -n "$PNPM_VERSION" || { echo "Set the build argument PNPM_VERSION: build through mise, for example mise run up." >&2; exit 1; }
 # Without its scripts, the pnpm package runs through Node, not through its native binary.
@@ -11,7 +11,7 @@ RUN npm install --global --ignore-scripts "pnpm@${PNPM_VERSION}"
 
 WORKDIR /src/web
 COPY web/ ./
-# pnpm applies the supply-chain controls of pnpm-workspace.yaml here, as in CI.
+# pnpm applies the supply-chain controls in pnpm-workspace.yaml here, as in CI.
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --filter @cdr-lab/register-console... --filter @cdr-lab/dataholder-console... \
       --filter @cdr-lab/dataholder-bank... --filter @cdr-lab/datarecipient-app... --filter @cdr-lab/ui... && \
@@ -35,7 +35,7 @@ COPY --from=web /src/web/apps/dataholder-bank/dist/ services/dataholder/internal
 COPY --from=web /src/web/packages/ui/dist/consumer-pages/ services/dataholder/internal/adapter/consumerpages/static/
 
 COPY tools/notices/ tools/notices/
-# The notices tool runs on the build platform, but it lists the dependencies of the target platform.
+# The notices tool runs on the build platform, but it lists the target platform's dependencies.
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     go build -o /tmp/notices ./tools/notices && mkdir -p /out && \
     GOOS=$TARGETOS GOARCH=$TARGETARCH /tmp/notices ./services/dataholder/cmd/dataholder > /out/third-party-notices.txt
@@ -57,9 +57,9 @@ LABEL org.opencontainers.image.source=https://github.com/lukemundy/cdr-lab \
 COPY --from=build /out/dataholder /dataholder
 # The Apache License 2.0 requires the licence and the NOTICE file with each copy of the work.
 COPY LICENSE NOTICE /licenses/
-# The SIL Open Font License requires its text with each copy of the fonts of the web UIs.
+# The SIL Open Font License requires its text with each copy of the web UI fonts.
 COPY --from=web /src/web/packages/tokens/dist/fonts/*-LICENSE.txt /licenses/fonts/
-# The licences of the Go modules and the npm packages require their notices with each copy of their code.
+# The licences of the Go modules and npm packages require their notices with each copy of their code.
 COPY --from=build /out/third-party-notices.txt /licenses/go/
 COPY --from=web /src/web/apps/dataholder-console/dist/third-party-notices.txt /licenses/web/dataholder-console/
 COPY --from=web /src/web/apps/dataholder-bank/dist/third-party-notices.txt /licenses/web/dataholder-bank/

@@ -33,7 +33,7 @@ var readyParticipant = participantPorts{
 	Ready:       func(context.Context) error { return nil },
 }
 
-// buildListeners gives the internal, the web app and the public listener of the settings of setServe.
+// buildListeners returns the internal, web app and public listeners for the settings of setServe.
 func buildListeners(t *testing.T, p participantPorts) []httpserver.Listener {
 	t.Helper()
 
@@ -92,7 +92,7 @@ func TestTheInternalListenerIsPlainHTTPAndServesTheHealthProbes(t *testing.T) {
 	assert.Equal(t, 8080, internal.Port)
 	assert.Nil(t, internal.TLSConfig)
 
-	// The kubelet sends the IP address of the pod as the Host of a probe.
+	// The kubelet sends the pod's IP address as the Host of a probe.
 	for _, path := range []string{"/livez", "/readyz"} {
 		assert.Equal(t, http.StatusOK, send(t, internal, "10.1.2.3:8080", path).Code, path)
 	}
@@ -118,7 +118,7 @@ func TestTheWebAppListenerHasTLSAndServesOnlyTheWebApp(t *testing.T) {
 	require.Equal(t, http.StatusOK, page.Code)
 	assert.Contains(t, page.Body.String(), "<title>Web app</title>")
 
-	// The catch-all of the web app gives its HTML page, not a probe.
+	// The web app's catch-all returns its HTML page, not a probe.
 	assert.Contains(t, send(t, web, webAppHost, "/readyz").Body.String(), "<title>Web app</title>")
 }
 

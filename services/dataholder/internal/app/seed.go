@@ -8,7 +8,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-var ErrNotEmpty = errors.New("the data holder already has products")
+var ErrNotEmpty = errors.New("products already exist")
 
 type ProductStore interface {
 	// ImportProducts adds all the products, or adds none and returns ErrNotEmpty when the store has products.
@@ -25,7 +25,8 @@ func Seed(ctx context.Context, store ProductStore, details [][]byte) error {
 	return store.ImportProducts(ctx, products)
 }
 
-// CheckProducts gives the products of a full set of the brand, or an error that names each product and rule that fails.
+// CheckProducts returns the products in the brand's full set, or an error that names each product and rule that
+// fails.
 func CheckProducts(details [][]byte) ([]domain.Product, error) {
 	var errs []error
 
@@ -59,7 +60,7 @@ func CheckProducts(details [][]byte) ([]domain.Product, error) {
 	return products, nil
 }
 
-// productName gives the position also, because a product that is not valid can have no ID.
+// productName includes the position, because a product that is not valid can have no ID.
 func productName(position int, detail []byte) string {
 	if id := domain.ProductID(detail); id != "" {
 		return fmt.Sprintf("product %d (%q)", position+1, id)

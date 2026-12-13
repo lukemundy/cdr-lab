@@ -24,7 +24,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// config has the settings of only the parts that the mode runs.
+// config holds the settings only for the parts that the mode runs.
 type config struct {
 	api     apiConfig
 	workers workerConfig
@@ -48,7 +48,7 @@ type apiConfig struct {
 	console         consolehttp.Config
 	consoleUI       fs.FS
 	bankSite        consolehttp.Config
-	// brandID is the dataHolderBrandId of the brand on the Register. Only the online bank site uses it.
+	// brandID is the brand's dataHolderBrandId on the Register. Only the online bank site uses it.
 	brandID string
 }
 
@@ -60,7 +60,7 @@ func (f certificatePaths) watch(ctx context.Context, name string) (*cds.ServerCe
 }
 
 type workerConfig struct {
-	// brandID is the dataHolderBrandId of the brand on the Register.
+	// brandID is the brand's dataHolderBrandId on the Register.
 	brandID               string
 	registerPublicBaseURL string
 	statusInterval        time.Duration
@@ -97,20 +97,20 @@ func loadWorkerConfig() (workerConfig, error) {
 	}
 	if cfg.brandID == "" {
 		return workerConfig{}, errors.New(
-			"set DATA_HOLDER_BRAND_ID to the dataHolderBrandId of the brand on the Register",
+			"set DATA_HOLDER_BRAND_ID to the brand's dataHolderBrandId on the Register",
 		)
 	}
 
 	if cfg.registerPublicBaseURL == "" {
 		return workerConfig{}, errors.New(
-			"set REGISTER_PUBLIC_BASE_URL to the base URI of the public APIs of the Register, which give the statuses",
+			"set REGISTER_PUBLIC_BASE_URL to the base URI of the Register's public APIs, which serve the statuses",
 		)
 	}
 
 	interval, err := time.ParseDuration(os.Getenv("REGISTER_STATUS_INTERVAL"))
 	if err != nil || interval <= 0 || interval > maxStatusInterval {
 		return workerConfig{}, fmt.Errorf(
-			"set REGISTER_STATUS_INTERVAL to the interval at which the data holder gets the statuses, "+
+			"set REGISTER_STATUS_INTERVAL to the interval at which the data holder fetches the statuses, "+
 				"more than 0 and at most %s, for example 1m", maxStatusInterval,
 		)
 	}
@@ -143,7 +143,7 @@ func loadAPIConfig() (apiConfig, error) {
 
 	if cfg.browserBaseURL == "" {
 		return apiConfig{}, errors.New(
-			"set BROWSER_BASE_URL to the base URL of the public APIs that the browser of a consumer uses",
+			"set BROWSER_BASE_URL to the base URL of the public APIs that the consumer's browser uses",
 		)
 	}
 
@@ -166,21 +166,21 @@ func loadAPIConfig() (apiConfig, error) {
 	cfg.publicCert = certificatePaths{cert: os.Getenv("PUBLIC_TLS_CERT_FILE"), key: os.Getenv("PUBLIC_TLS_KEY_FILE")}
 	if cfg.publicCert.cert == "" || cfg.publicCert.key == "" {
 		return apiConfig{}, errors.New(
-			"set PUBLIC_TLS_CERT_FILE and PUBLIC_TLS_KEY_FILE to the TLS certificate and key of the public APIs",
+			"set PUBLIC_TLS_CERT_FILE and PUBLIC_TLS_KEY_FILE to the public APIs' TLS certificate and key",
 		)
 	}
 
 	cfg.secureCert = certificatePaths{cert: os.Getenv("SECURE_TLS_CERT_FILE"), key: os.Getenv("SECURE_TLS_KEY_FILE")}
 	if cfg.secureCert.cert == "" || cfg.secureCert.key == "" {
 		return apiConfig{}, errors.New(
-			"set SECURE_TLS_CERT_FILE and SECURE_TLS_KEY_FILE to the TLS certificate and key of the secure APIs",
+			"set SECURE_TLS_CERT_FILE and SECURE_TLS_KEY_FILE to the secure APIs' TLS certificate and key",
 		)
 	}
 
 	caBundleFile := os.Getenv("CDR_CA_BUNDLE_FILE")
 	if caBundleFile == "" {
 		return apiConfig{}, errors.New(
-			"set CDR_CA_BUNDLE_FILE to the CDR CA bundle that client certificates of the secure APIs must chain to",
+			"set CDR_CA_BUNDLE_FILE to the CDR CA bundle that the secure APIs' client certificates must chain to",
 		)
 	}
 
@@ -205,8 +205,9 @@ func loadAPIConfig() (apiConfig, error) {
 	if cfg.bankSite.Enabled {
 		if cfg.brandID = os.Getenv("DATA_HOLDER_BRAND_ID"); !websession.ValidName(cfg.brandID) {
 			return apiConfig{}, errors.New(
-				"set DATA_HOLDER_BRAND_ID to the dataHolderBrandId of the brand on the Register, " +
-					"which names the session cookie of the online bank site, with only the characters of a cookie name",
+				"set DATA_HOLDER_BRAND_ID to the brand's dataHolderBrandId on the Register, " +
+					"which names the online bank site's session cookie, " +
+					"so it must use only characters valid in a cookie name",
 			)
 		}
 	}
@@ -214,7 +215,7 @@ func loadAPIConfig() (apiConfig, error) {
 	return cfg, nil
 }
 
-// loadBrand reads the brand from a preset of the data holder or from a brand directory, and validates it.
+// loadBrand reads the brand from a data holder preset or from a brand directory, and validates it.
 func loadBrand() (branddir.Brand, error) {
 	preset, dir := os.Getenv("DATA_HOLDER_BRAND"), os.Getenv("DATA_HOLDER_BRAND_DIR")
 
@@ -236,10 +237,11 @@ func loadBrand() (branddir.Brand, error) {
 	case dir != "":
 		source = "DATA_HOLDER_BRAND_DIR " + dir
 
-		// A root refuses a symbolic link out of the directory, and permits the relative links of a ConfigMap volume.
+		// A root refuses a symbolic link that leaves the directory, and permits the relative links of a ConfigMap
+		// volume.
 		root, err := os.OpenRoot(dir)
 		if err != nil {
-			return branddir.Brand{}, fmt.Errorf("%s: open the brand directory: %w", source, err)
+			return branddir.Brand{}, fmt.Errorf("%s: open brand directory: %w", source, err)
 		}
 		defer func() { _ = root.Close() }()
 
@@ -254,7 +256,7 @@ func loadBrand() (branddir.Brand, error) {
 
 	brand, err := branddir.Load(brandFS, checkProducts)
 	if err != nil {
-		return branddir.Brand{}, fmt.Errorf("%s: the brand is not valid:\n%w", source, err)
+		return branddir.Brand{}, fmt.Errorf("%s: invalid brand:\n%w", source, err)
 	}
 
 	return brand, nil
@@ -274,7 +276,7 @@ func loadCRLMaxAge() (time.Duration, error) {
 	maxAge, err := time.ParseDuration(value)
 	if err != nil || maxAge < 0 {
 		return 0, errors.New(
-			"set CRL_MAX_AGE to the time that the data holder keeps a CRL, 0 or more, for example 1m, or leave it out",
+			"set CRL_MAX_AGE to how long the data holder caches a CRL, 0 or more, for example 1m, or leave it out",
 		)
 	}
 

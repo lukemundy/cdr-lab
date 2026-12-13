@@ -19,14 +19,14 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/cds"
 )
 
-// arrangementGrants ends an arrangement as the data holder does: it revokes the grant of the arrangement. It records
-// each revoked refresh token in revokedRefresh, when it has one.
+// arrangementGrants ends an arrangement as the data holder does: it revokes the arrangement's grant. It records each
+// revoked refresh token in revokedRefresh, when it has one.
 type arrangementGrants struct {
 	grants         *grantStore
 	revokedRefresh *refreshRevocations
 }
 
-// refreshRevocations records the client ID and the arrangement ID of each refresh token revocation, or gives err.
+// refreshRevocations records the client ID and the arrangement ID of each refresh token revocation, or returns err.
 type refreshRevocations struct {
 	mu    sync.Mutex
 	calls [][2]string
@@ -67,7 +67,7 @@ type rawReply struct {
 	body   string
 }
 
-// revokeArrangement sends the form with a new client assertion of the client.
+// revokeArrangement sends the form with a new client assertion for the client.
 func (b *bank) revokeArrangement(clientID string, form url.Values) rawReply {
 	b.t.Helper()
 

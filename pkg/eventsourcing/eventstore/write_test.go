@@ -14,8 +14,8 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/eventsourcing/eventstore"
 )
 
-// written gives a write that adds a row to the table written and then gives failure, and the function that gives
-// the rows of the table.
+// written returns a write that adds a row to the table written and then fails, and the function that returns the rows
+// of the table.
 func written(t *testing.T, pool *pgxpool.Pool, failure error) (eventstore.Write, func() []string) {
 	t.Helper()
 

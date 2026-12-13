@@ -195,7 +195,7 @@ func (dh DataHolder) validate() error {
 		p.optionalURI(brand, "endpointDetail.productBaseUri", b.EndpointDetail.ProductBaseURI)
 		p.optionalURI(brand, "endpointDetail.extensionBaseUri", b.EndpointDetail.ExtensionBaseURI)
 
-		// A brand with no dataHolderBrandId needs no secure endpoints, but a value that it has must be valid.
+		// A brand without a dataHolderBrandId needs no secure endpoints, but any value it does have must be valid.
 		secureURI := p.optionalURI
 
 		if b.DataHolderBrandID != "" {
@@ -225,7 +225,7 @@ func (dh DataHolder) validate() error {
 		if p.status(brand, b.Status) && dh.Status == DataHolderRemoved && b.Status != Removed {
 			p.statusRuleBroken(
 				brand,
-				"is %s, but %s is REMOVED: a brand of a REMOVED data holder must be REMOVED",
+				"is %s, but %s is REMOVED: a REMOVED data holder's brands must be REMOVED",
 				b.Status,
 				holder,
 			)

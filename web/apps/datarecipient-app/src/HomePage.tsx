@@ -8,10 +8,10 @@ import { type Connection, listConnections } from "./api/client";
 import { BankLogo } from "./BankSelectionPage";
 import { useBrand, usePageTitle } from "./brand";
 
-// While the first run of a connection is in progress, the page gets the connections again at this interval.
+// While a connection's first run is in progress, the page fetches the connections again at this interval.
 const collectingPoll = 2000;
 
-// The home page shows the connections of the member, the newest first, each with its accounts, or says that the
+// The home page shows the member's connections, the newest first, each with its accounts, or says that the
 // member has no connected bank (services/datarecipient/design/accounts-and-transactions.md, DR-1100 to DR-1106). After
 // a new connection, it says that the brand is getting the data (services/datarecipient/design/authorisation.md,
 // DR-0917).
@@ -37,10 +37,10 @@ export function HomePage({ connected }: { connected?: string | undefined }) {
       {connections.isPending && <LoadingState label="Loading your banks" />}
       {connections.isError && (
         <ErrorState
-          problem={{ title: "We could not get your banks", detail: "Try again in a few minutes." }}
+          problem={{ title: "We couldn't load your banks", detail: "Try again in a few minutes." }}
         />
       )}
-      {connections.data?.length === 0 && <p>You have no connected bank.</p>}
+      {connections.data?.length === 0 && <p>You haven&apos;t connected a bank yet.</p>}
       {connections.data && connections.data.length > 0 && (
         <ul className="connection-list" aria-label="Your connected banks">
           {connections.data.map((c) => (
@@ -64,7 +64,7 @@ function ConnectionItem({ connection, brand }: { connection: Connection; brand: 
           {connection.brandName}
         </h2>
       </div>
-      {/* A notice also ends a connection that needs attention, and it gives no replacement (DR-1259). */}
+      {/* A notice also ends a connection that needs attention, and it offers no replacement (DR-1259). */}
       {connection.endedByBank ? (
         <EndedByBank connection={connection} brand={brand} />
       ) : (
@@ -91,28 +91,28 @@ function ConnectionItem({ connection, brand }: { connection: Connection; brand: 
   );
 }
 
-// After a notice, the brand keeps the data until the end of the use consent or its withdrawal (DR-1258).
+// After a notice, the brand keeps the data until the use consent ends or is withdrawn (DR-1258).
 function EndedByBank({ connection, brand }: { connection: Connection; brand: string }) {
   return (
     <div className="connection-attention">
       <p>
-        {connection.brandName} stopped the sharing with {brand}. {brand} keeps the data that it
-        collected until {formatDate(connection.expiresAt)}, or until you delete it.
+        {connection.brandName} stopped sharing with {brand}. {brand} keeps the data it collected
+        until {formatDate(connection.expiresAt)}, or until you delete it.
       </p>
       <ConsumerButton variant="secondary" render={<Link to="/data-sharing" />}>
-        Go to data sharing
+        View data sharing
       </ConsumerButton>
     </div>
   );
 }
 
-// The bank ended the sharing with no notice, and the member can connect the bank again (DR-1022, DR-0919).
+// The bank ended the sharing without notice, and the member can connect the bank again (DR-1022, DR-0919).
 function NeedsAttention({ connection, brand }: { connection: Connection; brand: string }) {
   return (
     <div className="connection-attention">
       <p>
-        {connection.brandName} stopped the sharing with {brand}. {brand} gets no new data from{" "}
-        {connection.brandName}.
+        {connection.brandName} stopped sharing with {brand}. {brand} won&apos;t get any new data
+        from {connection.brandName}.
       </p>
       <ConsumerButton
         variant="secondary"

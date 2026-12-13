@@ -90,7 +90,7 @@ export function RegisterCertificate({
       <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
         <TextArea
           label="PEM certificate"
-          description="Paste one PEM certificate, or choose a file. The Register checks the certificate."
+          description="Paste a PEM certificate or choose a file. The Register checks the certificate."
           name="certificate"
           monospace
           rows={10}
@@ -101,7 +101,7 @@ export function RegisterCertificate({
         />
         <FileInput
           label="Certificate file"
-          description="The text of the file goes into the PEM certificate field."
+          description="The file's text fills the PEM certificate field."
           accept=".pem,.crt,.cer"
           onFileText={setCertificate}
         />
@@ -175,11 +175,11 @@ export function CertificateList({
                   Remove
                 </Button>
               }
-              title={`Remove the client certificate of ${productName}?`}
+              title={`Remove ${productName}'s client certificate?`}
               action="Remove"
               effects={[
                 `The token endpoint refuses the client certificate ${thumbprint} for ${productName} at the next token request.`,
-                "Access tokens that exist stay valid until they expire.",
+                "Existing access tokens stay valid until they expire.",
                 "To trust the certificate again, register its PEM certificate again.",
               ]}
               onConfirm={() => confirm(thumbprint)}

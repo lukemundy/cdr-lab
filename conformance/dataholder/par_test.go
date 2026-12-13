@@ -36,7 +36,7 @@ func parEndpoint(t *testing.T, client registeredClient) string {
 	return endpoint.(string)
 }
 
-// requestObjectClaims gives the claims of a request object that the data holder accepts.
+// requestObjectClaims returns the claims of a request object that the data holder accepts.
 func (c registeredClient) requestObjectClaims() map[string]any {
 	challenge := sha256.Sum256([]byte(rand.Text() + rand.Text()))
 	now := time.Now()
@@ -58,7 +58,7 @@ func (c registeredClient) requestObjectClaims() map[string]any {
 	}
 }
 
-// parForm gives the form of a PAR request: a client assertion for the PAR endpoint and the signed request object.
+// parForm returns the form of a PAR request: a client assertion for the PAR endpoint and the signed request object.
 func (c registeredClient) parForm(t *testing.T, requestObject string) url.Values {
 	t.Helper()
 
@@ -83,7 +83,7 @@ func (c registeredClient) push(t *testing.T, claims map[string]any) labtest.Toke
 	return labtest.RequestToken(t, parEndpoint(t, c), c.cert, c.parForm(t, c.signRequestObject(t, claims)))
 }
 
-// requirePushRefused checks the RFC 9126 section 2.3 format, and gives the description.
+// requirePushRefused checks the RFC 9126 section 2.3 format, and returns the description.
 func requirePushRefused(t *testing.T, r labtest.TokenReply, status int, code string) string {
 	t.Helper()
 	require.Equal(t, status, r.Status, r.Body)

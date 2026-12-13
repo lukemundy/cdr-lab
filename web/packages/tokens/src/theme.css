@@ -1,4 +1,4 @@
-/* Import after "tailwindcss" and tokens.css. The resets remove the default values, so bg-red-500 gives no CSS. */
+/* Import after "tailwindcss" and tokens.css. The resets remove the default values, so bg-red-500 generates no CSS. */
 @theme inline {
   --color-*: initial;
   --color-page: var(--ds-color-page);

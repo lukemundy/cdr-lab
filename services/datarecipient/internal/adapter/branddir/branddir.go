@@ -1,5 +1,5 @@
-// Package branddir reads the brand directory of a data recipient. The shared files and rules are in
-// pkg/platform/branddir. This package adds the photos of the data recipient.
+// Package branddir reads a data recipient's brand directory. The shared files and rules are in pkg/platform/branddir.
+// This package adds the data recipient's photos.
 //
 // The specification is services/datarecipient/design/brand.md.
 package branddir
@@ -17,7 +17,7 @@ type photo struct {
 	rule  shared.PhotoRule
 }
 
-// photos has the optional photos of the web app, by file name. The widths give a sharp photo on a screen with a pixel
+// photos lists the web app's optional photos, by file name. The widths give a sharp photo on a screen with a pixel
 // ratio of 2.
 var photos = map[string]photo{
 	"hero.webp": {
@@ -33,17 +33,16 @@ var photos = map[string]photo{
 type Brand struct {
 	shared.Directory
 
-	// photos has the photos of the brand, by file name.
+	// photos holds the brand's photos, by file name.
 	photos map[string][]byte
 }
 
-// Photos gives the file name of each photo of the brand, in order.
+// Photos lists the file name of each of the brand's photos, in order.
 func (b Brand) Photos() []string {
 	return slices.Sorted(maps.Keys(b.photos))
 }
 
-// Load validates each file of the directory at the root of dir, and gives one error that names each file and rule that
-// fails.
+// Load validates each file at the root of dir, and returns one error that names each failing file and rule.
 func Load(dir fs.FS) (Brand, error) {
 	d, err := shared.Load(dir, shared.Spec{
 		Optional: func(name string) (shared.Limit, bool) {

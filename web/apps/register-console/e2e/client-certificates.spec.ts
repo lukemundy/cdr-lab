@@ -49,7 +49,7 @@ test("the operator registers a client certificate from a file, and then removes 
 
   await remove.click();
   const removal = page.getByRole("alertdialog", {
-    name: `Remove the client certificate of ${product}?`,
+    name: `Remove ${product}'s client certificate?`,
   });
   await expect(removal).toContainText(thumbprint);
   await expect(removal).toContainText(product);

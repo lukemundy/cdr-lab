@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// eachPage gives each page of the flow, and the refused pages, of a data holder with the brand name.
+// eachPage returns each page of the flow, and the refused pages, for a data holder with the brand name.
 func eachPage(t *testing.T, bank string) map[string]page {
 	t.Helper()
 
@@ -62,7 +62,7 @@ func TestADifferentBrandShowsOnTheSamePagesWithItsNameEscaped(t *testing.T) {
 	pages := eachPage(t, "Harbour <Test> & Bank")
 
 	assert.Contains(t, pages["consent account refused"].body,
-		"Harbour &lt;Test&gt; &amp; Bank cannot share an account that you selected.")
+		"Harbour &lt;Test&gt; &amp; Bank cannot share one of the accounts you selected.")
 
 	for name, p := range pages {
 		t.Run(name, func(t *testing.T) {

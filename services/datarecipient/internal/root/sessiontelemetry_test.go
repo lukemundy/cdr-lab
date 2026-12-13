@@ -42,12 +42,11 @@ func signInBody(address, password string) string {
 	return `{"email": "` + address + `", "password": "` + password + `"}`
 }
 
-// The values are invented, with values that a span has no other reason to contain. The comparison has no difference
-// for upper and lower case.
+// The values are invented, so that a span has no other reason to contain them. The comparison ignores case.
 // Verifies: DR-0001, DR-0002, DR-0003, DR-0448, DR-0514
 func TestTheSignInAndTheResetPutNoSecretOrEmailAddressInTheSpansMetricsOrLogs(t *testing.T) {
-	// The global providers take effect on the tracers and the meters that exist only at the first change, so the
-	// change is before the web app.
+	// The global providers affect only the tracers and meters that exist at the first change, so the change comes
+	// before the web app.
 	spans, metrics, logs := recordTelemetry(t)
 	server := emailtest.NewServer(t)
 	web, passwordHash := webAppWithMail(t, server)

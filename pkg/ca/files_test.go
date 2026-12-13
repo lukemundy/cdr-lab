@@ -69,7 +69,7 @@ func TestLoadAuthorityRefusesAKeyThatIsNotTheKeyOfTheCertificate(t *testing.T) {
 
 	_, err := ca.LoadAuthority(certFile, otherKey, "http://ca.example/crl")
 
-	require.ErrorContains(t, err, "is not the key of the CA certificate")
+	require.ErrorContains(t, err, "is not the key for CA certificate")
 }
 
 func TestLoadAuthorityRefusesACertificateThatIsNotACA(t *testing.T) {
@@ -121,7 +121,7 @@ func TestParseCSRRefusesATextThatIsNotOnePEMCSR(t *testing.T) {
 		"not DER":     pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE REQUEST", Bytes: []byte("x")}),
 	} {
 		_, err := ca.ParseCSR(data)
-		assert.EqualError(t, err, "the text is not one PEM CSR", name)
+		assert.EqualError(t, err, "text is not one PEM CSR", name)
 	}
 }
 
@@ -172,7 +172,7 @@ func TestParseCertificatesRefusesATextThatIsNotPEMCertificates(t *testing.T) {
 		"text between two": append(append(append([]byte{}, one...), []byte("text\n")...), one...),
 	} {
 		_, err := ca.ParseCertificates(data)
-		assert.EqualError(t, err, "the text is not PEM certificates", name)
+		assert.EqualError(t, err, "text is not PEM certificates", name)
 	}
 }
 

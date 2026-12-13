@@ -60,12 +60,12 @@ async function newIdentifier(page: Page, label: string): Promise<string> {
 
 async function fill(page: Page, values: Record<string, string>) {
   for (const [name, value] of Object.entries(values)) {
-    // oxlint-disable-next-line no-await-in-loop -- a fill types into the field that has the focus, so the fills cannot run at the same time.
+    // oxlint-disable-next-line no-await-in-loop -- a fill types into the focused field, so the fills cannot run at the same time.
     await page.getByRole("textbox", { name, exact: true }).fill(value);
   }
 }
 
-// Each run makes its own data recipient with the UUIDs of the forms, so the test passes again on the same lab. The name
+// Each run creates its own data recipient with the forms' UUIDs, so the test passes again on the same lab. The name
 // sorts after the seed data recipients that the other tests find on the first page of the list.
 test("the operator creates a data recipient, adds a brand and a software product, and registers a certificate", async ({
   page,

@@ -1,7 +1,7 @@
 -- +goose Up
--- One row for each ID of each participant record, also of a REMOVED record, so that the Register never issues an ID
--- again. The primary key makes each ID unique across all participants. The migrate command projects each stream
--- again, so that the participants that exist get their rows.
+-- One row for each ID of each participant record, even a REMOVED record, so that the Register never issues an ID again.
+-- The primary key makes each ID unique across all participants. The migrate command projects every stream again, so
+-- that existing participants get their rows.
 CREATE TABLE participant_ids (
     id text PRIMARY KEY,
     stream_type text NOT NULL,

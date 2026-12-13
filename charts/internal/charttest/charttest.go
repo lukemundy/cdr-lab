@@ -1,4 +1,4 @@
-// Package charttest renders the chart of the working directory with helm template, for the chart tests.
+// Package charttest renders the working directory's chart with helm template, for the chart tests.
 package charttest
 
 import (
@@ -105,7 +105,7 @@ type Probe struct {
 	} `yaml:"httpGet"`
 }
 
-// Vars gives the value of each variable, and secret:key for a variable from a Secret.
+// Vars returns each variable's value, or secret:key for a variable that comes from a Secret.
 func (c Container) Vars() map[string]string {
 	vars := map[string]string{}
 
@@ -120,7 +120,7 @@ func (c Container) Vars() map[string]string {
 	return vars
 }
 
-// AllowlistVars gives the names of the Host allowlist variables, in order.
+// AllowlistVars returns the names of the Host allowlist variables, in order.
 func (c Container) AllowlistVars() []string {
 	var names []string
 
@@ -135,14 +135,14 @@ func (c Container) AllowlistVars() []string {
 	return names
 }
 
-// Render uses the release name "test" and ci/test-values.yaml. The error is the stderr of helm.
+// Render uses the release name "test" and ci/test-values.yaml. The error holds helm's stderr.
 func Render(t *testing.T, set ...string) ([]Object, error) {
 	t.Helper()
 
 	return render(t, ".", nil, set)
 }
 
-// RenderPackaged renders the chart that helm package gives with the appVersion, as CI publishes it.
+// RenderPackaged renders the chart that helm package produces with the appVersion, as CI publishes it.
 func RenderPackaged(t *testing.T, appVersion string, set ...string) ([]Object, error) {
 	t.Helper()
 
@@ -160,7 +160,7 @@ func RenderPackaged(t *testing.T, appVersion string, set ...string) ([]Object, e
 	return render(t, packages[0], nil, set)
 }
 
-// RenderDir renders the chart in dir with its ci/test-values.yaml and the more arguments of helm template, and gives
+// RenderDir renders the chart in dir with its ci/test-values.yaml and any extra helm template arguments, and returns
 // each object as a map.
 func RenderDir(t *testing.T, dir string, args ...string) ([]map[string]any, error) {
 	t.Helper()
@@ -243,8 +243,8 @@ func render(t *testing.T, chart string, files []string, set []string) ([]Object,
 	}
 }
 
-// readChartFiles reads each file of the chart, because go test caches a result until a file that the test opens
-// changes, and it does not see the files that helm opens.
+// readChartFiles reads each chart file, because go test caches a result until a file that the test opens changes, and
+// it cannot see the files that helm opens.
 func readChartFiles(t *testing.T, dir string) {
 	t.Helper()
 

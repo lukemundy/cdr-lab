@@ -12,15 +12,15 @@ function withdrawDialog(arrangement: Arrangement, action: ArrangementAction): Ac
         Withdraw
       </Button>
     ),
-    title: `Withdraw the consent of ${of}?`,
+    title: `Withdraw ${of}'s consent?`,
     name: "Withdraw",
     effects: action.ends.map(
       (end) =>
-        `The arrangement ${end.arrangementId} of ${end.clientName} ends. ` +
-        "The data holder sends a notice to the data recipient.",
+        `${end.clientName}'s arrangement ${end.arrangementId} ends. ` +
+        "The data holder notifies the data recipient.",
     ),
     irreversible: true,
-    result: `The arrangement of ${of} is now ENDED`,
+    result: `${of}'s arrangement is now ENDED`,
   };
 }
 

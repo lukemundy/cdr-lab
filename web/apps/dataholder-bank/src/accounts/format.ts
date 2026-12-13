@@ -1,7 +1,7 @@
 import type { Transaction } from "../api/client";
 
-// The formats of the account data for a consumer, in Australian English (packages/ui/design/content.md). A value that
-// is not in its format shows as it is, so that the page never hides data.
+// Consumer-facing formats for account data, in Australian English (packages/ui/design/content.md). A value that does
+// not match its format shows as it is, so the page never hides data.
 
 const locale = "en-AU";
 
@@ -17,7 +17,7 @@ export function formatDay(date: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? day.format(new Date(`${date}T00:00:00Z`)) : date;
 }
 
-// The effective time of the CDS: the posting time of a posted transaction, and the execution time of a pending one.
+// The CDS effective time: the posting time of a posted transaction, or the execution time of a pending one.
 export function effectiveTime(transaction: Transaction): string | undefined {
   return transaction.postingDateTime ?? transaction.executionDateTime;
 }

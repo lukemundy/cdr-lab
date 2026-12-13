@@ -11,8 +11,8 @@ import (
 	"github.com/luikyv/go-oidc/pkg/goidc"
 )
 
-// RevokedTokenStore keeps the ID of each revoked access token. It can forget an ID after expiresAt, when the token
-// is no longer valid.
+// RevokedTokenStore stores the ID of each revoked access token. It can forget an ID after expiresAt, when the token is
+// no longer valid.
 type RevokedTokenStore interface {
 	RevokeToken(ctx context.Context, id string, expiresAt time.Time) error
 	TokenRevoked(ctx context.Context, id string) (bool, error)
@@ -22,7 +22,7 @@ var unauthorizedClient = []byte(`{"error":"unauthorized_client"}`)
 
 type revokingClientKey struct{}
 
-// revokingClient carries the authenticated client from the library, which calls allowRevocation after the client
+// revokingClient carries the authenticated client from the library, which calls allowRevocation after client
 // authentication and before it revokes the token.
 type revokingClient struct {
 	id string
@@ -46,10 +46,10 @@ func allowRevocation(ctx context.Context, client *goidc.Client) bool {
 }
 
 // revocation revokes one access token, because the library can revoke an access token only with its grant. It also
-// gives unauthorized_client for a token of a different client, where the library gives access_denied.
+// returns unauthorized_client for another client's token, where the library returns access_denied.
 func (d *DataHolder) revocation(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// The library reads the body of a copy of r, so r keeps no form unless it is parsed first.
+		// The library reads the body of a copy of r, so r has no form unless the code parses it first.
 		if err := r.ParseForm(); err != nil {
 			next.ServeHTTP(w, r)
 			return
@@ -99,8 +99,8 @@ func (d *DataHolder) revocation(next http.Handler) http.Handler {
 	})
 }
 
-// refreshTokenRevoked gives the service the arrangement of an active refresh token of the client before the library
-// revokes the token, so that a retry after a failure gives the arrangement again.
+// refreshTokenRevoked tells the service the arrangement of a client's active refresh token before the library revokes
+// the token, so that a retry after a failure reports the arrangement again.
 func (d *DataHolder) refreshTokenRevoked(ctx context.Context, active *Grant) func(clientID string) error {
 	return func(clientID string) error {
 		if active == nil || active.ClientID != clientID {
@@ -111,7 +111,7 @@ func (d *DataHolder) refreshTokenRevoked(ctx context.Context, active *Grant) fun
 	}
 }
 
-// activeRefreshGrant gives the grant of a refresh token that is not revoked and not expired, and nil for each other
+// activeRefreshGrant returns the grant of a refresh token that is neither revoked nor expired, and nil for any other
 // value.
 func (d *DataHolder) activeRefreshGrant(ctx context.Context, token string) (*Grant, error) {
 	grant, err := d.cfg.Grants.GrantByRefreshToken(ctx, token)
@@ -130,7 +130,7 @@ func (d *DataHolder) activeRefreshGrant(ctx context.Context, token string) (*Gra
 	return &grant, nil
 }
 
-var errOtherClient = errors.New("the access token is of a different client")
+var errOtherClient = errors.New("access token belongs to a different client")
 
 // revokeAccessToken changes nothing for a value that is not an access token of the data holder.
 func (d *DataHolder) revokeAccessToken(ctx context.Context, token, clientID string) error {
@@ -150,7 +150,7 @@ func (d *DataHolder) revokeAccessToken(ctx context.Context, token, clientID stri
 	return d.cfg.RevokedTokens.RevokeToken(ctx, claims.ID, claims.ExpiresAt)
 }
 
-// respond writes to tokenHandler, which gives each response the headers and the error codes of RFC 6749.
+// respond writes to tokenHandler, which adds the headers and error codes of RFC 6749 to each response.
 func respond(w http.ResponseWriter, status int, body []byte) {
 	w.WriteHeader(status)
 	_, _ = w.Write(body)

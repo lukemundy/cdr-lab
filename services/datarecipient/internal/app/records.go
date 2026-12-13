@@ -8,8 +8,8 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// RecordKind is the kind of a record in the copy of the records
-// (services/datarecipient/design/copy-of-the-records.md, DR-1319 to DR-1328).
+// RecordKind is the kind of a record in the records copy (services/datarecipient/design/copy-of-the-records.md, DR-1319
+// to DR-1328).
 type RecordKind string
 
 const (
@@ -33,7 +33,7 @@ const (
 	UseConsent        EndedConsent = "use"
 )
 
-// CopyRecord is one event of the stream of a consent. Only the items of its kind have a value.
+// CopyRecord is one event of a consent's stream. Only the items of its kind have a value.
 type CopyRecord struct {
 	Kind       RecordKind
 	RecordedAt time.Time
@@ -55,8 +55,7 @@ type CopyRecord struct {
 	NotificationKind  domain.NotificationKind
 }
 
-// CopyConsent is a consent in the copy, with its state at the time of the copy and each record of its stream, the
-// oldest first.
+// CopyConsent is a consent in the copy, with its state at copy time and each record of its stream, the oldest first.
 type CopyConsent struct {
 	ConsentID        string
 	Choices          domain.ConsentChoices
@@ -65,18 +64,18 @@ type CopyConsent struct {
 	Records          []CopyRecord
 }
 
-// RecordsCopy is the copy of the records of a member (DR-1313). It has no member details.
+// RecordsCopy is a member's records copy (DR-1313). It has no member details.
 type RecordsCopy struct {
 	CreatedAt time.Time
 	Consents  []CopyConsent
 }
 
-// Records makes the copy from the streams of the consents of the member only (DR-1332). The read model gives the
-// consents of the member, their sequence and their status, as on the dashboard.
+// Records builds the copy from the member's consent streams only (DR-1332). The read model supplies the member's
+// consents, their order and their status, as on the dashboard.
 func (c Consents) Records(ctx context.Context, memberID int64) (RecordsCopy, error) {
 	records, err := c.Connections.ConsentRecords(ctx, memberID)
 	if err != nil {
-		return RecordsCopy{}, fmt.Errorf("read the consents: %w", err)
+		return RecordsCopy{}, fmt.Errorf("read consents: %w", err)
 	}
 
 	now := c.Now()
@@ -98,7 +97,7 @@ func (c Consents) Records(ctx context.Context, memberID int64) (RecordsCopy, err
 func (c Consents) copyConsent(ctx context.Context, consentID string) (CopyConsent, error) {
 	recorded, err := c.Store.Read(ctx, ConsentType.StreamType, consentID)
 	if err != nil {
-		return CopyConsent{}, fmt.Errorf("read the stream of consent %s: %w", consentID, err)
+		return CopyConsent{}, fmt.Errorf("read stream of consent %s: %w", consentID, err)
 	}
 
 	state := ConsentType.Initial
@@ -129,8 +128,8 @@ func (c Consents) copyConsent(ctx context.Context, consentID string) (CopyConsen
 	return consent, nil
 }
 
-// recordOf gives the record of an event in the state before it. A zero OccurredAt is the time of the record
-// (DR-1317). An event type that the copy does not map is an error, so that a test fails until the copy has it.
+// recordOf returns the record of an event, given the state before it. A zero OccurredAt means the record time
+// (DR-1317). An event type that the copy does not map is an error, so that a test fails until the copy maps it.
 func recordOf(state domain.ConsentState, event domain.ConsentEvent) (CopyRecord, error) {
 	switch e := event.(type) {
 	case domain.ConsentGiven:
@@ -156,7 +155,7 @@ func recordOf(state domain.ConsentState, event domain.ConsentEvent) (CopyRecord,
 			Kind: RecordNoticeFromBank, OccurredAt: e.ReceivedAt, DataHolderBrandID: e.DataHolderBrandID,
 		}, nil
 	case domain.ConsentWithdrawn:
-		// A notice of the bank ends the collection consent before the withdrawal (DR-1243).
+		// A bank's notice ends the collection consent before the withdrawal (DR-1243).
 		ended := []EndedConsent{CollectionConsent, UseConsent}
 		if state.CollectionEnded {
 			ended = []EndedConsent{UseConsent}
@@ -175,18 +174,18 @@ func recordOf(state domain.ConsentState, event domain.ConsentEvent) (CopyRecord,
 
 		return CopyRecord{Kind: RecordNotificationSent, OccurredAt: e.SentAt, NotificationKind: kind}, err
 	default:
-		return CopyRecord{}, fmt.Errorf("the copy of the records has no record for the event %T", event)
+		return CopyRecord{}, fmt.Errorf("records copy has no record for event %T", event)
 	}
 }
 
 // copyNotificationKind has a case for each kind, so that the exhaustive linter fails for a new kind until the copy and
-// its OpenAPI schema have it (DR-1328).
+// its OpenAPI schema include it (DR-1328).
 func copyNotificationKind(kind domain.NotificationKind) (domain.NotificationKind, error) {
 	switch kind {
 	case domain.ReceiptOfConsent, domain.ReceiptOfWithdrawal, domain.CollectionExpiryNotification,
 		domain.NinetyDayNotification:
 		return kind, nil
 	default:
-		return "", fmt.Errorf("the copy of the records has no notification kind %q", kind)
+		return "", fmt.Errorf("records copy has no notification kind %q", kind)
 	}
 }

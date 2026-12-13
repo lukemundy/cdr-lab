@@ -28,7 +28,7 @@ func (a DataRecipientAction) Command() DataRecipientCommand {
 	}
 }
 
-// RecordAction is a status action of a brand or a software product: a record whose status is a Status.
+// RecordAction is a status action on a brand or a software product: a record whose status is a Status.
 type RecordAction string
 
 const (
@@ -65,7 +65,7 @@ func (a RecordAction) DataRecipientBrandCommand(brandID string) DataRecipientCom
 	}
 }
 
-// StatusAction gives the status after the action, and each other record that the action changes.
+// StatusAction holds the status after the action, and every other record that the action changes.
 type StatusAction[A ~string, S ~string, C any] struct {
 	Action       A
 	Status       S
@@ -82,13 +82,13 @@ type SoftwareProductChange struct {
 
 type StatusActions struct {
 	DataRecipient []StatusAction[DataRecipientAction, DataRecipientStatus, SoftwareProductChange]
-	// Brands has an entry for each brand ID, also when no action is permitted.
+	// Brands has an entry for each brand ID, even when no action is permitted.
 	Brands map[string][]StatusAction[RecordAction, Status, SoftwareProductChange]
-	// SoftwareProducts has an entry for each software product ID, also when no action is permitted.
+	// SoftwareProducts has an entry for each software product ID, even when no action is permitted.
 	SoftwareProducts map[string][]StatusAction[RecordAction, Status, SoftwareProductChange]
 }
 
-// PermittedStatusActions runs each status command on the state with the rules of the change, and stores nothing.
+// PermittedStatusActions runs each status command on the state with the change rules, and stores nothing.
 func PermittedStatusActions(state DataRecipientState) StatusActions {
 	actions := StatusActions{
 		Brands:           map[string][]StatusAction[RecordAction, Status, SoftwareProductChange]{},
@@ -149,7 +149,7 @@ func recordActions(
 		}
 
 		status := statusOf(after)
-		// The action gives the status of its own record, so a software product is not in its own changes.
+		// The action's Status holds its own record's status, so a software product is not in its own changes.
 		changes := slices.DeleteFunc(productChanges(state.DataRecipient, after), func(c SoftwareProductChange) bool {
 			return c.SoftwareProductID == id
 		})

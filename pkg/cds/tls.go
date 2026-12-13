@@ -19,7 +19,7 @@ func TLSConfig(cert *ServerCertificate) *tls.Config {
 	}
 }
 
-// CipherSuites gives the TLS 1.2 suites that the CDS permits, for a server or a client.
+// CipherSuites returns the TLS 1.2 suites that the CDS permits, for a server or a client.
 func CipherSuites() []uint16 {
 	return []uint16{
 		tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
@@ -29,8 +29,8 @@ func CipherSuites() []uint16 {
 
 const revocationCheckTimeout = 5 * time.Second
 
-// MutualTLSConfig stops the revocation checks that are in progress at the end
-// of ctx, because a TLS handshake has no context of its own.
+// MutualTLSConfig stops the revocation checks in progress when ctx ends, because a TLS handshake has no context of its
+// own.
 func MutualTLSConfig(
 	ctx context.Context,
 	cert *ServerCertificate,
@@ -55,7 +55,7 @@ func MutualTLSConfig(
 func LoadCABundle(file string) ([]*x509.Certificate, error) {
 	data, err := os.ReadFile(file) //nolint:gosec // G304: the operator of the service gives the file name
 	if err != nil {
-		return nil, fmt.Errorf("load the CDR CA bundle: %w", err)
+		return nil, fmt.Errorf("load CDR CA bundle: %w", err)
 	}
 
 	var certs []*x509.Certificate
@@ -63,14 +63,14 @@ func LoadCABundle(file string) ([]*x509.Certificate, error) {
 	for block, rest := pem.Decode(data); block != nil; block, rest = pem.Decode(rest) {
 		cert, err := x509.ParseCertificate(block.Bytes)
 		if err != nil {
-			return nil, fmt.Errorf("load the CDR CA bundle: %w", err)
+			return nil, fmt.Errorf("load CDR CA bundle: %w", err)
 		}
 
 		certs = append(certs, cert)
 	}
 
 	if len(certs) == 0 {
-		return nil, fmt.Errorf("load the CDR CA bundle: %s has no PEM certificate", file)
+		return nil, fmt.Errorf("load CDR CA bundle: %s has no PEM certificate", file)
 	}
 
 	return certs, nil

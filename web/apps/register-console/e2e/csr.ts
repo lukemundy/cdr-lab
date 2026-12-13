@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 
 export type CSR = { path: string; text: string; keyPath: string };
 
-// The path is in the output directory of the test, so the repository never gets the key. A name has no slash, which -subj uses.
+// The path is in the test's output directory, so the repository never receives the key. A name has no slash, which
+// -subj uses.
 export function makeCSR(
   path: string,
   subject: { cn: string; o: string },

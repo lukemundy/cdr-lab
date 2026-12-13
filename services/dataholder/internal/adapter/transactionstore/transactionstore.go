@@ -1,4 +1,4 @@
-// Package transactionstore keeps the transactions of the accounts in PostgreSQL.
+// Package transactionstore stores account transactions in PostgreSQL.
 package transactionstore
 
 import (
@@ -72,7 +72,7 @@ func (s *Store) Transactions(ctx context.Context, accountID string) ([]domain.Tr
 	return pgx.CollectRows(rows, scan)
 }
 
-// The text is a parameter of strpos, so that the characters of a LIKE pattern have no special meaning.
+// The text is a parameter of strpos, so that LIKE pattern characters have no special meaning.
 const matchingTransactions = `FROM transactions
 	WHERE account_id = $1
 	AND effective_time BETWEEN $2 AND $3

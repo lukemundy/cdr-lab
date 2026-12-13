@@ -11,7 +11,7 @@ import { browser } from "./navigation";
 type NoticeProps = { bankBrandId: string; consentId: string };
 
 // The redirection notice, before the browser goes to the bank (services/datarecipient/design/consent.md, DR-0824 to
-// DR-0826). The data recipient pushes the request only when the member continues, so that it does not expire while
+// DR-0826). The data recipient pushes the request only when the member continues, so it does not expire while
 // the member reads (DR-0855).
 export function NoticePage({ bankBrandId, consentId }: NoticeProps) {
   usePageTitle("Go to your bank");
@@ -35,21 +35,21 @@ export function NoticePage({ bankBrandId, consentId }: NoticeProps) {
 
   return (
     <div className="app-page">
-      <h1>We are sending you to {bank}</h1>
+      <h1>We&apos;re sending you to {bank}</h1>
       <p>
-        At {bank}, you confirm your identity with a one-time password that {bank} sends to you.{" "}
-        {bank} does not ask for your password. Then you select the accounts that {name} can see.
+        At {bank}, you confirm your identity with a one-time password that {bank} sends you. {bank}{" "}
+        doesn&apos;t ask for your password. Then you choose which accounts {name} can see.
       </p>
       {failed && (
         <ErrorState
           problem={{
-            title: `We cannot connect ${bank} now`,
-            detail: "Try again later. We collect no data.",
+            title: `We can't connect ${bank} right now`,
+            detail: "Try again later. We haven't collected any data.",
           }}
         />
       )}
       {failed ? (
-        <ConsumerButton render={<Link to="/home" />}>Go to your banks</ConsumerButton>
+        <ConsumerButton render={<Link to="/home" />}>View your banks</ConsumerButton>
       ) : (
         <div className="landing-actions">
           <ConsumerButton

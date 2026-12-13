@@ -34,7 +34,7 @@ func (p *participants) currentBankKeys() []authserver.SigningKey {
 	return p.bankKeys
 }
 
-// rotateBankKey gives the JWKS of the bank a new key in place of the old key.
+// rotateBankKey replaces the old key in the bank's JWKS with a new key.
 func (p *participants) rotateBankKey() authserver.SigningKey {
 	p.t.Helper()
 
@@ -49,7 +49,7 @@ func (p *participants) rotateBankKey() authserver.SigningKey {
 	return key
 }
 
-// bankJWT signs the claims as the bank, with the key and the algorithm that the test gives.
+// bankJWT signs the claims as the bank, with the key and algorithm that the test supplies.
 func (p *participants) bankJWT(key authserver.SigningKey, claims map[string]any) string {
 	p.t.Helper()
 
@@ -65,7 +65,7 @@ func (p *participants) bankJWT(key authserver.SigningKey, claims map[string]any)
 	return token
 }
 
-// with gives a copy of claims with the changes. A nil value removes the claim.
+// with returns a copy of claims with the changes. A nil value removes the claim.
 func with(claims map[string]any, changes map[string]any) map[string]any {
 	out := maps.Clone(claims)
 
@@ -104,7 +104,7 @@ func (p *participants) idTokenClaims() map[string]any {
 	}
 }
 
-// tokenResponse gives the response of the token endpoint with the changes. A nil value removes the member.
+// tokenResponse returns the response of the token endpoint with the changes. A nil value removes the member.
 func (p *participants) tokenResponse(changes map[string]any) map[string]any {
 	return with(map[string]any{
 		"access_token":       accessToken,

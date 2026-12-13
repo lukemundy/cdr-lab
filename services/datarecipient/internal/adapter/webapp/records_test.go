@@ -190,8 +190,7 @@ func TestAFailureToReadTheRecordsIsAnUnexpectedError(t *testing.T) {
 	assert.Equal(t, "failed", r.span["app.outcome"])
 }
 
-// The copy gives the text of the status badge of the dashboard (DR-1315), so the Go text is the same as the text of
-// the web app.
+// The copy shows the dashboard's status badge text (DR-1315), so the Go text matches the web app's text.
 //
 // Verifies: DR-1315
 func TestTheStatusTextOfTheCopyIsTheTextOfTheStatusBadge(t *testing.T) {

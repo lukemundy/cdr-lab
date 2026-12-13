@@ -27,12 +27,12 @@ const (
 	arrangementIDKey = "cdr_arrangement_id"
 )
 
-// NoticeJWTs verifies the JWTs of a notice. A JWT that is not valid gives ok false, and err is only for a failure of
-// the data recipient, for example of the database.
+// NoticeJWTs verifies a notice's JWTs. A JWT that is not valid returns ok false, and err is only for a data recipient
+// failure, for example a database failure.
 type NoticeJWTs interface {
-	// VerifyBearer gives the data holder brand ID of the iss.
+	// VerifyBearer returns the data holder brand ID from the iss.
 	VerifyBearer(ctx context.Context, token string) (bankBrandID string, ok bool, err error)
-	// VerifyArrangement gives the cdr_arrangement_id of a JWT of the same brand.
+	// VerifyArrangement returns the cdr_arrangement_id of a JWT from the same brand.
 	VerifyArrangement(ctx context.Context, bankBrandID, token string) (arrangementID string, ok bool, err error)
 }
 
@@ -49,7 +49,7 @@ const (
 	noticeInvalidArrangement noticeOutcome = "invalid_arrangement"
 )
 
-// revocation ignores x-v and x-min-v, and its responses have no x-v (DR-1213).
+// revocation ignores x-v and x-min-v, and its responses carry no x-v (DR-1213).
 func revocation(jwts NoticeJWTs, notices Notices) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -94,7 +94,7 @@ func revocation(jwts NoticeJWTs, notices Notices) http.HandlerFunc {
 	}
 }
 
-// authenticate gives the brand ID of the bearer JWT, and sets it on the span (DR-1218 to DR-1226, DR-1235).
+// authenticate returns the bearer JWT's brand ID, and sets it on the span (DR-1218 to DR-1226, DR-1235).
 func authenticate(w http.ResponseWriter, r *http.Request, jwts NoticeJWTs) (string, bool) {
 	scheme, token, found := strings.Cut(r.Header.Get("Authorization"), " ")
 	if !found || !strings.EqualFold(scheme, "Bearer") || token == "" {
@@ -124,7 +124,7 @@ func authenticate(w http.ResponseWriter, r *http.Request, jwts NoticeJWTs) (stri
 	return bankBrandID, true
 }
 
-// arrangement gives the cdr_arrangement_id of the form (DR-1227 to DR-1229).
+// arrangement returns the form's cdr_arrangement_id (DR-1227 to DR-1229).
 func arrangement(w http.ResponseWriter, r *http.Request, jwts NoticeJWTs, bankBrandID string) (string, bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxFormBytes)
 	if err := r.ParseForm(); err != nil {
@@ -162,9 +162,9 @@ func invalidField(w http.ResponseWriter, r *http.Request, e cds.Error, field str
 	cds.WriteError(w, http.StatusBadRequest, e, field)
 }
 
-// failed logs only the types of the error, because its text can contain a JWT ID or an arrangement ID (DR-1235).
+// failed logs only the error types, because the error text can contain a JWT ID or an arrangement ID (DR-1235).
 func failed(w http.ResponseWriter, r *http.Request, err error) {
-	slog.ErrorContext(r.Context(), "the notice failed", "error.type", problem.ErrorTypes(err))
+	slog.ErrorContext(r.Context(), "notice failed", "error.type", problem.ErrorTypes(err))
 	cds.WriteError(w, http.StatusInternalServerError, cds.Unexpected, "The data recipient could not record the notice.")
 }
 

@@ -16,7 +16,7 @@ import {
 const main = () => page.getByRole("main");
 const field = (name: string) => main().getByLabelText(name, { exact: true });
 
-// fillDetails gives each field a valid invented value.
+// fillDetails enters a valid invented value in each field.
 async function fillDetails() {
   await userEvent.fill(field("Given names"), "Alex");
   await userEvent.fill(field("Family name"), "Citizen");
@@ -89,7 +89,7 @@ test("the page has the collection notice before the fields, and each field has i
     .toBeVisible();
   await expect
     .element(
-      notice.getByText("If you do not give your details, you cannot use Fernleaf.", {
+      notice.getByText("If you don't give your details, you can't use Fernleaf.", {
         exact: false,
       }),
     )
@@ -205,7 +205,7 @@ test("a postcode that does not agree with the state shows a warning, and the mem
   await userEvent.fill(field("Postcode"), "5000");
 
   const warning =
-    "Check your postcode. A postcode in NSW does not usually start with 5. If it is correct, you can save it.";
+    "Check your postcode. Postcodes in NSW don't usually start with 5. If it's correct, you can still save it.";
   await expect.element(main().getByText(warning)).toBeVisible();
   await expect.element(field("Postcode")).not.toHaveAttribute("aria-invalid");
   await expectNoAxeViolations(document.documentElement);

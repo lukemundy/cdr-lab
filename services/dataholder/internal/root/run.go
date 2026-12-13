@@ -21,12 +21,12 @@ const (
 	apiPort      = 8081
 	securePort   = 8083
 	bankSitePort = 8085
-	// With the server shutdown, less than 10 seconds: the default wait before a container stop sends SIGKILL.
+	// Together with the server shutdown, less than 10 seconds: the default wait before a container stop sends SIGKILL.
 	telemetryShutdownTimeout = 3 * time.Second
 	maxStatusInterval        = 4 * time.Minute
 )
 
-// Run runs the subcommand of the arguments, which are the command-line arguments with no program name.
+// Run runs the subcommand in the arguments, which are the command-line arguments without the program name.
 func Run(ctx context.Context, args []string) error {
 	m, serving := modeOf(args)
 
@@ -48,7 +48,7 @@ func Run(ctx context.Context, args []string) error {
 
 	pool, err := database.Open(ctx, "")
 	if err != nil {
-		return fmt.Errorf("open the database: %w", err)
+		return fmt.Errorf("open database: %w", err)
 	}
 	defer pool.Close()
 
@@ -73,7 +73,7 @@ func Run(ctx context.Context, args []string) error {
 	}
 }
 
-// mode gives the parts of the data holder that one process runs.
+// mode names the parts of the data holder that one process runs.
 type mode struct{ api, workers bool }
 
 func modeOf(args []string) (mode, bool) {
@@ -101,7 +101,7 @@ func serve(ctx context.Context, pool *pgxpool.Pool, m mode) error {
 	}
 
 	if err := migrateOnStart(ctx, pool); err != nil {
-		return fmt.Errorf("apply the database migrations: %w", err)
+		return fmt.Errorf("apply database migrations: %w", err)
 	}
 
 	proc, err := newProcess(ctx, pool, cfg, m)

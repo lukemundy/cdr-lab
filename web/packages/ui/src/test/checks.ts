@@ -4,7 +4,7 @@ import { expect } from "vitest";
 // The tags of the automated checks (design/accessibility.md, UI-0112).
 const axeTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-// A fade gives a lower contrast while it runs, so axe waits for each animation that ends, which a busy spinner does not.
+// A fade lowers the contrast while it runs, so axe waits for each animation that ends, which a busy spinner does not.
 async function transitionsEnd(): Promise<void> {
   const finite = document
     .getAnimations()

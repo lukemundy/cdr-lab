@@ -80,7 +80,7 @@ func (t AggregateType[S, C, E]) Fold(streamID string, recorded []RecordedEvent) 
 	return state, version, nil
 }
 
-// Execute gives ErrVersionConflict after an append of each other writer, also one that does not change the decision.
+// Execute returns ErrVersionConflict after any other writer's append, even one that does not change the decision.
 func (t AggregateType[S, C, E]) Execute(ctx context.Context, store Store, streamID string, command C) error {
 	state, version, err := t.Load(ctx, store, streamID)
 	if err != nil {
@@ -90,11 +90,11 @@ func (t AggregateType[S, C, E]) Execute(ctx context.Context, store Store, stream
 	return t.handleAndAppend(ctx, store, streamID, state, version, command)
 }
 
-// latestAttempts needs no wait between attempts, because a conflict occurs only after a different append is done.
+// latestAttempts needs no wait between attempts, because a conflict occurs only after a different append completes.
 const latestAttempts = 3
 
-// ExecuteLatest reads the stream again and runs Handle again after ErrVersionConflict, so that only the state of the
-// stream refuses the command. It gives the state that Handle ran on.
+// ExecuteLatest rereads the stream and runs Handle again after ErrVersionConflict, so that only the stream's state
+// refuses the command. It returns the state that Handle ran on.
 func (t AggregateType[S, C, E]) ExecuteLatest(ctx context.Context, store Store, streamID string, command C) (S, error) {
 	for attempt := 1; ; attempt++ {
 		state, version, err := t.Load(ctx, store, streamID)
@@ -110,7 +110,8 @@ func (t AggregateType[S, C, E]) ExecuteLatest(ctx context.Context, store Store, 
 }
 
 // ExecuteAt refuses a stream at a different version before Handle, and lets Handle decide for a new stream. Use it only
-// for a version from outside the request, for example the version that an operator saw, and else use ExecuteLatest.
+// for a version from outside the request, for example the version that an operator saw, and otherwise use
+// ExecuteLatest.
 func (t AggregateType[S, C, E]) ExecuteAt(
 	ctx context.Context,
 	store Store,

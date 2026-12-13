@@ -12,7 +12,7 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// The test waits for the first collection run, so that the withdrawal ends a connection with collected data.
+// The test waits for the first collection run, so that the withdrawal ends a connection that has collected data.
 // Verifies: CONF-0071, DR-1105, DR-1182, DR-1193, DR-1196, DR-1198
 func TestAMemberWithdrawsAConnectionAndTheBankEndsTheArrangement(t *testing.T) {
 	product := registeredSoftwareProduct(t)

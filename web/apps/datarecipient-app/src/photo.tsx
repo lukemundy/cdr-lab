@@ -1,7 +1,7 @@
 import type { Brand } from "./api/client";
 import { useBrand } from "./brand";
 
-// With no such photo in the brand, a shape in the brand colour is in its place, so the app never asks for a missing
+// When the brand has no such photo, a shape in the brand colour replaces it, so the app never requests a missing
 // file.
 export function BrandPhoto({
   file,

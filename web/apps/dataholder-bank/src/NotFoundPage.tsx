@@ -9,7 +9,7 @@ export function NotFoundPage() {
   return (
     <ConsumerCard>
       <h1>Page not found</h1>
-      <p>This page does not exist, or it is not available to you now.</p>
+      <p>This page doesn't exist, or you can't view it right now.</p>
       <ConsumerButton render={(props) => <Link {...props} to="/products" />}>
         See all products
       </ConsumerButton>

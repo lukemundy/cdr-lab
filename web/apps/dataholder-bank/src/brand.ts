@@ -3,7 +3,7 @@ import { useEffect } from "react";
 
 import { getBrand } from "./api/client";
 
-// The pages say "Bank" until the data holder gives the brand name, and when it cannot
+// The pages say "Bank" until the data holder supplies the brand name, and when it cannot
 // (services/dataholder/design/online-bank-site.md, Presentation).
 const fallbackName = "Bank";
 const noPhotos: readonly string[] = [];
@@ -17,7 +17,7 @@ export function useBrand() {
   return {
     name: brand.data?.brandName ?? fallbackName,
     demonstrationNotice: brand.data?.demonstrationNotice,
-    // Until the brand loads, the page has no layout and no photos, and shows a shape in place of each photo.
+    // Until the brand loads, the page has no layout and no photos, and shows a shape instead of each photo.
     layout: brand.data?.layout,
     photos: brand.data?.photos ?? noPhotos,
   };

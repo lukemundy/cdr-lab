@@ -13,11 +13,11 @@ import (
 )
 
 type LogoSource interface {
-	// Logo gives the media type of the response and at most MaxLogoBytes + 1 bytes of its body.
+	// Logo returns the response's media type and at most MaxLogoBytes + 1 bytes of its body.
 	Logo(ctx context.Context, uri string) (string, []byte, error)
 }
 
-// BankLogos keeps a copy of the logo of each bank in memory. A restart gets the copies again at the first refresh.
+// BankLogos keeps an in-memory copy of each bank's logo. After a restart, the first refresh fetches the copies again.
 type BankLogos struct {
 	source LogoSource
 
@@ -29,8 +29,8 @@ func NewBankLogos(source LogoSource) *BankLogos {
 	return &BankLogos{source: source, logos: map[string]Logo{}}
 }
 
-// Copy keeps the last copy of a bank when the get fails, and removes it when the bank gives a logo that is not
-// accepted, because that logo replaced the logo of the copy.
+// Copy keeps a bank's last copy when the fetch fails, and removes it when the bank returns a logo that is not accepted,
+// because that logo replaced the copy's logo.
 func (l *BankLogos) Copy(ctx context.Context, banks []domain.Bank) error {
 	logos := map[string]Logo{}
 
@@ -47,14 +47,14 @@ func (l *BankLogos) Copy(ctx context.Context, banks []domain.Bank) error {
 				logos[bank.BrandID] = last
 			}
 
-			errs = append(errs, fmt.Errorf("get the logo of %s: %w", bank.Name, err))
+			errs = append(errs, fmt.Errorf("get logo of %s: %w", bank.Name, err))
 
 			continue
 		}
 
 		logo, err := NewLogo(mediaType, data)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("copy the logo of %s: %w", bank.Name, err))
+			errs = append(errs, fmt.Errorf("copy logo of %s: %w", bank.Name, err))
 
 			continue
 		}
@@ -78,7 +78,7 @@ func (l *BankLogos) Logo(bankBrandID string) (Logo, bool) {
 	return logo, ok
 }
 
-// SelectableBank is a bank of the bank selection page. With no logo, the web app shows the initial of the name.
+// SelectableBank is a bank on the bank selection page. With no logo, the web app shows the initial of the name.
 type SelectableBank struct {
 	BrandID string
 	Name    string
@@ -90,7 +90,7 @@ type BankSelection struct {
 	Logos         *BankLogos
 }
 
-// Banks gives the offered banks in the alphabetical sequence of their names, with no difference for case.
+// Banks returns the offered banks in alphabetical order of name, ignoring case.
 func (s BankSelection) Banks() []SelectableBank {
 	banks := s.Participation.Banks()
 	selectable := make([]SelectableBank, 0, len(banks))

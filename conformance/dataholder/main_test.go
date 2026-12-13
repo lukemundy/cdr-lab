@@ -13,7 +13,7 @@ import (
 
 const waitForReady = time.Minute
 
-// The data holder gives no data until it has the statuses of the Register.
+// The data holder returns no data until it has the Register's statuses.
 func TestMain(m *testing.M) {
 	if err := ready(os.Getenv("DATAHOLDER_INTERNAL_URL") + "/readyz"); err != nil {
 		fmt.Fprintln(os.Stderr, err)

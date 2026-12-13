@@ -49,12 +49,12 @@ func (c ciChecker) check(ctx context.Context, commit string) error {
 
 	resp, err := c.client.Do(req)
 	if err != nil {
-		return fmt.Errorf("get the CI runs of %s: %w", commit, err)
+		return fmt.Errorf("get CI runs of %s: %w", commit, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("get the CI runs of %s: %s", commit, resp.Status)
+		return fmt.Errorf("get CI runs of %s: %s", commit, resp.Status)
 	}
 
 	var body struct {
@@ -62,7 +62,7 @@ func (c ciChecker) check(ctx context.Context, commit string) error {
 	}
 
 	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		return fmt.Errorf("read the CI runs of %s: %w", commit, err)
+		return fmt.Errorf("read CI runs of %s: %w", commit, err)
 	}
 
 	var newest *workflowRun
@@ -79,11 +79,11 @@ func (c ciChecker) check(ctx context.Context, commit string) error {
 
 	switch {
 	case newest == nil:
-		return fmt.Errorf("the commit %s has no CI run on main", commit)
+		return fmt.Errorf("commit %s has no CI run on main", commit)
 	case newest.Status != "completed":
-		return fmt.Errorf("the newest CI run on main of the commit %s is not complete: %s", commit, newest.HTMLURL)
+		return fmt.Errorf("the newest CI run on main for commit %s is not complete: %s", commit, newest.HTMLURL)
 	case newest.Conclusion != "success":
-		return fmt.Errorf("the newest CI run on main of the commit %s did not pass (%s): %s", commit,
+		return fmt.Errorf("the newest CI run on main for commit %s did not pass (%s): %s", commit,
 			newest.Conclusion, newest.HTMLURL)
 	default:
 		return nil

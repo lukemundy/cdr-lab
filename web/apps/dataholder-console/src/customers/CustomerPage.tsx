@@ -97,7 +97,7 @@ function AccountCard({ account, customerNumber, refresh }: AccountCardProps) {
             />
           )}
         >
-          Transactions<span className="sr-only"> of {of}</span>
+          Transactions<span className="sr-only"> for {of}</span>
         </Link>
       }
     >
@@ -160,7 +160,7 @@ function ArrangementCard({ arrangement, accounts, customerNumber, refresh }: Arr
               />
             )}
           >
-            Registration<span className="sr-only"> of {of}</span>
+            Registration<span className="sr-only"> for {of}</span>
           </Link>
         )
       }
@@ -233,7 +233,7 @@ export function CustomerPage() {
   const detail = useQuery(customerQuery(customerNumber));
   const focusTitle = useLocation({ select: (location) => location.state.focusTitle ?? false });
   const queryClient = useQueryClient();
-  // The list of the customers has the count of the open accounts and of the current arrangements.
+  // The customer list shows the count of open accounts and of current arrangements.
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ["customer", customerNumber] }),
@@ -244,7 +244,7 @@ export function CustomerPage() {
     <>
       <PageHeader
         title={detail.data ? nameOf(detail.data) : "Customer"}
-        description="A customer of the brand, with each account and each arrangement."
+        description="A customer of this brand, with their accounts and arrangements."
         focusTitle={focusTitle}
       />
       {detail.isPending && <LoadingState />}

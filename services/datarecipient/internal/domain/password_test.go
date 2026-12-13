@@ -38,10 +38,10 @@ func TestAPasswordHas15To128Characters(t *testing.T) {
 	}
 
 	_, err := domain.CheckPassword(strings.Repeat("ab", 7), passwordContext(t))
-	assert.Equal(t, "Enter a password of 15 characters or more", refusal(t, err))
+	assert.Equal(t, "Enter a password with at least 15 characters", refusal(t, err))
 
 	_, err = domain.CheckPassword(strings.Repeat("ab", 64)+"c", passwordContext(t))
-	assert.Equal(t, "Enter a password of 128 characters or less", refusal(t, err))
+	assert.Equal(t, "Enter a password with no more than 128 characters", refusal(t, err))
 
 	_, err = domain.CheckPassword("", passwordContext(t))
 	assert.Equal(t, "Enter a password", refusal(t, err))
@@ -57,7 +57,7 @@ func TestTheLengthCountsTheCodePointsAfterNFC(t *testing.T) {
 	assert.Equal(t, strings.Repeat("a\u00e9", 7)+"b", got, "the password is in NFC")
 
 	_, err = domain.CheckPassword(strings.Repeat("ae\u0301", 7), passwordContext(t))
-	assert.Equal(t, "Enter a password of 15 characters or more", refusal(t, err))
+	assert.Equal(t, "Enter a password with at least 15 characters", refusal(t, err))
 }
 
 // Verifies: DR-0313
@@ -86,7 +86,7 @@ func TestTheBrandNameTheEmailAddressAndItsLocalPartAreRefused(t *testing.T) {
 
 	for _, password := range []string{"correct.horse.battery@EXAMPLE.test", "Correct.Horse.Battery"} {
 		_, err := domain.CheckPassword(password, passwordContext(t))
-		assert.Equal(t, "This password is your email address or a part of it. Choose a different password",
+		assert.Equal(t, "This password is your email address or part of it. Choose a different password",
 			refusal(t, err), password)
 	}
 }

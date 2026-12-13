@@ -10,12 +10,12 @@ import { useBrand, usePageTitle } from "./brand";
 
 type Outcome = CallbackResult | "notValid" | "noSession" | "error";
 
-// The page of the redirect URI. It posts the response of the bank to the API one time, and removes the query from the
-// address of the page (services/datarecipient/design/authorisation.md, DR-0906). It shows a page for each outcome
+// The redirect URI page. It posts the bank's response to the API once, and removes the query from the page
+// address (services/datarecipient/design/authorisation.md, DR-0906). It shows a page for each outcome
 // of the flow (DR-0952).
 export function CallbackPage({ response }: { response: string | undefined }) {
   usePageTitle("Connect a bank");
-  // The page removes the response from its address, so the first value is the response of the bank.
+  // The page removes the response from its address, so the first value is the bank's response.
   const [sentResponse] = useState(response);
   const [result, setResult] = useState<Outcome>();
   const sent = useRef(false);
@@ -57,23 +57,23 @@ function OutcomePage({ outcome }: { outcome: Exclude<Outcome, "noSession"> }) {
     },
     cancelled: {
       title: `You cancelled at ${bank}`,
-      detail: `${name} collects no data from ${bank}.`,
+      detail: `${name} hasn't collected any data from ${bank}.`,
     },
     notAuthorised: {
-      title: `${bank} did not authorise the sharing`,
-      detail: `${name} collects no data from ${bank}.`,
+      title: `${bank} didn't authorise the sharing`,
+      detail: `${name} hasn't collected any data from ${bank}.`,
     },
     failed: {
-      title: `We could not connect ${bank}`,
-      detail: `${name} collects no data from ${bank}. You can try again.`,
+      title: `We couldn't connect ${bank}`,
+      detail: `${name} hasn't collected any data from ${bank}. You can try again.`,
     },
     notValid: {
       title: "This link does not work",
       detail:
-        "It is not valid, it was used, or it is older than 30 minutes. Connect your bank again.",
+        "It isn't valid, has already been used or is older than 30 minutes. Connect your bank again.",
     },
     error: {
-      title: `We could not connect ${bank}`,
+      title: `We couldn't connect ${bank}`,
       detail: "Try again in a few minutes.",
     },
   }[typeof outcome === "object" ? outcome.outcome : outcome];
@@ -82,7 +82,7 @@ function OutcomePage({ outcome }: { outcome: Exclude<Outcome, "noSession"> }) {
     <div className="app-page">
       <h1>{page.title}</h1>
       <p>{page.detail}</p>
-      <ConsumerButton render={<Link to="/home" />}>Go to your banks</ConsumerButton>
+      <ConsumerButton render={<Link to="/home" />}>View your banks</ConsumerButton>
     </div>
   );
 }

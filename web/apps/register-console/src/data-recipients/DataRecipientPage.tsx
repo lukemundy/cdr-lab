@@ -94,7 +94,7 @@ type ProductProps = {
 
 function Product({ product, brandName, detail, refresh, opened }: ProductProps) {
   const of = product.softwareProductName;
-  // An optional value that is not set gives undefined, which the description list shows as "Not set".
+  // An optional value that is not set is undefined, which the description list shows as "Not set".
   const identifier = (value: string | undefined, name: string) =>
     value && <Identifier value={value} label={`${name} of ${of}`} />;
 
@@ -342,7 +342,7 @@ export function DataRecipientPage() {
       <PageHeader
         title={detail.data?.legalEntityName ?? "Data recipient"}
         focusTitle={focusTitle}
-        description="A data recipient legal entity of the Register, with its brands and software products."
+        description="A data recipient legal entity in the Register, with its brands and software products."
         actions={
           <Link
             icon={History}

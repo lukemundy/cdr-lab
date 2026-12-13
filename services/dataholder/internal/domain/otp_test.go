@@ -214,11 +214,11 @@ func TestTheOTPEmailGivesTheOTPTheRecipientTheTimeThePurposeAndThePasswordStatem
 	assert.Equal(t, "Your one-time password to share data with Budget App", email.Subject)
 	assert.Equal(t, "Your one-time password is 042137.", email.Heading)
 	assert.Equal(t, []string{
-		"Use it to share your data with Budget App. It is valid for 5 minutes.",
-		"This one-time password is only for the sharing of your data under the Consumer Data Right. " +
-			"You cannot use it for a different purpose. Do not give it to a different person.",
-		"Budget App does not need your password to get your data. " +
-			"Do not give your password to Budget App or to a different person.",
+		"Use it to share your data with Budget App. It's valid for 5 minutes.",
+		"This one-time password is only for sharing your data under the Consumer Data Right. " +
+			"Don't use it for anything else, and don't give it to anyone.",
+		"Budget App doesn't need your password to get your data. " +
+			"Don't give your password to Budget App or anyone else.",
 	}, email.Paragraphs)
 }
 

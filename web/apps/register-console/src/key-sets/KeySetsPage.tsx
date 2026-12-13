@@ -14,7 +14,7 @@ const keySets = {
   "access-token": {
     title: "Access token keys",
     description:
-      "Sign the access tokens of the Register. The jwks_uri of the OpenID Provider configuration publishes them.",
+      "Sign the Register's access tokens. The OpenID Provider configuration's jwks_uri publishes them.",
     noun: "access token",
     signs: "the access tokens",
   },
@@ -69,7 +69,7 @@ export function KeySetsPage() {
     <>
       <PageHeader
         title="Signing keys"
-        description="The key sets of the Register, and the state of each key. The JWKS of a key set publishes each key in it."
+        description="The Register's key sets and the state of each key. A key set's JWKS publishes each key in it."
       />
       {list.isPending && <LoadingState />}
       {list.isError && <ErrorState problem={problemOf(list.error)} />}

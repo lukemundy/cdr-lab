@@ -196,7 +196,7 @@ test("the privacy policy covers each item of APP 1.4", async () => {
   const headings = page.getByRole("main").getByRole("heading", { level: 2 });
   await expect.element(headings.first()).toBeVisible();
   expect(headings.elements().map((heading) => heading.textContent)).toEqual([
-    "The personal information that we collect",
+    "The personal information we collect",
     "How we collect and keep it",
     "Why we collect it",
     "See and correct your information",
@@ -218,13 +218,13 @@ test("the CDR policy gives the two methods of withdrawal, the consequences and t
   const text = main.element().textContent ?? "";
   for (const required of [
     "Select Stop sharing on the Data sharing page",
-    "send an email to cdr@fernleaf.test",
+    "email cdr@fernleaf.test",
     "as soon as we can, and within 2 business days",
     "We stop the collection of data from the bank at once.",
     "We delete the accounts, the balances and the transactions that we collected from the bank, within 1 hour.",
     "We tell the bank to stop the sharing.",
     "To see the accounts again, connect the bank again with a new consent.",
-    "ask us for copies of the records of your consents and of our collections of your data, at no cost",
+    "ask us for free copies of your consent records and our records of collecting your data",
   ]) {
     expect(text).toContain(required);
   }

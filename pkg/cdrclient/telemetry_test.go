@@ -106,7 +106,7 @@ func TestEachCallHasAClientSpanWithTheRouteAndTheInteractionIDAndNoSecretValue(t
 		}
 	}
 
-	// The data holder gets the same interaction ID as the span.
+	// The data holder receives the same interaction ID as the span.
 	registration := p.received(http.MethodPost, "/register")[0]
 	for _, span := range p.spans.Ended() {
 		if span.Name() == "POST /register" {

@@ -57,7 +57,7 @@ func (c *JSONCodec[E]) Encode(event E) (EventData, error) {
 	return EventData{EventType: eventType, SchemaVersion: jsonSchemaVersion, Payload: payload}, nil
 }
 
-// Decode rejects payload fields that the Go type does not have.
+// Decode rejects payload fields that the Go type lacks.
 func (c *JSONCodec[E]) Decode(data EventData) (E, error) {
 	var zero E
 

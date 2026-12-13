@@ -1,5 +1,5 @@
-// Package smtpmail sends the emails of the data recipient through an SMTP server, with the brand of the data
-// recipient in the header and the colours of the lab brand in the body.
+// Package smtpmail sends the data recipient's emails through an SMTP server, with the data recipient's brand in the
+// header and the lab brand's colours in the body.
 //
 // The specification is services/datarecipient/design/email.md.
 package smtpmail
@@ -23,15 +23,15 @@ var templateFiles embed.FS
 var page = template.Must(template.ParseFS(templateFiles, "templates/email.html"))
 
 type Brand struct {
-	// Name is the brand name, which is also the display name of the sender.
+	// Name is the brand name, which is also the sender's display name.
 	Name string
-	// Logo is a PNG image, 2 times the height of the logo in the email.
+	// Logo is a PNG image, twice the height of the logo in the email.
 	Logo []byte
-	// Header and HeaderText are hex colours of the header: the brand colour and the text on it.
+	// Header and HeaderText are the header's hex colours: the brand colour and the text colour on it.
 	Header, HeaderText string
 }
 
-// HeaderColours gives the colours of the header from the hex colours of the design system roles of the brand.
+// HeaderColours returns the header colours from the hex colours of the brand's design system roles.
 func HeaderColours(roles map[string]string) (header, text string) {
 	return roles["brand"], roles["fg-on-brand"]
 }
@@ -55,7 +55,7 @@ func New(settings email.Settings, brand Brand) (Mailer, error) {
 func (m Mailer) Send(ctx context.Context, to string, message domain.Email) error {
 	var html bytes.Buffer
 	if err := page.Execute(&html, m.view(message)); err != nil {
-		return fmt.Errorf("make the HTML part: %w", err)
+		return fmt.Errorf("build HTML part: %w", err)
 	}
 
 	return m.sender.Send(ctx, email.Message{

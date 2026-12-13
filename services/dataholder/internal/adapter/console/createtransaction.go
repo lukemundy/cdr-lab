@@ -10,9 +10,9 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-const badTransactionBody = "The request body must be a JSON object with only the fields of the transaction."
+const badTransactionBody = "The request body must be a JSON object with only the transaction's fields."
 
-// The console API has no GET for the Location of a transaction.
+// The console API has no GET endpoint for a transaction's Location.
 func createTransaction(creator Creator) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// A pointer is nil after the JSON null, which decodes into a struct with no error.
@@ -34,7 +34,7 @@ func createTransaction(creator Creator) http.Handler {
 
 		created, err := creator.AddTransaction(r.Context(), customerNumber, accountID, transaction)
 		if errors.Is(err, domain.ErrAccountClosed) {
-			problem.Write(w, http.StatusConflict, "The account is closed. The data holder changed nothing.")
+			problem.Write(w, http.StatusConflict, "The account is closed, so the data holder changed nothing.")
 			return
 		}
 

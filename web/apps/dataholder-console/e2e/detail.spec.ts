@@ -11,8 +11,8 @@ import {
 
 const day = (n: number) => new Date(Date.UTC(2026, 8, 1 + n, 1)).toISOString();
 
-// The lab browser tests make no arrangement: an arrangement needs the full consent flow of a registered client. The
-// unit tests of the console API and of the UI cover the arrangements.
+// The lab browser tests create no arrangement: an arrangement needs the full consent flow of a registered client. Unit
+// tests of the console API and UI cover the arrangements.
 test("the operator finds a customer, opens the detail and opens the transactions of an account, in pages", async ({
   page,
 }) => {
@@ -38,7 +38,7 @@ test("the operator finds a customer, opens the detail and opens the transactions
     bsb: "372100",
     accountNumber: uniqueAccountNumber(),
   });
-  // 26 posted transactions, one each day, and one pending: the newest is on the first page and the oldest on the
+  // 26 posted transactions, one per day, and one pending: the newest is on the first page and the oldest on the
   // second page.
   await Promise.all(
     Array.from({ length: 26 }, (_, n) =>
@@ -79,10 +79,10 @@ test("the operator finds a customer, opens the detail and opens the transactions
   await expect(page.getByText("This customer has no arrangements")).toBeVisible();
   await expectNoAxeViolations(page);
 
-  await account.getByRole("link", { name: `Transactions of Everyday ${name}` }).click();
+  await account.getByRole("link", { name: `Transactions for Everyday ${name}` }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    `Transactions of Everyday ${name}`,
+    `Transactions for Everyday ${name}`,
   );
   const table = page.getByRole("table", { name: "Transactions" });
   await expect(table.getByRole("row").nth(1)).toContainText("Lunch");

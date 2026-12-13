@@ -7,7 +7,7 @@ function uri(label: string, name: keyof SoftwareProductChange, value: string | u
   return <TextField label={label} name={name} spellCheck={false} defaultValue={value ?? ""} />;
 }
 
-// The fields that a change replaces, which are also the fields of an add except the ID and the status.
+// The fields that a change replaces, which are also the add fields except the ID and the status.
 export function SoftwareProductFields({ loaded }: { loaded?: SoftwareProductChange | undefined }) {
   return (
     <>
@@ -28,7 +28,7 @@ export function SoftwareProductFields({ loaded }: { loaded?: SoftwareProductChan
       <TextArea
         label="Redirect URIs"
         name="redirectUris"
-        description="Give one URI on each line."
+        description="Enter one URI per line."
         spellCheck={false}
         rows={4}
         defaultValue={loaded?.redirectUris.join("\n")}
@@ -41,7 +41,7 @@ export function SoftwareProductFields({ loaded }: { loaded?: SoftwareProductChan
       <TextArea
         label="Scopes"
         name="scopes"
-        description="Give one scope on each line."
+        description="Enter one scope per line."
         spellCheck={false}
         rows={6}
         defaultValue={loaded?.scopes.join("\n")}
@@ -50,7 +50,7 @@ export function SoftwareProductFields({ loaded }: { loaded?: SoftwareProductChan
   );
 }
 
-// An optional field with no value is not in the request, so it has no value after a change.
+// An optional field with no value is left out of the request, so it has no value after a change.
 export function softwareProductDetailsOf(data: FormData): SoftwareProductChange {
   const sectorIdentifierUri = textOf(data, "sectorIdentifierUri");
   const tosUri = textOf(data, "tosUri");
