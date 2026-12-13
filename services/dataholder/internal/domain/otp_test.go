@@ -230,8 +230,8 @@ func TestTheSubjectOfTheOTPEmailDoesNotHaveTheOTP(t *testing.T) {
 
 func TestTheDemonstrationNoticeNamesTheBank(t *testing.T) {
 	assert.Equal(t,
-		"Wattle Bank is not a real bank and this is just a demonstration. "+
-			"CDR Lab has no affiliation with any real bank nor the ACCC, DSB, or any real CDR participant.",
+		"Wattle Bank is not a real bank. This site is a demonstration. "+
+			"CDR Lab is not affiliated with any bank, the ACCC, the DSB or any CDR participant.",
 		domain.DemonstrationNotice("Wattle Bank"),
 	)
 }

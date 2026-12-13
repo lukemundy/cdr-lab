@@ -19,15 +19,15 @@ This area specifies the lab-only operator console: its functions, presentation, 
   - the registered software products whose participant status is not `ACTIVE`
 - <a id="dh-1405"></a>**DH-1405** Each overview count links to its list, when the console has one. The customer count, for example, links to the customer list. ([Judgement: an overview of counts and newest changes, with no personal information](#dh-1500))
 - <a id="dh-1406"></a>**DH-1406** The overview shows the 10 newest changes, newest first. ([Judgement: an overview of counts and newest changes, with no personal information](#dh-1500))
-- <a id="dh-1407"></a>**DH-1407** An overview change is one of these kinds. Transactions and notices are not overview changes. ([Judgement: no transactions or notices in the changes of the overview](#dh-1501))
+- <a id="dh-1407"></a>**DH-1407** An overview change is one of these kinds. Transactions and notices are not overview changes. ([Judgement: no transactions or notices in the overview's changes](#dh-1501))
   - creating a customer
   - creating an account and closing an account
   - confirming an arrangement and ending an arrangement
   - registering, changing and deleting a registration
-- <a id="dh-1408"></a>**DH-1408** Each overview change shows its time and kind. ([Judgement: no transactions or notices in the changes of the overview](#dh-1501))
+- <a id="dh-1408"></a>**DH-1408** Each overview change shows its time and kind. ([Judgement: no transactions or notices in the overview's changes](#dh-1501))
 - <a id="dh-1409"></a>**DH-1409** A change to a customer, an account or an arrangement shows the customer number, which links to the customer's detail. ([Judgement: an overview of counts and newest changes, with no personal information](#dh-1500))
 - <a id="dh-1410"></a>**DH-1410** A change to an arrangement or a registration shows the registration's `client_name`, which links to the registration when it exists. ([Judgement: an arrangement links only to the registration with its client ID](#dh-1508))
-- <a id="dh-1411"></a>**DH-1411** When a change's kind has a detail, the change shows it. ([Judgement: no transactions or notices in the changes of the overview](#dh-1501))
+- <a id="dh-1411"></a>**DH-1411** When a change's kind has a detail, the change shows it. ([Judgement: no transactions or notices in the overview's changes](#dh-1501))
   - the product name, for an account
   - the end of the sharing, for confirming an arrangement
   - the reason for the end, for ending an arrangement, and the [method of a withdrawal](end-of-an-arrangement.md#dh-0917)
@@ -35,21 +35,21 @@ This area specifies the lab-only operator console: its functions, presentation, 
 
 ## Customers and accounts
 
-- <a id="dh-1413"></a>**DH-1413** The customer list shows, for each customer, the customer number, name, email address, number of open accounts and number of arrangements that have not ended. ([Judgement: a search of the customers by customer number, name or email address](#dh-1503))
-- <a id="dh-1414"></a>**DH-1414** An arrangement that has not ended has no event that ended it, and its sharing ends after the request time. For example, an arrangement whose sharing ended one minute ago with no event is not counted. ([the end of an arrangement](end-of-an-arrangement.md#dh-0900); [Judgement: the count ends an arrangement at the end of its sharing](#dh-1502))
-- <a id="dh-1415"></a>**DH-1415** The lab operator can search the customer list by part of the customer number, name or email address. "Smi" finds the customer "Jane Smith", for example. ([CDR Rules][cdr-rules], rule 9.5; [Judgement: a search of the customers by customer number, name or email address](#dh-1503))
-- <a id="dh-1416"></a>**DH-1416** A customer's detail shows the customer number, first name, last name, email address and time of the last change. ([CDR Rules][cdr-rules], rule 9.5; [Judgement: a search of the customers by customer number, name or email address](#dh-1503))
-- <a id="dh-1417"></a>**DH-1417** A customer's detail shows each of the customer's accounts and arrangements. ([CDR Rules][cdr-rules], rule 9.5; [Judgement: a search of the customers by customer number, name or email address](#dh-1503))
-- <a id="dh-1418"></a>**DH-1418** A customer's detail shows these fields for each account. ([the fields of an account](operator-interface.md#dh-0722); [Judgement: no mask of the account number for the lab operator](operator-interface.md#dh-0774))
+- <a id="dh-1413"></a>**DH-1413** The customer list shows, for each customer, the customer number, name, email address, number of open accounts and number of arrangements that have not ended. ([Judgement: search customers by customer number, name or email address](#dh-1503))
+- <a id="dh-1414"></a>**DH-1414** An arrangement that has not ended has no event that ended it, and its sharing ends after the request time. For example, an arrangement whose sharing ended one minute ago with no event is not counted. ([the end of an arrangement](end-of-an-arrangement.md#dh-0900); [Judgement: the count treats an arrangement as ended when its sharing ends](#dh-1502))
+- <a id="dh-1415"></a>**DH-1415** The lab operator can search the customer list by part of the customer number, name or email address. "Smi" finds the customer "Jane Smith", for example. ([CDR Rules][cdr-rules], rule 9.5; [Judgement: search customers by customer number, name or email address](#dh-1503))
+- <a id="dh-1416"></a>**DH-1416** A customer's detail shows the customer number, first name, last name, email address and time of the last change. ([CDR Rules][cdr-rules], rule 9.5; [Judgement: search customers by customer number, name or email address](#dh-1503))
+- <a id="dh-1417"></a>**DH-1417** A customer's detail shows each of the customer's accounts and arrangements. ([CDR Rules][cdr-rules], rule 9.5; [Judgement: search customers by customer number, name or email address](#dh-1503))
+- <a id="dh-1418"></a>**DH-1418** A customer's detail shows these fields for each account. ([the fields of an account](operator-interface.md#dh-0722); [Judgement: unmasked account numbers for the lab operator](operator-interface.md#dh-0774))
   - the display name, product category and product name
   - the BSB and the full account number
   - the credit limit, current balance and available balance
   - the status and creation date
-- <a id="dh-1419"></a>**DH-1419** An account's creation date is its `creationDate`, the date in UTC. ([CDS: BankingAccountV3][cds-schema-account]; [Judgement: the date of creation is the `creationDate` of the banking APIs](#dh-1504))
+- <a id="dh-1419"></a>**DH-1419** An account's creation date is its `creationDate`, the date in UTC. ([CDS: BankingAccountV3][cds-schema-account]; [Judgement: the creation date is the banking APIs' `creationDate`](#dh-1504))
 - <a id="dh-1420"></a>**DH-1420** An account's transactions appear newest first, with the fields that the [operator interface](operator-interface.md#dh-0724) defines. ([Judgement: five columns and one details column for the transactions](#dh-1506))
 - <a id="dh-1421"></a>**DH-1421** An account's transactions include every transaction of the account, with no time limit. ([Judgement: all the transactions for the lab operator, with no 2-year limit](#dh-1505))
 - <a id="dh-1422"></a>**DH-1422** A transaction's time, description, type, status and amount are columns, and a details column shows every other field that has a value. ([Judgement: five columns and one details column for the transactions](#dh-1506))
-- <a id="dh-1423"></a>**DH-1423** Each list row links to the detail of its record. A row in the customer list, for example, links to the customer's detail. ([Judgement: a search of the customers by customer number, name or email address](#dh-1503))
+- <a id="dh-1423"></a>**DH-1423** Each list row links to the detail of its record. A row in the customer list, for example, links to the customer's detail. ([Judgement: search customers by customer number, name or email address](#dh-1503))
 
 ## Arrangements
 
@@ -66,26 +66,26 @@ This area specifies the lab-only operator console: its functions, presentation, 
 
 ## Registrations
 
-- <a id="dh-1428"></a>**DH-1428** The registration list shows these values for each registration. ([Judgement: counts of the arrangements that did not end and of all arrangements](#dh-1509))
+- <a id="dh-1428"></a>**DH-1428** The registration list shows these values for each registration. ([Judgement: counts of current arrangements and of all arrangements](#dh-1509))
   - the client ID, the software product ID and the `client_name`
   - the registration time and the time of the last change
   - the software product's participant status
   - the number of the client's arrangements that have not ended, and the total number of the client's arrangements
-- <a id="dh-1429"></a>**DH-1429** The registration time is the time of the software product's last registration. ([Judgement: the times of a registration come from its events](#dh-1510))
-- <a id="dh-1430"></a>**DH-1430** The time of the last change is the time of the registration's last `PUT`, or the registration time before any `PUT`. ([Judgement: the times of a registration come from its events](#dh-1510))
+- <a id="dh-1429"></a>**DH-1429** The registration time is the time of the software product's last registration. ([Judgement: registration times come from the registration's events](#dh-1510))
+- <a id="dh-1430"></a>**DH-1430** The time of the last change is the time of the registration's last `PUT`, or the registration time before any `PUT`. ([Judgement: registration times come from the registration's events](#dh-1510))
 - <a id="dh-1431"></a>**DH-1431** A registration's detail shows its metadata, including each redirect URI, the `recipient_base_uri`, the `jwks_uri` and the scopes. ([CDS: Dynamic Client Registration][cds-dcr-endpoints])
 - <a id="dh-1432"></a>**DH-1432** The console shows each registration URI as text with a copy button, not as a link, and loads no file from the URI. ([OWASP ASVS 5.0, V3.6.1][asvs-v3])
-- <a id="dh-1433"></a>**DH-1433** A registration's detail shows each arrangement of its client ID, even an arrangement that has ended, in a paged table, newest first. ([Judgement: the arrangements of a registration in a table with pages, newest first](#dh-1511))
-- <a id="dh-1434"></a>**DH-1434** Each row of a registration's arrangements shows the `cdr_arrangement_id`, the customer's name and customer number, the status, the confirmation time and the end of the sharing, and no email address. ([Judgement: the name and the customer number of the customer, with no email address](#dh-1512))
-- <a id="dh-1435"></a>**DH-1435** The customer's name in a registration's arrangements links to the customer's detail. ([Judgement: the name and the customer number of the customer, with no email address](#dh-1512))
+- <a id="dh-1433"></a>**DH-1433** A registration's detail shows each arrangement of its client ID, even an arrangement that has ended, in a paged table, newest first. ([Judgement: a registration's arrangements in a paged table, newest first](#dh-1511))
+- <a id="dh-1434"></a>**DH-1434** Each row of a registration's arrangements shows the `cdr_arrangement_id`, the customer's name and customer number, the status, the confirmation time and the end of the sharing, and no email address. ([Judgement: the customer's name and customer number, with no email address](#dh-1512))
+- <a id="dh-1435"></a>**DH-1435** The customer's name in a registration's arrangements links to the customer's detail. ([Judgement: the customer's name and customer number, with no email address](#dh-1512))
 
 ## Participant statuses
 
 - <a id="dh-1436"></a>**DH-1436** The participant statuses page lists each software product that the data holder has a status for, with its name and status. ([CDS: Metadata Cache Management][cds-metadata-cache]; [the statuses from the Register](registration-management.md#dh-0679))
-- <a id="dh-1437"></a>**DH-1437** A software product's name is its registration's `client_name`. A software product with no registration shows "Not registered". ([Judgement: the `client_name` of the registration is the name of a software product](#dh-1513))
-- <a id="dh-1438"></a>**DH-1438** The page shows the time of the last Get Software Products Statuses response. A response with no change (304) also sets the time, and a failed request does not change it. ([CDS: Metadata Cache Management][cds-metadata-cache]; [Judgement: a 304 response also sets the time of the last Register response](#dh-1514))
-- <a id="dh-1439"></a>**DH-1439** Until the data holder has fetched the statuses once, the page shows no time. ([Judgement: a 304 response also sets the time of the last Register response](#dh-1514))
-- <a id="dh-1440"></a>**DH-1440** The lab operator can filter the list by registration: all, registered or not registered. ([Judgement: the `client_name` of the registration is the name of a software product](#dh-1513))
+- <a id="dh-1437"></a>**DH-1437** A software product's name is its registration's `client_name`. A software product with no registration shows "Not registered". ([Judgement: the registration's `client_name` is a software product name](#dh-1513))
+- <a id="dh-1438"></a>**DH-1438** The page shows the time of the last Get Software Products Statuses response. A response with no change (304) also sets the time, and a failed request does not change it. ([CDS: Metadata Cache Management][cds-metadata-cache]; [Judgement: a 304 response also updates the time of the last Register response](#dh-1514))
+- <a id="dh-1439"></a>**DH-1439** Until the data holder has fetched the statuses once, the page shows no time. ([Judgement: a 304 response also updates the time of the last Register response](#dh-1514))
+- <a id="dh-1440"></a>**DH-1440** The lab operator can filter the list by registration: all, registered or not registered. ([Judgement: the registration's `client_name` is a software product name](#dh-1513))
 
 ## Views that are not in the console
 
@@ -108,7 +108,7 @@ The [web platform package](../../../web/packages/web-platform/DESIGN.md) sets th
 - <a id="dh-1475"></a>**DH-1475** A customer's detail, an account's transactions and a registration's detail each have their own URL. The page of a registration's arrangements is part of the registration detail's URL. ([Judgement: the same action and form rules in each console](operator-console-create.md#dh-1517))
 - <a id="dh-1476"></a>**DH-1476** The console shows each time in the browser's time zone, as the design system specifies. ([Judgement: UTC for all times (ADR 0012)][adr-0012]; [the time zone and offset of a time](../../../web/packages/ui/design/content.md#ui-0147))
 - <a id="dh-1477"></a>**DH-1477** An amount appears in the design system's format, and a pending transaction shows as pending. ([the format of an amount](../../../web/packages/ui/design/content.md#ui-0157); [no accounting format in a console](../../../web/packages/ui/design/content.md#ui-0159); [CDS: BankingTransactionDetailV3][cds-schema-transaction-detail])
-- <a id="dh-1478"></a>**DH-1478** A BSB appears as two groups of three digits with a hyphen, for example `062-000`. Its copy button copies the 6 digits. ([Judgement: a BSB in two groups of three digits, and a copy of 6 digits](#dh-1526))
+- <a id="dh-1478"></a>**DH-1478** A BSB appears as two groups of three digits with a hyphen, for example `062-000`. Its copy button copies the 6 digits. ([Judgement: a BSB shown as two groups of three digits and copied as 6 digits](#dh-1526))
 - <a id="dh-1479"></a>**DH-1479** The console meets the accessibility level for an operator console. ([the accessibility level of an operator console](../../../web/packages/ui/design/accessibility.md#ui-0111))
 
 ## Listener and security
@@ -127,7 +127,7 @@ The console is a web UI. The [web UI library](../../../pkg/platform/consolehttp/
 ## Non-functional requirements
 
 - <a id="dh-1488"></a>**DH-1488** Telemetry: the console API produces the same server telemetry as the data holder's other routes, and [the data holder's telemetry rules](non-functional-requirements.md#dh-0008) apply to it. ([Judgement: telemetry with OpenTelemetry (ADR 0006)][adr-0006])
-- <a id="dh-1489"></a>**DH-1489** Telemetry: no console log contains a request's query string, and [no span contains it](../../../pkg/platform/telemetry/DESIGN.md#tele-0007). A search for a customer name, for example, puts no name in telemetry. ([no personal information in telemetry](non-functional-requirements.md#dh-0008); [Judgement: a search of the customers by customer number, name or email address](#dh-1503))
+- <a id="dh-1489"></a>**DH-1489** Telemetry: no console log contains a request's query string, and [no span contains it](../../../pkg/platform/telemetry/DESIGN.md#tele-0007). A search for a customer name, for example, puts no name in telemetry. ([no personal information in telemetry](non-functional-requirements.md#dh-0008); [Judgement: search customers by customer number, name or email address](#dh-1503))
 - <a id="dh-1490"></a>**DH-1490** Telemetry: the UI sends no telemetry. ([Judgement: web UIs that the service embeds (ADR 0014)][adr-0014])
 - <a id="dh-1491"></a>**DH-1491** Performance: a customer search returns one page of 25 customers and the total number of matches, and the data holder reads only that page from the database. A search that matches 1,000 customers, for example, returns 25 customers and the total 1,000. ([Judgement: one page from the database, as for the Register console](#dh-1529))
 - <a id="dh-1492"></a>**DH-1492** Performance: a request for an account's transactions returns one page of 25 transactions and the total number of transactions, and the data holder reads only that page from the database. The first page of 10,000 transactions, for example, holds 25 transactions and reports the total 10,000. ([Judgement: one page from the database, as for the Register console](#dh-1529))
@@ -140,25 +140,25 @@ The console is a web UI. The [web UI library](../../../pkg/platform/consolehttp/
 - Basis: Step 3.3. Neither the CDS nor the ACCC has a rule for a lab operator tool.
 - Reason: A screenshot of the overview shows no personal information. The customer number is the identifier that the lab operator needs to find the customer, and it identifies a person only for someone with access to the console. A display name is text that a consumer can choose.
 
-### <a id="dh-1501"></a>DH-1501 No transactions or notices in the changes of the overview
+### <a id="dh-1501"></a>DH-1501 No transactions or notices in the overview's changes
 
 - Kind: choice
 - Basis: Step 3.3. Neither the CDS nor the ACCC has a rule for a lab operator tool.
 - Reason: A lab can have thousands of transactions, which would push out all other changes. An account's transactions and an arrangement's notice appear on their own pages.
 
-### <a id="dh-1502"></a>DH-1502 The count ends an arrangement at the end of its sharing
+### <a id="dh-1502"></a>DH-1502 The count treats an arrangement as ended when its sharing ends
 
 - Kind: choice
 - Basis: Step 3.3. An arrangement ends at the end of its sharing even with no event ([the end of an arrangement](end-of-an-arrangement.md#dh-0900)).
 - Reason: The count follows the same rule as the end.
 
-### <a id="dh-1503"></a>DH-1503 A search of the customers by customer number, name or email address
+### <a id="dh-1503"></a>DH-1503 Search customers by customer number, name or email address
 
 - Kind: choice
 - Basis: Step 3.1. A consumer can ask the data holder for copies of their records "in any form" ([CDR Rules][cdr-rules], rule 9.5; [CDR Support: Rule 9.5 – Requests from CDR consumers for copies of records][support-copies-of-records]).
 - Reason: The lab operator can then find one customer's records by a value that the consumer supplies: the customer number, name or email address. The query string of a search therefore contains personal information, so telemetry does not record it.
 
-### <a id="dh-1504"></a>DH-1504 The date of creation is the `creationDate` of the banking APIs
+### <a id="dh-1504"></a>DH-1504 The creation date is the banking APIs' `creationDate`
 
 - Kind: choice
 - Basis: Step 3.3. The banking APIs return the `creationDate` as a date ([CDS: BankingAccountV3][cds-schema-account]).
@@ -182,37 +182,37 @@ The console is a web UI. The [web UI library](../../../pkg/platform/consolehttp/
 - Basis: Step 3.3. A software product that registers again after a `DELETE` gets a different client ID ([no client ID again](registration.md#dh-0634)).
 - Reason: The registration with the arrangement's client ID is the one that the arrangement uses. A link to a new registration would show values that the arrangement did not use.
 
-### <a id="dh-1509"></a>DH-1509 Counts of the arrangements that did not end and of all arrangements
+### <a id="dh-1509"></a>DH-1509 Counts of current arrangements and of all arrangements
 
 - Kind: choice
 - Basis: Step 3.3. Neither the CDS nor the ACCC has a rule for a lab operator tool.
 - Reason: The arrangements that have not ended are the software product's current use. The total shows that a client had arrangements that have since ended.
 
-### <a id="dh-1510"></a>DH-1510 The times of a registration come from its events
+### <a id="dh-1510"></a>DH-1510 Registration times come from the registration's events
 
 - Kind: choice
 - Basis: Step 3.3. The registration metadata has no registration time ([CDS: Dynamic Client Registration][cds-dcr-endpoints]).
 - Reason: The registration's events supply the times. A registration after a `DELETE` has a new client ID, so it is a new registration with its own time.
 
-### <a id="dh-1511"></a>DH-1511 The arrangements of a registration in a table with pages, newest first
+### <a id="dh-1511"></a>DH-1511 A registration's arrangements in a paged table, newest first
 
 - Kind: choice
 - Basis: Step 3.3. Neither the CDS nor the ACCC has a rule for a lab operator tool.
 - Reason: A software product can have many arrangements, and one card per arrangement does not scale. The lab operator looks for the newest use of a software product first.
 
-### <a id="dh-1512"></a>DH-1512 The name and the customer number of the customer, with no email address
+### <a id="dh-1512"></a>DH-1512 The customer's name and customer number, with no email address
 
 - Kind: choice
 - Basis: Step 3.3. Neither the CDS nor the ACCC has a rule for a lab operator tool.
 - Reason: The name lets the lab operator find the consumer, and the customer number is the link's identifier. The customer's detail shows the email address, and one more column would make the table wider than 1280 CSS px.
 
-### <a id="dh-1513"></a>DH-1513 The `client_name` of the registration is the name of a software product
+### <a id="dh-1513"></a>DH-1513 The registration's `client_name` is a software product name
 
 - Kind: choice
 - Basis: Step 3.3. The registration metadata defines `client_name` as the software product's name ([CDS: Dynamic Client Registration][cds-dcr-endpoints]), and the data holder has one registration per software product.
 - Reason: The data holder does not read participant data from the Register, and Get Data Recipients would add a second Register client only for the names.
 
-### <a id="dh-1514"></a>DH-1514 A 304 response also sets the time of the last Register response
+### <a id="dh-1514"></a>DH-1514 A 304 response also updates the time of the last Register response
 
 - Kind: choice
 - Basis: Step 3.3. A 304 response tells the data holder that its statuses are current ([CDS: Metadata Cache Management][cds-metadata-cache]).
@@ -242,7 +242,7 @@ The console is a web UI. The [web UI library](../../../pkg/platform/consolehttp/
 - Basis: Step 3.3. The brand colour is white for three preset brands, so the side navigation uses the hero colour ([the side navigation on the hero colour](../../../web/packages/ui/design/layout.md#ui-0076)).
 - Reason: A lab operator with more than one console open can find a brand's tab at a glance.
 
-### <a id="dh-1526"></a>DH-1526 A BSB in two groups of three digits, and a copy of 6 digits
+### <a id="dh-1526"></a>DH-1526 A BSB shown as two groups of three digits and copied as 6 digits
 
 - Kind: choice
 - Basis: Step 3.3. The CDS defines a BSB as 6 digits ([CDS: BankingAccountV3][cds-schema-account]).

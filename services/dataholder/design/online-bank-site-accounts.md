@@ -17,9 +17,9 @@ This area covers a consumer's accounts on the online bank site: balances and tra
 
 ## Open of an account
 
-- <a id="dh-2210"></a>**DH-2210** The consumer can open an account for every current product of the brand, in every CDS product category. For example, a business product and a product for young people can both be opened. ([CDS: Product Categories][cds-product-categories]; [a current product](product-reference-data.md#dh-0219); [Judgement: an open of each current product](#dh-2300))
-- <a id="dh-2211"></a>**DH-2211** When an account is opened, the data holder applies no rule about the consumer's age or about business customers. ([Judgement: an open of each current product](#dh-2300))
-- <a id="dh-2212"></a>**DH-2212** The data holder performs no identity check or credit assessment when an account is opened, and approves each request immediately. ([Judgement: no identity check and no credit assessment at an open](#dh-2301))
+- <a id="dh-2210"></a>**DH-2210** The consumer can open an account for every current product of the brand, in every CDS product category. For example, a business product and a product for young people can both be opened. ([CDS: Product Categories][cds-product-categories]; [a current product](product-reference-data.md#dh-0219); [Judgement: any current product can be opened](#dh-2300))
+- <a id="dh-2211"></a>**DH-2211** When an account is opened, the data holder applies no rule about the consumer's age or about business customers. ([Judgement: any current product can be opened](#dh-2300))
+- <a id="dh-2212"></a>**DH-2212** The data holder performs no identity check or credit assessment when an account is opened, and approves each request immediately. ([Judgement: no identity check or credit assessment when an account opens](#dh-2301))
 - <a id="dh-2213"></a>**DH-2213** The product category alone determines the kind of a lending product. The revolving credit categories are these, and the consumer sets the credit limit for them. ([CDS: Product Categories][cds-product-categories]; [Judgement: a credit limit for revolving credit and a drawdown for a loan](#dh-2302))
   - `CRED_AND_CHRG_CARDS`
   - `OVERDRAFTS`
@@ -31,17 +31,17 @@ This area covers a consumer's accounts on the online bank site: balances and tra
   - `RESIDENTIAL_MORTGAGES`
   - `LEASES`
   - `TRADE_FINANCE`
-- <a id="dh-2215"></a>**DH-2215** Each product's detail has the action "Open an account", which goes to the product's open page. ([Judgement: an open of each current product](#dh-2300))
+- <a id="dh-2215"></a>**DH-2215** Each product's detail has the action "Open an account", which goes to the product's open page. ([Judgement: any current product can be opened](#dh-2300))
 - <a id="dh-2216"></a>**DH-2216** The open page requires a session. ([a page that requires a session](online-bank-site-sign-in.md#dh-2027))
 - <a id="dh-2217"></a>**DH-2217** The open page names the product and its category label, says that the data holder opens an account for this product in the consumer's name, and has the actions "Open account" and "Cancel". ([WCAG 2.2, SC 3.3.4][wcag-3-3-4]: an account cannot be removed, so the page is the confirmation)
 - <a id="dh-2218"></a>**DH-2218** The open page of a lending product has one required field: "Credit limit" for revolving credit and "Loan amount" for a loan. ([Judgement: a credit limit for revolving credit and a drawdown for a loan](#dh-2302))
-- <a id="dh-2219"></a>**DH-2219** The open page of a lending product says in plain language that the data holder performs no credit check and approves the account immediately. ([plain language in a consumer UI](../../../web/packages/ui/design/content.md#ui-0142); [Judgement: no identity check and no credit assessment at an open](#dh-2301))
-- <a id="dh-2220"></a>**DH-2220** The amount field accepts a dollar amount as a person usually types it, and the page sends it as an AmountString. For example, `5000`, `5,000` and `$5,000.50` are valid. ([CDS: Common Field Types][cds-common-field-types]; [Judgement: an amount as a person types it on the open page](#dh-2303))
-- <a id="dh-2221"></a>**DH-2221** When the amount field's text is not an amount, the page shows a plain language field error and does not send the request. ([WCAG 2.2, SC 3.3.1][wcag-3-3-1]; [Judgement: an amount as a person types it on the open page](#dh-2303); [the exception for a browser-side check](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0325))
+- <a id="dh-2219"></a>**DH-2219** The open page of a lending product says in plain language that the data holder performs no credit check and approves the account immediately. ([plain language in a consumer UI](../../../web/packages/ui/design/content.md#ui-0142); [Judgement: no identity check or credit assessment when an account opens](#dh-2301))
+- <a id="dh-2220"></a>**DH-2220** The amount field accepts a dollar amount as a person usually types it, and the page sends it as an AmountString. For example, `5000`, `5,000` and `$5,000.50` are valid. ([CDS: Common Field Types][cds-common-field-types]; [Judgement: the open page takes amounts as a person types them](#dh-2303))
+- <a id="dh-2221"></a>**DH-2221** When the amount field's text is not an amount, the page shows a plain language field error and does not send the request. ([WCAG 2.2, SC 3.3.1][wcag-3-3-1]; [Judgement: the open page takes amounts as a person types them](#dh-2303); [the exception for a browser-side check](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0325))
 - <a id="dh-2222"></a>**DH-2222** The credit limit and loan amount must be more than `0.00`. When a value is invalid, the site shows a plain language field error and the data holder opens no account. ([WCAG 2.2, SC 3.3.1][wcag-3-3-1]; [Judgement: a credit limit for revolving credit and a drawdown for a loan](#dh-2302))
 - <a id="dh-2223"></a>**DH-2223** Opening a deposit product involves no credit limit or loan amount. ([Judgement: a credit limit for revolving credit and a drawdown for a loan](#dh-2302))
 - <a id="dh-2224"></a>**DH-2224** When the product is not current or does not exist, the site shows a plain language field error and the data holder opens no account. The data holder applies the same rule for a current product as the site API and uses the same products. ([a current product](product-reference-data.md#dh-0219); [the current products of the site API](online-bank-site-api.md#dh-1728))
-- <a id="dh-2225"></a>**DH-2225** The data holder opens the account by the rules for [creating an account in the operator interface](operator-interface.md#dh-0722), and the account gets these values. ([the fields of an account](operator-interface.md#dh-0737); [Judgement: no link from an account to its product](#dh-2306); [Judgement: the BSB of the brand for an account that the consumer opens](#dh-2304); [Judgement: 8 random digits for the account number](#dh-2305))
+- <a id="dh-2225"></a>**DH-2225** The data holder opens the account by the rules for [creating an account in the operator interface](operator-interface.md#dh-0722), and the account gets these values. ([the fields of an account](operator-interface.md#dh-0737); [Judgement: no link from an account to its product](#dh-2306); [Judgement: the brand's BSB for an account that the consumer opens](#dh-2304); [Judgement: 8 random digits for the account number](#dh-2305))
   - `productCategory`: the product's `productCategory`.
   - `productName` and `displayName`: the product's `name`.
   - `bsb`: [the brand file's `bsb`](brand.md#dh-0334).
@@ -61,31 +61,31 @@ This area covers a consumer's accounts on the online bank site: balances and tra
 - <a id="dh-2231"></a>**DH-2231** The account has no link to its product, so a later change to the product, or its end, does not change the account. ([CDS: BankingAccountV3][cds-schema-account]; [Judgement: no link from an account to its product](#dh-2306))
 - <a id="dh-2232"></a>**DH-2232** An account that the consumer opens is not part of any existing arrangement, but the customer's next authorisation can include it. ([the authorisation page lists each open account](authorisation.md#dh-0819); [the amendment of an authorisation is a non-goal](README.md))
 - <a id="dh-2233"></a>**DH-2233** After an account is opened, the site shows the new account's page with a status message that names the product and focus on the page heading. ([WCAG 2.2, SC 4.1.3][wcag-4-1-3])
-- <a id="dh-2234"></a>**DH-2234** While an open is in progress, the button's busy state prevents a second open, and the site never resends an open request by itself. ([no automatic second request](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0301); [Judgement: no idempotency key for an open](#dh-2307))
-- <a id="dh-2235"></a>**DH-2235** The data holder uses no idempotency key for opening accounts, so two requests open two accounts. ([Judgement: no idempotency key for an open](#dh-2307))
+- <a id="dh-2234"></a>**DH-2234** While an open is in progress, the button's busy state prevents a second open, and the site never resends an open request by itself. ([no automatic second request](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0301); [Judgement: no idempotency key for opening an account](#dh-2307))
+- <a id="dh-2235"></a>**DH-2235** The data holder uses no idempotency key for opening accounts, so two requests open two accounts. ([Judgement: no idempotency key for opening an account](#dh-2307))
 
 ## Close of an account
 
-- <a id="dh-2240"></a>**DH-2240** The page of an open account has the action "Close account", and a closed account has no action. ([the close of an account by the operator](operator-interface.md#dh-0723); [Judgement: the close uses the use case of the operator console](online-bank-site-api.md#dh-1796))
+- <a id="dh-2240"></a>**DH-2240** The page of an open account has the action "Close account", and a closed account has no action. ([the close of an account by the operator](operator-interface.md#dh-0723); [Judgement: a close uses the operator console's use case](online-bank-site-api.md#dh-1796))
 - <a id="dh-2241"></a>**DH-2241** Before closing an account, the site asks the consumer to confirm in a dialog that shows the account's display name, masked number and current balance. ([WCAG 2.2, SC 3.3.4][wcag-3-3-4])
-- <a id="dh-2242"></a>**DH-2242** The dialog says that closing cannot be reversed and that this demonstration bank pays out no balance. ([WCAG 2.2, SC 3.3.4][wcag-3-3-4]; [Judgement: no balance rule at a close](#dh-2308))
-- <a id="dh-2243"></a>**DH-2243** When the account is the customer's last open account, the dialog also says that the consumer then cannot share data under the Consumer Data Right. It names the app (the `clientName`) of each arrangement that ends and says that the data holder notifies each app. ([the end of eligibility](end-of-an-arrangement.md#dh-0918); [the notice to the data recipient](end-of-an-arrangement.md#dh-0924); [Judgement: the close uses the use case of the operator console](online-bank-site-api.md#dh-1796))
-- <a id="dh-2244"></a>**DH-2244** The data holder closes the account under the operator console's close rules, and the close sends the arrangements that the confirmation named. ([a close sends the arrangements of its confirmation](operator-console-api.md#dh-1650); [Judgement: the close uses the use case of the operator console](online-bank-site-api.md#dh-1796))
-- <a id="dh-2245"></a>**DH-2245** When the close would now end different arrangements, the data holder changes nothing, the dialog says that the accounts changed, and the site shows the current state. ([a close that ends different arrangements](operator-console-api.md#dh-1651); [Judgement: the close uses the use case of the operator console](online-bank-site-api.md#dh-1796))
-- <a id="dh-2246"></a>**DH-2246** Closing an account applies no rule about the balance or pending transactions, and the closed account keeps its balance and transactions. ([Judgement: no balance rule at a close](#dh-2308))
-- <a id="dh-2247"></a>**DH-2247** The data holder records no channel for a close. For example, a close on the site and a close by the operator produce the same record. ([CDR Rules][cdr-rules], rule 9.3; [Judgement: no record of the channel of a close](#dh-2309))
+- <a id="dh-2242"></a>**DH-2242** The dialog says that closing cannot be reversed and that this demonstration bank pays out no balance. ([WCAG 2.2, SC 3.3.4][wcag-3-3-4]; [Judgement: no balance rule for closing an account](#dh-2308))
+- <a id="dh-2243"></a>**DH-2243** When the account is the customer's last open account, the dialog also says that the consumer then cannot share data under the Consumer Data Right. It names the app (the `clientName`) of each arrangement that ends and says that the data holder notifies each app. ([the end of eligibility](end-of-an-arrangement.md#dh-0918); [the notice to the data recipient](end-of-an-arrangement.md#dh-0924); [Judgement: a close uses the operator console's use case](online-bank-site-api.md#dh-1796))
+- <a id="dh-2244"></a>**DH-2244** The data holder closes the account under the operator console's close rules, and the close sends the arrangements that the confirmation named. ([a close sends the arrangements of its confirmation](operator-console-api.md#dh-1650); [Judgement: a close uses the operator console's use case](online-bank-site-api.md#dh-1796))
+- <a id="dh-2245"></a>**DH-2245** When the close would now end different arrangements, the data holder changes nothing, the dialog says that the accounts changed, and the site shows the current state. ([a close that ends different arrangements](operator-console-api.md#dh-1651); [Judgement: a close uses the operator console's use case](online-bank-site-api.md#dh-1796))
+- <a id="dh-2246"></a>**DH-2246** Closing an account applies no rule about the balance or pending transactions, and the closed account keeps its balance and transactions. ([Judgement: no balance rule for closing an account](#dh-2308))
+- <a id="dh-2247"></a>**DH-2247** The data holder records no channel for a close. For example, a close on the site and a close by the operator produce the same record. ([CDR Rules][cdr-rules], rule 9.3; [Judgement: a close records no channel](#dh-2309))
 - <a id="dh-2248"></a>**DH-2248** After a close, the dialog closes and a status message names the closed account. The site shows the accounts page with focus on its heading, and the account is in the closed group. ([WCAG 2.2, SC 4.1.3][wcag-4-1-3])
 - <a id="dh-2249"></a>**DH-2249** When a close fails for a reason other than a changed set of arrangements, the dialog stays open and shows the error, and the site never resends a close by itself. ([no automatic second request](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0301))
 
 ## Judgements
 
-### <a id="dh-2300"></a>DH-2300 An open of each current product
+### <a id="dh-2300"></a>DH-2300 Any current product can be opened
 
 - Kind: choice
 - Basis: Step 3.1. The CDS and the ACCC set no rule for how a data holder opens an account. Eligibility needs a consumer who is 18 years or older ([CDR Rules][cdr-rules], rule 1.10B(1)(a)).
 - Reason: The lab has no real consumers, and a data recipient must test lending data from an authorisation that a consumer grants. A product that the site lists but cannot open has no value. A customer has no date of birth, and a sole trader holds a business account as a person, so a rule about age or business status has no data to check.
 
-### <a id="dh-2301"></a>DH-2301 No identity check and no credit assessment at an open
+### <a id="dh-2301"></a>DH-2301 No identity check or credit assessment when an account opens
 
 - Kind: choice
 - Basis: Step 3.1. A bank identifies a customer before it provides a designated service ([Anti-Money Laundering and Counter-Terrorism Financing Act 2006][aml-ctf-act], section 32). A credit provider assesses a credit contract with a consumer ([National Consumer Credit Protection Act 2009][nccp-act], Chapter 3).
@@ -97,13 +97,13 @@ This area covers a consumer's accounts on the online bank site: balances and tra
 - Basis: Step 3.2. `creditLimit` is the maximum credit available, and `currentBalance` is negative when the customer owes money ([CDS: BankingBalance][cds-schema-balance]). The CDS has no transaction type for a drawdown, so the type is `OTHER` ([CDS: BankingTransactionV2][cds-schema-transaction]).
 - Reason: Data recipients test with loan balances, and a loan with a balance of 0 is not realistic lending data. One posted transaction produces a loan's balance under the balance rule, and the data holder needs no new field. The kind comes from the CDS category only, so every product in a category opens the same way.
 
-### <a id="dh-2303"></a>DH-2303 An amount as a person types it on the open page
+### <a id="dh-2303"></a>DH-2303 The open page takes amounts as a person types them
 
 - Kind: choice
 - Basis: Step 3.3. An amount in the CDS is an AmountString ([CDS: Common Field Types][cds-common-field-types]).
 - Reason: A consumer does not type a CDS AmountString. The site API and the operator interface share one amount rule. The page converts only the format and the data holder checks the value, so the UI holds no copy of the value rules.
 
-### <a id="dh-2304"></a>DH-2304 The BSB of the brand for an account that the consumer opens
+### <a id="dh-2304"></a>DH-2304 The brand's BSB for an account that the consumer opens
 
 - Kind: choice
 - Basis: Step 3.3. [ADR 0023][adr-0023] defines the brand directory's `bsb` field. Observed on 2026-11-01: the [AusPayNet BSB directory][auspaynet-bsb] had no BSB that starts with `372` to `375`, the BSBs of the preset brands.
@@ -121,19 +121,19 @@ This area covers a consumer's accounts on the online bank site: balances and tra
 - Basis: Step 3.3. No CDS account schema includes a product ID ([CDS: BankingAccountV3][cds-schema-account], [CDS: Get Account Detail][cds-get-account-detail]).
 - Reason: No rule or reader uses a link, and an account that the operator creates has no product. Opening an account copies the product's category and name into it, so the account keeps its name when the product changes.
 
-### <a id="dh-2307"></a>DH-2307 No idempotency key for an open
+### <a id="dh-2307"></a>DH-2307 No idempotency key for opening an account
 
 - Kind: choice
 - Basis: Step 3.3. The UI never resends an action by itself ([no automatic second request](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0301)).
 - Reason: A second account after two requests is what the consumer asked for, and it affects no one else in the lab. A key would add a store for a case that the busy state already prevents.
 
-### <a id="dh-2308"></a>DH-2308 No balance rule at a close
+### <a id="dh-2308"></a>DH-2308 No balance rule for closing an account
 
 - Kind: choice
 - Basis: Step 3.3. The CDS and the [CDR Rules][cdr-rules] set no rule for closing an account, and the operator's close has no balance rule.
 - Reason: Payments are out of scope, so a zero-balance rule would stop the site from closing any account that has transactions.
 
-### <a id="dh-2309"></a>DH-2309 No record of the channel of a close
+### <a id="dh-2309"></a>DH-2309 A close records no channel
 
 - Kind: choice
 - Basis: Step 3.3. Rule 9.3 requires records of authorisations, their withdrawals and the notices, and no record of how an account closed ([CDR Rules][cdr-rules]).

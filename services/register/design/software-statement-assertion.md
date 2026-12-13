@@ -12,8 +12,8 @@ This area covers Get SSA, the claims and signature of an SSA, and Get JWKS, whic
 ## Issue
 
 - <a id="reg-0402"></a>**REG-0402** The Register issues an SSA only for an ACTIVE software product of an ACTIVE data recipient. For other callers, the [status check of the secure APIs](register-apis.md#reg-0323) refuses the request. ([CDS: SSA][cds-ssa])
-- <a id="reg-0403"></a>**REG-0403** When the path `softwareProductId` is not the software product of the caller, the response is 404 with `urn:au-cds:error:cds-register:Field/InvalidSoftwareProduct`. ([CDS: CDR Register Errors][cds-register-errors]; [Judgement: 404 for a brand or a software product of a different caller](#reg-0424))
-- <a id="reg-0404"></a>**REG-0404** When the path `dataRecipientBrandId` is not the brand of the caller, the response is 404 with `urn:au-cds:error:cds-register:Field/InvalidBrand`. ([CDS: CDR Register Errors][cds-register-errors]; [Judgement: 404 for a brand or a software product of a different caller](#reg-0424))
+- <a id="reg-0403"></a>**REG-0403** When the path `softwareProductId` is not the software product of the caller, the response is 404 with `urn:au-cds:error:cds-register:Field/InvalidSoftwareProduct`. ([CDS: CDR Register Errors][cds-register-errors]; [Judgement: 404 for another caller's brand or software product](#reg-0424))
+- <a id="reg-0404"></a>**REG-0404** When the path `dataRecipientBrandId` is not the brand of the caller, the response is 404 with `urn:au-cds:error:cds-register:Field/InvalidBrand`. ([CDS: CDR Register Errors][cds-register-errors]; [Judgement: 404 for another caller's brand or software product](#reg-0424))
 - <a id="reg-0405"></a>**REG-0405** The Register checks the path software product before the path brand: a request with a different software product and a different brand gets `Field/InvalidSoftwareProduct`. ([Judgement: the Register checks the software product before the brand](#reg-0422))
 - <a id="reg-0406"></a>**REG-0406** The `detail` of a path error is the path value. ([CDS: CDR Register Errors][cds-register-errors])
 
@@ -61,7 +61,7 @@ This area covers Get SSA, the claims and signature of an SSA, and Get JWKS, whic
 - Basis: Step 3.3. The CDS marks `legal_entity_id`, `legal_entity_name`, `sector_identifier_uri`, `tos_uri` and `policy_uri` as optional ([CDS: SSA Definition][cds-ssa-definition]).
 - Reason: A data holder can show the legal entity name to a consumer. A claim with a value gives the data holder more information at no cost.
 
-### <a id="reg-0424"></a>REG-0424 404 for a brand or a software product of a different caller
+### <a id="reg-0424"></a>REG-0424 404 for another caller's brand or software product
 
 - Kind: conflict
 - Basis: Step 1. The CDS error list says 404, and the OpenAPI specification says 403 "Invalid BrandId" ([CDS: CDR Register Errors][cds-register-errors]). The CDS Known Issues name 404 as the target ([CDS Known Issues: Standardise Register API Error Codes][cds-known-register-errors]).

@@ -66,9 +66,9 @@ A deployment changes the example seed's endpoints to its own hosts.
 - <a id="reg-0920"></a>**REG-0920** The repository has an example seed file with the four preset brands of the data holder: the four legal entities, each with its one brand. ([Judgement: the example seed has only the four preset brands](#reg-0945))
 - <a id="reg-0921"></a>**REG-0921** Each record of the example seed has the same identifiers, names and status as the matching record in the lab seed. ([Judgement: the example seed has only the four preset brands](#reg-0945))
 - <a id="reg-0922"></a>**REG-0922** The example seed has no data recipients. ([Judgement: the example seed has only the four preset brands](#reg-0945))
-- <a id="reg-0923"></a>**REG-0923** Each brand endpoint in the example seed is on an invented host of that brand in the top-level domain `.test`. ([RFC 6761, section 6.2][rfc6761-test]; [Judgement: invented `.test` hosts for the endpoints of the example seed](#reg-0946))
-- <a id="reg-0924"></a>**REG-0924** The `websiteUri` of each brand in the example seed is the same as in the lab seed. ([Judgement: invented `.test` hosts for the endpoints of the example seed](#reg-0946))
-- <a id="reg-0925"></a>**REG-0925** The example seed loads into a Register that has no participants without error. ([Judgement: invented `.test` hosts for the endpoints of the example seed](#reg-0946))
+- <a id="reg-0923"></a>**REG-0923** Each brand endpoint in the example seed is on an invented host of that brand in the top-level domain `.test`. ([RFC 6761, section 6.2][rfc6761-test]; [Judgement: invented `.test` hosts for the example seed's endpoints](#reg-0946))
+- <a id="reg-0924"></a>**REG-0924** The `websiteUri` of each brand in the example seed is the same as in the lab seed. ([Judgement: invented `.test` hosts for the example seed's endpoints](#reg-0946))
+- <a id="reg-0925"></a>**REG-0925** The example seed loads into a Register that has no participants without error. ([Judgement: invented `.test` hosts for the example seed's endpoints](#reg-0946))
 - <a id="reg-0926"></a>**REG-0926** When the chart deploys a Register with the example seed, Get Data Holder Brands Summary returns the four preset brands at start-up, with their public base URIs. ([CDS: Get Data Holder Brands Summary][cds-get-dh-brands-summary])
 
 ## Judgements
@@ -115,7 +115,7 @@ A deployment changes the example seed's endpoints to its own hosts.
 - Basis: Step 3.3. A data holder is ready when its list of software product statuses is empty ([data holder: readiness after the first participant statuses](../../dataholder/design/registration-management.md#dh-0689)).
 - Reason: The lab seed's data recipients are conformance suite fixtures, with hosts that exist only in the lab. A Register with only the four preset brands is enough to start the data holders.
 
-### <a id="reg-0946"></a>REG-0946 Invented `.test` hosts for the endpoints of the example seed
+### <a id="reg-0946"></a>REG-0946 Invented `.test` hosts for the example seed's endpoints
 
 - Kind: choice
 - Basis: Step 3.2. `.test` is reserved for use in testing ([RFC 6761, section 6.2][rfc6761-test]).

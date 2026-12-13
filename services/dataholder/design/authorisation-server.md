@@ -8,7 +8,7 @@ The library defines the OpenID Provider configuration's [path](../../../pkg/auth
 
 - <a id="dh-0500"></a>**DH-0500** The issuer is the data holder's public base URI, which is the brand's `infosecBaseUri` on the Register. For example, the issuer of the lab's default preset brand is `https://wattle-bank:8081`. ([CDS: OpenID Provider Configuration endpoint][cds-oidc-config]; [Judgement: the issuer on the public listener](#dh-0530))
 - <a id="dh-0501"></a>**DH-0501** The issuer is an `https` URL without a query or fragment. ([OpenID Connect Discovery, section 4.3][oidc-discovery-validation])
-- <a id="dh-0502"></a>**DH-0502** The supported scopes are these. ([CDS: Scopes and Claims][cds-scopes-and-claims]; [CDS: Authorisation Scopes][cds-authorisation-scopes]; [Judgement: only the scopes of the APIs in scope](#dh-0531))
+- <a id="dh-0502"></a>**DH-0502** The supported scopes are these. ([CDS: Scopes and Claims][cds-scopes-and-claims]; [CDS: Authorisation Scopes][cds-authorisation-scopes]; [Judgement: only the scopes of in-scope APIs](#dh-0531))
   - `openid`
   - `profile`
   - `cdr:registration`
@@ -51,7 +51,7 @@ The library defines the pushed authorisation request, the request object and the
   - `request_object_signing_alg`
   - `token_endpoint_auth_signing_alg`
   - `jwks_uri`
-- <a id="dh-0508"></a>**DH-0508** When the data holder refuses a request to the authorisation endpoint, [its error page](../../../pkg/authserver/design/authorisation-request.md#auth-0101) does not say which rule failed. ([RFC 6749, section 4.1.2.1][rfc6749-authorisation-errors]; [Judgement: no cause on the error page of the authorisation endpoint](#dh-0534))
+- <a id="dh-0508"></a>**DH-0508** When the data holder refuses a request to the authorisation endpoint, [its error page](../../../pkg/authserver/design/authorisation-request.md#auth-0101) does not say which rule failed. ([RFC 6749, section 4.1.2.1][rfc6749-authorisation-errors]; [Judgement: no cause on the authorisation endpoint's error page](#dh-0534))
 
 ## Subject identifier
 
@@ -77,7 +77,7 @@ The library defines the tokens of an arrangement. The data holder supplies [each
 - Basis: Step 1. OpenID Connect Discovery requires the `issuer` to be the URL prefix of the configuration ([section 4.3][oidc-discovery-validation]), and the configuration endpoint is on the public listener ([CDS: OpenID Provider Configuration endpoint][cds-oidc-config]). The CDS example puts the issuer on the mTLS host, which breaks that rule.
 - Reason: The example is not normative, so the issuer is on the public listener and the mTLS endpoints are on a second listener.
 
-### <a id="dh-0531"></a>DH-0531 Only the scopes of the APIs in scope
+### <a id="dh-0531"></a>DH-0531 Only the scopes of in-scope APIs
 
 - Kind: choice
 - Basis: Step 3.3. The CDS requires `openid` and `profile` ([CDS: Scopes and Claims][cds-scopes-and-claims]).
@@ -95,7 +95,7 @@ The library defines the tokens of an arrangement. The data holder supplies [each
 - Basis: Step 3.3. The CDS does not say how a data holder obtains its signing key ([CDS: JSON Web Key Set endpoint][cds-jwks-endpoint]).
 - Reason: The key must survive a restart, and [the repository contains no private key](non-functional-requirements.md#dh-0009). The lab database is not encrypted.
 
-### <a id="dh-0534"></a>DH-0534 No cause on the error page of the authorisation endpoint
+### <a id="dh-0534"></a>DH-0534 No cause on the authorisation endpoint's error page
 
 - Kind: choice
 - Basis: Step 3.3. RFC 6749 says that the authorisation server informs the resource owner of the error, but defines no content ([section 4.1.2.1][rfc6749-authorisation-errors]).

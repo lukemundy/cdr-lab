@@ -76,7 +76,7 @@ flowchart LR
 - <a id="brand-0023"></a>**BRAND-0023** The brand stylesheet sets the design system's custom properties under the selector `:root:root`, so the order of stylesheets on a page has no effect. A service can serve a stylesheet with only some of the properties. ([a brand is a set of values for the brand modifier](../../../web/packages/ui/design/tokens-and-brands.md#ui-0030))
 - <a id="brand-0034"></a>**BRAND-0034** The brand stylesheet sets `color-scheme: dark` when the brand is [a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0037), and `color-scheme: light` for every other brand. The brand directory has no field for the colour scheme. ([the colour scheme of the brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0039); [Judgement: the colour scheme from the lightness of the page](../../../web/packages/ui/design/tokens-and-brands.md#ui-0067))
 - <a id="brand-0035"></a>**BRAND-0035** The brand stylesheet sets `--ds-color-logo-plate` to white when the brand is [a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0037), and to `transparent` for every other brand. ([the logo of a bank on white](../../../web/packages/ui/design/consumer-pages.md#ui-0363); [Judgement: a white plate for a bank logo in a dark brand](../../../services/datarecipient/design/participation.md#dr-1154))
-- <a id="brand-0024"></a>**BRAND-0024** A response that carries a brand SVG file does not permit scripts, even when a browser opens its URL directly. ([MDN: CSP sandbox][mdn-csp-sandbox]; [Judgement: no script in an SVG file of the brand](#brand-0032))
+- <a id="brand-0024"></a>**BRAND-0024** A response that carries a brand SVG file does not permit scripts, even when a browser opens its URL directly. ([MDN: CSP sandbox][mdn-csp-sandbox]; [Judgement: no scripts in brand SVG files](#brand-0032))
 
 ## Judgements
 
@@ -92,7 +92,7 @@ flowchart LR
 - Basis: Step 3.3. [ADR 0023][adr-0023] requires a fixed height, a maximum width and the aspect ratio of `logo.svg`, but does not set the numbers.
 - Reason: An email shows the logo 48 CSS px high, and 96 pixels gives a sharp image on a screen with a pixel ratio of 2. A width of 768 pixels (an aspect ratio of 8) is more than any preset logo needs, and the size limit matches the SVG files' limit. The tolerance allows for rounding the width to a whole pixel.
 
-### <a id="brand-0032"></a>BRAND-0032 No script in an SVG file of the brand
+### <a id="brand-0032"></a>BRAND-0032 No scripts in brand SVG files
 
 - Kind: choice
 - Basis: Step 3.2. A browser runs a script in an SVG file that it opens directly ([MDN: CSP sandbox][mdn-csp-sandbox]).

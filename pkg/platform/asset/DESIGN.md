@@ -41,7 +41,7 @@ None.
 ## Headers
 
 - <a id="asset-0003"></a>**ASSET-0003** Each response carries the `Content-Type` that the service supplies for the file, and `X-Content-Type-Options: nosniff`. ([OWASP ASVS 5.0, V3.4][asvs-v3])
-- <a id="asset-0004"></a>**ASSET-0004** The response carries the `Content-Security-Policy` that the service supplies for the file. When the service supplies no policy, the response carries no `Content-Security-Policy`. ([Judgement: the service gives the policy of each file](#asset-0005))
+- <a id="asset-0004"></a>**ASSET-0004** The response carries the `Content-Security-Policy` that the service supplies for the file. When the service supplies no policy, the response carries no `Content-Security-Policy`. ([Judgement: the service supplies each file's Content-Security-Policy](#asset-0005))
 
 ## Judgements
 
@@ -51,7 +51,7 @@ None.
 - Basis: Step 3.2. `no-cache` makes a cache validate the stored response before each use ([RFC 9111, section 5.2.2.4][rfc9111-no-cache]).
 - Reason: The file names contain no content hash, so a browser must not keep a file after a new version starts. The `ETag` keeps the answer small when the file has not changed.
 
-### <a id="asset-0005"></a>ASSET-0005 The service gives the policy of each file
+### <a id="asset-0005"></a>ASSET-0005 The service supplies each file's Content-Security-Policy
 
 - Kind: choice
 - Basis: Step 3.2. A browser applies a policy to a document, for example an SVG file that it opens directly ([MDN: Content-Security-Policy][mdn-csp]).

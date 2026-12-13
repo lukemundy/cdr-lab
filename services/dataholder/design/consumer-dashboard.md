@@ -28,7 +28,7 @@ This area covers the consumer dashboard on the online bank site, where a consume
 - <a id="dh-1918"></a>**DH-1918** The dashboard does not show why or how an arrangement ended. ([CDR Support: Consumer Dashboard - revoked and expired consents][support-withdrawal-method]; [CDR Support: Dashboards][support-dashboards]; [Judgement: ended authorisations in a separate group with no time limit](#dh-1950))
 - <a id="dh-1919"></a>**DH-1919** For each data cluster, the dashboard shows the dates of the first and last disclosure, from the [record of disclosures](banking-apis.md#dh-1110). This applies to ended arrangements too. ([CDR Support: Privacy Safeguard 5 - dates on the consumer dashboards][support-dashboard-dates]; [CDR Support: Data Holder Dashboard data sharing display at data cluster level][support-dashboard-clusters])
 - <a id="dh-1920"></a>**DH-1920** When a data cluster has no disclosure, the dashboard shows "No data shared" for it. ([CDR Support: Data Holder Dashboard data sharing display at data cluster level][support-dashboard-clusters])
-- <a id="dh-1921"></a>**DH-1921** For each arrangement, the dashboard shows this CDS message about how the data is handled, with the data recipient's brand name in place of each data recipient name. ([CDS: Dashboard Standards][cds-dashboard-standards]; [Judgement: the suggested text of the CDS messages, with no paraphrase](#dh-1952))
+- <a id="dh-1921"></a>**DH-1921** For each arrangement, the dashboard shows this CDS message about how the data is handled, with the data recipient's brand name in place of each data recipient name. ([CDS: Dashboard Standards][cds-dashboard-standards]; [Judgement: the CDS suggested message text, word for word](#dh-1952))
   - "You should check with <data recipient brand name> for more information on how they are handling your data, and for any other permissions you may have given them. See <data recipient brand name>'s CDR policy or their Dashboard for more information."
 - <a id="dh-1922"></a>**DH-1922** The dashboard shows no accreditation number. ([CDR Support: Dashboards][support-dashboards]; [Judgement: no accreditation number on the dashboard](#dh-1953))
 - <a id="dh-1923"></a>**DH-1923** The dashboard shows no CDR receipt and no authorisation amendment. ([the non-goals of the data holder](README.md#non-goals))
@@ -40,10 +40,10 @@ This area covers the consumer dashboard on the online bank site, where a consume
 - <a id="dh-1926"></a>**DH-1926** The dialog names the software product and the data recipient's brand name. ([Judgement: a confirmation dialog before a withdrawal](#dh-1954))
 - <a id="dh-1927"></a>**DH-1927** The dialog says that sharing stops at once, that the withdrawal cannot be reversed, and that the brand notifies the data recipient. ([the effect at the time of the request](end-of-an-arrangement.md#dh-0915); [Judgement: a confirmation dialog before a withdrawal](#dh-1954))
 - <a id="dh-1928"></a>**DH-1928** The dialog has the actions "Stop sharing" and "Cancel". ([CX Guidelines: Withdrawal][cx-withdrawal]; [Judgement: a confirmation dialog before a withdrawal](#dh-1954))
-- <a id="dh-1929"></a>**DH-1929** The dialog shows these two CDS messages, with the data recipient's brand name in place of the data recipient's name. ([CDS: Withdrawal Standards][cds-withdrawal-standards]; [CDR Rules][cdr-rules], rule 1.15(1)(d); [the withdrawal messages only on the dashboard](end-of-an-arrangement.md#dh-0914); [Judgement: the suggested text of the CDS messages, with no paraphrase](#dh-1952))
+- <a id="dh-1929"></a>**DH-1929** The dialog shows these two CDS messages, with the data recipient's brand name in place of the data recipient's name. ([CDS: Withdrawal Standards][cds-withdrawal-standards]; [CDR Rules][cdr-rules], rule 1.15(1)(d); [the withdrawal messages only on the dashboard](end-of-an-arrangement.md#dh-0914); [Judgement: the CDS suggested message text, word for word](#dh-1952))
   - "You should check with <data recipient brand name> before you stop sharing to understand the consequences."
   - "CDR data is either deleted or de-identified when it is no longer required."
-- <a id="dh-1930"></a>**DH-1930** When the consumer confirms, the data holder withdraws the arrangement for the session's customer, using the method `CONSUMER_DASHBOARD`. ([each withdrawal's method](end-of-an-arrangement.md#dh-0917); [the same effects as an operator withdrawal](end-of-an-arrangement.md#dh-0916); [Judgement: the withdrawal uses the use case of the operator](online-bank-site-api.md#dh-1798))
+- <a id="dh-1930"></a>**DH-1930** When the consumer confirms, the data holder withdraws the arrangement for the session's customer, using the method `CONSUMER_DASHBOARD`. ([each withdrawal's method](end-of-an-arrangement.md#dh-0917); [the same effects as an operator withdrawal](end-of-an-arrangement.md#dh-0916); [Judgement: the withdrawal uses the operator's use case](online-bank-site-api.md#dh-1798))
 - <a id="dh-1931"></a>**DH-1931** After a withdrawal, the dialog closes and a status message names the software product. ([WCAG 2.2, SC 4.1.3][wcag-4-1-3]; [CX Guidelines: Withdrawal][cx-withdrawal])
 - <a id="dh-1932"></a>**DH-1932** After a withdrawal, the site shows the dashboard with focus on its heading, and the arrangement is in the ended group. ([CDR Rules][cdr-rules], rule 4.27; [WCAG 2.2, SC 4.1.3][wcag-4-1-3])
 - <a id="dh-1933"></a>**DH-1933** When the arrangement ended between the read and the confirmation, the dialog says that the sharing changed, and the site then shows the current state. ([the response to withdrawing an ended arrangement](online-bank-site-api.md#dh-1770))
@@ -53,7 +53,7 @@ This area covers the consumer dashboard on the online bank site, where a consume
 
 ## Telemetry
 
-- <a id="dh-1940"></a>**DH-1940** Telemetry: no span, metric or log for listing the dashboard's arrangements, for a withdrawal on the site or for recording a disclosure contains any of these values. ([no personal information in telemetry](non-functional-requirements.md#dh-0008); [Judgement: no product ID and no data recipient name in the telemetry of the site](online-bank-site.md#dh-1894))
+- <a id="dh-1940"></a>**DH-1940** Telemetry: no span, metric or log for listing the dashboard's arrangements, for a withdrawal on the site or for recording a disclosure contains any of these values. ([no personal information in telemetry](non-functional-requirements.md#dh-0008); [Judgement: no product IDs or data recipient names in site telemetry](online-bank-site.md#dh-1894))
   - the customer number
   - an arrangement ID
   - the software product's name
@@ -75,7 +75,7 @@ This area covers the consumer dashboard on the online bank site, where a consume
 - Basis: Step 2. The ACCC says that the obligation to provide a dashboard ends when the consumer is no longer eligible ([CDR Support: Closed accounts in the banking and non-bank lenders sectors][support-closed-accounts]). No rule forbids providing a dashboard after that point.
 - Reason: The same dashboard is the simplest solution, and the consumer sees the authorisations that ended when the account closed.
 
-### <a id="dh-1952"></a>DH-1952 The suggested text of the CDS messages, with no paraphrase
+### <a id="dh-1952"></a>DH-1952 The CDS suggested message text, word for word
 
 - Kind: choice
 - Basis: Step 1. The CDS requires the messages, and lets the data holder use or paraphrase the suggested text ([CDS: Dashboard Standards][cds-dashboard-standards], [CDS: Withdrawal Standards][cds-withdrawal-standards]).

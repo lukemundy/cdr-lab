@@ -23,8 +23,8 @@ This area covers a member's sign-in, sign-out, session and password reset.
 
 - <a id="dr-0422"></a>**DR-0422** Each sign-in starts a new session. ([OWASP ASVS 5.0, 7.2.4][asvs-v7]; [a new session ID that ends the request's session](../../../pkg/platform/websession/DESIGN.md#sess-0003))
 - <a id="dr-0423"></a>**DR-0423** A session ends 24 hours after it starts and has no inactivity timeout. ([OWASP ASVS 5.0, 7.1.1 and 7.1.2][asvs-v7]; [WCAG 2.2, SC 2.2.1][wcag-2-2-1]; [Judgement: a session of 24 hours with no inactivity timeout](#dr-0452))
-- <a id="dr-0425"></a>**DR-0425** The data recipient keeps sessions in process memory, at most 10,000 sessions that have not ended. A restart ends every session. ([Judgement: sessions in the memory of the process](#dr-0453))
-- <a id="dr-0426"></a>**DR-0426** When the data recipient holds 10,000 sessions that have not ended and has no [free place for the request](../../../pkg/platform/websession/DESIGN.md#sess-0006), it refuses a sign-in with 503. ([Judgement: sessions in the memory of the process](#dr-0453))
+- <a id="dr-0425"></a>**DR-0425** The data recipient keeps sessions in process memory, at most 10,000 sessions that have not ended. A restart ends every session. ([Judgement: sessions in process memory](#dr-0453))
+- <a id="dr-0426"></a>**DR-0426** When the data recipient holds 10,000 sessions that have not ended and has no [free place for the request](../../../pkg/platform/websession/DESIGN.md#sess-0006), it refuses a sign-in with 503. ([Judgement: sessions in process memory](#dr-0453))
 
 ## Session cookie
 
@@ -38,7 +38,7 @@ This area covers a member's sign-in, sign-out, session and password reset.
 - <a id="dr-0441"></a>**DR-0441** The response to a reset request is identical for every email address in status and body. The page says that the member receives an email with a link when the address belongs to a member. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password]; [Judgement: the time of a response that sends an email](#dr-0456))
 - <a id="dr-0442"></a>**DR-0442** When a member has the email address, a reset request sends [the password reset email](email.md#dr-0512); otherwise it sends no email. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password])
 - <a id="dr-0443"></a>**DR-0443** A reset request does not change the password and does not lock the membership. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password])
-- <a id="dr-0444"></a>**DR-0444** The reset link carries a 256-bit token from a cryptographic random source, in the URL fragment. The data recipient stores only the token's SHA-256 hash. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password]; [Judgement: a token in the fragment and a form on the page of the link](sign-up.md#dr-0355))
+- <a id="dr-0444"></a>**DR-0444** The reset link carries a 256-bit token from a cryptographic random source, in the URL fragment. The data recipient stores only the token's SHA-256 hash. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password]; [Judgement: a token in the URL fragment and a form on the link's page](sign-up.md#dr-0355))
 - <a id="dr-0445"></a>**DR-0445** A reset link is valid for 30 minutes and one use. A new reset request invalidates every earlier reset link of the member. The data recipient deletes each reset token within 24 hours after it ends. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password]; [Judgement: a verification link of 24 hours and a reset link of 30 minutes](sign-up.md#dr-0356))
 - <a id="dr-0446"></a>**DR-0446** The reset link's page asks for a new password, which must follow the sign-up password rules. ([the password rules](sign-up.md#dr-0312); [the blocklist](sign-up.md#dr-0315))
 - <a id="dr-0448"></a>**DR-0448** A successful reset changes the password, ends every session of the member and sends [the email for a changed password](email.md#dr-0513). It starts no session, and the web app then shows the sign-in page. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password]; [OWASP ASVS 5.0, 6.3.7 and 7.4.3][asvs-v7])
@@ -64,7 +64,7 @@ This area covers a member's sign-in, sign-out, session and password reset.
 - Basis: Step 3.2. ASVS lets the risk set the inactivity timeout ([OWASP ASVS 5.0, 7.3.1][asvs-v7]). WCAG requires a warning and an extension before a time limit of 20 hours or less ([WCAG 2.2, SC 2.2.1][wcag-2-2-1]). The data holder follows the same rule ([the data holder's lack of an inactivity timeout](../../dataholder/design/online-bank-site-sign-in.md#dh-2107)).
 - Reason: ASVS requires an inactivity timeout, and the data recipient does not meet it. A time limit above 20 hours meets WCAG without a warning, and the lab has invented members only.
 
-### <a id="dr-0453"></a>DR-0453 Sessions in the memory of the process
+### <a id="dr-0453"></a>DR-0453 Sessions in process memory
 
 - Kind: choice
 - Basis: Step 3.3. The data holder keeps its online bank site sessions in process memory ([the data holder's sessions in memory](../../dataholder/design/online-bank-site-sign-in.md#dh-2106)).

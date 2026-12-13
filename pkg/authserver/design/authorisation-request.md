@@ -7,13 +7,13 @@ This area covers the data holder authorisation server's authorisation flow: the 
 - <a id="auth-0061"></a>**AUTH-0061** A client starts an authorisation flow with `POST` to the PAR endpoint. The body is a form containing the client assertion parameters and a `request` parameter, which is a signed request object. ([CDS: Pushed Authorisation endpoint][cds-par-endpoint]; [RFC 9126, section 3][rfc9126-request-object])
 - <a id="auth-0062"></a>**AUTH-0062** The authorisation server uses only the parameters in the request object. It ignores every other authorisation parameter in the form. ([FAPI 1.0 Advanced, section 5.2.2][fapi-advanced-server], item 10)
 - <a id="auth-0063"></a>**AUTH-0063** The authorisation server refuses a pushed authorisation request with a `request_uri` parameter. ([RFC 9126, section 2.1][rfc9126-request])
-- <a id="auth-0064"></a>**AUTH-0064** When the client's registration lacks the grant type `authorization_code`, the response is 400 with `invalid_grant`. ([Judgement: the PAR endpoint gives the error codes of the OpenID Provider library](#auth-0115))
+- <a id="auth-0064"></a>**AUTH-0064** When the client's registration lacks the grant type `authorization_code`, the response is 400 with `invalid_grant`. ([Judgement: the PAR endpoint uses the OpenID Provider library's error codes](#auth-0115))
 - <a id="auth-0065"></a>**AUTH-0065** A successful request returns 201 with `request_uri`, `expires_in` and `Cache-Control: no-store`. ([RFC 9126, section 2.2][rfc9126-response])
 - <a id="auth-0066"></a>**AUTH-0066** The `request_uri` expires 60 seconds after the authorisation server issues it, and `expires_in` is 60. ([CDS: Request Object Submission][cds-request-object-submission]; [Judgement: a request_uri lifetime of 60 seconds](#auth-0116))
 - <a id="auth-0067"></a>**AUTH-0067** The `request_uri` contains a random part that a client cannot guess. ([RFC 9126, section 7.1][rfc9126-guessing])
 - <a id="auth-0068"></a>**AUTH-0068** An error response uses the format of RFC 9126, section 2.3. A failed client authentication receives [the client authentication refusal](client-authentication.md#auth-0032). ([RFC 9126, section 2.3][rfc9126-errors])
-- <a id="auth-0069"></a>**AUTH-0069** Every other error receives 400 with `error` and `error_description`. ([RFC 9126, section 2.3][rfc9126-errors]; [Judgement: the PAR endpoint gives the error codes of the OpenID Provider library](#auth-0115))
-- <a id="auth-0070"></a>**AUTH-0070** For a 400 response, the `error_description` names the failing claim or rule and does not repeat a request object value. ([RFC 9126, section 2.3][rfc9126-errors]; [Judgement: the PAR endpoint gives the error codes of the OpenID Provider library](#auth-0115))
+- <a id="auth-0069"></a>**AUTH-0069** Every other error receives 400 with `error` and `error_description`. ([RFC 9126, section 2.3][rfc9126-errors]; [Judgement: the PAR endpoint uses the OpenID Provider library's error codes](#auth-0115))
+- <a id="auth-0070"></a>**AUTH-0070** For a 400 response, the `error_description` names the failing claim or rule and does not repeat a request object value. ([RFC 9126, section 2.3][rfc9126-errors]; [Judgement: the PAR endpoint uses the OpenID Provider library's error codes](#auth-0115))
 - <a id="auth-0071"></a>**AUTH-0071** For a 401 response, the `error_description` does not reveal the cause. ([RFC 9126, section 2.3][rfc9126-errors])
 
 ## Request object
@@ -38,13 +38,13 @@ This area covers the data holder authorisation server's authorisation flow: the 
 - <a id="auth-0088"></a>**AUTH-0088** The `code_challenge` is present, and the `code_challenge_method` is `S256`. ([CDS: Request Object, Data Holders][cds-request-object-dh]; [RFC 7636, section 4.2][rfc7636-challenge])
 - <a id="auth-0089"></a>**AUTH-0089** When `claims.sharing_duration` is present, it is a whole number of seconds, 0 or more. The authorisation server refuses a negative value and a non-integer value. ([CDS: Requesting Sharing Duration][cds-sharing-duration])
 - <a id="auth-0090"></a>**AUTH-0090** When `claims.sharing_duration` is more than one year, the authorisation server uses one year (31,536,000 seconds). ([CDS: Requesting Sharing Duration][cds-sharing-duration])
-- <a id="auth-0091"></a>**AUTH-0091** The authorisation server refuses a request object with `claims.cdr_arrangement_id`. ([CDS: Specifying an existing arrangement][cds-existing-arrangement]; [Judgement: no amendment of an arrangement](#auth-0120))
+- <a id="auth-0091"></a>**AUTH-0091** The authorisation server refuses a request object with `claims.cdr_arrangement_id`. ([CDS: Specifying an existing arrangement][cds-existing-arrangement]; [Judgement: arrangements cannot be amended](#auth-0120))
 - <a id="auth-0092"></a>**AUTH-0092** When `claims.id_token.acr` is essential and lists values, one of the values must be `urn:cds.au:cdr:2`. Otherwise the authorisation server refuses the request. ([CDS: Levels of Assurance][cds-loa]; [CDR Support: One Time Password (OTP)][support-otp]; [Judgement: only the level of assurance urn:cds.au:cdr:2](#auth-0121))
 - <a id="auth-0093"></a>**AUTH-0093** The authorisation server ignores every other member of `claims` and every other parameter that this area does not name. ([CDS: Claims][cds-claims])
-- <a id="auth-0094"></a>**AUTH-0094** These faults produce 400 with `invalid_request_object`. ([Judgement: the PAR endpoint gives the error codes of the OpenID Provider library](#auth-0115))
+- <a id="auth-0094"></a>**AUTH-0094** These faults produce 400 with `invalid_request_object`. ([Judgement: the PAR endpoint uses the OpenID Provider library's error codes](#auth-0115))
   - a JWT fault: its signature, `iss`, `client_id`, `aud`, `nbf` or `exp`
   - a fault in a member of `claims`
-- <a id="auth-0095"></a>**AUTH-0095** These faults produce 400 with `invalid_request`. ([Judgement: the PAR endpoint gives the error codes of the OpenID Provider library](#auth-0115))
+- <a id="auth-0095"></a>**AUTH-0095** These faults produce 400 with `invalid_request`. ([Judgement: the PAR endpoint uses the OpenID Provider library's error codes](#auth-0115))
   - a fault in `response_type`, `response_mode`, `redirect_uri`, `nonce`, `code_challenge` or `code_challenge_method`
   - a `scope` without `openid`
 
@@ -52,7 +52,7 @@ This area covers the data holder authorisation server's authorisation flow: the 
 
 - <a id="auth-0096"></a>**AUTH-0096** The client sends the consumer's browser to the authorisation endpoint with `client_id` and `request_uri` in the query. The authorisation server needs no other parameter and ignores any it receives. ([RFC 9126, section 4][rfc9126-authorisation]; [CDR Support: Pushed Authorization Requests redirect_uri parameter][support-par-redirect-uri])
 - <a id="auth-0097"></a>**AUTH-0097** The authorisation server refuses a request with a `request` parameter, and a request without a `request_uri`. ([CDS: Request Object, Data Holders][cds-request-object-dh])
-- <a id="auth-0098"></a>**AUTH-0098** The authorisation server accepts a `request_uri` once only. It refuses a `request_uri` that it does not know, that has expired, or that it accepted before. ([CDS: Request Object, Data Holders][cds-request-object-dh]; [RFC 9126, section 4][rfc9126-authorisation]; [Judgement: one use of a request_uri at the first visit](#auth-0118))
+- <a id="auth-0098"></a>**AUTH-0098** The authorisation server accepts a `request_uri` once only. It refuses a `request_uri` that it does not know, that has expired, or that it accepted before. ([CDS: Request Object, Data Holders][cds-request-object-dh]; [RFC 9126, section 4][rfc9126-authorisation]; [Judgement: a request_uri is used up at the first visit](#auth-0118))
 - <a id="auth-0099"></a>**AUTH-0099** The authorisation server refuses another client's `request_uri` with 401. ([CDR Support: Error scenarios and responses][support-error-scenarios])
 - <a id="auth-0100"></a>**AUTH-0100** When the authorisation server refuses a request to the authorisation endpoint, it does not redirect the browser. ([RFC 6749, section 4.1.2.1][rfc6749-authorisation-errors]; [Judgement: no redirect for a refused authorisation request](#auth-0119))
 - <a id="auth-0101"></a>**AUTH-0101** For a refusal without a redirect, the service shows its error page with status 400. The status is 401 for another client's `request_uri` and for an unregistered client ID. ([CDR Support: Error scenarios and responses][support-error-scenarios]; [Judgement: no redirect for a refused authorisation request](#auth-0119))
@@ -80,7 +80,7 @@ The service tells the authorisation server the status of each client's software 
 
 ## Judgements
 
-### <a id="auth-0115"></a>AUTH-0115 The PAR endpoint gives the error codes of the OpenID Provider library
+### <a id="auth-0115"></a>AUTH-0115 The PAR endpoint uses the OpenID Provider library's error codes
 
 - Kind: choice
 - Basis: Step 3.3. The CDS defines no codes. RFC 9126 permits every code in RFC 6749, sections 5.2 and 4.1.2.1 ([RFC 9126, section 2.3][rfc9126-errors]), and OpenID Connect adds `invalid_request_object` ([OpenID Connect Core, section 3.1.2.6][oidc-core-auth-error]).
@@ -98,7 +98,7 @@ The service tells the authorisation server the status of each client's software 
 - Basis: Step 3.3. FAPI 1.0 Advanced requires `jwt` with the response type `code` ([section 5.2.2.2][fapi-advanced-jarm]). For that response type, `jwt` returns the response in the query ([JARM, section 2.3.4][jarm-jwt]). The CDS names none of the other JARM modes.
 - Reason: One mode is the least complex.
 
-### <a id="auth-0118"></a>AUTH-0118 One use of a request_uri at the first visit
+### <a id="auth-0118"></a>AUTH-0118 A request_uri is used up at the first visit
 
 - Kind: conflict
 - Basis: Step 1. The CDS requires that the data holder "MUST reject the reuse of request_uri values" ([CDS: Request Object, Data Holders][cds-request-object-dh]). FAPI recommends single use at the completion of the flow, and the OpenID conformance suite tests that recommendation.
@@ -110,7 +110,7 @@ The service tells the authorisation server the status of each client's software 
 - Basis: Step 3.2. RFC 6749 forbids a redirect when the client or the redirect URI is not valid ([section 4.1.2.1][rfc6749-authorisation-errors]).
 - Reason: Without a valid `request_uri`, the authorisation server has no request, and so no redirect URI that it can trust.
 
-### <a id="auth-0120"></a>AUTH-0120 No amendment of an arrangement
+### <a id="auth-0120"></a>AUTH-0120 Arrangements cannot be amended
 
 - Kind: gap
 - Basis: Step 1. The CDS requires support for `cdr_arrangement_id` in a request object, to amend a consent ([CDS: Specifying an existing arrangement][cds-existing-arrangement]).

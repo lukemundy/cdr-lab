@@ -174,7 +174,7 @@ test("a member stops the sharing on the dashboard, and the bank ends the arrange
   const dialog = page.getByRole("alertdialog", {
     name: `Stop sharing your data from ${bank}?`,
   });
-  await expect(dialog).toContainText("We tell the bank to stop the sharing.");
+  await expect(dialog).toContainText("We tell the bank to stop sharing your data.");
   await expect(dialog).toContainText("You can't undo this action.");
   await expectNoAxeViolations(page);
   await dialog.getByRole("button", { name: "Stop sharing" }).click();
@@ -246,7 +246,7 @@ test("a member sees that the bank ended the sharing, deletes the data, and gets 
 
   await current.getByRole("button", { name: "Delete data" }).click();
   const dialog = page.getByRole("alertdialog", { name: `Delete your data from ${bank}?` });
-  await expect(dialog).not.toContainText("We tell the bank to stop the sharing.");
+  await expect(dialog).not.toContainText("We tell the bank to stop sharing your data.");
   await dialog.getByRole("button", { name: "Delete data" }).click();
 
   await expect(dialog).toBeHidden();

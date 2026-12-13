@@ -46,7 +46,7 @@ Each row describes one kind of record in a consent's stream: its kind in the JSO
 | <a id="dr-1325"></a>**DR-1325** | The member withdrew the consent | `consent_withdrawn` | The method: the dashboard, or a replacement with the ID of the new consent. The consents that it ended: the collection consent and the use consent, or the use consent only. | The time of the request | [CDR Rules][cdr-rules], rule 9.3(2)(b); [the record of a withdrawal](consent.md#dr-1196) |
 | <a id="dr-1326"></a>**DR-1326** | The consent expired | `consent_expired` | None | The expiry time | [CDR Rules][cdr-rules], rule 9.3(2)(a); [the expiry time](consent.md#dr-1250); [Judgement: each event of the stream in the copy](#dr-1335) |
 | <a id="dr-1327"></a>**DR-1327** | The data recipient deleted the collected data | `data_deleted` | None | The time of the record | [CDR Rules][cdr-rules], rule 1.18(b); [Judgement: each event of the stream in the copy](#dr-1335) |
-| <a id="dr-1328"></a>**DR-1328** | The data recipient sent a CDR receipt or a notification | `notification_sent` | [The kind of notification](notifications.md#dr-1288) | The time it was sent | [Judgement: a record of each notification in the stream of the consent](notifications.md#dr-1298); [Judgement: each event of the stream in the copy](#dr-1335) |
+| <a id="dr-1328"></a>**DR-1328** | The data recipient sent a CDR receipt or a notification | `notification_sent` | [The kind of notification](notifications.md#dr-1288) | The time it was sent | [Judgement: each notification recorded in the consent stream](notifications.md#dr-1298); [Judgement: each event of the stream in the copy](#dr-1335) |
 
 ## Records with no content
 
@@ -54,9 +54,9 @@ Each row names a paragraph of rule 9.3(2), listed in rule 9.5(2), for which the 
 
 | ID | Paragraph of rule 9.3(2) | Reason in the copy | Source |
 |---|---|---|---|
-| <a id="dr-1329"></a>**DR-1329** | (d) CDR complaint data, and (da) CDR consumer complaints | The brand keeps no complaint records in the lab. | [CDR Rules][cdr-rules], rule 9.3(2)(d) and (da); [no record of complaints](README.md#non-goals); [Judgement: "None" for each record of a function that the brand does not have](#dr-1336) |
-| <a id="dr-1330"></a>**DR-1330** | (f) elections to delete, and withdrawals of those elections | The brand deletes all redundant data, so the member makes no election. | [CDR Rules][cdr-rules], rule 9.3(2)(f); [Judgement: no election to delete, because the brand deletes all redundant data](consent.md#dr-0853); [Judgement: "None" for each record of a function that the brand does not have](#dr-1336) |
-| <a id="dr-1331"></a>**DR-1331** | (m) terms and conditions | The brand has no terms and conditions, so the copy links the CDR policy. | [CDR Rules][cdr-rules], rule 9.3(2)(m); [Judgement: the CDR policy as the policy and the terms of the software product](deployment.md#dr-0652); [Judgement: "None" for each record of a function that the brand does not have](#dr-1336) |
+| <a id="dr-1329"></a>**DR-1329** | (d) CDR complaint data, and (da) CDR consumer complaints | The brand keeps no complaint records in the lab. | [CDR Rules][cdr-rules], rule 9.3(2)(d) and (da); [no record of complaints](README.md#non-goals); [Judgement: "None" for records of a function that the brand does not have](#dr-1336) |
+| <a id="dr-1330"></a>**DR-1330** | (f) elections to delete, and withdrawals of those elections | The brand deletes all redundant data, so the member makes no election. | [CDR Rules][cdr-rules], rule 9.3(2)(f); [Judgement: no election to delete, because the brand deletes all redundant data](consent.md#dr-0853); [Judgement: "None" for records of a function that the brand does not have](#dr-1336) |
+| <a id="dr-1331"></a>**DR-1331** | (m) terms and conditions | The brand has no terms and conditions, so the copy links the CDR policy. | [CDR Rules][cdr-rules], rule 9.3(2)(m); [Judgement: the CDR policy as the software product's policy and terms](deployment.md#dr-0652); [Judgement: "None" for records of a function that the brand does not have](#dr-1336) |
 
 ## Source of the copy
 
@@ -85,10 +85,10 @@ Each row names a paragraph of rule 9.3(2), listed in rule 9.5(2), for which the 
 ### <a id="dr-1335"></a>DR-1335 Each event of the stream in the copy
 
 - Kind: choice
-- Basis: Step 3.1. Rule 9.5(2) lists the records of consents, withdrawals, notices and collections ([CDR Rules][cdr-rules], rule 9.5(2)). It does not list a deletion or notification record ([CDR Rules][cdr-rules], rule 1.18(b); [Judgement: a record of each notification in the stream of the consent](notifications.md#dr-1298)).
+- Basis: Step 3.1. Rule 9.5(2) lists the records of consents, withdrawals, notices and collections ([CDR Rules][cdr-rules], rule 9.5(2)). It does not list a deletion or notification record ([CDR Rules][cdr-rules], rule 1.18(b); [Judgement: each notification recorded in the consent stream](notifications.md#dr-1298)).
 - Reason: The full history of each consent tells the member what the brand did with the consent, even after it ended. A copy with more records than the rule lists is permitted, and one list of the stream is less complex than a filter.
 
-### <a id="dr-1336"></a>DR-1336 "None" for each record of a function that the brand does not have
+### <a id="dr-1336"></a>DR-1336 "None" for records of a function that the brand does not have
 
 - Kind: choice
 - Basis: Step 3.1. Rule 9.5(2)(a) lists paragraphs (d), (da), (f) and (m) of rule 9.3(2) ([CDR Rules][cdr-rules], rule 9.5(2)(a)). The brand has no complaint records, election to delete or terms and conditions ([non-goals](README.md#non-goals)). Paragraphs (ea) to (eg) apply to disclosures and business consumers, and the brand offers no disclosure consent ([non-goals](README.md#non-goals)).

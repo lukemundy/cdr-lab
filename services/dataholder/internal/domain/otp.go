@@ -128,6 +128,6 @@ func OTPEmail(otp, recipient string) Email {
 
 // DemonstrationNotice is the footer text of each page and email; bank is the brand name of the data holder.
 func DemonstrationNotice(bank string) string {
-	return bank + " is not a real bank and this is just a demonstration. " +
-		"CDR Lab has no affiliation with any real bank nor the ACCC, DSB, or any real CDR participant."
+	return bank + " is not a real bank. This site is a demonstration. " +
+		"CDR Lab is not affiliated with any bank, the ACCC, the DSB or any CDR participant."
 }

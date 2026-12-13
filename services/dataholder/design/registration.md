@@ -26,7 +26,7 @@ This area covers how a software product registers with an SSA. [Registration man
 - <a id="dh-0611"></a>**DH-0611** The SSA algorithm is PS256. ([CDS: Software Statement Assertion][cds-ssa])
 - <a id="dh-0612"></a>**DH-0612** The data holder fetches the Register JWKS from a URL in its configuration, for example the setting `REGISTER_JWKS_URL`. ([CDS: Registration Validation][cds-registration-validation])
 - <a id="dh-0613"></a>**DH-0613** When connecting to the Register JWKS, the data holder trusts only the public CAs in its configuration. ([CDS: Transaction Security][cds-transaction-security])
-- <a id="dh-0614"></a>**DH-0614** When the SSA has a `kid` that the data holder does not have, the data holder fetches the Register JWKS again before it refuses the SSA, at most once each second. ([Judgement: a new get of the Register JWKS for an unknown key ID](#dh-0703))
+- <a id="dh-0614"></a>**DH-0614** When the SSA has a `kid` that the data holder does not have, the data holder fetches the Register JWKS again before it refuses the SSA, at most once each second. ([Judgement: fetch the Register JWKS again for an unknown key ID](#dh-0703))
 - <a id="dh-0615"></a>**DH-0615** The SSA's `iss` is `cdr-register`. ([CDS: SSA Definition][cds-ssa-definition])
 - <a id="dh-0616"></a>**DH-0616** The data holder refuses an SSA whose `exp` is more than 30 seconds before the time of the request. It accepts an SSA that expired 10 seconds before the request. ([CDS: SSA Definition][cds-ssa-definition]; [the clock leeway of the authorisation server](../../../pkg/authserver/design/client-authentication.md#auth-0251); [Judgement: a clock leeway of 30 seconds](../../../pkg/authserver/design/client-authentication.md#auth-0252))
 - <a id="dh-0617"></a>**DH-0617** The SSA has every claim that the SSA definition marks as required. The data holder refuses an SSA with no `revocation_uri`, for example. ([CDS: SSA Definition][cds-ssa-definition])
@@ -122,7 +122,7 @@ The data holder uses these `error` values.
 - Basis: Step 3.3. The CDS sets no size limit for a registration request ([CDS: Registration Request using JWT][cds-registration-request]).
 - Reason: An SSA and the client metadata total a few kilobytes. A limit protects the data holder from a large body.
 
-### <a id="dh-0703"></a>DH-0703 A new get of the Register JWKS for an unknown key ID
+### <a id="dh-0703"></a>DH-0703 Fetch the Register JWKS again for an unknown key ID
 
 - Kind: choice
 - Basis: Step 3.3. The CDS requires checking the SSA signature against the Register JWKS and has no cache rule for it ([CDS: Registration Validation][cds-registration-validation]).

@@ -60,7 +60,7 @@ The Register authorisation server serves Get OpenId Provider Config.
 ## Signing keys
 
 - <a id="auth-0009"></a>**AUTH-0009** The authorisation server signs with PS256 only. ([FAPI 1.0 Advanced, section 8.6][fapi-algorithms]; [Judgement: the server signs with PS256 and accepts PS256 or ES256](#auth-0013))
-- <a id="auth-0010"></a>**AUTH-0010** The authorisation server signs with the first signing key that the service supplies. ([Judgement: signing with the first key of the list](#auth-0019))
+- <a id="auth-0010"></a>**AUTH-0010** The authorisation server signs with the first signing key that the service supplies. ([Judgement: sign with the first key in the list](#auth-0019))
 - <a id="auth-0011"></a>**AUTH-0011** A signing key that the library creates is a 2048-bit RSA key. ([FAPI 1.0 Advanced, section 8.6][fapi-algorithms])
 - <a id="auth-0012"></a>**AUTH-0012** A service must supply only RSA signing keys of 2048 bits or longer. ([FAPI 1.0 Advanced, section 8.6][fapi-algorithms])
 
@@ -102,7 +102,7 @@ The Register authorisation server serves Get OpenId Provider Config.
 - Basis: Step 3.3. The CDS sets no cache lifetime for the configuration ([CDS: Metadata Cache Management][cds-metadata-cache]).
 - Reason: A client then checks for a changed document at each use, for example after a key change.
 
-### <a id="auth-0019"></a>AUTH-0019 Signing with the first key of the list
+### <a id="auth-0019"></a>AUTH-0019 Sign with the first key in the list
 
 - Kind: choice
 - Basis: Step 3.2. A JWKS can hold more than one key ([RFC 7517, section 5][rfc7517-jwks]).

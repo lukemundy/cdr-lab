@@ -23,7 +23,7 @@ The Register checks a participant record's fields each time it receives one, for
 - <a id="reg-0207"></a>**REG-0207** A data holder brand has endpoints, a JWKS endpoint and an optional brand group. The endpoints are the public, product, resource, infosec and extension base URIs and the website URI. ([CDS: Participant Endpoints][cds-participant-endpoints]; [CDS: Get Data Holder Brands][cds-get-dh-brands])
 - <a id="reg-0208"></a>**REG-0208** A data holder brand has a `dataHolderBrandId`, an `interimId` or both. ([ACCC Developer Portal: Get Data Holder Brands Summary][accc-brands-summary])
 - <a id="reg-0209"></a>**REG-0209** A data holder brand that shares only product data has no `dataHolderBrandId`. ([ACCC Developer Portal: Get Data Holder Brands Summary][accc-brands-summary])
-- <a id="reg-0210"></a>**REG-0210** A data holder brand without a `dataHolderBrandId` needs only its public details: name, logo, industries, status and public base URI. The load accepts such a brand without a resource base URI, for example. ([CDS: Register API schemas][cds-register-schemas]; [Judgement: only the public details for a brand of product data](#reg-0261))
+- <a id="reg-0210"></a>**REG-0210** A data holder brand without a `dataHolderBrandId` needs only its public details: name, logo, industries, status and public base URI. The load accepts such a brand without a resource base URI, for example. ([CDS: Register API schemas][cds-register-schemas]; [Judgement: only public details for a product data brand](#reg-0261))
 - <a id="reg-0211"></a>**REG-0211** A data recipient legal entity has an accreditation number and an accreditation level. The level is `UNRESTRICTED` or `SPONSORED`. ([CDS: Get Data Recipients][cds-get-drs])
 - <a id="reg-0212"></a>**REG-0212** A software product has the metadata that its SSA contains. ([CDS: SSA Definition][cds-ssa-definition])
   - name and description
@@ -83,7 +83,7 @@ The Register checks a participant record's fields each time it receives one, for
 ## Removal
 
 - <a id="reg-0236"></a>**REG-0236** The Register never issues the identifier of a REMOVED software product again. ([CDR Support: Removed software product][support-removed-sp])
-- <a id="reg-0237"></a>**REG-0237** The Register deletes no participant record. A removal changes the status to REMOVED, and the identifier stays in use. ([Judgement: a removal is a change of status](#reg-0270))
+- <a id="reg-0237"></a>**REG-0237** The Register deletes no participant record. A removal changes the status to REMOVED, and the identifier stays in use. ([Judgement: a removal is a status change](#reg-0270))
 
 ## Judgements
 
@@ -93,7 +93,7 @@ The Register checks a participant record's fields each time it receives one, for
 - Basis: Step 1. The `LegalEntityDetail` schema of Get Data Holder Brands sets `maxLength: 36` ([CDS: Register API schemas][cds-register-schemas]). This is shorter than the limit on the other name fields and is possibly a defect in the CDS.
 - Reason: The Register cannot return a longer name in a valid response, so it refuses the name when it receives it.
 
-### <a id="reg-0261"></a>REG-0261 Only the public details for a brand of product data
+### <a id="reg-0261"></a>REG-0261 Only public details for a product data brand
 
 - Kind: choice
 - Basis: Step 1. Get Data Holder Brands returns a brand's secure endpoints and requires `dataHolderBrandId` ([CDS: Register API schemas][cds-register-schemas]).
@@ -147,7 +147,7 @@ The Register checks a participant record's fields each time it receives one, for
 - Basis: Step 3.1. The CDS sets no rule for brands ([CDS: Participant Statuses][cds-participant-statuses]).
 - Reason: A brand that is not active cannot share data, so its children cannot share data either.
 
-### <a id="reg-0270"></a>REG-0270 A removal is a change of status
+### <a id="reg-0270"></a>REG-0270 A removal is a status change
 
 - Kind: choice
 - Basis: Step 3.3. The Register never issues the identifier of a REMOVED software product again ([CDR Support: Removed software product][support-removed-sp]), and the events of each participant stay ([ADR 0003][adr-0003]).

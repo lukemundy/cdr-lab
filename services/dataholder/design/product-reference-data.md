@@ -56,7 +56,7 @@ This area specifies the brand's products, how they load, and the public APIs Get
 - <a id="dh-0229"></a>**DH-0229** The load validates the full set against this area's product fields and product validity rules. When one product is invalid, the load changes nothing. ([the product fields](#dh-0200); [the product validity rules](#dh-0212))
 - <a id="dh-0230"></a>**DH-0230** When a product is invalid, the load's error names each failing product and rule, for example the second product and its empty `name`. ([the product validity rules](#dh-0212))
 - <a id="dh-0231"></a>**DH-0231** The load refuses a product with a field that the data holder does not hold, such as `brandGroup`. ([the optional fields that a product can have](#dh-0201); [Judgement: only the effective dates, features, fees and rates as optional fields](#dh-0260))
-- <a id="dh-0233"></a>**DH-0233** The load does not check an `additionalValue` against the rule for its type. ([CDS: Product & Account Components][cds-product-components]; [Judgement: no check of an `additionalValue` in the load](#dh-0269))
+- <a id="dh-0233"></a>**DH-0233** The load does not check an `additionalValue` against the rule for its type. ([CDS: Product & Account Components][cds-product-components]; [Judgement: the load does not check `additionalValue`](#dh-0269))
 - <a id="dh-0234"></a>**DH-0234** A load file uses the CDS product schemas' field names. A product in the file has `productCategory`, for example. ([CDS: BankingProductDetailV7][cds-schema-product-detail]; [Judgement: the CDS field names in a load file](#dh-0270))
 - <a id="dh-0235"></a>**DH-0235** The lab loads the default preset brand's product catalogue. ([the default preset brand](brand.md#dh-0346); [Judgement: realistic products in the lab](#dh-0271))
 
@@ -75,7 +75,7 @@ This area specifies the brand's products, how they load, and the public APIs Get
 - <a id="dh-0239"></a>**DH-0239** The `updated-since` filter selects the products with a `lastUpdated` after that time. ([CDS: Get Products][cds-get-products])
 - <a id="dh-0240"></a>**DH-0240** The `brand` filter selects the products whose `brand` equals the value. The comparison is exact and case sensitive, so `wattle bank` does not match `Wattle Bank`. ([CDS: Get Products][cds-get-products]; [Judgement: an exact comparison for the `brand` filter](#dh-0272))
 - <a id="dh-0241"></a>**DH-0241** Get Products returns the products in descending order of `lastUpdated`. ([CDS: Get Products][cds-get-products])
-- <a id="dh-0242"></a>**DH-0242** When two products have the same `lastUpdated`, Get Products returns them in `productId` order. ([Judgement: `productId` as the second order of the products](#dh-0273))
+- <a id="dh-0242"></a>**DH-0242** When two products have the same `lastUpdated`, Get Products returns them in `productId` order. ([Judgement: `productId` as the secondary sort for products](#dh-0273))
 - <a id="dh-0243"></a>**DH-0243** Get Products supports `page` and `page-size`, with [the CDS pagination rules](../../../pkg/cds/DESIGN.md#cdsl-0017). Each page link keeps the request's filters. ([the filters in each page link](../../../pkg/cds/DESIGN.md#cdsl-0029))
 
 ## Get Product Detail
@@ -146,7 +146,7 @@ This area specifies the brand's products, how they load, and the public APIs Get
 - Basis: Step 3.3. The CDS has no rule for how a data holder obtains its products.
 - Reason: Merging two sets can leave an incorrect `lastUpdated`, and a reset is simple in the lab.
 
-### <a id="dh-0269"></a>DH-0269 No check of an `additionalValue` in the load
+### <a id="dh-0269"></a>DH-0269 The load does not check `additionalValue`
 
 - Kind: choice
 - Basis: Step 3.3. The CDS states the rule for each type value in a table for each component, not in the schema ([CDS: Product & Account Components][cds-product-components]).
@@ -170,7 +170,7 @@ This area specifies the brand's products, how they load, and the public APIs Get
 - Basis: Step 3.3. The CDS says only that the filter returns the results for a specific brand ([CDS: Get Products][cds-get-products]).
 - Reason: A client takes the value from a product's `brand` field, so an exact comparison is enough and is the simplest.
 
-### <a id="dh-0273"></a>DH-0273 `productId` as the second order of the products
+### <a id="dh-0273"></a>DH-0273 `productId` as the secondary sort for products
 
 - Kind: choice
 - Basis: Step 3.3. The CDS defines the order by `lastUpdated` only ([CDS: Get Products][cds-get-products]).

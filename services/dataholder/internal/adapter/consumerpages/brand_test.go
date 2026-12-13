@@ -47,8 +47,8 @@ func TestEachPageShowsTheLogoAndTheNameOfTheBankAndTheFooter(t *testing.T) {
 			assert.Contains(t, p.body, `<link rel="stylesheet" href="/brand/styles.css">`)
 			assert.Contains(t, p.body, `src="/brand/logo.svg" alt="Coastal Bank"`)
 			assert.Contains(t, p.body, "<footer")
-			assert.Contains(t, p.body, "Coastal Bank is not a real bank and this is just a demonstration. "+
-				"CDR Lab has no affiliation with any real bank nor the ACCC, DSB, or any real CDR participant.")
+			assert.Contains(t, p.body, "Coastal Bank is not a real bank. This site is a demonstration. "+
+				"CDR Lab is not affiliated with any bank, the ACCC, the DSB or any CDR participant.")
 			assert.NotContains(t, strings.ToLower(p.body), "this bank")
 			assert.NotContains(t, p.body, "<a ", "the pages have no links")
 			assert.NotContains(t, p.body, "<script")

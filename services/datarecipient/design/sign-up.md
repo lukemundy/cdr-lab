@@ -4,18 +4,18 @@ This area covers member sign-up, email address verification, the password rules 
 
 ## Sign-up
 
-- <a id="dr-0300"></a>**DR-0300** The sign-up page asks for the email address and nothing else. ([Judgement: the password at the verification](#dr-0351))
+- <a id="dr-0300"></a>**DR-0300** The sign-up page asks for the email address and nothing else. ([Judgement: the password is set at the verification](#dr-0351))
 - <a id="dr-0301"></a>**DR-0301** The email address field has `type="email"` and `autocomplete="email"`. ([WCAG 2.2, SC 1.3.5][wcag-1-3-5])
 - <a id="dr-0303"></a>**DR-0303** The consumer can paste into every field of the sign-up and verification pages, and a password manager can fill every field. ([WCAG 2.2, SC 3.3.8][wcag-3-3-8]; [OWASP ASVS 5.0, 6.2.7][asvs-v6])
 - <a id="dr-0304"></a>**DR-0304** The sign-up page shows an example email address on the reserved domain `.test`, for example `name@example.test`. The data recipient does not refuse an email address on any other domain. ([RFC 6761, section 6.2][rfc6761-test]; [Judgement: a demonstration with invented details only](web-app.md#dr-0255))
 - <a id="dr-0305"></a>**DR-0305** The data recipient refuses an email address that is not an RFC 5322 `addr-spec` with a domain, or that has more than 254 characters. ([RFC 5322, section 3.4.1][rfc5322-addr-spec]; [RFC 5321, section 4.5.3.1.3][rfc5321-path])
-- <a id="dr-0306"></a>**DR-0306** Two email addresses that differ only in upper and lower case are the same address: `Name@Example.test` and `name@example.test` are one address. ([Judgement: one member for each address, with no difference of case](#dr-0354))
+- <a id="dr-0306"></a>**DR-0306** Two email addresses that differ only in upper and lower case are the same address: `Name@Example.test` and `name@example.test` are one address. ([Judgement: one member for each email address, case-insensitive](#dr-0354))
 - <a id="dr-0307"></a>**DR-0307** When the email address follows the rules, the sign-up response is identical for every email address in status and body, and the web app shows a page that tells the consumer to check their email. ([OWASP Authentication Cheat Sheet][owasp-authentication]; [Judgement: the time of a response that sends an email](sign-in.md#dr-0456))
-- <a id="dr-0308"></a>**DR-0308** When no member has the email address, a sign-up stores a pending sign-up with the email address and sends [the verification email](email.md#dr-0510) to the address. ([Judgement: the password at the verification](#dr-0351))
+- <a id="dr-0308"></a>**DR-0308** When no member has the email address, a sign-up stores a pending sign-up with the email address and sends [the verification email](email.md#dr-0510) to the address. ([Judgement: the password is set at the verification](#dr-0351))
 - <a id="dr-0346"></a>**DR-0346** A sign-up stores the pending sign-up before it sends the verification email, so the email's link works even if the consumer closes the page or opens the link before the sign-up response arrives, for example by opening the email at once on a phone. ([the verification email](email.md#dr-0510); [no pending sign-up after a failed send](email.md#dr-0502))
 - <a id="dr-0309"></a>**DR-0309** When a member has the email address, a sign-up stores no pending sign-up and sends [the email for an address that has a member](email.md#dr-0511) to the address. ([OWASP Authentication Cheat Sheet][owasp-authentication])
-- <a id="dr-0310"></a>**DR-0310** A pending sign-up is not a member and has no password, so the consumer cannot sign in with it. ([Judgement: the password at the verification](#dr-0351))
-- <a id="dr-0311"></a>**DR-0311** An email address can have more than one pending sign-up, each with its own verification link. ([Judgement: the password at the verification](#dr-0351))
+- <a id="dr-0310"></a>**DR-0310** A pending sign-up is not a member and has no password, so the consumer cannot sign in with it. ([Judgement: the password is set at the verification](#dr-0351))
+- <a id="dr-0311"></a>**DR-0311** An email address can have more than one pending sign-up, each with its own verification link. ([Judgement: the password is set at the verification](#dr-0351))
 
 ## Passwords
 
@@ -34,13 +34,13 @@ This area covers member sign-up, email address verification, the password rules 
 
 ## Verification of the email address
 
-- <a id="dr-0330"></a>**DR-0330** The verification link carries a 256-bit token from a cryptographic random source, in the URL fragment. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password]; [Judgement: a token in the fragment and a form on the page of the link](#dr-0355))
+- <a id="dr-0330"></a>**DR-0330** The verification link carries a 256-bit token from a cryptographic random source, in the URL fragment. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password]; [Judgement: a token in the URL fragment and a form on the link's page](#dr-0355))
 - <a id="dr-0331"></a>**DR-0331** The data recipient stores only the token's SHA-256 hash. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password])
 - <a id="dr-0332"></a>**DR-0332** A verification link is valid for 24 hours after sign-up. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password]; [Judgement: a verification link of 24 hours and a reset link of 30 minutes](#dr-0356))
-- <a id="dr-0333"></a>**DR-0333** The verification link's page asks for a new password and applies the password rules. The page sends no request until the consumer submits the form. ([Judgement: the password at the verification](#dr-0351); [Judgement: a token in the fragment and a form on the page of the link](#dr-0355))
-- <a id="dr-0334"></a>**DR-0334** When the consumer submits a valid link with a password that follows the rules and no member has the email address, the data recipient creates a member with that email address and password. ([Judgement: the password at the verification](#dr-0351))
+- <a id="dr-0333"></a>**DR-0333** The verification link's page asks for a new password and applies the password rules. The page sends no request until the consumer submits the form. ([Judgement: the password is set at the verification](#dr-0351); [Judgement: a token in the URL fragment and a form on the link's page](#dr-0355))
+- <a id="dr-0334"></a>**DR-0334** When the consumer submits a valid link with a password that follows the rules and no member has the email address, the data recipient creates a member with that email address and password. ([Judgement: the password is set at the verification](#dr-0351))
 - <a id="dr-0335"></a>**DR-0335** When a link creates a member, every other pending sign-up for the email address ends and its link becomes invalid. ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password])
-- <a id="dr-0336"></a>**DR-0336** After the member is created, the web app shows the sign-in page with a message that the email address is verified. The verification starts no session. ([Judgement: a token in the fragment and a form on the page of the link](#dr-0355))
+- <a id="dr-0336"></a>**DR-0336** After the member is created, the web app shows the sign-in page with a message that the email address is verified. The verification starts no session. ([Judgement: a token in the URL fragment and a form on the link's page](#dr-0355))
 - <a id="dr-0337"></a>**DR-0337** When a link is invalid, expired or already used, the page says that the link does not work and that the consumer can sign up again or sign in. The data recipient gives the same response in all three cases. ([OWASP ASVS 5.0, 6.3.8][asvs-v6])
 - <a id="dr-0338"></a>**DR-0338** A pending sign-up ends 24 hours after sign-up, and the data recipient deletes each pending sign-up within 24 hours after it ends. ([Privacy Act 1988][privacy-act], APP 11.2)
 
@@ -56,9 +56,9 @@ This area covers member sign-up, email address verification, the password rules 
 - <a id="dr-0323"></a>**DR-0323** The member details page has a collection notice before the fields. It says who collects the details, why, what happens if the member does not provide them, and where the privacy policy is. ([Privacy Act 1988][privacy-act], APP 5.2)
 - <a id="dr-0324"></a>**DR-0324** The given names and the family name each have 1 to 200 characters, are not only white space and contain no control character. The data recipient accepts every other Unicode character. ([W3C: Personal names around the world][w3c-names]; [Judgement: lengths that hold each real value](#dr-0361))
 - <a id="dr-0325"></a>**DR-0325** The page has an option "I have only one name". When the member selects it, the page hides the family name field and the family name is empty. ([W3C: Personal names around the world][w3c-names]; [Judgement: no forced family name](#dr-0358))
-- <a id="dr-0326"></a>**DR-0326** The member is 18 years old or older on the date of the request in the time zone `Australia/Sydney`. When the member is younger, the data recipient refuses the details with an error on the date of birth. ([Judgement: members of 18 or older](#dr-0362); [Judgement: the age on the date in Sydney](#dr-0357))
-- <a id="dr-0327"></a>**DR-0327** A member born on 29 February has their birthday on 1 March in a year that is not a leap year. ([Judgement: the age on the date in Sydney](#dr-0357))
-- <a id="dr-0328"></a>**DR-0328** The data recipient refuses a date of birth in the future or before 1 January 1900. ([Judgement: the age on the date in Sydney](#dr-0357))
+- <a id="dr-0326"></a>**DR-0326** The member is 18 years old or older on the date of the request in the time zone `Australia/Sydney`. When the member is younger, the data recipient refuses the details with an error on the date of birth. ([Judgement: members of 18 or older](#dr-0362); [Judgement: age on the date in Sydney](#dr-0357))
+- <a id="dr-0327"></a>**DR-0327** A member born on 29 February has their birthday on 1 March in a year that is not a leap year. ([Judgement: age on the date in Sydney](#dr-0357))
+- <a id="dr-0328"></a>**DR-0328** The data recipient refuses a date of birth in the future or before 1 January 1900. ([Judgement: age on the date in Sydney](#dr-0357))
 - <a id="dr-0329"></a>**DR-0329** The mobile number is an Australian mobile number in one of these forms, with or without spaces. The data recipient stores it in E.164 form, for example `+61412345678`. ([Telecommunications Numbering Plan 2025][numbering-plan]; [ITU-T E.164][itu-e164])
   - 10 digits that start with `04`
   - `+61` and 9 digits that start with `4`
@@ -106,7 +106,7 @@ This area covers member sign-up, email address verification, the password rules 
 - Basis: Step 3.3. APP 3.2 permits collection that is reasonably necessary for one of the entity's functions ([Privacy Act 1988][privacy-act]). A consumer finance app usually asks for these details after sign-up.
 - Reason: The data recipient is a realistic demonstration and a reference implementation, so it asks for the details that a real app asks for. The lab collects invented details only, and only from a person who controls the email address.
 
-### <a id="dr-0351"></a>DR-0351 The password at the verification
+### <a id="dr-0351"></a>DR-0351 The password is set at the verification
 
 - Kind: choice
 - Basis: Step 3.2. A sign-up must not reveal which addresses belong to a member ([OWASP Authentication Cheat Sheet][owasp-authentication]). A membership that another person creates for an address before its owner does is a known attack.
@@ -124,13 +124,13 @@ This area covers member sign-up, email address verification, the password rules 
 - Basis: Step 3.2. Schedule 2, clause 2.2, control (h) of the [CDR Rules][cdr-rules] names password complexity, account lockout, password history and password ageing. NIST requires at least 15 characters for a password that is the only factor, and forbids composition rules and periodic changes ([NIST SP 800-63B-4, section 3.1.1.2][nist-63b-passwords]).
 - Reason: In our interpretation, control (h) concerns the users of the CDR data environment: the data recipient's staff, not its consumers. For consumers, we follow NIST and ASVS, including for lockout and history, because they are newer and more specific.
 
-### <a id="dr-0354"></a>DR-0354 One member for each address, with no difference of case
+### <a id="dr-0354"></a>DR-0354 One member for each email address, case-insensitive
 
 - Kind: choice
 - Basis: Step 3.2. RFC 5321 permits a case-sensitive local part, but says that a receiver must not depend on it ([RFC 5321, section 2.4][rfc5321-case]).
 - Reason: Almost no mail system has two mailboxes that differ only in case, and a consumer who types a capital letter must still find their membership.
 
-### <a id="dr-0355"></a>DR-0355 A token in the fragment and a form on the page of the link
+### <a id="dr-0355"></a>DR-0355 A token in the URL fragment and a form on the link's page
 
 - Kind: choice
 - Basis: Step 3.2. A browser does not send a URL's fragment to the server ([RFC 3986, section 3.5][rfc3986-fragment]). Mail systems can open every link in an email to check it.
@@ -142,7 +142,7 @@ This area covers member sign-up, email address verification, the password rules 
 - Basis: Step 3.2. OWASP requires that a reset token expires ([OWASP Forgot Password Cheat Sheet][owasp-forgot-password]) but sets no time.
 - Reason: A new member can open the verification email later on the same day. A reset link gives access to the membership, so its lifetime is short.
 
-### <a id="dr-0357"></a>DR-0357 The age on the date in Sydney
+### <a id="dr-0357"></a>DR-0357 Age on the date in Sydney
 
 - Kind: choice
 - Basis: Step 3.3. No source names a time zone for a consumer's age.

@@ -46,7 +46,7 @@ This area covers each authorisation server's token endpoint: the grants, the cli
 ## Access token verification
 
 - <a id="auth-0055"></a>**AUTH-0055** When a service verifies an access token, the token is valid only with the client certificate that it is bound to. ([CDS: Holder of Key Mechanism][cds-hok])
-- <a id="auth-0056"></a>**AUTH-0056** An access token that a key of the JWKS signed stays valid until it expires, even when the authorisation server now signs with a different key. ([Judgement: signing with the first key of the list](configuration.md#auth-0019))
+- <a id="auth-0056"></a>**AUTH-0056** An access token that a key of the JWKS signed stays valid until it expires, even when the authorisation server now signs with a different key. ([Judgement: sign with the first key in the list](configuration.md#auth-0019))
 
 ## Judgements
 

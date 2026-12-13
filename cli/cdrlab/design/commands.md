@@ -9,7 +9,7 @@ This area covers the `cdrlab` commands, its version, its access to the Kubernete
 | <a id="cli-0104"></a>**CLI-0104** | `cdrlab version` | Prints the build's version and commit. | [Judgement: the release version only in the CLI (ADR 0039)][adr-0039] |
 | <a id="cli-0105"></a>**CLI-0105** | `cdrlab ca init` | Creates the mock CDR CA, and writes Secrets or a directory. With a directory, it also creates the mock public CA. | [Judgement: one CLI for the lab (ADR 0035)][adr-0035] |
 | <a id="cli-0106"></a>**CLI-0106** | `cdrlab cert issue` | Obtains a CDR certificate through the Register, and writes a Secret or files. | [Judgement: CDR certificates from the Register (ADR 0032)][adr-0032] |
-| <a id="cli-0107"></a>**CLI-0107** | `cdrlab public-cert issue` | Issues a public TLS server certificate from the mock public CA in a directory, and writes files. | [Judgement: public TLS certificates from the files of the public CA](certificates.md#cli-0170) |
+| <a id="cli-0107"></a>**CLI-0107** | `cdrlab public-cert issue` | Issues a public TLS server certificate from the mock public CA in a directory, and writes files. | [Judgement: public TLS certificates from the public CA files](certificates.md#cli-0170) |
 | <a id="cli-0108"></a>**CLI-0108** | `cdrlab up` | Creates the compose lab's CAs and certificates, and starts the compose lab. | [Judgement: the compose lab from a compose project in the binary (ADR 0038)][adr-0038] |
 | <a id="cli-0109"></a>**CLI-0109** | `cdrlab down` | Stops the compose lab and keeps its data. | [Judgement: the compose lab from a compose project in the binary (ADR 0038)][adr-0038] |
 | <a id="cli-0110"></a>**CLI-0110** | `cdrlab reset` | Stops the compose lab and deletes its data, CAs and certificates. | [Judgement: the compose lab from a compose project in the binary (ADR 0038)][adr-0038] |
@@ -40,7 +40,7 @@ This area covers the `cdrlab` commands, its version, its access to the Kubernete
   - The tags are the full and the short commit ID.
   - The image is an OCI image index for `linux/amd64` and `linux/arm64`.
   - CI publishes it only after its gate jobs pass, and for each commit that changes an input of the image.
-- <a id="cli-0051"></a>**CLI-0051** The image's inputs are the Go code in `cli/cdrlab` and `pkg/`, `go.mod`, `go.sum`, the `cdrlab` `Dockerfile` and [the compose project embedded in the binary](compose-lab.md#cli-0139). ([Judgement: the image job runs for each input of the image](../../../services/dataholder/design/deployment.md#dh-1372))
+- <a id="cli-0051"></a>**CLI-0051** The image's inputs are the Go code in `cli/cdrlab` and `pkg/`, `go.mod`, `go.sum`, the `cdrlab` `Dockerfile` and [the compose project embedded in the binary](compose-lab.md#cli-0139). ([Judgement: the image job runs when any image input changes](../../../services/dataholder/design/deployment.md#dh-1372))
 - <a id="cli-0052"></a>**CLI-0052** The image has a distroless base image, the `cdrlab` binary, and in `/licenses/` the repository's `LICENSE` and `NOTICE` files and the licence notices of its third-party code. ([Judgement: the image of the lab CLI (ADR 0035)][adr-0035])
 - <a id="cli-0053"></a>**CLI-0053** The image runs as a non-root user. ([Judgement: the image of the lab CLI (ADR 0035)][adr-0035])
 

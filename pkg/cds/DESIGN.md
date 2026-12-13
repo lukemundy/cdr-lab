@@ -129,7 +129,7 @@ These rules apply to each listener of a service that uses them, and to every oth
 - <a id="cdsl-0045"></a>**CDSL-0045** For an mTLS listener, a service must supply the CDR CA bundle, containing the intermediate and the root. ([relying parties trust the CDR CA bundle](../../pki/DESIGN.md#pki-0013))
 - <a id="cdsl-0046"></a>**CDSL-0046** For an mTLS listener, a service must supply a revocation check for client certificates. ([CDS: Certificate Validation][cds-cert-validation])
 - <a id="cdsl-0047"></a>**CDSL-0047** When the service's revocation check fails, the mTLS listener refuses the client certificate. ([CDS: Certificate Validation][cds-cert-validation])
-- <a id="cdsl-0084"></a>**CDSL-0084** When a client resumes a TLS session, the mTLS listener repeats the revocation check. For example, a client whose certificate is revoked after its first connection cannot resume the session. ([CDS: Certificate Validation][cds-cert-validation]; [Judgement: a revocation check at each resumption](#cdsl-0085))
+- <a id="cdsl-0084"></a>**CDSL-0084** When a client resumes a TLS session, the mTLS listener repeats the revocation check. For example, a client whose certificate is revoked after its first connection cannot resume the session. ([CDS: Certificate Validation][cds-cert-validation]; [Judgement: a revocation check at each TLS session resumption](#cdsl-0085))
 - <a id="cdsl-0086"></a>**CDSL-0086** Performance: the mTLS listener stops each revocation check after at most 5 seconds. For example, the CRL check abandons a load from a CRL server that does not reply. ([Judgement: a limit of 5 seconds for a revocation check](#cdsl-0087))
 
 ## Certificate reload
@@ -150,7 +150,7 @@ These rules apply to a service that uses the CRL check of the library as its rev
 - <a id="cdsl-0048"></a>**CDSL-0048** The CRL check uses the CRL at each HTTP or HTTPS CRL distribution point in the certificate. ([CDS: Certificate Validation][cds-cert-validation]; [RFC 5280, section 4.2.1.13][rfc5280-crldp])
 - <a id="cdsl-0049"></a>**CDSL-0049** When the certificate is on the CRL, the CRL check fails. ([CDS: Certificate Validation][cds-cert-validation])
 - <a id="cdsl-0050"></a>**CDSL-0050** The CRL check uses only a CRL that a certificate in the CA bundle signed, and only before the CRL's next update. ([CDS: Certificate Validation][cds-cert-validation]; [RFC 5280, section 5.1.2.5][rfc5280-next-update])
-- <a id="cdsl-0051"></a>**CDSL-0051** When the CRL check has no usable CRL, it fails. ([Judgement: refuse a certificate with a revocation status that is not known](#cdsl-0067))
+- <a id="cdsl-0051"></a>**CDSL-0051** When the CRL check has no usable CRL, it fails. ([Judgement: refuse a certificate with an unknown revocation status](#cdsl-0067))
 - <a id="cdsl-0052"></a>**CDSL-0052** When the last CRL that the CRL check loaded is older than the maximum age, the CRL check loads it again. ([Judgement: a maximum CRL age of 1 minute](#cdsl-0068))
 - <a id="cdsl-0053"></a>**CDSL-0053** The default maximum age is 1 minute. ([Judgement: a maximum CRL age of 1 minute](#cdsl-0068))
 - <a id="cdsl-0054"></a>**CDSL-0054** With a maximum age of 0, the CRL check loads the CRL at every check. ([Judgement: a maximum CRL age of 1 minute](#cdsl-0068))
@@ -209,7 +209,7 @@ These rules apply to a service that uses the CRL check of the library as its rev
 - Basis: Step 1. The CDS permits only the suites that [FAPI 1.0 Advanced, section 8.5][fapi-tls] permits and that [BCP 195][bcp195] recommends ([CDS: Ciphers][cds-ciphers]). Observed on 2026-10-03: the production public API of the Register also accepts `ECDHE-RSA-AES128-SHA256`, which the CDS does not permit.
 - Reason: With an RSA key, only these two suites are in both lists, so a client that works with the lab also works with production.
 
-### <a id="cdsl-0067"></a>CDSL-0067 Refuse a certificate with a revocation status that is not known
+### <a id="cdsl-0067"></a>CDSL-0067 Refuse a certificate with an unknown revocation status
 
 - Kind: choice
 - Basis: Step 2. The CDS requires the check ([CDS: Certificate Validation][cds-cert-validation]), and does not say what to do when the check cannot be done. When revocation information cannot be obtained, the relying party must "either reject use of the certificate, or make an informed decision to accept the risk" ([ACCC CP, section 4.9.6][accc-cp]).
@@ -251,7 +251,7 @@ These rules apply to a service that uses the CRL check of the library as its rev
 - Basis: Step 3.3. The CDS requires 405 for a method that the resource does not support ([CDS: HTTP Response Codes][cds-http-response-codes]), but its error list names no code for 405. `GeneralError/Expected` is the CDS code for an expected error that no specific code covers ([CDS: Expected Error][cds-error-4xx-expected]).
 - Reason: The client receives the CDS error format for every error from a CDS API. `Resource/NotFound` is wrong because the path exists.
 
-### <a id="cdsl-0085"></a>CDSL-0085 A revocation check at each resumption
+### <a id="cdsl-0085"></a>CDSL-0085 A revocation check at each TLS session resumption
 
 - Kind: choice
 - Basis: Step 3.2. A resumed TLS session reuses the first handshake's authentication and sends no new certificate ([RFC 8446, section 2.2][rfc8446-resumption]). A TLS 1.3 ticket can be valid for 7 days ([RFC 8446, section 4.6.1][rfc8446-ticket]).

@@ -6,13 +6,13 @@ This area specifies the lab-only operator interface, which creates customers, ac
 
 | ID | Action | Method and path | Request body | Success | Source |
 |---|---|---|---|---|---|
-| <a id="dh-0720"></a>**DH-0720** | Create a customer | `POST /v1/customers` | `lastName`, `emailAddress`, and optionally `firstName` | 201 with the customer, including its `customerNumber` | [Judgement: an operator interface for the customer data of the lab](#dh-0770) |
-| <a id="dh-0721"></a>**DH-0721** | Read a customer | `GET /v1/customers/{customerNumber}` | None | 200 with the customer and its `accounts`, in creation order | [Judgement: an operator interface for the customer data of the lab](#dh-0770) |
-| <a id="dh-0722"></a>**DH-0722** | Create an account | `POST /v1/customers/{customerNumber}/accounts` | `displayName`, `productCategory`, `productName`, `bsb`, `accountNumber`, and optionally `creditLimit` | 201 with the account, including its `accountId` | [Judgement: an operator interface for the customer data of the lab](#dh-0770) |
-| <a id="dh-0723"></a>**DH-0723** | Close an account | `POST /v1/customers/{customerNumber}/accounts/{accountId}/close` | None | 200 with the account | [Judgement: an operator interface for the customer data of the lab](#dh-0770) |
-| <a id="dh-0724"></a>**DH-0724** | Create a transaction | `POST /v1/customers/{customerNumber}/accounts/{accountId}/transactions` | `type`, `status`, `description`, `amount`, and optionally `reference`, `postingDateTime`, `executionDateTime`, `valueDateTime`, `merchantName`, `merchantCategoryCode`, `billerCode`, `billerName`, `crn`, `apcaNumber` and `extendedData` | 201 with the transaction, including its `transactionId` | [Judgement: an operator interface for the customer data of the lab](#dh-0770) |
-| <a id="dh-0725"></a>**DH-0725** | Read an account's transactions | `GET /v1/customers/{customerNumber}/accounts/{accountId}/transactions` | None | 200 with the transactions, in creation order | [Judgement: an operator interface for the customer data of the lab](#dh-0770) |
-| <a id="dh-0726"></a>**DH-0726** | Read a customer's arrangements | `GET /v1/customers/{customerNumber}/arrangements` | None | 200 with the arrangements, in creation order | [CDR Rules][cdr-rules], rule 9.3; [Judgement: an operator interface for the customer data of the lab](#dh-0770) |
+| <a id="dh-0720"></a>**DH-0720** | Create a customer | `POST /v1/customers` | `lastName`, `emailAddress`, and optionally `firstName` | 201 with the customer, including its `customerNumber` | [Judgement: an operator interface for lab customer data](#dh-0770) |
+| <a id="dh-0721"></a>**DH-0721** | Read a customer | `GET /v1/customers/{customerNumber}` | None | 200 with the customer and its `accounts`, in creation order | [Judgement: an operator interface for lab customer data](#dh-0770) |
+| <a id="dh-0722"></a>**DH-0722** | Create an account | `POST /v1/customers/{customerNumber}/accounts` | `displayName`, `productCategory`, `productName`, `bsb`, `accountNumber`, and optionally `creditLimit` | 201 with the account, including its `accountId` | [Judgement: an operator interface for lab customer data](#dh-0770) |
+| <a id="dh-0723"></a>**DH-0723** | Close an account | `POST /v1/customers/{customerNumber}/accounts/{accountId}/close` | None | 200 with the account | [Judgement: an operator interface for lab customer data](#dh-0770) |
+| <a id="dh-0724"></a>**DH-0724** | Create a transaction | `POST /v1/customers/{customerNumber}/accounts/{accountId}/transactions` | `type`, `status`, `description`, `amount`, and optionally `reference`, `postingDateTime`, `executionDateTime`, `valueDateTime`, `merchantName`, `merchantCategoryCode`, `billerCode`, `billerName`, `crn`, `apcaNumber` and `extendedData` | 201 with the transaction, including its `transactionId` | [Judgement: an operator interface for lab customer data](#dh-0770) |
+| <a id="dh-0725"></a>**DH-0725** | Read an account's transactions | `GET /v1/customers/{customerNumber}/accounts/{accountId}/transactions` | None | 200 with the transactions, in creation order | [Judgement: an operator interface for lab customer data](#dh-0770) |
+| <a id="dh-0726"></a>**DH-0726** | Read a customer's arrangements | `GET /v1/customers/{customerNumber}/arrangements` | None | 200 with the arrangements, in creation order | [CDR Rules][cdr-rules], rule 9.3; [Judgement: an operator interface for lab customer data](#dh-0770) |
 | <a id="dh-0727"></a>**DH-0727** | Withdraw an authorisation | `POST /v1/customers/{customerNumber}/arrangements/{arrangementId}/withdraw` | None | 200 with the arrangement | [CDR Rules][cdr-rules], rule 4.25(1)(b); [CDS: Withdrawal Standards][cds-withdrawal-standards] |
 | <a id="dh-2649"></a>**DH-2649** | Load customers | `POST /v1/customer-loads` | a [customer load file](#dh-2650) | 200 with [the result for each customer](#dh-2662) | [Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040] |
 
@@ -20,12 +20,12 @@ This area specifies the lab-only operator interface, which creates customers, ac
 
 The operator interface follows the [operator interface library](../../../pkg/platform/operatorhttp/DESIGN.md): [each request carries the operator token](../../../pkg/platform/operatorhttp/DESIGN.md#opi-0001), [the operator token comes from the configuration](../../../pkg/platform/operatorhttp/DESIGN.md#opi-0004), [the `Host` allowlist has no default](../../../pkg/platform/operatorhttp/DESIGN.md#opi-0005) and [browsers permit no cross-origin requests](../../../pkg/platform/operatorhttp/DESIGN.md#opi-0007).
 
-- <a id="dh-0728"></a>**DH-0728** The operator interface is on [the internal listener](deployment.md#dh-2623), which is separate from the CDR APIs. ([Judgement: an operator interface for the customer data of the lab](#dh-0770); [Judgement: listeners by TLS mode and audience (ADR 0025)][adr-0025])
-- <a id="dh-2628"></a>**DH-2628** The operator interface serves every path under `/v1/`, so `GET /v1/unknown` with no token gets [401](../../../pkg/platform/operatorhttp/DESIGN.md#opi-0001). ([Judgement: an operator interface for the customer data of the lab](#dh-0770))
+- <a id="dh-0728"></a>**DH-0728** The operator interface is on [the internal listener](deployment.md#dh-2623), which is separate from the CDR APIs. ([Judgement: an operator interface for lab customer data](#dh-0770); [Judgement: listeners by TLS mode and audience (ADR 0025)][adr-0025])
+- <a id="dh-2628"></a>**DH-2628** The operator interface serves every path under `/v1/`, so `GET /v1/unknown` with no token gets [401](../../../pkg/platform/operatorhttp/DESIGN.md#opi-0001). ([Judgement: an operator interface for lab customer data](#dh-0770))
 
 ## Bodies and errors
 
-- <a id="dh-0729"></a>**DH-0729** Request and response bodies are JSON. ([Judgement: an operator interface for the customer data of the lab](#dh-0770))
+- <a id="dh-0729"></a>**DH-0729** Request and response bodies are JSON. ([Judgement: an operator interface for lab customer data](#dh-0770))
 - <a id="dh-0730"></a>**DH-0730** When a request body is invalid, the response is 400 and the `detail` names each failing field and rule. A body with [a field that the table does not list](../../../pkg/platform/jsonhttp/DESIGN.md#body-0001) is invalid, for example. ([RFC 9457, section 3.1.4][rfc9457-detail])
 - <a id="dh-2615"></a>**DH-2615** When a request body exceeds its limit, the response is 413. The limit is 1 MiB for a customer load and 64 KiB for every other body. ([the status of a body over its limit](../../../pkg/platform/problem/DESIGN.md#prob-0012); [Judgement: a body limit for each operation, with 413](operator-console-api.md#dh-1681); [Judgement: a body limit of 1 MiB for a customer load](#dh-2667))
 - <a id="dh-0731"></a>**DH-0731** An error response's `detail` does not repeat any value from the request. ([RFC 9457, section 3.1.4][rfc9457-detail])
@@ -43,9 +43,9 @@ The operator interface follows the [operator interface library](../../../pkg/pla
 - <a id="dh-0740"></a>**DH-0740** The `bsb` and `accountNumber` pair is unique in the brand, and a second account with the same pair gets 409. ([RFC 9110, section 15.5.10][rfc9110-409])
 - <a id="dh-0741"></a>**DH-0741** A `creditLimit` is an AmountString with exactly 2 decimal digits, and it is zero or more, for example `500.00`. ([CDS: Common Field Types][cds-common-field-types]; [Judgement: two decimal digits in an amount from the lab operator](#dh-0773))
 - <a id="dh-0742"></a>**DH-0742** When the `creditLimit` is absent, it is `0.00`. ([Judgement: only the required CDS fields and the named optional fields](#dh-0771))
-- <a id="dh-0743"></a>**DH-0743** The operator interface returns the full account number, unmasked. ([CDS: Common Field Types][cds-common-field-types]; [Judgement: no mask of the account number for the lab operator](#dh-0774))
-- <a id="dh-0744"></a>**DH-0744** The lab operator cannot remove a customer, an account or a transaction. ([Judgement: only the close of an account changes the customer data](#dh-0772))
-- <a id="dh-0745"></a>**DH-0745** The lab operator cannot change a customer or a transaction. The only change to an account is its close. ([Judgement: only the close of an account changes the customer data](#dh-0772))
+- <a id="dh-0743"></a>**DH-0743** The operator interface returns the full account number, unmasked. ([CDS: Common Field Types][cds-common-field-types]; [Judgement: unmasked account numbers for the lab operator](#dh-0774))
+- <a id="dh-0744"></a>**DH-0744** The lab operator cannot remove a customer, an account or a transaction. ([Judgement: closing an account is the only change to customer data](#dh-0772))
+- <a id="dh-0745"></a>**DH-0745** The lab operator cannot change a customer or a transaction. The only change to an account is its close. ([Judgement: closing an account is the only change to customer data](#dh-0772))
 - <a id="dh-0746"></a>**DH-0746** A request for another customer's account gets 404. ([RFC 9110, section 15.5.5][rfc9110-404])
 - <a id="dh-0747"></a>**DH-0747** Closing an account that is already closed gets 409. ([RFC 9110, section 15.5.10][rfc9110-409])
 
@@ -77,7 +77,7 @@ The operator interface follows the [operator interface library](../../../pkg/pla
   - `scopes`
   - `accountIds`: the operator interface's account identifiers
   - `confirmedAt` and `sharingEndsAt`
-- <a id="dh-0759"></a>**DH-0759** An arrangement's `clientName` is the registration's `client_name` at the confirmation, and a later change to the registration does not alter it. ([CDR Rules][cdr-rules], rule 9.3; [Judgement: the client name of an arrangement at the confirmation](#dh-0775))
+- <a id="dh-0759"></a>**DH-0759** An arrangement's `clientName` is the registration's `client_name` at the confirmation, and a later change to the registration does not alter it. ([CDR Rules][cdr-rules], rule 9.3; [Judgement: an arrangement keeps the client name from the confirmation](#dh-0775))
 - <a id="dh-0760"></a>**DH-0760** An arrangement that ended before `sharingEndsAt` also has `endedAt` and `endReason`, where `endReason` names the event that ended it. ([the end of an arrangement](end-of-an-arrangement.md#dh-0900))
   - `REVOKED_BY_DATA_RECIPIENT`: the software product [revoked the arrangement](end-of-an-arrangement.md#dh-0902) or [deleted its registration](end-of-an-arrangement.md#dh-2618)
   - `WITHDRAWN_BY_CONSUMER`: the consumer or the operator [withdrew the authorisation](end-of-an-arrangement.md#dh-0903)
@@ -87,7 +87,7 @@ The operator interface follows the [operator interface library](../../../pkg/pla
 - <a id="dh-0762"></a>**DH-0762** An arrangement with a notice also has `noticeStatus`, one of `PENDING`, `COMPLETE` or `FAILED`. ([the notice to the data recipient](end-of-an-arrangement.md#dh-0924))
 - <a id="dh-0763"></a>**DH-0763** A request for another customer's arrangement gets 404. ([RFC 9110, section 15.5.5][rfc9110-404])
 - <a id="dh-0764"></a>**DH-0764** Withdrawing an arrangement that has ended gets 409. ([RFC 9110, section 15.5.10][rfc9110-409])
-- <a id="dh-0765"></a>**DH-0765** The lab operator cannot create an arrangement, and the only change to an arrangement is a withdrawal. ([Judgement: only the close of an account changes the customer data](#dh-0772))
+- <a id="dh-0765"></a>**DH-0765** The lab operator cannot create an arrangement, and the only change to an arrangement is a withdrawal. ([Judgement: closing an account is the only change to customer data](#dh-0772))
 
 ## Customer load
 
@@ -114,7 +114,7 @@ A customer load adds the customers in a file to the brand. It is the format for 
 
 ## Judgements
 
-### <a id="dh-0770"></a>DH-0770 An operator interface for the customer data of the lab
+### <a id="dh-0770"></a>DH-0770 An operator interface for lab customer data
 
 - Kind: choice
 - Basis: Step 3.3. The CDS defines no interface for a data holder's customer data. A production data holder takes the data from its banking systems.
@@ -126,7 +126,7 @@ A customer load adds the customers in a file to the brand. It is the format for 
 - Basis: Step 3.3. The CDS marks many schema fields as optional ([CDS: BankingTransactionDetailV3][cds-schema-transaction-detail]).
 - Reason: The required CDS schema fields, plus the optional fields that this specification names, are enough for a data recipient to test every API in scope. Add a field when the lab needs it. The lab has no data to migrate, because a reset is simple.
 
-### <a id="dh-0772"></a>DH-0772 Only the close of an account changes the customer data
+### <a id="dh-0772"></a>DH-0772 Closing an account is the only change to customer data
 
 - Kind: choice
 - Basis: Step 3.3. The CDS has no rule for changing customer data.
@@ -138,13 +138,13 @@ A customer load adds the customers in a file to the brand. It is the format for 
 - Basis: Step 3.3. An AmountString has 2 decimal digits or more, and more only when necessary ([CDS: Common Field Types][cds-common-field-types]).
 - Reason: The data holder holds AUD only, which never needs more than 2 digits. Whole cents make the balance arithmetic exact without a decimal library.
 
-### <a id="dh-0774"></a>DH-0774 No mask of the account number for the lab operator
+### <a id="dh-0774"></a>DH-0774 Unmasked account numbers for the lab operator
 
 - Kind: choice
 - Basis: Step 3.3. The mask is a rule for data that a consumer or a data recipient sees ([CDS: Common Field Types][cds-common-field-types]).
 - Reason: The lab operator supplied the number, so a mask hides nothing, and the lab operator must be able to find an account by its number.
 
-### <a id="dh-0775"></a>DH-0775 The client name of an arrangement at the confirmation
+### <a id="dh-0775"></a>DH-0775 An arrangement keeps the client name from the confirmation
 
 - Kind: choice
 - Basis: Step 3.1. Rule 9.3 requires a record of each authorisation ([CDR Rules][cdr-rules]), and the authorisation page showed this name to the consumer.

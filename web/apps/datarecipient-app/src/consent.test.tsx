@@ -3,7 +3,7 @@ import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import type { Bank, ConsentRequest, Connection } from "./api/client";
-import { replacementConsequences } from "./consent/v3";
+import { replacementConsequences } from "./consent/v4";
 import { browser } from "./navigation";
 import {
   http,
@@ -102,19 +102,19 @@ test("the consent page gives each item of rule 4.11(3), and selects no sharing p
 
   const text = main().element().textContent ?? "";
   for (const required of [
-    "Fernleaf asks to collect your data from Wattle Bank. Fernleaf is an accredited data recipient of the Consumer Data Right, with the accreditation number ADR-FRN-0001.",
+    "Fernleaf asks to collect your data from Wattle Bank. Fernleaf is an accredited data recipient under the Consumer Data Right. Its accreditation number is ADR-FRN-0001.",
     "Account name, type and balance",
     "Name of account",
     "Type of account",
     "Account balance",
     "We need your account names, types and balances to show your accounts.",
     "Incoming and outgoing transactions; Amounts; Dates; Descriptions of transactions; Who you have sent money to and received money from.",
-    "We need your transactions to show the transactions of each account.",
+    "We need your transactions to show them in each account. You can connect without them.",
     "We use your data only to show your accounts, balances and transactions to you in Fernleaf. We do not use it for any other purpose.",
-    "We collect it one time each day, and also when you ask for new data.",
-    "the transactions of up to 90 days before you connect",
-    "You can withdraw your consent at any time. Select Stop sharing on the Data sharing page, or send an email to cdr@fernleaf.test. Then Fernleaf collects no more data from Wattle Bank.",
-    "we delete it. We do not de-identify your data.",
+    "We collect it once a day, and whenever you ask for new data.",
+    "The first time, we collect your transactions from up to 90 days before you connect.",
+    "You can withdraw your consent at any time. Select Stop sharing on the Data sharing page, or email cdr@fernleaf.test. Fernleaf then stops collecting your data from Wattle Bank.",
+    "We delete your data when your consent ends, or when we no longer need it. We do not de-identify your data.",
   ]) {
     expect(text).toContain(required);
   }
@@ -173,7 +173,7 @@ test("I agree records the consent with the choices of the member and shows the r
     .element(page.getByRole("heading", { level: 1, name: "We're sending you to Wattle Bank" }))
     .toBeVisible();
   expect(sent).toEqual([
-    { bankBrandId: "wattle", transactions: true, sharingPeriodDays: 90, consentVersion: 3 },
+    { bankBrandId: "wattle", transactions: true, sharingPeriodDays: 90, consentVersion: 4 },
   ]);
 });
 
@@ -195,7 +195,7 @@ test("the consent from the offer to connect again has the consent that it replac
       bankBrandId: "wattle",
       transactions: false,
       sharingPeriodDays: 30,
-      consentVersion: 3,
+      consentVersion: 4,
       replacesConsentId: "consent-0",
     },
   ]);
@@ -212,9 +212,9 @@ test("the consent page from the offer to connect again says that it withdraws th
   await expect.element(replacement).toBeVisible();
   const text = replacement.element().textContent ?? "";
   for (const required of [
-    "When the new connection to Wattle Bank completes, Fernleaf withdraws your consent of the connection to Wattle Bank that needs attention. You cannot reverse this.",
-    "We delete the accounts, the balances and the transactions that we collected from the bank, within 1 hour.",
-    "We tell the bank to stop the sharing.",
+    "When your new connection to Wattle Bank is complete, Fernleaf withdraws your consent for the connection to Wattle Bank that needs attention. You cannot undo this.",
+    "We delete the accounts, balances and transactions that we collected from the bank within 1 hour.",
+    "We tell the bank to stop sharing your data.",
   ]) {
     expect(text).toContain(required);
   }
@@ -254,7 +254,7 @@ test("I agree with no sharing period shows the field error at the sharing period
     .element(page.getByRole("group", { name: "Sharing period" }))
     .toHaveAccessibleDescription("Select how long you want to share your data");
   expect(sent).toEqual([
-    { bankBrandId: "wattle", transactions: false, sharingPeriodDays: 0, consentVersion: 3 },
+    { bankBrandId: "wattle", transactions: false, sharingPeriodDays: 0, consentVersion: 4 },
   ]);
 });
 

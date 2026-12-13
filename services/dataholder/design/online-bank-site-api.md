@@ -16,10 +16,10 @@ This area specifies the online bank site's API. The site API is JSON over HTTP o
 | <a id="dh-1707"></a>**DH-1707** | List the accounts | `GET /api/accounts` | 200 | [CDS: Get Accounts][cds-get-accounts] |
 | <a id="dh-1708"></a>**DH-1708** | Read an account's balance | `GET /api/accounts/{accountId}/balance` | 200 | [CDS: Get Account Balance][cds-get-account-balance] |
 | <a id="dh-1709"></a>**DH-1709** | List an account's transactions | `GET /api/accounts/{accountId}/transactions` | 200 | [CDS: Get Transactions For Account][cds-get-transactions] |
-| <a id="dh-1710"></a>**DH-1710** | Open an account | `POST /api/accounts` | 201 with the new account | [Judgement: the new account in the response to an open](#dh-1797) |
-| <a id="dh-1711"></a>**DH-1711** | Close an account | `POST /api/accounts/{accountId}/close` | 204 | [Judgement: the close uses the use case of the operator console](#dh-1796) |
+| <a id="dh-1710"></a>**DH-1710** | Open an account | `POST /api/accounts` | 201 with the new account | [Judgement: the open response gives the new account](#dh-1797) |
+| <a id="dh-1711"></a>**DH-1711** | Close an account | `POST /api/accounts/{accountId}/close` | 204 | [Judgement: a close uses the operator console's use case](#dh-1796) |
 | <a id="dh-1712"></a>**DH-1712** | List the authorisations | `GET /api/consents` | 200 | [CDR Rules][cdr-rules], rule 1.15 |
-| <a id="dh-1713"></a>**DH-1713** | Withdraw an authorisation | `POST /api/consents/{arrangementId}/withdraw` | 204 | [Judgement: the withdrawal uses the use case of the operator](#dh-1798) |
+| <a id="dh-1713"></a>**DH-1713** | Withdraw an authorisation | `POST /api/consents/{arrangementId}/withdraw` | 204 | [Judgement: the withdrawal uses the operator's use case](#dh-1798) |
 
 ## Requests and errors
 
@@ -31,7 +31,7 @@ This area specifies the online bank site's API. The site API is JSON over HTTP o
 - <a id="dh-1719"></a>**DH-1719** An invalid request body gets 400. For example, a body is invalid when it has [a field that the OpenAPI document does not define](../../../pkg/platform/jsonhttp/DESIGN.md#body-0001) or [a second JSON value](../../../pkg/platform/jsonhttp/DESIGN.md#body-0002). ([RFC 9110, section 15.5.1][rfc9110-400])
 - <a id="dh-1720"></a>**DH-1720** A request body is 4 KiB or less for a sign-up, sign-in and open, and 16 KiB or less for a close. A larger body gets 413. ([the status of a body that is larger than its limit](../../../pkg/platform/problem/DESIGN.md#prob-0012); [Judgement: a body limit for each operation, with 413](operator-console-api.md#dh-1681))
 - <a id="dh-1721"></a>**DH-1721** Telemetry: the site API sends no request body to telemetry. ([ADR 0006][adr-0006])
-- <a id="dh-1722"></a>**DH-1722** No site API path contains a customer number or any other identifier of a consumer. The consumer's accounts, for example, are at `/api/accounts`. ([Judgement: no identifier of a consumer in a path](#dh-1791))
+- <a id="dh-1722"></a>**DH-1722** No site API path contains a customer number or any other identifier of a consumer. The consumer's accounts, for example, are at `/api/accounts`. ([Judgement: no consumer identifiers in paths](#dh-1791))
 - <a id="dh-1723"></a>**DH-1723** Arrangement IDs, data recipient names and disclosure times go only to the session's customer, in both the authorisation list and the close action. ([CDR Rules][cdr-rules], rule 1.15)
 
 ## Brand and products
@@ -43,9 +43,9 @@ This area specifies the online bank site's API. The site API is JSON over HTTP o
 - <a id="dh-1728"></a>**DH-1728** The site API and Get Products apply [the same rule for a current product](product-reference-data.md#dh-0219) and use the same request time. ([CDS: Get Products][cds-get-products]; [Judgement: the products from the same source as Get Products](#dh-1785))
 - <a id="dh-1729"></a>**DH-1729** For each preset brand, the list returns the products and values that Get Products returns with `effective=CURRENT`, and each detail returns the values that Get Product Detail returns. ([CDS: Get Products][cds-get-products]; [CDS: Get Product Detail][cds-get-product-detail]; [Judgement: the products from the same source as Get Products](#dh-1785))
 - <a id="dh-1730"></a>**DH-1730** The site API returns no future product and no product whose `effectiveTo` is in the past. ([CDS: Get Products][cds-get-products]; [Judgement: only current products on the site](#dh-1786))
-- <a id="dh-1731"></a>**DH-1731** The OpenAPI document lists the values of each CDS product enumeration. Each list has the same values that [the data holder accepts](product-reference-data.md#dh-0206). ([Judgement: the values of each CDS enumeration in the OpenAPI document](#dh-1787))
-- <a id="dh-1732"></a>**DH-1732** The OpenAPI document lists the revolving credit categories and the loan categories. Each list matches the data holder's rule for an open. ([Judgement: the categories of an open as lists in the OpenAPI document](#dh-1788))
-- <a id="dh-1733"></a>**DH-1733** The UI chooses the amount field on the open page from the revolving credit and loan categories. ([Judgement: the categories of an open as lists in the OpenAPI document](#dh-1788))
+- <a id="dh-1731"></a>**DH-1731** The OpenAPI document lists the values of each CDS product enumeration. Each list has the same values that [the data holder accepts](product-reference-data.md#dh-0206). ([Judgement: each CDS enumeration's values in the OpenAPI document](#dh-1787))
+- <a id="dh-1732"></a>**DH-1732** The OpenAPI document lists the revolving credit categories and the loan categories. Each list matches the data holder's rule for an open. ([Judgement: the revolving credit and loan categories as lists in the OpenAPI document](#dh-1788))
+- <a id="dh-1733"></a>**DH-1733** The UI chooses the amount field on the open page from the revolving credit and loan categories. ([Judgement: the revolving credit and loan categories as lists in the OpenAPI document](#dh-1788))
 
 ## Sign-up and sign-in
 
@@ -57,7 +57,7 @@ This area specifies the online bank site's API. The site API is JSON over HTTP o
 - <a id="dh-1739"></a>**DH-1739** A sign-in with a `password` field gets 400. ([Judgement: the page does not send the password](online-bank-site-sign-in.md#dh-2104))
 - <a id="dh-1740"></a>**DH-1740** A sign-in with an identifier that matches no customer gets 400, with a field error at `/identifier`. The `detail` is the same for an email address and a customer number. ([Judgement: a plain-language refusal that does not hide unknown user identifiers](online-bank-site-sign-in.md#dh-2105))
 - <a id="dh-1741"></a>**DH-1741** A successful sign-up or sign-in sets the session cookie in the response. ([Judgement: a sign-up starts a session](online-bank-site-sign-in.md#dh-2103))
-- <a id="dh-1742"></a>**DH-1742** A successful sign-up returns 201 with the new customer's `customerNumber`, `firstName` and `lastName`, and no `Location` header. ([Judgement: no identifier of a consumer in a path](#dh-1791))
+- <a id="dh-1742"></a>**DH-1742** A successful sign-up returns 201 with the new customer's `customerNumber`, `firstName` and `lastName`, and no `Location` header. ([Judgement: no consumer identifiers in paths](#dh-1791))
 
 ## Session
 
@@ -82,14 +82,14 @@ This area specifies the online bank site's API. The site API is JSON over HTTP o
 
 - <a id="dh-1756"></a>**DH-1756** An open has the field `productId`, which is in the body, not the path. ([the open of an account of a product](online-bank-site-accounts.md#dh-2210))
 - <a id="dh-1757"></a>**DH-1757** An open has the field `creditLimit` only for revolving credit and the field `loanAmount` only for a loan. ([Judgement: a credit limit for revolving credit and a drawdown for a loan](online-bank-site-accounts.md#dh-2302))
-- <a id="dh-1758"></a>**DH-1758** The `creditLimit` and `loanAmount` of an open are AmountStrings under [the operator interface rule for a `creditLimit`](operator-interface.md#dh-0741), and they are more than `0.00`. ([Judgement: an amount as a person types it on the open page](online-bank-site-accounts.md#dh-2303))
+- <a id="dh-1758"></a>**DH-1758** The `creditLimit` and `loanAmount` of an open are AmountStrings under [the operator interface rule for a `creditLimit`](operator-interface.md#dh-0741), and they are more than `0.00`. ([Judgement: the open page takes amounts as a person types them](online-bank-site-accounts.md#dh-2303))
 - <a id="dh-1759"></a>**DH-1759** An open for a product that is not current or does not exist gets 400 with a field error at `/productId`. ([the product of an open](online-bank-site-accounts.md#dh-2224))
 - <a id="dh-1760"></a>**DH-1760** An amount that is absent, invalid, or for a different kind of product gets 400 with a field error at its field. A `loanAmount` for a credit card, for example, gets a field error at `/loanAmount`. ([Judgement: each field error shows at its field](../../../pkg/platform/problem/DESIGN.md#prob-0009))
-- <a id="dh-1761"></a>**DH-1761** A successful open returns 201 with the new account, which has the fields of an account in the account list, and no `Location` header. ([Judgement: the new account in the response to an open](#dh-1797))
-- <a id="dh-1762"></a>**DH-1762** Each open account in the account list has the action `close`, which lists each arrangement that the close ends, with its `arrangementId` and `clientName`, in the order of their confirmation. ([the end of eligibility](end-of-an-arrangement.md#dh-0918); [Judgement: the close uses the use case of the operator console](#dh-1796))
+- <a id="dh-1761"></a>**DH-1761** A successful open returns 201 with the new account, which has the fields of an account in the account list, and no `Location` header. ([Judgement: the open response gives the new account](#dh-1797))
+- <a id="dh-1762"></a>**DH-1762** Each open account in the account list has the action `close`, which lists each arrangement that the close ends, with its `arrangementId` and `clientName`, in the order of their confirmation. ([the end of eligibility](end-of-an-arrangement.md#dh-0918); [Judgement: a close uses the operator console's use case](#dh-1796))
 - <a id="dh-1763"></a>**DH-1763** The `close` action's arrangement list is empty when the account is not the last open account. A closed account has no action. ([the end of eligibility](end-of-an-arrangement.md#dh-0920))
 - <a id="dh-1764"></a>**DH-1764** A close has the field `ends`: the `arrangementId` of each arrangement that the confirmation named, or an empty list when it named none. ([console API: a close sends the arrangements of its confirmation](operator-console-api.md#dh-1650))
-- <a id="dh-1765"></a>**DH-1765** A close of a closed account, or a close that would now end different arrangements, gets 409, and the data holder changes nothing. ([console API: a close that ends different arrangements](operator-console-api.md#dh-1651); [Judgement: the close uses the use case of the operator console](#dh-1796))
+- <a id="dh-1765"></a>**DH-1765** A close of a closed account, or a close that would now end different arrangements, gets 409, and the data holder changes nothing. ([console API: a close that ends different arrangements](operator-console-api.md#dh-1651); [Judgement: a close uses the operator console's use case](#dh-1796))
 
 ## Authorisations
 
@@ -103,7 +103,7 @@ This area specifies the online bank site's API. The site API is JSON over HTTP o
   - `dataClusters`
 - <a id="dh-1767"></a>**DH-1767** Each data cluster has a `name` and `permissions`, and `firstDisclosedAt` and `lastDisclosedAt` when it has a disclosure. ([CDR Rules][cdr-rules], rule 1.15(3)(f))
 - <a id="dh-1768"></a>**DH-1768** The data holder supplies the data cluster language, so the UI holds no copy of the rules. ([CDS: Data Language Standards][cds-data-language])
-- <a id="dh-1769"></a>**DH-1769** A withdrawal sends no body, because it ends only the arrangement in its path. A successful withdrawal returns 204. ([Judgement: the withdrawal uses the use case of the operator](#dh-1798))
+- <a id="dh-1769"></a>**DH-1769** A withdrawal sends no body, because it ends only the arrangement in its path. A successful withdrawal returns 204. ([Judgement: the withdrawal uses the operator's use case](#dh-1798))
 - <a id="dh-1770"></a>**DH-1770** A withdrawal of an arrangement that has ended gets 409, and the data holder changes nothing. ([operator interface: a withdrawal of an ended arrangement](operator-interface.md#dh-0764))
 - <a id="dh-1771"></a>**DH-1771** An arrangement that belongs to another customer or does not exist gets 404, and the `detail` omits its identifier. ([RFC 9110, section 15.5.5][rfc9110-404])
 
@@ -133,13 +133,13 @@ This area specifies the online bank site's API. The site API is JSON over HTTP o
 - Basis: Step 3.3. Get Products returns the current products by default ([CDS: Get Products][cds-get-products]).
 - Reason: A bank web site lists the products that the bank sells today.
 
-### <a id="dh-1787"></a>DH-1787 The values of each CDS enumeration in the OpenAPI document
+### <a id="dh-1787"></a>DH-1787 Each CDS enumeration's values in the OpenAPI document
 
 - Kind: choice
 - Basis: Step 3.3. The CDS defines the values of each enumeration, and the data holder accepts all of them ([CDS: BankingProductDetailV7][cds-schema-product-detail]).
 - Reason: The site shows a plain-language label for each value, because a consumer does not read a CDS code. With the list in the OpenAPI document and the check against the data holder, a new value cannot appear without a label.
 
-### <a id="dh-1788"></a>DH-1788 The categories of an open as lists in the OpenAPI document
+### <a id="dh-1788"></a>DH-1788 The revolving credit and loan categories as lists in the OpenAPI document
 
 - Kind: choice
 - Basis: Step 3.3. The CDS has no rule for opening an account.
@@ -157,7 +157,7 @@ This area specifies the online bank site's API. The site API is JSON over HTTP o
 - Basis: Step 3.3. The CDS defines the account data in the banking APIs ([CDS: Get Transactions For Account][cds-get-transactions]).
 - Reason: One data source gives the same values as the APIs for an arrangement by construction. An arrangement's `accountId` and `transactionId` are specific to a software product, and the site has no software product.
 
-### <a id="dh-1791"></a>DH-1791 No identifier of a consumer in a path
+### <a id="dh-1791"></a>DH-1791 No consumer identifiers in paths
 
 - Kind: choice
 - Basis: Step 3.3. A path appears in telemetry [as its route pattern](../../../pkg/platform/telemetry/DESIGN.md#tele-0005).
@@ -187,19 +187,19 @@ This area specifies the online bank site's API. The site API is JSON over HTTP o
 - Basis: Step 3.3. With no filter, Get Transactions For Account returns the transactions for the 90 days up to the request time ([CDS: Get Transactions For Account][cds-get-transactions]).
 - Reason: The site returns the same list as Get Transactions For Account with no filter, so a test can compare the two without conversion.
 
-### <a id="dh-1796"></a>DH-1796 The close uses the use case of the operator console
+### <a id="dh-1796"></a>DH-1796 A close uses the operator console's use case
 
 - Kind: choice
 - Basis: Step 3.3. Neither the CDS nor the CDR Rules have a rule for closing an account.
 - Reason: One use case applies the same rules and the same end of eligibility by construction. When an authorisation starts between the confirmation and the close, the close gets 409, so the new authorisation never ends without warning the consumer. The consumer sees the name of each app, not a general text.
 
-### <a id="dh-1797"></a>DH-1797 The new account in the response to an open
+### <a id="dh-1797"></a>DH-1797 The open response gives the new account
 
 - Kind: choice
 - Basis: Step 3.3. The CDS has no rule for the online bank site.
 - Reason: The site goes to the account's page and needs the `accountId` from the response. The site API has no `GET` for a single account, so a `Location` header would have no target.
 
-### <a id="dh-1798"></a>DH-1798 The withdrawal uses the use case of the operator
+### <a id="dh-1798"></a>DH-1798 The withdrawal uses the operator's use case
 
 - Kind: choice
 - Basis: Step 3.3. A withdrawal on the dashboard and a withdrawal by the operator have the same effects ([the methods of withdrawal](end-of-an-arrangement.md#dh-0916)).

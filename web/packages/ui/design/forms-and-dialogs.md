@@ -20,8 +20,8 @@ This area defines dialogs, form fields, forms, alerts and toasts.
 ## Form fields
 
 - <a id="ui-0302"></a>**UI-0302** A form field has a visible label, optional help text, and an error message connected to the field. ([WCAG 2.2, SC 3.3.1][wcag-3-3-1]; [SC 3.3.2][wcag-3-3-2])
-- <a id="ui-0303"></a>**UI-0303** A field's error message is below the label and help text and above the control. ([GOV.UK Design System: Error message][govuk-error]; [Judgement: the error message of a field above the control, below the help text](#ui-0354))
-- <a id="ui-0304"></a>**UI-0304** The help text and the error message describe the control, in that order. ([Judgement: the error message of a field above the control, below the help text](#ui-0354))
+- <a id="ui-0303"></a>**UI-0303** A field's error message is below the label and help text and above the control. ([GOV.UK Design System: Error message][govuk-error]; [Judgement: a field's error message goes above the control and below the help text](#ui-0354))
+- <a id="ui-0304"></a>**UI-0304** The help text and the error message describe the control, in that order. ([Judgement: a field's error message goes above the control and below the help text](#ui-0354))
 - <a id="ui-0305"></a>**UI-0305** A server error for a field's value appears as that field's error message. ([WCAG 2.2, SC 3.3.1][wcag-3-3-1]; [the field errors of a problem][prob-field-errors])
 - <a id="ui-0306"></a>**UI-0306** An error for an item in a list, or for a value in a group, appears at the list's field or at the group. For example, an error at `#/redirectUris/1` appears at the redirect URIs field. ([the pointer of a field error][prob-pointer]; [WCAG 2.2, SC 3.3.1][wcag-3-3-1])
 - <a id="ui-0307"></a>**UI-0307** A text field, a text area, a select, a checkbox and a radio group are each in a form field. ([WCAG 2.2, SC 3.3.2][wcag-3-3-2])
@@ -51,7 +51,7 @@ This area defines dialogs, form fields, forms, alerts and toasts.
 - <a id="ui-0322"></a>**UI-0322** The UI defines a form's fields and its request. ([Judgement: one design system (ADR 0016)][adr-0016])
 - <a id="ui-0323"></a>**UI-0323** While a form's request runs, the submit button is busy, a status message says so, and a second submit sends nothing. ([WCAG 2.2, SC 4.1.3][wcag-4-1-3])
 - <a id="ui-0324"></a>**UI-0324** After a refusal, the form keeps each value and shows each field error at its field. ([WCAG 2.2, SC 3.3.1][wcag-3-3-1])
-- <a id="ui-0325"></a>**UI-0325** A form does not validate values; the server does. The exception is a check that the UI's specification defines with a judgement. ([the field errors of a problem][prob-field-errors]; [Judgement: a form checks a value only when the specification of its UI gives the check](#ui-0396))
+- <a id="ui-0325"></a>**UI-0325** A form does not validate values; the server does. The exception is a check that the UI's specification defines with a judgement. ([the field errors of a problem][prob-field-errors]; [Judgement: a form checks a value only when its UI specification gives the check](#ui-0396))
 - <a id="ui-0326"></a>**UI-0326** An optional field's label ends with "(optional)". A required field has no mark. ([GOV.UK Design System: Question pages][govuk-question-pages]; [Judgement: only optional fields have a mark](#ui-0358))
 - <a id="ui-0327"></a>**UI-0327** After a refusal, the form shows the error summary at its top, and the summary is the form's alert. ([GOV.UK Design System: Error summary][govuk-error-summary]; [Judgement: an error summary at the top of a form that gets the focus](#ui-0355))
 - <a id="ui-0328"></a>**UI-0328** The error summary has the heading "There is a problem". ([GOV.UK Design System: Error summary][govuk-error-summary])
@@ -128,7 +128,7 @@ This area defines dialogs, form fields, forms, alerts and toasts.
 - Basis: Step 3.2. Each supported browser provides the file chooser, its keyboard support and the selected file's name ([HTML: File Upload state][html-file]).
 - Reason: A control that the UI builds itself needs a hidden input and a second focus target. The cost is that the browser shows the button and file name text in the browser's language, not in Australian English.
 
-### <a id="ui-0354"></a>UI-0354 The error message of a field above the control, below the help text
+### <a id="ui-0354"></a>UI-0354 A field's error message goes above the control and below the help text
 
 - Kind: choice
 - Basis: Step 3.2. The [GOV.UK Design System: Error message][govuk-error] uses the same order.
@@ -158,7 +158,7 @@ This area defines dialogs, form fields, forms, alerts and toasts.
 - Basis: Step 3.2. The [GOV.UK Design System: Question pages][govuk-question-pages] marks the optional fields only.
 - Reason: Most record fields are required, so the optional fields are the exception worth marking.
 
-### <a id="ui-0396"></a>UI-0396 A form checks a value only when the specification of its UI gives the check
+### <a id="ui-0396"></a>UI-0396 A form checks a value only when its UI specification gives the check
 
 - Kind: choice
 - Basis: Step 3.3. The server supplies each field error of a refusal ([the field errors of a problem][prob-field-errors]), and no source requires a check in the browser.

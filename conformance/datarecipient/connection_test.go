@@ -24,7 +24,7 @@ import (
 const (
 	password = "a quiet orange kayak on the river"
 	// consentVersion is the version of the consent page text that the member read, as the web UI sends it.
-	consentVersion = 3
+	consentVersion = 4
 )
 
 var verificationToken = regexp.MustCompile(`/verify-email#token=([\w-]+)`)

@@ -52,7 +52,7 @@ None.
 - <a id="wcon-0003"></a>**WCON-0003** A list's URL has no parameter for an empty value or for page 1. For example, the URL of the first page of a list without a search has no query. ([Judgement: the state of a list is in the URL](#wcon-0020))
 - <a id="wcon-0004"></a>**WCON-0004** When the URL names no sort column, the list uses its default sort column. When the URL names no order, the sort is ascending. ([Judgement: the state of a list is in the URL](#wcon-0020))
 - <a id="wcon-0005"></a>**WCON-0005** When a value in a list's URL is not valid, the UI ignores that value and shows the list. For example, a link with a status that the filter does not offer shows the list without a filter. ([Judgement: a value that is not valid in a link is ignored](#wcon-0021))
-- <a id="wcon-0006"></a>**WCON-0006** Changing a list's filter, search or sort shows page 1. ([Judgement: a change of a list goes back to page 1](#wcon-0022))
+- <a id="wcon-0006"></a>**WCON-0006** Changing a list's filter, search or sort shows page 1. ([Judgement: a list change goes back to page 1](#wcon-0022))
 - <a id="wcon-0007"></a>**WCON-0007** Each page of a list has 25 records. The URL has no page size. ([the default page size of a list](../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0015))
 
 ## Form values
@@ -62,9 +62,9 @@ None.
 
 ## Reads and refusals
 
-- <a id="wcon-0010"></a>**WCON-0010** When a read fails with a status of 500 or more, or with no response, the UI retries it up to 2 times. ([Judgement: only a server or network failure of a read is tried again](#wcon-0024))
-- <a id="wcon-0011"></a>**WCON-0011** When the service refuses a read with a status below 500, the UI does not retry it. ([Judgement: only a server or network failure of a read is tried again](#wcon-0024))
-- <a id="wcon-0027"></a>**WCON-0027** When a read fails without problem details, the error state shows the title and detail that the UI supplies for that failure. For example, the online bank site supplies text written for a customer. ([the error state](../ui/design/components.md#ui-0276); [Judgement: each UI gives the text of a read failure](#wcon-0028))
+- <a id="wcon-0010"></a>**WCON-0010** When a read fails with a status of 500 or more, or with no response, the UI retries it up to 2 times. ([Judgement: only a read that fails on the server or the network is tried again](#wcon-0024))
+- <a id="wcon-0011"></a>**WCON-0011** When the service refuses a read with a status below 500, the UI does not retry it. ([Judgement: only a read that fails on the server or the network is tried again](#wcon-0024))
+- <a id="wcon-0027"></a>**WCON-0027** When a read fails without problem details, the error state shows the title and detail that the UI supplies for that failure. For example, the online bank site supplies text written for a customer. ([the error state](../ui/design/components.md#ui-0276); [Judgement: each UI supplies its own read failure text](#wcon-0028))
 - <a id="wcon-0012"></a>**WCON-0012** In a console, when a read fails without problem details, the error state has the title `The console can't load data from {service}` and the detail `Check that {service} is running, then try again.`, with the name of the service in a sentence. For example, the title is "The console can't load data from the Register". ([the error state](../ui/design/components.md#ui-0276); [Judgement: a read failure with no problem details names the service](#wcon-0025))
 - <a id="wcon-0013"></a>**WCON-0013** The UI takes field errors only from a problem of the field-errors type. A refusal with any other problem appears in the form's error summary. ([the field-errors problem type](../../../pkg/platform/problem/DESIGN.md#prob-0002); [the error of the form in the error summary](../ui/design/forms-and-dialogs.md#ui-0329))
 
@@ -98,7 +98,7 @@ These rules apply to the consumer UIs: the online bank site and the data recipie
 - Basis: Step 3.3. The CDS and the ACCC define no rule for a lab UI.
 - Reason: A link that a user edited, or an old link after a UI change, still shows a list. An error page for a bad value in a link does not help the user.
 
-### <a id="wcon-0022"></a>WCON-0022 A change of a list goes back to page 1
+### <a id="wcon-0022"></a>WCON-0022 A list change goes back to page 1
 
 - Kind: choice
 - Basis: Step 3.3. The CDS and the ACCC define no rule for a lab UI.
@@ -110,7 +110,7 @@ These rules apply to the consumer UIs: the online bank site and the data recipie
 - Basis: Step 3.3. The CDS and the ACCC define no rule for a lab UI.
 - Reason: A pasted value often has stray white space or an empty last line. A space at the end of a URI or an identifier is never intended. This is not a service rule, and the service still validates each value.
 
-### <a id="wcon-0024"></a>WCON-0024 Only a server or network failure of a read is tried again
+### <a id="wcon-0024"></a>WCON-0024 Only a read that fails on the server or the network is tried again
 
 - Kind: choice
 - Basis: Step 3.2. A read is a `GET`, which is idempotent ([RFC 9110, section 9.2.2][rfc9110-idempotent]).
@@ -128,7 +128,7 @@ These rules apply to the consumer UIs: the online bank site and the data recipie
 - Basis: Step 3.3. The CDS and the ACCC define no rule for a lab operator's tool.
 - Reason: A refusal often means that the view is out of date. For example, a stale version means that another tab changed the record.
 
-### <a id="wcon-0028"></a>WCON-0028 Each UI gives the text of a read failure
+### <a id="wcon-0028"></a>WCON-0028 Each UI supplies its own read failure text
 
 - Kind: choice
 - Basis: Step 3.3. The design system defines the error state of a problem, but not the text for a failure without a problem ([the error state](../ui/design/components.md#ui-0276)).

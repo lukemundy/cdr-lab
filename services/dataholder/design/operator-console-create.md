@@ -6,7 +6,7 @@ This area specifies the lab-only operator console's actions and create forms. Th
 
 The [web platform package](../../../web/packages/web-platform/DESIGN.md) specifies how an action reports a refusal, refreshes and shows its result: [the `detail` of a refusal in the action's dialog or form](../../../web/packages/web-platform/DESIGN.md#wcon-0014), [the current state after each action](../../../web/packages/web-platform/DESIGN.md#wcon-0015) and [a success result in a toast](../../../web/packages/web-platform/DESIGN.md#wcon-0016). The design system specifies that [the UI never resends an action by itself](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0301).
 
-- <a id="dh-1443"></a>**DH-1443** The console performs these operator interface actions under the same rules. ([Judgement: an operator interface for the customer data of the lab](operator-interface.md#dh-0770))
+- <a id="dh-1443"></a>**DH-1443** The console performs these operator interface actions under the same rules. ([Judgement: an operator interface for lab customer data](operator-interface.md#dh-0770))
   - [create a customer](operator-interface.md#dh-0720)
   - [create an account for a customer](operator-interface.md#dh-0722)
   - [create a transaction for an open account](operator-interface.md#dh-0724)
@@ -35,8 +35,8 @@ The [web platform package](../../../web/packages/web-platform/DESIGN.md) specifi
 - <a id="dh-1456"></a>**DH-1456** A customer's detail has the action "Create account", even when the customer has no open account. ([Judgement: a new account for each customer](#dh-1519))
 - <a id="dh-1457"></a>**DH-1457** After an account is created, the console goes to the customer's detail, which shows the new account, and the toast shows the new account's display name. ([Judgement: a new account for each customer](#dh-1519))
 - <a id="dh-1458"></a>**DH-1458** The account form offers the `productCategory` values as a list. The values are those of `BankingProductCategoryV2` in the target CDS version, and the console API's OpenAPI document defines them. ([CDS: Product Categories][cds-product-categories]; [a product category of the operator interface](operator-interface.md#dh-0738))
-- <a id="dh-1459"></a>**DH-1459** When the console API permits creating a transaction for an account, the account's transactions have the action "Create transaction", which is a link to the form, not a confirmation. ([Judgement: the create of a transaction from its list](#dh-1520))
-- <a id="dh-1460"></a>**DH-1460** After a transaction is created, the console goes to the first page of the account's transactions, and the toast shows the new transaction's description. ([Judgement: the create of a transaction from its list](#dh-1520))
+- <a id="dh-1459"></a>**DH-1459** When the console API permits creating a transaction for an account, the account's transactions have the action "Create transaction", which is a link to the form, not a confirmation. ([Judgement: create a transaction from the transaction list](#dh-1520))
+- <a id="dh-1460"></a>**DH-1460** After a transaction is created, the console goes to the first page of the account's transactions, and the toast shows the new transaction's description. ([Judgement: create a transaction from the transaction list](#dh-1520))
 - <a id="dh-1461"></a>**DH-1461** The transaction form has a select for each of these fields, with no value selected initially. ([CDS: BankingTransactionDetailV3][cds-schema-transaction-detail]; [Judgement: the same action and form rules in each console](#dh-1517))
   - `type`
   - `status`
@@ -72,7 +72,7 @@ The [web platform package](../../../web/packages/web-platform/DESIGN.md) specifi
 - Basis: Step 3.3. A closed account cannot reopen ([only the close of an account changes the customer data](operator-interface.md#dh-0772)).
 - Reason: Each customer can get a new account. The data holder creates the account ID, and the lab operator does not need it to find the account.
 
-### <a id="dh-1520"></a>DH-1520 The create of a transaction from its list
+### <a id="dh-1520"></a>DH-1520 Create a transaction from the transaction list
 
 - Kind: choice
 - Basis: Step 3.3. Only an open account gets a transaction ([create a transaction](operator-interface.md#dh-0724)).

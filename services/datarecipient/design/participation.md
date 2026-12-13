@@ -34,24 +34,24 @@ This area covers the data recipient's role as a CDR participant: its software pr
 ## Register
 
 - <a id="dr-0715"></a>**DR-0715** The data recipient gets its brand's accreditation number from Get Data Recipients: the accreditation number of the legal entity that holds the instance's brand ID. ([CDS: Get Data Recipients][cds-get-drs]; [Judgement: the accreditation number from the Register](#dr-0752))
-- <a id="dr-0716"></a>**DR-0716** The data recipient fetches the list of banks from [Get Data Holder Brands](../../../pkg/cdrclient/DESIGN.md#cdrc-0033) at start-up and again at each interval of the setting `REGISTER_CACHE_INTERVAL`. The setting is required and has no default. ([CDS: Participant Statuses][cds-participant-statuses]; [Judgement: a cache interval of the Register in the configuration](#dr-0753))
-- <a id="dr-0717"></a>**DR-0717** The data recipient fetches the accreditation number again at each interval of the list of banks. ([CDS: Participant Statuses][cds-participant-statuses]; [Judgement: a cache interval of the Register in the configuration](#dr-0753))
+- <a id="dr-0716"></a>**DR-0716** The data recipient fetches the list of banks from [Get Data Holder Brands](../../../pkg/cdrclient/DESIGN.md#cdrc-0033) at start-up and again at each interval of the setting `REGISTER_CACHE_INTERVAL`. The setting is required and has no default. ([CDS: Participant Statuses][cds-participant-statuses]; [Judgement: the Register cache interval as a setting](#dr-0753))
+- <a id="dr-0717"></a>**DR-0717** The data recipient fetches the accreditation number again at each interval of the list of banks. ([CDS: Participant Statuses][cds-participant-statuses]; [Judgement: the Register cache interval as a setting](#dr-0753))
 - <a id="dr-0718"></a>**DR-0718** When a call to the Register fails, the data recipient keeps the last list of banks and accreditation number and retries after one minute. ([CDS: Data Recipient Requirements][cds-dr-requirements])
-- <a id="dr-0732"></a>**DR-0732** Until the data recipient has its first list of banks and accreditation number, it retries 5 seconds after a call to the Register fails. ([the readiness probe](../../../pkg/platform/httpserver/DESIGN.md#srv-0002); [Judgement: a short wait before the first copy of the Register](#dr-0757))
+- <a id="dr-0732"></a>**DR-0732** Until the data recipient has its first list of banks and accreditation number, it retries 5 seconds after a call to the Register fails. ([the readiness probe](../../../pkg/platform/httpserver/DESIGN.md#srv-0002); [Judgement: a short retry interval before the first Register copy](#dr-0757))
 - <a id="dr-0719"></a>**DR-0719** The web app offers only banks whose brand status is `ACTIVE` and whose industries include `banking`. ([CDS: Get Data Holder Brands][cds-get-dh-brands]; [Judgement: only active banks](#dr-0754))
 - <a id="dr-0720"></a>**DR-0720** The data recipient is not ready until it holds a list of banks and an accreditation number. ([the readiness probe](../../../pkg/platform/httpserver/DESIGN.md#srv-0002))
 
 ## Logos of the banks
 
-- <a id="dr-0721"></a>**DR-0721** For each bank in the list, the data recipient fetches the logo from the brand's `logoUri` and keeps a copy. ([CDS: Register API schemas][cds-register-schemas]; [Judgement: a copy of each bank logo on the origin of the web app](#dr-0755))
-- <a id="dr-0722"></a>**DR-0722** The web app serves each copy from its own origin, so the browser receives no bank URL for a logo. ([Judgement: a copy of each bank logo on the origin of the web app](#dr-0755))
-- <a id="dr-0723"></a>**DR-0723** The data recipient keeps a logo only when it is an SVG or a PNG of 256 KiB or less. Otherwise the web app shows the brand name's initial in its place. ([Judgement: a copy of each bank logo on the origin of the web app](#dr-0755))
-- <a id="dr-0724"></a>**DR-0724** A logo copy's response has its media type, `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`. ([OWASP: File Upload Cheat Sheet][owasp-file-upload]; [Judgement: a copy of each bank logo on the origin of the web app](#dr-0755))
+- <a id="dr-0721"></a>**DR-0721** For each bank in the list, the data recipient fetches the logo from the brand's `logoUri` and keeps a copy. ([CDS: Register API schemas][cds-register-schemas]; [Judgement: each bank logo copied to the web app origin](#dr-0755))
+- <a id="dr-0722"></a>**DR-0722** The web app serves each copy from its own origin, so the browser receives no bank URL for a logo. ([Judgement: each bank logo copied to the web app origin](#dr-0755))
+- <a id="dr-0723"></a>**DR-0723** The data recipient keeps a logo only when it is an SVG or a PNG of 256 KiB or less. Otherwise the web app shows the brand name's initial in its place. ([Judgement: each bank logo copied to the web app origin](#dr-0755))
+- <a id="dr-0724"></a>**DR-0724** A logo copy's response has its media type, `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`. ([OWASP: File Upload Cheat Sheet][owasp-file-upload]; [Judgement: each bank logo copied to the web app origin](#dr-0755))
 - <a id="dr-1153"></a>**DR-1153** In [a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0037), the web app shows each bank logo on a white plate with the brand's small radius. ([a bank logo on white](../../../web/packages/ui/design/consumer-pages.md#ui-0363); [Judgement: a white plate for a bank logo in a dark brand](#dr-1154))
 
 ## Registration with a bank
 
-- <a id="dr-0725"></a>**DR-0725** After each update of the list of banks, the data recipient [registers its software product](../../../pkg/cdrclient/DESIGN.md#cdrc-0040) with each bank in the list that it has no registration with, using a new SSA, so it registers before the first authorisation flow at a bank. ([CDS: Registration Request using JWT][cds-registration-request]; [CDS: Get Software Statement Assertion][cds-get-ssa]; [Judgement: a registration with each bank after each update of the list](#dr-0758))
+- <a id="dr-0725"></a>**DR-0725** After each update of the list of banks, the data recipient [registers its software product](../../../pkg/cdrclient/DESIGN.md#cdrc-0040) with each bank in the list that it has no registration with, using a new SSA, so it registers before the first authorisation flow at a bank. ([CDS: Registration Request using JWT][cds-registration-request]; [CDS: Get Software Statement Assertion][cds-get-ssa]; [Judgement: register with each bank after each list update](#dr-0758))
 - <a id="dr-0726"></a>**DR-0726** The data recipient stores each registration's client ID with the bank's brand ID, and uses the registration for every later flow at that bank. ([CDS: Registration Response][cds-registration-response])
 - <a id="dr-0727"></a>**DR-0727** Two flows that start at the same time at a bank with no registration create one registration. ([one registration for each software product](../../dataholder/design/registration.md#dh-0632))
 - <a id="dr-0728"></a>**DR-0728** The registration request lists the software product's redirect URI as its only redirect URI. ([CDS: Registration Request using JWT][cds-registration-request])
@@ -71,7 +71,7 @@ This area covers the data recipient's role as a CDR participant: its software pr
 - Basis: Step 3.3. The Register supplies the accreditation number of each data recipient legal entity ([CDS: Get Data Recipients][cds-get-drs]). The consent page shows it ([CDR Rules][cdr-rules], rule 4.11(3)(b)).
 - Reason: A single source cannot disagree with the Register. A setting or a brand directory field would be a second copy that a lab user must keep in step.
 
-### <a id="dr-0753"></a>DR-0753 A cache interval of the Register in the configuration
+### <a id="dr-0753"></a>DR-0753 The Register cache interval as a setting
 
 - Kind: choice
 - Basis: Step 1. Data recipients keep a copy of the participant data that they use and refresh it with a slow poll. The CDS recommends 6 hours for Get Data Holder Brands and for the rest of the Get Data Recipients data ([CDS: Participant Statuses][cds-participant-statuses]).
@@ -83,7 +83,7 @@ This area covers the data recipient's role as a CDR participant: its software pr
 - Basis: Step 3.1. Get Data Holder Brands returns each brand's status and industries ([CDS: Get Data Holder Brands][cds-get-dh-brands]). A brand that is not active cannot be connected by a consumer.
 - Reason: A bank that cannot complete a flow would show the member an error after the consent, so the web app does not offer it.
 
-### <a id="dr-0755"></a>DR-0755 A copy of each bank logo on the origin of the web app
+### <a id="dr-0755"></a>DR-0755 Each bank logo copied to the web app origin
 
 - Kind: choice
 - Basis: Step 3.2. The CDS defines each brand's `logoUri` and sets no rule for its use ([CDS: Register API schemas][cds-register-schemas]). In the lab, the logo is on a bank host that a browser on the host machine cannot reach.
@@ -95,13 +95,13 @@ This area covers the data recipient's role as a CDR participant: its software pr
 - Basis: Step 3.1. A data holder issues each consumer a pairwise `sub`. It uses the `sector_identifier_uri` when the client supplies one during registration ([CDS: Sub Claim][cds-sub-claim]). The `sector_identifier_uri` is optional ([CDS: SSA Definition][cds-ssa-definition]). Without a `sector_identifier_uri`, the sector identifier is the redirect URI's host, without the port ([OpenID Connect Core, section 8.1][oidc-core-pairwise]).
 - Reason: In the lab, the two preset brands' redirect URIs are both on `localhost`, so a bank would give the same `sub` to one consumer in two legal entities. A sector identifier URI on the public listener's host gives each brand its own sector identifier in every deployment. A reference implementation then does not reveal a link between two organisations that a pairwise identifier prevents.
 
-### <a id="dr-0757"></a>DR-0757 A short wait before the first copy of the Register
+### <a id="dr-0757"></a>DR-0757 A short retry interval before the first Register copy
 
 - Kind: choice
 - Basis: Step 3.3. The data recipient is not ready before its first copy of the Register ([the data recipient's readiness](#dr-0720)). The Register fetches the software product's JWKS at each token request ([the software product's JWKS at the Register](../../register/design/authorisation-server.md#reg-0454)), so the first call can fail while the data recipient's public listener starts.
 - Reason: A 1-minute wait after the first failure would make every lab start 1 minute longer. A 5-second wait before the first copy costs a few calls to the Register, and only at start-up.
 
-### <a id="dr-0758"></a>DR-0758 A registration with each bank after each update of the list
+### <a id="dr-0758"></a>DR-0758 Register with each bank after each list update
 
 - Kind: choice
 - Basis: Step 3.3. A software product registers with a data holder before its first authorisation flow at that data holder ([CDS: Registration Request using JWT][cds-registration-request]). The CDS sets no time for the registration.
