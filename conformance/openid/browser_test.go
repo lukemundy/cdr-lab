@@ -12,8 +12,7 @@ type consumerPages struct {
 const (
 	continueButton = "//button[@value='continue']"
 	// errorPageTitle matches the heading of the page that the data holder shows when it does not redirect to the
-	// client.
-	// The heading starts with the data holder's brand name, and the suite finds the pattern in the text.
+	// client. The heading starts with the data holder's brand name, and the suite finds the pattern in the text.
 	errorPageTitle = "cannot continue"
 )
 

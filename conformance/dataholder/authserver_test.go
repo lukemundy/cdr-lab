@@ -51,7 +51,6 @@ func recipientKeys(t *testing.T) *labtest.RecipientKeys {
 	return labtest.ServeJWKS(t, "DATAHOLDER_JWKS_LISTEN_ADDRESS")
 }
 
-// brandOnTheRegister gets the brand with Get Data Holder Brands, as a software product does.
 func brandOnTheRegister(t *testing.T) labtest.DataHolderBrand {
 	t.Helper()
 
@@ -61,7 +60,6 @@ func brandOnTheRegister(t *testing.T) labtest.DataHolderBrand {
 	return labtest.RegisteredDataHolderBrand(t, token, cert)
 }
 
-// bankName is the data holder's brand name in the Register, which its pages and products show.
 func bankName(t *testing.T) string {
 	t.Helper()
 

@@ -26,9 +26,8 @@ type harness struct {
 	environ   []string
 	compose   *fakeCompose
 	kubeCalls int
-	// project and version are the release mode's compose project and binary version.
-	project fstest.MapFS
-	version string
+	project   fstest.MapFS
+	version   string
 }
 
 func newHarness(t *testing.T) *harness {

@@ -118,7 +118,6 @@ func TestLoadRefusesAPublicCertificateWithNoName(t *testing.T) {
 	assert.Contains(t, err.Error(), "names")
 }
 
-// The compose project's committed list must load, so that a bad edit fails the tests.
 func TestTheListOfTheRepositoryLoads(t *testing.T) {
 	list, err := certlist.Load("../../../..")
 	require.NoError(t, err)

@@ -1,5 +1,5 @@
 // Package certlist reads a compose project's certificate list: the Register operator interface on the host, and each
-// certificate's inputs and files in the compose lab (cli/cdrlab/design/compose-lab.md#cli-0147).
+// certificate's inputs and files in the compose lab.
 package certlist
 
 import (
@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 )
 
-// File is the path of the list in the lab directory.
 const File = "lab/certificates.json"
 
 type List struct {
@@ -32,7 +31,7 @@ type Public struct {
 	Names []string `json:"names"`
 }
 
-// CDR has the cdrlab cert issue flag names as its keys (CLI-0194).
+// CDR has the cdrlab cert issue flag names as its keys.
 type CDR struct {
 	Kind              string   `json:"kind"`
 	LegalEntityID     string   `json:"legal-entity-id"`
@@ -45,7 +44,6 @@ type CDR struct {
 	Key               string   `json:"key"`
 }
 
-// Flags returns the cdrlab cert issue flags for the certificate, with its files in labDir.
 func (c CDR) Flags(labDir string) []string {
 	flags := []string{"-kind", c.Kind, "-legal-entity-id", c.LegalEntityID}
 
@@ -106,7 +104,7 @@ func (l List) check() error {
 	}
 
 	for _, p := range paths {
-		// A path outside the lab directory could modify a host file (CLI-0193).
+		// A path outside the lab directory could modify a host file.
 		if !filepath.IsLocal(p) {
 			return fmt.Errorf("path %q is not in the lab directory", p)
 		}

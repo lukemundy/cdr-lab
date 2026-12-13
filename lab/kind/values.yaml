@@ -47,7 +47,7 @@ brands:
             openStatus: CLOSED
 dataRecipients:
   # The same as sorrel's REGISTER_CACHE_INTERVAL in compose.yaml, because the suite's Job takes the limit of its poll
-  # for the Register copy from the compose service (CONF-0074).
+  # for the Register copy from the compose service.
   registerCacheInterval: 1m
 recipientBrands:
   sorrel:

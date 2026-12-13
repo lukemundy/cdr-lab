@@ -35,7 +35,6 @@ func (c registeredClient) revokeArrangementID(t *testing.T, arrangementID string
 	return c.revokeArrangement(t, url.Values{"cdr_arrangement_id": {arrangementID}})
 }
 
-// requireArrangementError checks the error structure of the CDS Payload Conventions.
 func requireArrangementError(t *testing.T, r labtest.TokenReply, status int, code, detail string) {
 	t.Helper()
 	require.Equal(t, status, r.Status, r.Body)

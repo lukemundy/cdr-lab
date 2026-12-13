@@ -41,7 +41,6 @@ func introspectionEndpoint(t *testing.T, client registeredClient) string {
 	return endpoint.(string)
 }
 
-// authorisation is a customer's consent for a software product, before the code exchange.
 type authorisation struct {
 	client   registeredClient
 	claims   map[string]any
@@ -51,7 +50,7 @@ type authorisation struct {
 	before, after time.Time
 }
 
-// consents returns a new consent for the customer, who authenticates with a new browser and a new OTP each time.
+// consents uses a new browser and a new OTP each time.
 func (a account) consents(
 	client registeredClient,
 	scope string,
@@ -81,7 +80,7 @@ func (a account) consents(
 	}
 }
 
-// tokenRequest sends a form with a new client assertion to an authorisation server endpoint.
+// tokenRequest adds a new client assertion to the form.
 func (c registeredClient) tokenRequest(t *testing.T, endpoint string, form url.Values) labtest.TokenReply {
 	t.Helper()
 
@@ -109,7 +108,6 @@ func (a authorisation) exchange(t *testing.T) labtest.TokenReply {
 	return a.client.tokenRequest(t, tokenEndpoint(t, a.client), a.exchangeForm())
 }
 
-// tokens returns the token response of a successful code exchange.
 func (a authorisation) tokens(t *testing.T) map[string]any {
 	t.Helper()
 
@@ -420,9 +418,9 @@ func TestTheSubjectOfACustomerIsPairwiseAndStaysTheSame(t *testing.T) {
 		assert.NotEqual(t, sub, client.subjectOf(t, otherCustomer))
 	})
 
-	// This test registers the software product with the sector identifier, and no other test uses it. The data holder
-	// gets
-	// the sector identifier document from this process's JWKS server.
+	// No other test uses this software product. The data holder gets its sector identifier document from the JWKS
+	// server
+	// of this process.
 	sector := newRegistrant(t, sectorProduct)
 
 	labtest.ServeSectorIdentifierDocument(http.StatusOK, `["https://conformance.example/other"]`)

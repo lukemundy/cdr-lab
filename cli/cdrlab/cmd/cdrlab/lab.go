@@ -43,7 +43,6 @@ func (l *labFlags) project(stdout io.Writer, env []string, d deps) compose.Proje
 
 const defaultImagePrefix = "ghcr.io/lukemundy/cdr-lab"
 
-// releaseImages lists, for each service image, the compose.yaml variable that sets it.
 var releaseImages = []struct{ name, variable string }{
 	{"register", "CDRLAB_REGISTER_IMAGE"},
 	{"dataholder", "CDRLAB_DATAHOLDER_IMAGE"},
@@ -168,7 +167,7 @@ func builtImageEnv() []string {
 	return env
 }
 
-// composeEnv sets the profiles, so that an inherited value cannot change them (CLI-0151, CLI-0152, CLI-0195).
+// composeEnv sets the profiles, so that an inherited value cannot change them.
 func composeEnv(environ []string, allBanks, allRecipients, noTelemetry bool) []string {
 	var profiles []string
 	if !noTelemetry {
@@ -192,7 +191,6 @@ func composeEnv(environ []string, allBanks, allRecipients, noTelemetry bool) []s
 	return compose.SetEnv(environ, set...)
 }
 
-// makeCertificates performs steps 2 and 3 of the start (CLI-0146).
 func makeCertificates(ctx context.Context, labDir string, list certlist.List, stdout io.Writer, d deps) error {
 	pki := filepath.Join(labDir, pkiDir)
 
@@ -201,7 +199,7 @@ func makeCertificates(ctx context.Context, labDir string, list certlist.List, st
 	}
 
 	for _, p := range list.Public {
-		// The containers read the keys as a different user (CLI-0149).
+		// The containers read the keys as a different user.
 		args := append([]string{
 			"-dir", pki, "-key-readable-by-all",
 			"-cert", filepath.Join(labDir, p.Cert), "-key", filepath.Join(labDir, p.Key),
@@ -215,7 +213,6 @@ func makeCertificates(ctx context.Context, labDir string, list certlist.List, st
 	return nil
 }
 
-// issueCDRCertificates performs step 5 of the start, using the cert issue flags (CLI-0194).
 func issueCDRCertificates(ctx context.Context, labDir string, list certlist.List, stdout io.Writer, d deps) error {
 	getenv := d.getenv
 	d.getenv = func(key string) string {
@@ -268,7 +265,7 @@ func reset(ctx context.Context, args []string, stdout io.Writer, d deps) error {
 	return labproject.Remove(lab.dir, d.project)
 }
 
-// existingLab returns found false, and says so on stdout, when the lab directory has no compose file (CLI-0157).
+// existingLab returns found false, and says so on stdout, when the lab directory has no compose file.
 func existingLab(name string, args []string, stdout io.Writer) (*labFlags, bool, error) {
 	lab, fs := newLabFlags(name)
 	if err := parse(fs, args, nil); err != nil {

@@ -33,7 +33,7 @@ func secureClient(t *testing.T, cert tls.Certificate) *http.Client {
 	}}
 }
 
-// registerSecureGet calls a secure API of the Register and requires 200.
+// registerSecureGet requires 200.
 func registerSecureGet(t *testing.T, cert tls.Certificate, path, token, version string) []byte {
 	t.Helper()
 
@@ -54,7 +54,6 @@ func registerSecureGet(t *testing.T, cert tls.Certificate, path, token, version 
 	return body
 }
 
-// DataHolderBrand holds the values of a brand that Get Data Holder Brands returns.
 type DataHolderBrand struct {
 	DataHolderBrandID string `json:"dataHolderBrandId"`
 	BrandName         string `json:"brandName"`
@@ -68,7 +67,7 @@ type DataHolderBrand struct {
 	} `json:"authDetails"`
 }
 
-// RegisteredDataHolderBrand gets the brand of DATAHOLDER_BRAND_ID from the Register, as a software product does.
+// RegisteredDataHolderBrand gets the brand of DATAHOLDER_BRAND_ID.
 func RegisteredDataHolderBrand(t *testing.T, token string, cert tls.Certificate) DataHolderBrand {
 	t.Helper()
 
@@ -109,7 +108,6 @@ func OpenIDConfiguration(t *testing.T, issuer string) map[string]any {
 	return configuration
 }
 
-// SoftwareStatement gets a new SSA for the software product from the Register.
 func SoftwareStatement(
 	t *testing.T,
 	token string,
@@ -138,7 +136,6 @@ func SignJWT(t *testing.T, alg jose.SignatureAlgorithm, key crypto.Signer, keyID
 	return signed
 }
 
-// RegistrationClaims returns the claims of a valid registration request, which a test can change before it signs.
 func RegistrationClaims(softwareProductID, issuer, ssa string) map[string]any {
 	now := time.Now()
 	//nolint:gosec // G101 reads the protocol field token_endpoint_auth_method as a credential

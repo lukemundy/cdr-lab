@@ -25,7 +25,7 @@ const (
 	brightEnergyInterim  = "7e1b355e-af51-4c7e-8525-645c2a9da175"
 	brightEnergyBusiness = "71badab5-29d3-435c-a336-66c4b969e423" // interim ID only
 	quietMobile          = "51afeac6-c330-4d7e-891f-198e81524257" // INACTIVE
-	// noticeTestEnergyBrand is the test data holder brand for the data recipient tests (CONF-0072).
+	// noticeTestEnergyBrand is the test data holder brand for the data recipient tests.
 	noticeTestEnergyBrand = "190d9834-ca17-4118-bbc2-6c55053bccd4"
 
 	mockHoldings     = "a81975c6-1ac9-4fe4-88fc-68f50efd27cb"

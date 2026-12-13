@@ -120,7 +120,6 @@ func (c Container) Vars() map[string]string {
 	return vars
 }
 
-// AllowlistVars returns the names of the Host allowlist variables, in order.
 func (c Container) AllowlistVars() []string {
 	var names []string
 
@@ -160,8 +159,7 @@ func RenderPackaged(t *testing.T, appVersion string, set ...string) ([]Object, e
 	return render(t, packages[0], nil, set)
 }
 
-// RenderDir renders the chart in dir with its ci/test-values.yaml and any extra helm template arguments, and returns
-// each object as a map.
+// RenderDir uses the ci/test-values.yaml of dir.
 func RenderDir(t *testing.T, dir string, args ...string) ([]map[string]any, error) {
 	t.Helper()
 

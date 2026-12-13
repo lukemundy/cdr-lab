@@ -17,7 +17,6 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// account is a customer of the bank with their own email address, in that customer's browser.
 type account struct {
 	t        *testing.T
 	customer labtest.BankCustomer
@@ -51,14 +50,12 @@ func newEligibleAccount(t *testing.T) account {
 	return customer
 }
 
-// identify starts a software product flow, submits the customer number and returns the OTP page.
 func (a account) identify(client registeredClient, claims map[string]any) labtest.WebPage {
 	a.t.Helper()
 
 	return a.identifyWith(client, claims, a.customer.CustomerNumber)
 }
 
-// identifyWith starts a software product flow, submits the identifier and returns the OTP page.
 func (a account) identifyWith(client registeredClient, claims map[string]any, identifier string) labtest.WebPage {
 	a.t.Helper()
 

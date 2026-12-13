@@ -904,9 +904,8 @@ jobs:
 
       - *download-images
 
-      # A browser test connects wattle-bank and redgum-bank, and a brand test runs on basalt
-      # (services/datarecipient/design/deployment.md, DR-0622, DR-0623). The up waits until each named service is
-      # healthy, so the job fails here when basalt does not start, and the brand test cannot skip.
+      # A browser test connects wattle-bank and redgum-bank, and a brand test runs on basalt. The up waits until each
+      # named service is healthy, so the job fails here when basalt does not start, and the brand test cannot skip.
       - name: Start the data recipient
         run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry sorrel basalt redgum-bank
 
@@ -963,7 +962,6 @@ jobs:
           image: ${{ env.DATARECIPIENT_IMAGE }}
           tested-image: ${{ needs.datarecipient-image.outputs.tested-image }}
 
-  # The structure of the specifications and the Verifies comments of the tests.
   # The cdrlab image has no lab job, because no compose service runs it. This job builds it and checks its linux/amd64
   # image, while the Go tests check the behaviour of its commands. The cluster job also runs the image, so this job runs
   # for each change that runs the cluster job.

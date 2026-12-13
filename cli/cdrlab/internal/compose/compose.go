@@ -1,4 +1,4 @@
-// Package compose runs Docker Compose as a separate program, in the lab directory (ADR 0038).
+// Package compose runs Docker Compose as a separate program, in the lab directory.
 package compose
 
 import (
@@ -16,7 +16,6 @@ import (
 	"time"
 )
 
-// Exec runs the program argv[0] with the arguments argv[1:].
 type Exec func(ctx context.Context, dir string, env []string, stdout, stderr io.Writer, argv []string) error
 
 func OSExec(ctx context.Context, dir string, env []string, stdout, stderr io.Writer, argv []string) error {
@@ -30,7 +29,6 @@ func OSExec(ctx context.Context, dir string, env []string, stdout, stderr io.Wri
 	return nil
 }
 
-// Command returns the Compose command from the value of CDRLAB_COMPOSE (CLI-0136).
 func Command(value string) []string {
 	if fields := strings.Fields(value); len(fields) > 0 {
 		return fields
@@ -39,7 +37,7 @@ func Command(value string) []string {
 	return []string{"docker", "compose"}
 }
 
-// SetEnv returns env with each KEY=value from set, replacing any earlier value for the same key.
+// SetEnv replaces any earlier value of each key in env.
 func SetEnv(env []string, set ...string) []string {
 	out := slices.DeleteFunc(slices.Clone(env), func(kv string) bool {
 		key, _, _ := strings.Cut(kv, "=")
@@ -64,8 +62,8 @@ type UpOptions struct {
 	Services    []string
 }
 
-// Up starts the services and waits until each is healthy or has completed. When the wait fails, the error names
-// each service that is not healthy (CLI-0153).
+// Up waits until each service is healthy or has completed. When the wait fails, the error names each service that is
+// not healthy.
 func (p Project) Up(ctx context.Context, opts UpOptions) error {
 	build := "--no-build"
 	if opts.Build {
@@ -92,7 +90,6 @@ type DownOptions struct {
 	Volumes bool
 }
 
-// Down stops and removes the containers of each profile (CLI-0154, CLI-0155).
 func (p Project) Down(ctx context.Context, opts DownOptions) error {
 	args := []string{"--profile", "*", "down", "--remove-orphans"}
 	if opts.Volumes {

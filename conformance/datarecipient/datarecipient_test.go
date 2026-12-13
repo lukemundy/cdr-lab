@@ -1,7 +1,7 @@
 //go:build conformance
 
 // Package datarecipient tests the default preset brand of the data recipient. It acts as no software product, and as
-// one test data holder brand for the notices that no real bank sends (CONF-0072).
+// one test data holder brand for the notices that no real bank sends.
 package datarecipient
 
 import (
@@ -16,7 +16,6 @@ import (
 	"github.com/lukemundy/cdr-lab/conformance/internal/labtest"
 )
 
-// softwareProduct holds the fields of the software product's Register record that the tests compare.
 type softwareProduct struct {
 	SoftwareProductID   string   `json:"softwareProductId"`
 	Status              string   `json:"status"`
@@ -26,8 +25,8 @@ type softwareProduct struct {
 	RecipientBaseURI    string   `json:"recipientBaseUri"`
 }
 
-// registeredSoftwareProduct gets the software product from the settings through the Register's operator interface,
-// because no public Register API returns its URIs.
+// registeredSoftwareProduct uses the operator interface of the Register, because no public Register API returns the
+// URIs of a software product.
 func registeredSoftwareProduct(t *testing.T) softwareProduct {
 	t.Helper()
 

@@ -12,7 +12,7 @@ import (
 
 const (
 	OwnerOnly os.FileMode = 0o600
-	// AnyUser is for the lab files that containers read as a different user (pki/DESIGN.md#pki-0095).
+	// AnyUser is for the lab files that containers read as a different user.
 	AnyUser os.FileMode = 0o644
 	// dirMode lets the lab's containers read the directory's files.
 	dirMode os.FileMode = 0o755
@@ -54,7 +54,6 @@ func Write(path string, data []byte, perm os.FileMode) error {
 	return nil
 }
 
-// Read returns found false when the file is absent.
 func Read(path string) (data []byte, found bool, err error) {
 	data, err = fs.ReadFile(os.DirFS(filepath.Dir(path)), filepath.Base(path))
 	if errors.Is(err, fs.ErrNotExist) {

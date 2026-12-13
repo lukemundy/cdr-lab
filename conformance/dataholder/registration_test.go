@@ -42,14 +42,12 @@ const (
 
 var dcrSpec = sync.OnceValues(LoadDCRSpec)
 
-// registrant is a software product that registers with the data holder.
 type registrant struct {
 	productID string
 	cert      tls.Certificate
-	// ssa fetches a new SSA for the software product from the Register.
-	ssa      string
-	endpoint string
-	issuer   string
+	ssa       string
+	endpoint  string
+	issuer    string
 }
 
 func newRegistrant(t *testing.T, productID string) registrant {
@@ -130,8 +128,7 @@ type registeredClient struct {
 	registrant
 
 	clientID string
-	// reply is the response to the registration.
-	reply registrationReply
+	reply    registrationReply
 	// requested is the time before the registration request.
 	requested time.Time
 }

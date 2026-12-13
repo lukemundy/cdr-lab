@@ -26,8 +26,7 @@ const (
 	jwtLifetime   = 300
 )
 
-// withdrawn returns the customer and the arrangement after a withdrawal of consent for the notice product, whose
-// notices get the response status.
+// withdrawn makes the notices of the notice product get the response status.
 func withdrawn(t *testing.T, client registeredClient, status int) (account, string) {
 	t.Helper()
 

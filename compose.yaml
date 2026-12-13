@@ -576,7 +576,7 @@ services:
       # redirect URI's Host.
       DATARECIPIENT_PUBLIC_URL: https://sorrel:8081
       DATARECIPIENT_WEB_APP_URL: https://sorrel:8085
-      # The limit of the poll for the test data holder brand in sorrel's copy of the Register (CONF-0074).
+      # The limit of the poll for the test data holder brand in sorrel's copy of the Register.
       DATARECIPIENT_REGISTER_CACHE_INTERVAL: *datarecipient-register-cache-interval
       # The seed file has the records of all four preset brands, even when the all-banks profile is off.
       REGISTER_PRESET_BRANDS: wattle-bank,redgum-bank,harbour-bank,kestrel-bank

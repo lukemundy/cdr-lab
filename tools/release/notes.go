@@ -17,7 +17,7 @@ type notesChart struct {
 	Digest string
 }
 
-// writeNotes writes the release notes. A chart with no digest is not published yet.
+// writeNotes treats a chart with no digest as not published yet.
 func writeNotes(w io.Writer, p releasePlan, chartDigests map[string]string) error {
 	charts := make([]notesChart, 0, len(p.Charts))
 

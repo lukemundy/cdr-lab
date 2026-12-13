@@ -84,7 +84,6 @@ func compareVersions(a, b string) int {
 	return 0
 }
 
-// nextVersion calculates the version from the Conventional Commits after the earlier version tag, up to the commit.
 func nextVersion(ctx context.Context, repo gitRepo, previous, commit string) (string, error) {
 	version, err := calculateVersion(ctx, repo, previous, commit)
 	if err != nil {

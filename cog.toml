@@ -1,5 +1,3 @@
-# Conventional Commits configuration. See README.md.
-
 ignore_merge_commits = true
 
 scopes = ["authserver", "ca", "cli", "cds", "conformance", "dataholder", "datarecipient", "eventsourcing", "pki", "openapi", "platform", "register", "deps", "web", "ui", "tokens", "console", "app", "web-platform", "register-console", "dataholder-console", "dataholder-bank", "datarecipient-app", "cdrclient", "speccheck", "notices", "release", "cdr-lab"]

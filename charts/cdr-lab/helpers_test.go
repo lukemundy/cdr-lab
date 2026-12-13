@@ -201,7 +201,6 @@ func envNames(c any) []string {
 	return names
 }
 
-// mountedSecrets returns the Secret of each volume that a pod container mounts.
 func mountedSecrets(o object) []string {
 	spec := podSpec(o)
 	volumes := map[string]string{}

@@ -45,7 +45,6 @@ var jwksServer struct {
 	keys RecipientKeys
 }
 
-// SectorIdentifierPath is the path of the sector identifier document on the JWKS server.
 const SectorIdentifierPath = "/sector-identifier.json"
 
 var sectorDocument struct {
@@ -54,8 +53,7 @@ var sectorDocument struct {
 	body   string
 }
 
-// ServeSectorIdentifierDocument sets the response of the JWKS server at SectorIdentifierPath. Before the first call,
-// the response is 404.
+// ServeSectorIdentifierDocument replaces the default response, a 404.
 func ServeSectorIdentifierDocument(status int, body string) {
 	sectorDocument.mu.Lock()
 	defer sectorDocument.mu.Unlock()
@@ -232,7 +230,6 @@ func certificatesURL(t *testing.T, legalEntityID, softwareProductID string) stri
 		"/software-products/" + softwareProductID + "/certificates"
 }
 
-// leafCertificate returns the DER of the first certificate in the file.
 func leafCertificate(t *testing.T, certVariable string) []byte {
 	t.Helper()
 

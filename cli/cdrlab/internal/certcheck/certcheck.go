@@ -8,7 +8,6 @@ import (
 	"time"
 )
 
-// DefaultRenewBefore is the commands' renewal window (cli/cdrlab/design/certificates.md#cli-0101).
 const DefaultRenewBefore = 30 * 24 * time.Hour
 
 type Want struct {

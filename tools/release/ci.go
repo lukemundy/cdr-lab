@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// ciChecker reads the runs of the CI workflow from the GitHub REST API. The token is optional for a public repository.
+// ciChecker needs no token for a public repository.
 type ciChecker struct {
 	client   *http.Client
 	api      string

@@ -1,6 +1,4 @@
-// Command cdrlab is the lab CLI. Its commands create the mock CDR CA and the mock public CA, obtain CDR certificates
-// from the Register, and issue public TLS certificates, writing to Kubernetes Secrets or files. They also add
-// participants to the Register and customers to a data holder brand (cli/cdrlab/design/README.md).
+// Command cdrlab is the lab CLI. cli/cdrlab/design/README.md gives its commands.
 package main
 
 import (
@@ -90,9 +88,8 @@ type deps struct {
 	environ    func() []string
 	compose    compose.Exec
 	stderr     io.Writer
-	// project is the release mode's compose project, and version is the binary's version.
-	project fs.FS
-	version string
+	project    fs.FS
+	version    string
 }
 
 // errUsage makes the exit status 2, as for a flag error.
@@ -109,8 +106,7 @@ func main() {
 		compose:    compose.OSExec,
 		project:    cdrlab.ComposeProject,
 		version:    buildinfo.Get().Version,
-		// The CA key size from the PKI specification (PKI-0003).
-		caKeyBits: 4096,
+		caKeyBits:  4096,
 	})
 
 	stop()
@@ -164,7 +160,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, d deps) i
 
 type command func(context.Context, []string, io.Writer, deps) error
 
-// commandName returns the one- or two-word command at the start of args, and the remaining arguments.
+// commandName accepts a command of one or two words.
 func commandName(args []string, commands map[string]command) (string, []string) {
 	if len(args) >= 1 {
 		if _, ok := commands[args[0]]; ok {
@@ -320,7 +316,6 @@ func (n *dnsNames) Set(v string) error {
 	return nil
 }
 
-// certOutput is a Secret, or a certificate file and a key file.
 type certOutput struct {
 	secret, cert, key, csr string
 	anyUser                bool
@@ -545,7 +540,7 @@ func checkCertOutput(fs *flag.FlagSet, output certOutput, cn, org *string) error
 	}
 
 	if output.csr != "" {
-		// The CSR supplies the subject and the DNS names, and the user retains the key (CLI-0128).
+		// The CSR supplies the subject and the DNS names, and the user retains the key.
 		return refuseFlags(fs, "-csr cannot go with", "cn", "o", "dns", "key", "key-readable-by-all")
 	}
 

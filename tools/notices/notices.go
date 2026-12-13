@@ -25,7 +25,6 @@ const separator = "=============================================================
 // licenceFile also matches LICENSE.md, LICENSE-MIT and NOTICE.txt, but not a Go file such as notice_response.go.
 var licenceFile = regexp.MustCompile(`(?i)^(licen[cs]e|copying|notice|patents)([-.](txt|md|mit|apache|bsd|[0-9.]+))*$`)
 
-// listedPackage holds the go list -json fields that the notices need.
 type listedPackage struct {
 	ImportPath string  `json:"ImportPath"`
 	Dir        string  `json:"Dir"`
@@ -181,8 +180,7 @@ func rootFilesFirst(a, b string) int {
 	return cmp.Or(cmp.Compare(strings.Count(a, "/"), strings.Count(b, "/")), cmp.Compare(a, b))
 }
 
-// proxyURL returns the URL of the module's source archive on the Go module proxy, using the proxy protocol's escaped
-// path.
+// proxyURL uses the escaped path of the proxy protocol.
 func proxyURL(m *module) string {
 	var path strings.Builder
 
