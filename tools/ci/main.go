@@ -3,7 +3,7 @@
 //
 //	go run ./tools/ci changes -base "$(git merge-base origin/main HEAD)"
 //	go run ./tools/ci changes -event push -before <commit>
-//	go run ./tools/ci charts -chart-changed=false -needs '{"register-image-publish":{"result":"success"}}'
+//	go run ./tools/ci charts -chart-changed=false -needs '{"register-image":{"outputs":{"published":"true"}}}'
 package main
 
 import (

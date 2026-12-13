@@ -2,6 +2,7 @@
   "register": [
     ".github/image-inputs.json",
     ".github/workflows/ci.yml",
+    ".github/workflows/service-image.yml",
     ".github/actions/publish-image",
     "tools/ci",
     "LICENSE",
@@ -22,6 +23,7 @@
   "dataholder": [
     ".github/image-inputs.json",
     ".github/workflows/ci.yml",
+    ".github/workflows/service-image.yml",
     ".github/actions/publish-image",
     "tools/ci",
     "LICENSE",
@@ -42,6 +44,7 @@
   "datarecipient": [
     ".github/image-inputs.json",
     ".github/workflows/ci.yml",
+    ".github/workflows/service-image.yml",
     ".github/actions/publish-image",
     "tools/ci",
     "LICENSE",
