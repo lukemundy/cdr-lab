@@ -103,6 +103,93 @@ done
 exit 1
 """
 
+# A SemVer prerelease cannot start with a zero digit, so the version has a g before the short commit ID. Each chart
+# takes the commit's version, so a push never changes the version of a different commit. The Apache License 2.0 requires
+# the licence and the NOTICE file with each copy of a chart. A dry run cannot get the image commit, because the images
+# of a pull request are not published.
+[tasks."chart:publish"]
+description = "Package each service chart in .lab/charts/ with the version 0.0.0-g<short commit> and its image commit as appVersion, and push it"
+depends = ["chart:deps"]
+usage = """
+flag "--dry-run" help="Do not query or push to a registry. The appVersion is the HEAD commit"
+flag "--repository <repository>" help="The OCI repository of the charts, for example oci://ghcr.io/lukemundy/cdr-lab/charts"
+flag "--image-repository <prefix>" help="The repository prefix of the images, for example ghcr.io/lukemundy/cdr-lab"
+arg "[chart]..." help="The chart directory name, which is the service directory name, for example register"
+"""
+shell = "bash -c"
+run = """
+set -euo pipefail
+dry_run=${usage_dry_run:-false}
+if [ "$dry_run" != true ]; then
+  : "${usage_repository:?chart:publish needs --repository or --dry-run}"
+  : "${usage_image_repository:?chart:publish needs --image-repository or --dry-run}"
+fi
+commit=$(git describe --always --exclude='*')
+out=.lab/charts
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$out"
+for chart in ${usage_chart:-}; do
+  app=$(git describe --always --abbrev=40 --exclude='*')
+  if [ "$dry_run" != true ]; then
+    app=$(go run ./tools/release image-commit -service "$chart" -image "$usage_image_repository/$chart")
+  fi
+  cp -R "charts/$chart" "$work/$chart"
+  cp LICENSE NOTICE "$work/$chart/"
+  helm package "$work/$chart" --version "0.0.0-g$commit" --app-version "$app" --destination "$out"
+  if [ "$dry_run" != true ]; then
+    mise run chart:push "$out/$chart-0.0.0-g$commit.tgz" "$usage_repository"
+  fi
+done
+"""
+
+# appVersion holds one tag, but each image has its own image commit, so the packaged values.yaml gives each tag. The
+# check of the rendered images finds a values key that does not reach a template.
+[tasks."chart:publish-umbrella"]
+description = "Package the umbrella chart in .lab/charts/ with the version 0.0.0-g<short commit> and the image commit of each image, check the images that it renders, and push it"
+depends = ["chart:deps"]
+usage = """
+flag "--dry-run" help="Do not query or push to a registry. Each image tag is the HEAD commit"
+flag "--repository <repository>" help="The OCI repository of the charts, for example oci://ghcr.io/lukemundy/cdr-lab/charts"
+flag "--image-repository <prefix>" required=#true help="The repository prefix of the images in charts/cdr-lab/values.yaml, for example ghcr.io/lukemundy/cdr-lab"
+"""
+shell = "bash -c"
+run = """
+set -euo pipefail
+dry_run=${usage_dry_run:-false}
+if [ "$dry_run" != true ]; then
+  : "${usage_repository:?chart:publish-umbrella needs --repository or --dry-run}"
+fi
+commit=$(git describe --always --exclude='*')
+out=.lab/charts
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$out"
+chart="$work/cdr-lab"
+cp -R charts/cdr-lab "$chart"
+want=()
+for image in register dataholder datarecipient cdrlab; do
+  tag=$(git describe --always --abbrev=40 --exclude='*')
+  if [ "$dry_run" != true ]; then
+    tag=$(go run ./tools/release image-commit -service "$image" -image "$usage_image_repository/$image")
+  fi
+  TAG=$tag yq --inplace ".images.$image.tag = strenv(TAG)" "$chart/values.yaml"
+  want+=("$usage_image_repository/$image:$tag")
+done
+cp LICENSE NOTICE "$chart/"
+helm package "$chart" --version "0.0.0-g$commit" --destination "$out"
+package="$out/cdr-lab-0.0.0-g$commit.tgz"
+got=$(helm template cdr-lab "$package" --values lab/kind/values.yaml |
+  yq --no-doc '.. | select(tag == "!!map" and has("image")) | .image' | sort --unique)
+if [ "$got" != "$(printf '%s\\n' "${want[@]}" | sort)" ]; then
+  printf 'The chart renders these images:\\n%s\\nwant:\\n%s\\n' "$got" "$(printf '%s\\n' "${want[@]}")" >&2
+  exit 1
+fi
+if [ "$dry_run" != true ]; then
+  mise run chart:push "$package" "$usage_repository"
+fi
+"""
+
 # Each chart's ci/lint-values.yaml turns on every optional part. The API versions make the bjw-s library's routes use
 # Gateway API v1. The schemas for Gateway API and cert-manager resources come from the CRDs-catalog at a fixed commit.
 [tasks."lint:chart"]
