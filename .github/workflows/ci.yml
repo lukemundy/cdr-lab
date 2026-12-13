@@ -139,12 +139,26 @@ jobs:
       # Only main saves a cache, so that a pull request cannot change the cache that other runs use.
       - &install-mise
         name: Install Mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: ./.github/actions/install-mise
         with:
-          version: 2026.12.7
-          cache_save: ${{ github.event_name == 'push' }}
+          cache-save: ${{ github.event_name == 'push' }}
 
-      # The Go caches are content-addressed, so a cache of an earlier commit or Go version is safe, without mise.toml.
+      # The Go keys change each ISO week, not each commit, so that main saves one copy a week and stays under the cache
+      # limit. Older caches are safe to restore, because the Go caches are content-addressed.
+      - &go-cache-key
+        name: Find the Go cache key
+        id: go-cache
+        env:
+          GO_SUM_HASH: ${{ hashFiles('go.sum') }}
+        run: |
+          set -euo pipefail
+          version=$(go env GOVERSION)
+          {
+            echo "version=$version"
+            echo "prefix=$version-$GO_SUM_HASH"
+            echo "week=$(date -u +%G-W%V)"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Restore the Go and golangci-lint caches
         id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -153,9 +167,10 @@ jobs:
             ~/.cache/go-build
             ~/.cache/golangci-lint
             ~/go/pkg/mod
-          key: go-lint-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          key: go-lint-${{ steps.go-cache.outputs.prefix }}-${{ steps.go-cache.outputs.week }}
           restore-keys: |
-            go-lint-${{ hashFiles('go.sum') }}-
+            go-lint-${{ steps.go-cache.outputs.prefix }}-
+            go-lint-${{ steps.go-cache.outputs.version }}-
             go-lint-
 
       - name: Tidy
@@ -191,6 +206,8 @@ jobs:
 
       - *install-mise
 
+      - *go-cache-key
+
       - name: Restore the Go caches
         id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -198,9 +215,10 @@ jobs:
           path: |
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-test-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          key: go-test-${{ steps.go-cache.outputs.prefix }}-${{ steps.go-cache.outputs.week }}
           restore-keys: |
-            go-test-${{ hashFiles('go.sum') }}-
+            go-test-${{ steps.go-cache.outputs.prefix }}-
+            go-test-${{ steps.go-cache.outputs.version }}-
             go-test-
 
       - name: Start PostgreSQL
@@ -341,7 +359,10 @@ jobs:
       - *install-mise
 
       # The lab deployment's pki and up tasks compile cdrlab on the runner.
-      - name: Restore the Go caches
+      - *go-cache-key
+
+      - &restore-conformance-cache
+        name: Restore the Go caches
         id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -349,9 +370,10 @@ jobs:
             ~/.cache/conformance-go
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          key: go-conformance-${{ steps.go-cache.outputs.prefix }}-${{ steps.go-cache.outputs.week }}
           restore-keys: |
-            go-conformance-${{ hashFiles('go.sum') }}-
+            go-conformance-${{ steps.go-cache.outputs.prefix }}-
+            go-conformance-${{ steps.go-cache.outputs.version }}-
             go-conformance-
 
       # No job starts the other preset banks, so this check finds a fault in their services before a lab starts them.
@@ -468,18 +490,10 @@ jobs:
 
       - *install-mise
 
-      # The up task compiles cdrlab, so this job restores the conformance cache with its exact paths, as restores need.
-      - name: Restore the Go caches
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/conformance-go
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
-          restore-keys: |
-            go-conformance-${{ hashFiles('go.sum') }}-
-            go-conformance-
+      # The up task compiles cdrlab, so this job restores the conformance cache, with the same paths as its save.
+      - *go-cache-key
+
+      - *restore-conformance-cache
 
       - name: Find the pnpm store
         id: store
@@ -648,17 +662,9 @@ jobs:
       - *install-mise
 
       # The suite compiles in the Job, using the conformance job's Go cache. The cdrlab CLI compiles on the runner.
-      - name: Restore the Go caches
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/conformance-go
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
-          restore-keys: |
-            go-conformance-${{ hashFiles('go.sum') }}-
-            go-conformance-
+      - *go-cache-key
+
+      - *restore-conformance-cache
 
       - *download-images
 
@@ -775,18 +781,10 @@ jobs:
 
       - *install-mise
 
-      # The up task compiles cdrlab, so this job restores the conformance cache with its exact paths, as restores need.
-      - name: Restore the Go caches
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/conformance-go
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
-          restore-keys: |
-            go-conformance-${{ hashFiles('go.sum') }}-
-            go-conformance-
+      # The up task compiles cdrlab, so this job restores the conformance cache, with the same paths as its save.
+      - *go-cache-key
+
+      - *restore-conformance-cache
 
       - name: Find the pnpm store
         id: store
@@ -876,18 +874,10 @@ jobs:
 
       - *install-mise
 
-      # The up task compiles cdrlab, so this job restores the conformance cache with its exact paths, as restores need.
-      - name: Restore the Go caches
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/conformance-go
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: go-conformance-${{ hashFiles('go.sum') }}-${{ github.sha }}
-          restore-keys: |
-            go-conformance-${{ hashFiles('go.sum') }}-
-            go-conformance-
+      # The up task compiles cdrlab, so this job restores the conformance cache, with the same paths as its save.
+      - *go-cache-key
+
+      - *restore-conformance-cache
 
       - name: Find the pnpm store
         id: store
