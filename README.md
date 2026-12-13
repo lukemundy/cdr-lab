@@ -101,7 +101,7 @@ mise run conformance  # black-box tests against the running lab
 mise run test:lab-web # browser tests against the running lab
 ```
 
-`mise tasks` lists all tasks. CI runs each job only when its inputs change (`.github/workflows/ci.yml`).
+`mise tasks` lists all tasks. CI runs each job only when its inputs change (`tools/ci`). `mise run ci:changes` shows which jobs your branch runs.
 
 ## Lab deployment
 

@@ -58,71 +58,21 @@ jobs:
           # The base is the first parent of a pull request's merge commit, or of the squash commit of a push to main.
           fetch-depth: 2
 
+      # Only main saves a cache, so that a pull request cannot change the cache that other runs use.
+      - &install-mise
+        name: Install Mise
+        uses: ./.github/actions/install-mise
+        with:
+          cache-save: ${{ github.event_name == 'push' }}
+
+      # tools/ci gives the rules, and mise run ci:changes runs them locally.
       - name: Find the changed inputs
         id: diff
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
         run: |
-          set -euo pipefail
-          base=""
-          case "$EVENT" in
-            pull_request) base=HEAD^1 ;;
-            push) git cat-file -e "$BEFORE^{commit}" 2>/dev/null && base="$BEFORE" || true ;;
-          esac
-
-          # Prints true when a path changed, when there is no base, or when git diff fails.
-          changed_all() {
-            if [ -n "$base" ] && git diff --quiet "$base" HEAD -- "$@"; then echo false; else echo true; fi
-          }
-          # As changed_all, but a change to Markdown or to docs/ does not count.
-          changed() {
-            changed_all "$@" ':(exclude)*.md' ':(exclude)docs'
-          }
-
-          shared=(mise.toml .github/workflows/ci.yml)
-          backend=(go.mod go.sum composeproject.go lab pkg cli services conformance compose.yaml)
-          if [ "$EVENT" = schedule ]; then
-            printf '%s\n' go=false conformance=false web=false register-image=false dataholder-image=false \
-              datarecipient-image=false cdrlab-image=false audit=true chart=false cluster=false spec=false \
-              workflows=false >> "$GITHUB_OUTPUT"
-          else
-            {
-              # Go tests check the brand directory contract against the token names and the fonts of the design system.
-              # The test fixtures of tools/ are Markdown, so each change in tools/ counts.
-              go=$(changed "${shared[@]}" "${backend[@]}" .golangci.yml web/packages/tokens/tokens \
-                web/packages/tokens/fonts.json)
-              if [ "$(changed_all tools)" = true ]; then go=true; fi
-              echo "go=$go"
-              conformance=$(changed "${shared[@]}" "${backend[@]}" .dockerignore)
-              echo "conformance=$conformance"
-              echo "web=$(changed "${shared[@]}" web services/register/internal/adapter/console/openapi.yaml \
-                services/dataholder/internal/adapter/console/openapi.yaml \
-                services/dataholder/internal/adapter/banksite/openapi.yaml services/dataholder/brands \
-                services/dataholder/internal/adapter/consumerpages/testdata services/datarecipient/brands \
-                services/datarecipient/internal/adapter/webapp/openapi.yaml \
-                services/datarecipient/internal/adapter/branddir/testdata)"
-              # The cluster job runs when an input of an image, a chart or the conformance suite changes.
-              cluster=$conformance
-              # The image inputs file lists the pathspecs of each image, including the excludes. The release reads the
-              # same file.
-              for image in register dataholder datarecipient cdrlab; do
-                mapfile -t inputs < <(jq --raw-output --arg image "$image" '.[$image][]' .github/image-inputs.json)
-                image_changed=$(changed_all "${inputs[@]}")
-                echo "$image-image=$image_changed"
-                if [ "$image_changed" = true ]; then cluster=true; fi
-              done
-              echo "audit=$(changed "${shared[@]}" osv-scanner.toml go.mod go.sum web/pnpm-lock.yaml)"
-              chart=$(changed "${shared[@]}" charts go.mod go.sum)
-              echo "chart=$chart"
-              if [ "$chart" = true ]; then cluster=true; fi
-              echo "cluster=$cluster"
-              # The specifications, the Go imports that their library tables list, and the tests' Verifies comments.
-              echo "spec=$(changed_all "${shared[@]}" tools/speccheck '*.md' '*.go' '*.ts' '*.tsx')"
-              # mise.toml pins the workflow linters.
-              echo "workflows=$(changed_all mise.toml .github)"
-            } >> "$GITHUB_OUTPUT"
-          fi
+          mise exec -- go run ./tools/ci changes -event "$EVENT" -before "$BEFORE" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
   lint:
@@ -136,12 +86,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Only main saves a cache, so that a pull request cannot change the cache that other runs use.
-      - &install-mise
-        name: Install Mise
-        uses: ./.github/actions/install-mise
-        with:
-          cache-save: ${{ github.event_name == 'push' }}
+      - *install-mise
 
       # The Go keys change each ISO week, not each commit, so that main saves one copy a week and stays under the cache
       # limit. Older caches are safe to restore, because the Go caches are content-addressed.
