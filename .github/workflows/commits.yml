@@ -27,10 +27,9 @@ jobs:
           fetch-depth: 0
 
       - name: Install Mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: ./.github/actions/install-mise
         with:
-          version: 2026.12.7
-          cache_save: ${{ github.event_name == 'push' }}
+          cache-save: ${{ github.event_name == 'push' }}
 
       # cog stops with an error when git has no user identity.
       - name: Set git identity
