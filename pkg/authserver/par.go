@@ -28,7 +28,6 @@ type refusalCause struct {
 	description string
 }
 
-// recordRefusal is the library's error handler.
 func recordRefusal(ctx context.Context, err error) {
 	logRefusal(ctx, err)
 

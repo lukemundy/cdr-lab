@@ -22,7 +22,6 @@ import (
 
 const requestURIPrefix = "urn:ietf:params:oauth:request_uri:"
 
-// requestObject returns the claims of a request object that the data holder accepts.
 func (b *bank) requestObject() map[string]any {
 	challenge := sha256.Sum256([]byte(rand.Text() + rand.Text()))
 	now := time.Now()
@@ -85,13 +84,11 @@ func (b *bank) par(form url.Values) reply {
 	return reply{status: resp.StatusCode, header: resp.Header, body: body}
 }
 
-// push sends the claims as a request object that the registered client signs.
 func (b *bank) push(claims map[string]any) reply {
 	b.t.Helper()
 	return b.par(b.parForm(b.signedObject(claims)))
 }
 
-// requirePushRefused checks the RFC 9126 section 2.3 format and returns the description.
 func requirePushRefused(t *testing.T, r reply, status int, code string) string {
 	t.Helper()
 	require.Equal(t, status, r.status, r.body)

@@ -12,7 +12,6 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/httpserver"
 )
 
-// sharedListener has the probes, a group under /v1/ and a catch-all group, each of the last two with a Host allowlist.
 func sharedListener() *http.ServeMux {
 	mux := http.NewServeMux()
 	httpserver.RegisterProbes(mux, ready)

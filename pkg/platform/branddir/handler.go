@@ -16,7 +16,7 @@ type Routes interface {
 	Handle(pattern string, handler http.Handler)
 }
 
-// Register adds the brand's logo, mark and styles. They contain no CDR data, so they need no authentication.
+// Register needs no authentication, because the logo, the mark and the styles contain no CDR data.
 func (d Directory) Register(routes Routes) {
 	d.RegisterImages(routes)
 	routes.Handle("GET /brand/styles.css", asset.Handler("text/css; charset=utf-8", d.Styles(), ""))
@@ -28,11 +28,10 @@ func (d Directory) RegisterImages(routes Routes) {
 	routes.Handle("GET /brand/mark.svg", asset.Handler("image/svg+xml", d.mark, SVGPolicy))
 }
 
-// Styles returns the stylesheet that sets the brand's colour scheme and each design system custom property with the
-// brand's value.
+// Styles also sets the brand's colour scheme.
 func (d Directory) Styles() []byte {
 	scheme := declaration{"color-scheme", "light"}
-	// A bank's logo is legible on white (UI-0363), but not always on the surface of a dark brand.
+	// A bank's logo is legible on white, but not always on the surface of a dark brand.
 	plate := declaration{"--ds-color-logo-plate", "transparent"}
 
 	if d.Dark {
@@ -43,7 +42,7 @@ func (d Directory) Styles() []byte {
 	return stylesheet(append([]declaration{scheme, plate}, d.declarations...))
 }
 
-// StylesOf returns the stylesheet with only the given custom properties, for example "--ds-color-brand".
+// StylesOf sets no colour scheme.
 func (d Directory) StylesOf(properties []string) []byte {
 	return stylesheet(slices.DeleteFunc(slices.Clone(d.declarations), func(dec declaration) bool {
 		return !slices.Contains(properties, dec.property)

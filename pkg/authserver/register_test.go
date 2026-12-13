@@ -72,12 +72,10 @@ func (s *jtiStore) Consume(_ context.Context, jti string) error {
 	return nil
 }
 
-// lab is a Register authorisation server over mTLS, with one software product that has a JWKS server.
 type lab struct {
-	t          *testing.T
-	clients    clientStore
-	signingKey *rsa.PrivateKey
-	// signingKeysErr makes the signing key source fail.
+	t              *testing.T
+	clients        clientStore
+	signingKey     *rsa.PrivateKey
 	signingKeysErr error
 	// otherKeys follow the signing key in the key set.
 	otherKeys []authserver.SigningKey
@@ -258,7 +256,6 @@ func (l *lab) accessTokenClaims(r reply) map[string]any {
 	return claims
 }
 
-// requireError checks the RFC 6749 section 5.2 format.
 func requireError(t *testing.T, r reply, status int, code string) {
 	t.Helper()
 	require.Equal(t, status, r.status, r.body)

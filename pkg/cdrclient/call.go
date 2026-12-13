@@ -18,8 +18,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// ResponseError is a response with a status that the call does not accept. It has no body, because a body can
-// contain a token or CDR data.
+// ResponseError has no body, because a body can contain a token or CDR data.
 type ResponseError struct {
 	Route  string
 	Status int
@@ -47,7 +46,7 @@ var errBodyTooLarge = errors.New("cdrclient: response body is larger than 10 MiB
 
 type call struct {
 	method string
-	// target is the full URL. route is its path with a pattern in place of each identifier, for the telemetry.
+	// route has a pattern in place of each identifier, for the telemetry.
 	target, route string
 	mutual        bool
 	version       string
@@ -55,7 +54,7 @@ type call struct {
 	header        http.Header
 	contentType   string
 	body          []byte
-	// accept is the status of a success. Each other status is a ResponseError.
+	// Each other status is a ResponseError.
 	accept int
 }
 

@@ -59,7 +59,6 @@ func (s *grantStore) GrantByRefreshToken(_ context.Context, token string) (auths
 	return s.find(func(g authserver.Grant) bool { return g.RefreshToken != "" && g.RefreshToken == token })
 }
 
-// only returns the one grant of a test.
 func (s *grantStore) only(t *testing.T) authserver.Grant {
 	t.Helper()
 	require.Len(t, s.grants, 1)
@@ -71,7 +70,6 @@ func (s *grantStore) only(t *testing.T) authserver.Grant {
 	return authserver.Grant{}
 }
 
-// authorisation is the result of a flow in which the consumer consented.
 type authorisation struct {
 	consent  authserver.Consent
 	code     string
@@ -84,7 +82,6 @@ const (
 	hour      = 3600
 )
 
-// authorise pushes a request with the sharing duration in seconds, and consents to it.
 func (b *bank) authorise(sharingDuration int) authorisation {
 	b.t.Helper()
 
@@ -123,7 +120,6 @@ func (b *bank) authorise(sharingDuration int) authorisation {
 	return a
 }
 
-// assertionForm returns a form with only the client assertion parameters.
 func (b *bank) assertionForm() url.Values {
 	form := b.form(b.assertion())
 	form.Del("scope")

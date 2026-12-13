@@ -14,10 +14,9 @@ import (
 	"github.com/pressly/goose/v3/lock"
 )
 
-// MigrateOnStartEnv is the environment variable that tells a service to migrate when it starts.
 const MigrateOnStartEnv = "DATABASE_MIGRATE_ON_START"
 
-// MigrateOnStart reports whether MigrateOnStartEnv is true; an empty value is false.
+// MigrateOnStart treats an empty value as false.
 func MigrateOnStart() (bool, error) {
 	v := os.Getenv(MigrateOnStartEnv)
 	if v == "" {
@@ -32,7 +31,7 @@ func MigrateOnStart() (bool, error) {
 	return on, nil
 }
 
-// Migrate applies the goose SQL migrations in the root of migrations, under an advisory lock.
+// Migrate holds an advisory lock, so services that start together migrate one at a time.
 func Migrate(ctx context.Context, pool *pgxpool.Pool, migrations fs.FS) error {
 	locker, err := lock.NewPostgresSessionLocker()
 	if err != nil {

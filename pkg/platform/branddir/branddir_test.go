@@ -24,7 +24,6 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/branddir"
 )
 
-// validDir returns a copy of testdata/valid that each test can change.
 func validDir(t *testing.T) fstest.MapFS {
 	t.Helper()
 
@@ -49,7 +48,6 @@ func load(t *testing.T, dir fs.FS) (branddir.Directory, error) {
 	return branddir.Load(dir, branddir.Spec{})
 }
 
-// changeTokens decodes tokens.json, applies change and encodes the file again.
 func changeTokens(t *testing.T, dir fstest.MapFS, change func(tokens map[string]map[string]any)) {
 	t.Helper()
 
@@ -159,7 +157,6 @@ func TestLoadIgnoresTheEntriesOfAConfigMapVolume(t *testing.T) {
 	require.NoError(t, err)
 }
 
-// configMapDir writes the files as a ConfigMap volume does: in ..data, with a relative symbolic link for each file.
 func configMapDir(t *testing.T) string {
 	t.Helper()
 
@@ -637,7 +634,6 @@ func TestAnSVGFileCanHaveADoctypeAndCanBe100KiB(t *testing.T) {
 	}
 }
 
-// paddedSVG returns a valid SVG file of size bytes.
 func paddedSVG(size int) string {
 	start, end := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 2">`, `</svg>`
 
@@ -693,7 +689,6 @@ func TestTheBrandNameHasNoControlCharacters(t *testing.T) {
 	}
 }
 
-// pngOf returns a valid PNG image of the given size.
 func pngOf(t *testing.T, width, height int) []byte {
 	t.Helper()
 
@@ -866,7 +861,6 @@ func TestTheLogoPNGCanBe768PixelsWide(t *testing.T) {
 	require.NoError(t, err)
 }
 
-// serviceBrandFile is a service's brand file, with one more field than the shared brand file.
 type serviceBrandFile struct {
 	branddir.BrandFields
 

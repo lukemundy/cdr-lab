@@ -13,7 +13,7 @@ import (
 
 var ErrGrantNotFound = errors.New("authserver: grant does not exist")
 
-// Grant is the record of a consent's authorisation code and tokens; Code and RefreshToken are secrets.
+// Grant holds secrets: Code and RefreshToken.
 type Grant struct {
 	ID       string
 	ClientID string
@@ -39,7 +39,6 @@ type Grant struct {
 	Nonce         string
 	CodeChallenge string
 
-	// RefreshToken is empty when the grant has none.
 	RefreshToken string
 	// CertificateThumbprint is the SHA-256 thumbprint of the client certificate from the last token request.
 	CertificateThumbprint string
@@ -54,7 +53,6 @@ type GrantStore interface {
 	GrantByRefreshToken(ctx context.Context, refreshToken string) (Grant, error)
 }
 
-// libraryGrants exposes a GrantStore's grants to the library.
 type libraryGrants struct{ store GrantStore }
 
 var (

@@ -116,7 +116,6 @@ func (c *Client) fetchJWKS(ctx context.Context, issuer string) (*jose.JSONWebKey
 	return &keys, nil
 }
 
-// expectedJWT is the data holder's issuer and the registration's client ID.
 type expectedJWT struct {
 	issuer, clientID string
 }

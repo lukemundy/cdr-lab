@@ -38,8 +38,6 @@ type DataHolderBrand struct {
 	AuthDetails       []AuthDetail   `json:"authDetails"`
 }
 
-// AuthDetail is a way in which the brand authenticates, for example with a self-signed JWT when it calls the CDR
-// Arrangement Revocation endpoint of a software product.
 type AuthDetail struct {
 	RegisterUType string `json:"registerUType"`
 	JWKSEndpoint  string `json:"jwksEndpoint"`
@@ -51,7 +49,6 @@ type EndpointDetail struct {
 	ResourceBaseURI string `json:"resourceBaseUri"`
 }
 
-// DataRecipient is a legal entity from Get Data Recipients.
 type DataRecipient struct {
 	LegalEntityID       string               `json:"legalEntityId"`
 	LegalEntityName     string               `json:"legalEntityName"`
@@ -149,8 +146,8 @@ func (c *Client) softwareStatement(ctx context.Context) (string, error) {
 	return strings.TrimSpace(string(resp.body)), nil
 }
 
-// RecipientBaseURI fetches a new SSA and returns its recipient_base_uri. It does not check the SSA's signature, because
-// the SSA comes from the Register over the mTLS connection.
+// RecipientBaseURI does not check the SSA's signature, because the SSA comes from the Register over the mTLS
+// connection.
 func (c *Client) RecipientBaseURI(ctx context.Context) (string, error) {
 	ssa, err := c.softwareStatement(ctx)
 	if err != nil {

@@ -130,7 +130,7 @@ func sharingDuration(as *goidc.AuthnSession, claims map[string]any) error {
 	return nil
 }
 
-// SharingDuration reads a session's or grant's store, and returns zero when the request has no sharing_duration.
+// SharingDuration returns zero when the request has no sharing_duration.
 func SharingDuration(store map[string]any) time.Duration {
 	return time.Duration(storedSeconds(store[SharingDurationClaim])) * time.Second
 }

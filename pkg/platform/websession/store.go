@@ -13,7 +13,6 @@ import (
 
 const idBytes = 32
 
-// ErrNoPlace is the error that a reservation returns when the store is full.
 var ErrNoPlace = errors.New("session store is full")
 
 type session[S comparable] struct {

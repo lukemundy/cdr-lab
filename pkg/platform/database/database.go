@@ -14,8 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/telemetry"
 )
 
-// Open returns a traced pool, configured from the PG* environment variables
-// and then connString, that connects only when used.
+// Open reads the PG* environment variables and then connString. The pool connects only when used.
 func Open(ctx context.Context, connString string) (*pgxpool.Pool, error) {
 	return open(ctx, connString, otel.GetTracerProvider(), telemetry.ProcessMeterProvider())
 }

@@ -36,7 +36,6 @@ type values struct {
 	version, commit, commitShort, time, id string
 }
 
-// releaseVersion is the format of a release version (tools/release/DESIGN.md#rls-0004).
 var releaseVersion = regexp.MustCompile(`^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`)
 
 func IsReleaseVersion(v string) bool {

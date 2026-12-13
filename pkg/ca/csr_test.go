@@ -45,7 +45,6 @@ func TestASingleLabelServerNameIsValid(t *testing.T) {
 const notAHostName = "is not a host name: labels must be 1 to 63 letters, digits or hyphens, separated by dots, " +
 	"and must not start or end with a hyphen"
 
-// longHostName returns a valid host name of n characters, with labels of 63 characters or fewer.
 func longHostName(n int) string {
 	name := strings.Repeat(strings.Repeat("a", 62)+".", n/63) + strings.Repeat("a", n%63)
 

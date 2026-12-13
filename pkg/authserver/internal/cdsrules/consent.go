@@ -48,7 +48,6 @@ func StoreOf(consent Consent, sharingDuration time.Duration) map[string]any {
 	}
 }
 
-// ConsentOf also returns the grant's sharing duration.
 func ConsentOf(grant *goidc.Grant) (Consent, time.Duration) {
 	return Consent{
 		ArrangementID:   ArrangementID(grant),

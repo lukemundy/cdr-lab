@@ -36,7 +36,7 @@ type Config struct {
 	// RegisterPublicBaseURI and RegisterSecureBaseURI have no trailing slash, for example https://register:8081.
 	RegisterPublicBaseURI string
 	RegisterSecureBaseURI string
-	// SigningKeys returns the public keys of the JWKS. The first key signs.
+	// The first key signs.
 	SigningKeys       []authserver.SigningKey
 	ClientCertificate CertificateSource
 	// CDRCAs is the only trust for an mTLS call.

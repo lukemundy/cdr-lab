@@ -42,13 +42,11 @@ const (
 
 var signingAlgs = []jose.SignatureAlgorithm{jose.PS256}
 
-// authServer is a data holder authorisation server with the CDS options, served over mTLS.
 type authServer struct {
-	op     *provider.Provider
-	issuer string
-	key    jose.JSONWebKey
-	store  *memoryStore
-	// authenticatedAt is the authentication time of each consent.
+	op              *provider.Provider
+	issuer          string
+	key             jose.JSONWebKey
+	store           *memoryStore
 	authenticatedAt time.Time
 }
 
@@ -123,7 +121,6 @@ func (m *memoryStore) GrantByRefreshToken(_ context.Context, token string) (*goi
 	return m.grant(func(g goidc.Grant) bool { return g.RefreshToken != "" && g.RefreshToken == token })
 }
 
-// dataRecipient is a software product that calls an authServer over mTLS.
 type dataRecipient struct {
 	t      *testing.T
 	server *authServer
@@ -159,7 +156,6 @@ func clientCertificate(t *testing.T) tls.Certificate {
 	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: k}
 }
 
-// newAuthServer returns an auth server, and a data recipient that it knows as a static client.
 func newAuthServer(t *testing.T) (*authServer, *dataRecipient) {
 	t.Helper()
 
@@ -342,7 +338,6 @@ func (dr *dataRecipient) clientAssertion(id string) url.Values {
 	}
 }
 
-// reply is an HTTP response with its body read and closed.
 type reply struct {
 	status int
 	header http.Header
@@ -388,8 +383,6 @@ type authorisation struct {
 	verifier string
 }
 
-// authorise pushes a signed request object with the extra claims, then follows
-// the authorisation redirect and verifies the JARM response.
 func (dr *dataRecipient) authorise(extra map[string]any) authorisation {
 	dr.t.Helper()
 
@@ -491,7 +484,6 @@ func (dr *dataRecipient) withNewCertificate() *dataRecipient {
 	return &renewed
 }
 
-// claims verifies a JWT from the auth server and returns its claims.
 func (s *authServer) claims(t *testing.T, token string) map[string]any {
 	t.Helper()
 

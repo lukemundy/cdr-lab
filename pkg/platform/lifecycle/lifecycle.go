@@ -8,10 +8,8 @@ import (
 	"syscall"
 )
 
-// Run calls fn with a context that is cancelled when the process receives
-// SIGINT or SIGTERM, or when ctx is cancelled. After the first signal, Run
-// restores the default signal behaviour, so a second signal stops the
-// process immediately.
+// Run cancels the context of fn at SIGINT, SIGTERM or the end of ctx. After the first signal, a second signal stops
+// the process immediately.
 func Run(ctx context.Context, fn func(context.Context) error) error {
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()

@@ -29,7 +29,6 @@ const (
 	dataHolderArrangementRevocationPath = "/arrangements/revoke"
 )
 
-// RegistrationScope is the scope of an access token for registration management.
 const RegistrationScope = cdsrules.RegistrationScope
 
 // AccessTokenLifetime is also how long a once-off arrangement shares data, so that the data recipient can collect the
@@ -47,17 +46,15 @@ const (
 	dataHolderSessionLimit = 10_000
 )
 
-// DataHolderClient is a registered software product.
 type DataHolderClient struct {
-	ID      string
-	JWKSURI string
-	// Scopes, GrantTypes and RedirectURIs come from the registration.
+	ID           string
+	JWKSURI      string
 	Scopes       []string
 	GrantTypes   []string
 	RedirectURIs []string
-	// RequestObjectSigningAlg is the only algorithm that the client signs a request object with.
+	// The data holder accepts no other algorithm.
 	RequestObjectSigningAlg string
-	// TokenEndpointAuthSigningAlg is the only algorithm that the client signs a client assertion with.
+	// The data holder accepts no other algorithm.
 	TokenEndpointAuthSigningAlg string
 }
 
@@ -68,21 +65,18 @@ type DataHolderClientStore interface {
 
 type DataHolderConfig struct {
 	// Issuer is also the base URL of the TLS endpoints.
-	Issuer string
-	// SecureBaseURL is the base URL of the mTLS endpoints.
+	Issuer        string
 	SecureBaseURL string
 	// BrowserBaseURL is optional. When empty, the authorisation endpoint is on the issuer.
 	BrowserBaseURL string
 	Scopes         []string
 	Clients        DataHolderClientStore
 	JTIs           JTIStore
-	// SigningKeys returns the data holder's keys. The first key signs. The JWKS publishes all keys.
+	// The first key signs. The JWKS publishes all keys.
 	SigningKeys func(context.Context) ([]SigningKey, error)
 	// JWKSTransport is optional: nil is http.DefaultTransport.
-	JWKSTransport http.RoundTripper
-	// Pages serves the pages where a consumer authenticates and consents.
-	Pages ConsumerPages
-	// Grants stores the authorisation code and refresh token of each consent.
+	JWKSTransport  http.RoundTripper
+	Pages          ConsumerPages
 	Grants         GrantStore
 	RevokedTokens  RevokedTokenStore
 	Arrangements   ArrangementRevoker
@@ -237,8 +231,7 @@ func (d *DataHolder) RegisterSecure(mux *http.ServeMux) {
 	)
 }
 
-// RegisterAuthorisation adds the authorisation endpoint and the pages of its flow. The listener must not permit
-// cross-origin requests to these routes.
+// RegisterAuthorisation needs a listener that does not permit cross-origin requests to these routes.
 func (d *DataHolder) RegisterAuthorisation(mux *http.ServeMux) {
 	mux.Handle("GET "+dataHolderAuthorisationPath, d.provider)
 	mux.Handle("GET "+dataHolderAuthorisationPath+"/{flow}", d.provider)
@@ -426,18 +419,17 @@ func (d *DataHolder) RegisterPublic(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+dataHolderJWKSPath, jwksHandler(d.cfg.SigningKeys))
 }
 
-// AuthorisationPath is the path of the authorisation endpoint. The flow's pages are below it.
+// AuthorisationPath also has the flow's pages below it.
 func (d *DataHolder) AuthorisationPath() string {
 	return dataHolderAuthorisationPath
 }
 
-// UserInfoPath is the path of the UserInfo endpoint on the mTLS listener. The caller serves the endpoint, because the
-// claims are customer data.
+// UserInfoPath is on the mTLS listener. The caller serves the endpoint, because the claims are customer data.
 func (d *DataHolder) UserInfoPath() string {
 	return dataHolderUserInfoPath
 }
 
-// RegistrationPath is the path of the registration endpoint on the mTLS listener.
+// RegistrationPath is on the mTLS listener.
 func (d *DataHolder) RegistrationPath() string {
 	return dataHolderRegistrationPath
 }

@@ -90,7 +90,6 @@ func (ca testCA) issue(t *testing.T, usage x509.ExtKeyUsage) tls.Certificate {
 	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key, Leaf: leaf}
 }
 
-// staticCertificate is a CertificateSource that a test can change.
 type staticCertificate struct {
 	mu   sync.Mutex
 	cert tls.Certificate
@@ -138,8 +137,6 @@ type request struct {
 	clientCertificates  []*x509.Certificate
 }
 
-// participants is a fake Register and a fake data holder: a TLS server for the public endpoints, and an mTLS server
-// for the secure endpoints.
 type participants struct {
 	t              *testing.T
 	publicCA       testCA
@@ -147,10 +144,9 @@ type participants struct {
 	public, secure *httptest.Server
 	clientCert     *staticCertificate
 	keys           []authserver.SigningKey
-	// bankKeys sign the bank's authorisation responses and ID tokens.
-	bankKeys []authserver.SigningKey
-	clock    *clock
-	spans    *tracetest.SpanRecorder
+	bankKeys       []authserver.SigningKey
+	clock          *clock
+	spans          *tracetest.SpanRecorder
 
 	mu       sync.Mutex
 	requests []request
@@ -329,7 +325,6 @@ func (p *participants) clientWith(cfg cdrclient.Config) *cdrclient.Client {
 	return c
 }
 
-// claims verifies a JWT's signature with the public key of the first signing key, and returns its claims.
 func (p *participants) claims(token string) (map[string]any, jose.Header) {
 	p.t.Helper()
 

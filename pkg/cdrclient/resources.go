@@ -18,7 +18,6 @@ import (
 // JSON or a next link to a different place.
 var ErrInvalidResourceResponse = errors.New("cdrclient: resource response is not valid")
 
-// CustomerPresent holds the values of the customer's request, for a call made while the customer is present.
 type CustomerPresent struct {
 	IPAddress      string
 	UserAgent      string

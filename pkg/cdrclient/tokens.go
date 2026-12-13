@@ -26,7 +26,7 @@ type CodeExchange struct {
 	Code         string
 	CodeVerifier string
 	Nonce        string
-	// SharingDuration is the sharing_duration of the request. When more than 0, the response must have a refresh token.
+	// When more than 0, the response must have a refresh token.
 	SharingDuration time.Duration
 }
 
@@ -109,7 +109,7 @@ func (c *Client) RefreshTokens(ctx context.Context, refresh Refresh) (Tokens, er
 	return body.tokens(requested), nil
 }
 
-// requestTokens posts the form to the token endpoint, and returns the response and the time of the request.
+// requestTokens also returns the time of the request.
 func (c *Client) requestTokens(ctx context.Context, issuer string, form url.Values) (tokenResponse, time.Time, error) {
 	provider, err := c.provider(ctx, issuer)
 	if err != nil {
