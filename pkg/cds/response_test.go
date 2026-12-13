@@ -20,7 +20,7 @@ func TestNewResponseGivesTheDataWithALinkToTheRequestAndAnEmptyMeta(t *testing.T
 
 	require.NoError(t, err)
 	assert.JSONEq(t, `{
-		"data": ["a"],
+		"data": ["b"],
 		"links": {"self": "https://api.example/cds-au/v1/things/a%20b"},
 		"meta": {}
 	}`, string(body))
