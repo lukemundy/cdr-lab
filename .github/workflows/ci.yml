@@ -507,6 +507,15 @@ jobs:
       - name: Test
         run: mise run test:chart
 
+      # The publish jobs run only on main, so these dry runs package the charts before the merge, with no registry.
+      - name: Package the service charts with no push
+        run: mise run chart:publish --dry-run register dataholder datarecipient
+
+      - name: Package the umbrella chart with no push, and check the images that it renders
+        env:
+          IMAGE_REPOSITORY: ghcr.io/${{ github.repository }}
+        run: mise run chart:publish-umbrella --dry-run --image-repository "$IMAGE_REPOSITORY"
+
   # The chart waits for its commit's image publish jobs. A failed or cancelled image publish stops it.
   chart-publish:
     needs: [changes, chart, register-image-publish, dataholder-image-publish, datarecipient-image-publish]
@@ -528,40 +537,29 @@ jobs:
 
       - *install-mise
 
-      # A SemVer prerelease cannot start with a zero digit, so the version has a g before the short commit ID. Each
-      # chart takes the commit's version, so a push never changes another commit's version. The chart directory name is
-      # the service directory name. The appVersion is the service's image commit, and the tool fails when the image of a
-      # later input change is not published.
-      - name: Push the charts
+      - &helm-login
+        name: Log in to the registry
         env:
           GH_TOKEN: ${{ github.token }}
+        run: helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+
+      # The chart directory name is the service directory name. The appVersion is the service's image commit, and the
+      # tool fails when the image of a later input change is not published.
+      - name: Push the charts
+        env:
           CHART_REPOSITORY: oci://ghcr.io/${{ github.repository }}/charts
           IMAGE_REPOSITORY: ghcr.io/${{ github.repository }}
           CHART_CHANGED: ${{ needs.changes.outputs.chart }}
           NEEDS: ${{ toJSON(needs) }}
         run: |
-          set -euo pipefail
-          commit=$(git describe --always --exclude='*')
-          mise run chart:deps
-          helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
-          for chart in charts/*/Chart.yaml; do
-            dir=${chart%/Chart.yaml}
-            service=${dir#charts/}
-            # The cdr-lab-chart-publish job publishes the umbrella chart, after the cluster job.
-            if [ "$service" = cdr-lab ]; then
-              continue
-            fi
-            published=$(jq --raw-output --arg job "$service-image-publish" '.[$job].result' <<< "$NEEDS")
-            if [ "$CHART_CHANGED" != true ] && [ "$published" != success ]; then
-              continue
-            fi
-            app=$(mise exec -- go run ./tools/release image-commit -service "$service" -image "$IMAGE_REPOSITORY/$service")
-            # The Apache License 2.0 requires the licence and the NOTICE file with each copy of the chart.
-            cp LICENSE NOTICE "$dir/"
-            helm package "$dir" --version "0.0.0-g$commit" --app-version "$app" --destination "$RUNNER_TEMP"
-            mise run chart:push "$RUNNER_TEMP/$service-0.0.0-g$commit.tgz" "$CHART_REPOSITORY"
-          done
-          helm registry logout ghcr.io
+          list=$(mise exec -- go run ./tools/ci charts -chart-changed="$CHART_CHANGED" -needs "$NEEDS")
+          read -ra charts <<< "$list"
+          mise run chart:publish --repository "$CHART_REPOSITORY" --image-repository "$IMAGE_REPOSITORY" "${charts[@]}"
+
+      - &helm-logout
+        name: Log out of the registry
+        if: always()
+        run: helm registry logout ghcr.io
 
   # The umbrella chart in a kind cluster, with the conformance suite as a Job in the cluster. It builds no image.
   cluster:
@@ -641,37 +639,15 @@ jobs:
 
       - *install-mise
 
-      # appVersion holds one tag, but each image has its own image commit, so the packaged values.yaml lists each tag.
+      - *helm-login
+
       - name: Push the umbrella chart
         env:
-          GH_TOKEN: ${{ github.token }}
           CHART_REPOSITORY: oci://ghcr.io/${{ github.repository }}/charts
           IMAGE_REPOSITORY: ghcr.io/${{ github.repository }}
-        run: |
-          set -euo pipefail
-          commit=$(git describe --always --exclude='*')
-          mise run chart:deps
-          chart="$RUNNER_TEMP/cdr-lab"
-          cp -R charts/cdr-lab "$chart"
-          want=()
-          for image in register dataholder datarecipient cdrlab; do
-            tag=$(mise exec -- go run ./tools/release image-commit -service "$image" -image "$IMAGE_REPOSITORY/$image")
-            TAG=$tag yq --inplace ".images.$image.tag = strenv(TAG)" "$chart/values.yaml"
-            want+=("$IMAGE_REPOSITORY/$image:$tag")
-          done
-          # The Apache License 2.0 requires the licence and the NOTICE file with each copy of the chart.
-          cp LICENSE NOTICE "$chart/"
-          helm package "$chart" --version "0.0.0-g$commit" --destination "$RUNNER_TEMP"
-          package="$RUNNER_TEMP/cdr-lab-0.0.0-g$commit.tgz"
-          got=$(helm template cdr-lab "$package" --values lab/kind/values.yaml |
-            yq --no-doc '.. | select(tag == "!!map" and has("image")) | .image' | sort --unique)
-          if [ "$got" != "$(printf '%s\n' "${want[@]}" | sort)" ]; then
-            printf 'The chart renders these images:\n%s\nwant:\n%s\n' "$got" "$(printf '%s\n' "${want[@]}")" >&2
-            exit 1
-          fi
-          helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
-          mise run chart:push "$package" "$CHART_REPOSITORY"
-          helm registry logout ghcr.io
+        run: mise run chart:publish-umbrella --repository "$CHART_REPOSITORY" --image-repository "$IMAGE_REPOSITORY"
+
+      - *helm-logout
 
   dataholder-image:
     needs: [changes, images]

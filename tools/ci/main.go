@@ -3,6 +3,7 @@
 //
 //	go run ./tools/ci changes -base "$(git merge-base origin/main HEAD)"
 //	go run ./tools/ci changes -event push -before <commit>
+//	go run ./tools/ci charts -chart-changed=false -needs '{"register-image-publish":{"result":"success"}}'
 package main
 
 import (
@@ -15,7 +16,7 @@ import (
 	"os"
 )
 
-const usage = "usage: ci changes [flags]; ci <command> -h gives the flags"
+const usage = "usage: ci changes|charts [flags]; ci <command> -h gives the flags"
 
 func main() {
 	if err := run(context.Background(), os.Args[1:], os.Stdout); err != nil {
@@ -33,6 +34,8 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	switch args[0] {
 	case "changes":
 		return runChanges(ctx, args[1:], stdout)
+	case "charts":
+		return writeCharts(stdout, os.DirFS("charts"), args[1:])
 	default:
 		return errors.New(usage)
 	}
