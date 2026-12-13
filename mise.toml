@@ -67,7 +67,7 @@ run = "pnpm run fmt"
 
 [tasks.lint]
 description = "Lint all code"
-depends = ["lint:go", "lint:web", "lint:versions", "lint:chart", "lint:spec"]
+depends = ["lint:go", "lint:web", "lint:versions", "lint:chart", "lint:spec", "lint:ci"]
 
 [tasks."chart:deps"]
 description = "Get the chart dependencies of each Chart.lock"
@@ -113,6 +113,18 @@ for chart in charts/*/Chart.yaml; do
     --api-versions gateway.networking.k8s.io/v1/TLSRoute --api-versions gateway.networking.k8s.io/v1/HTTPRoute |
     kubeconform -strict -summary -kubernetes-version 1.36.0 -schema-location default -schema-location "$crds"
 done
+"""
+
+# The ci-gate job checks only the jobs that it needs, and the ruleset of main requires it.
+[tasks."lint:ci"]
+description = "Check that the ci-gate job of ci.yml needs every other job"
+run = """
+missing=$(yq '... comments="" | .jobs as $jobs | [$jobs | keys | .[] | select(. != "ci-gate")] -
+  ($jobs["ci-gate"].needs // []) | join(" ")' .github/workflows/ci.yml)
+if [ -n "$missing" ]; then
+  echo "ci.yml: the ci-gate job does not need these jobs: $missing" >&2
+  exit 1
+fi
 """
 
 [tasks."lint:go"]
