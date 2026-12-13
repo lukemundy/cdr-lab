@@ -257,7 +257,6 @@ func requestCollectionRun(consents Consents, details MemberDetails, s sessions) 
 	}
 }
 
-// customerOf returns the member's request values for a call to a bank that the member is present for.
 func customerOf(r *http.Request) cdrclient.CustomerPresent {
 	return cdrclient.CustomerPresent{
 		IPAddress: clientIP(r), UserAgent: r.UserAgent(), Accept: r.Header.Get("Accept"),
@@ -265,7 +264,7 @@ func customerOf(r *http.Request) cdrclient.CustomerPresent {
 	}
 }
 
-// clientIP is the peer's address. Behind a cluster gateway, it is the gateway's address.
+// clientIP returns the gateway's address behind a cluster gateway.
 func clientIP(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {

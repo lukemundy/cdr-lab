@@ -177,8 +177,8 @@ func TestAnEmailTimeIsInSydneyWithItsOffsetFromUTC(t *testing.T) {
 	assert.Equal(t, "28 February 2027", domain.EmailDate(expiresAt))
 }
 
-// The receipt and the records copy state the data and its use in the words of the consent page (DR-1267, DR-1269,
-// DR-1315). The copy has consents of each version, so the Go copy of the text matches the text of each web app version.
+// The records copy has consents of each version, so the Go copy of the text must match the text of each web app
+// version.
 //
 // Verifies: DR-1267, DR-1269, DR-1315
 func TestTheReceiptTextIsTheTextOfEachConsentPage(t *testing.T) {

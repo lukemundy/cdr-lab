@@ -12,7 +12,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// yearExpiry is the end of a sharing period of 365 days from agreedAt.
 var yearExpiry = agreedAt.Add(365 * 24 * time.Hour)
 
 func day(n int) time.Time { return agreedAt.Add(time.Duration(n) * 24 * time.Hour) }

@@ -19,8 +19,8 @@ const responseTimeout = 10 * time.Second
 
 var _ app.LogoSource = Source{}
 
-// NewClient returns a client that does not follow redirects, because a redirect could send the request to a host that
-// the Register does not name. A nil transport means http.DefaultTransport.
+// NewClient does not follow redirects, because a redirect could send the request to a host that the Register does not
+// name. A nil transport means http.DefaultTransport.
 func NewClient(transport http.RoundTripper) *http.Client {
 	if transport == nil {
 		transport = http.DefaultTransport

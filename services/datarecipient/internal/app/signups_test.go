@@ -20,7 +20,6 @@ type memoryStore struct {
 	members map[string]domain.Member
 	pending []domain.PendingSignUp
 	resets  []domain.PasswordReset
-	// signIns has each member's last sign-in time.
 	signIns map[int64]time.Time
 }
 
@@ -113,9 +112,8 @@ type sent struct {
 }
 
 type memoryMail struct {
-	sent []sent
-	fail bool
-	// atSend is called before each send, for example to look at the store at the time of the send.
+	sent   []sent
+	fail   bool
 	atSend func()
 }
 
@@ -135,7 +133,6 @@ func (m *memoryMail) Send(_ context.Context, to string, email domain.Email) erro
 
 // prefixHasher is not a password hash: it keeps the tests fast and shows the password that it received.
 type prefixHasher struct {
-	// verified has the hash from each Verify call.
 	verified *[]string
 }
 
@@ -181,7 +178,6 @@ func newFixture() *fixture {
 
 const password = "correct horse battery staple"
 
-// tokenOf returns the token from the last email's link.
 func (f *fixture) tokenOf(t *testing.T) string {
 	t.Helper()
 	require.NotEmpty(t, f.mail.sent)

@@ -13,7 +13,6 @@ import (
 //go:embed */*
 var presets embed.FS
 
-// Names lists the name of each preset brand, in order.
 func Names() []string {
 	entries, err := presets.ReadDir(".")
 	if err != nil {
@@ -28,7 +27,6 @@ func Names() []string {
 	return names
 }
 
-// Preset returns the preset's brand directory.
 func Preset(name string) (fs.FS, error) {
 	if !slices.Contains(Names(), name) {
 		return nil, fmt.Errorf("%q is not a preset brand: use one of %s", name, strings.Join(Names(), ", "))

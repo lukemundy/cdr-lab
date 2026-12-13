@@ -15,14 +15,12 @@ import (
 
 const scope = "github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/smtpmail"
 
-// The outcomes of sending a notification, in telemetry.
 const (
 	outcomeSent   = "sent"
 	outcomeFailed = "failed"
 )
 
-// Notifier sends the notifications area's emails, each in a span with the kind and outcome of the send
-// (services/datarecipient/design/notifications.md, DR-1300). The span has no address and no ID.
+// Notifier puts the kind and the outcome of each send on a span, with no address and no ID.
 type Notifier struct {
 	Mailer Mailer
 }

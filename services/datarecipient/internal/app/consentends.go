@@ -11,8 +11,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// RevocationRetry is how long after a withdrawal a failed revocation keeps the consent's data
-// (services/datarecipient/design/consent.md, DR-0922).
+// RevocationRetry is how long after a withdrawal a failed revocation keeps the consent's data.
 const RevocationRetry = time.Hour
 
 type OpenFlow struct {
@@ -34,16 +33,13 @@ type ArrangementRevoker interface {
 
 type ConsentEndStore interface {
 	OpenFlowsStartedBefore(ctx context.Context, before time.Time) ([]OpenFlow, error)
-	// ConsentsToEnd returns the authorised consents whose sharing period ended by the time, with data not yet deleted.
+	// ConsentsToEnd returns only consents whose data is not yet deleted.
 	ConsentsToEnd(ctx context.Context, at time.Time) ([]string, error)
 	Withdrawals(ctx context.Context) ([]Withdrawal, error)
-	// DeleteConnectionData deletes the consent's collected data and tokens.
+	// DeleteConnectionData also deletes the tokens.
 	DeleteConnectionData(ctx context.Context, consentID string) error
 }
 
-// ConsentEnds ends each flow with no authorisation after FlowLifetime, each consent at the end of its sharing period
-// (services/datarecipient/design/consent.md, DR-0834 to DR-0837), and the arrangement of each withdrawn consent
-// (DR-1196 to DR-1201, and authorisation.md, DR-0920).
 type ConsentEnds struct {
 	Store         eventsourcing.Store
 	Ends          ConsentEndStore
@@ -84,7 +80,7 @@ func (e ConsentEnds) ExpireFlows(ctx context.Context) (int, error) {
 	return len(flows), errors.Join(errs...)
 }
 
-// ExpireConsents does not revoke the arrangement at the bank, because the bank ends it at the same time (DR-0836).
+// ExpireConsents does not revoke the arrangement at the bank, because the bank ends it at the same time.
 func (e ConsentEnds) ExpireConsents(ctx context.Context) (int, error) {
 	now := e.Now()
 

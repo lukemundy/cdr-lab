@@ -7,12 +7,11 @@ import (
 	"time"
 )
 
-// ErrAccountNotFound means the account does not exist, or does not belong to a current connection of the member
-// (services/datarecipient/design/accounts-and-transactions.md, DR-1114).
+// ErrAccountNotFound also covers an account that does not belong to a current connection of the member.
 var ErrAccountNotFound = errors.New("member has no account with this ID")
 
-// CollectedAccount holds an account's stored data. AccountID is the data recipient's ID (DR-1115). The amounts are CDS
-// AmountStrings, and nil when the bank returned no balance.
+// CollectedAccount has the data recipient's AccountID, not the bank's. The amounts are CDS AmountStrings, and nil when
+// the bank returned no balance.
 type CollectedAccount struct {
 	AccountID        string
 	ConsentID        string
@@ -31,7 +30,7 @@ type CollectedTransaction struct {
 	Pending       bool
 }
 
-// PageRequest holds a page number, starting at 1.
+// PageRequest numbers pages from 1.
 type PageRequest struct {
 	Page int
 	Size int
@@ -51,7 +50,6 @@ type AccountView struct {
 	Connection Connection
 }
 
-// Account returns the account with its connection, or ErrAccountNotFound.
 func (c Consents) Account(ctx context.Context, memberID int64, accountID string) (AccountView, error) {
 	now := c.Now()
 
@@ -78,7 +76,6 @@ func (c Consents) Account(ctx context.Context, memberID int64, accountID string)
 	return AccountView{}, ErrAccountNotFound
 }
 
-// Transactions returns a page of the account's transactions, or ErrAccountNotFound.
 func (c Consents) Transactions(
 	ctx context.Context, memberID int64, accountID string, page PageRequest,
 ) (TransactionPage, error) {

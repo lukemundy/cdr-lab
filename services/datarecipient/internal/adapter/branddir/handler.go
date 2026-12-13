@@ -5,7 +5,6 @@ import (
 	shared "github.com/lukemundy/cdr-lab/pkg/platform/branddir"
 )
 
-// RegisterWebApp adds the brand's styles, logo, mark and photos.
 func (b Brand) RegisterWebApp(routes shared.Routes) {
 	b.Register(routes)
 

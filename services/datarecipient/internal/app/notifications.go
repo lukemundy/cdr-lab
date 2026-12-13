@@ -22,7 +22,7 @@ type MemberAddresses interface {
 	MemberEmail(ctx context.Context, memberID int64) (domain.EmailAddress, error)
 }
 
-// NotificationMailer sends an email of the notifications area. The kind goes in telemetry (DR-1300).
+// NotificationMailer puts the kind in telemetry.
 type NotificationMailer interface {
 	SendNotification(ctx context.Context, kind domain.NotificationKind, to string, email domain.Email) error
 }
@@ -36,8 +36,7 @@ type Accreditation interface {
 	AccreditationNumber() string
 }
 
-// Notifications sends the CDR receipts, the collection expiry notifications and the 90-day notifications, and records
-// each send in its consent's stream (services/datarecipient/design/notifications.md, DR-1285 to DR-1290).
+// Notifications records each send in its consent's stream.
 type Notifications struct {
 	Store         eventsourcing.Store
 	Due           NotificationStore
@@ -51,8 +50,7 @@ type Notifications struct {
 	Now    func() time.Time
 }
 
-// SendDue sends each notification that the consent needs. A consent whose lock another sender holds is not an error,
-// because that sender sends the notifications (DR-1289).
+// SendDue returns no error when another sender holds the consent's lock, because that sender sends the notifications.
 func (n Notifications) SendDue(ctx context.Context, consentID string) error {
 	_, err := n.Due.WithConsentLock(ctx, consentID, func(ctx context.Context) error {
 		return n.send(ctx, consentID)
@@ -61,8 +59,7 @@ func (n Notifications) SendDue(ctx context.Context, consentID string) error {
 	return err
 }
 
-// SendAllDue sends the notifications that a request did not send, and returns the number of consents that need one
-// (DR-1287).
+// SendAllDue sends the notifications that a request did not send, and returns the number of consents that need one.
 func (n Notifications) SendAllDue(ctx context.Context) (int, error) {
 	consents, err := n.Due.ConsentsWithDueNotifications(ctx)
 	if err != nil {

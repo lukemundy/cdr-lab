@@ -13,7 +13,7 @@ import (
 
 // currentOfMember is the access check for every read of collected data: a current connection of member $1 at time $2. A
 // replaced connection and a consent past its expiry time are not current, even before the withdrawal or the expiry is
-// recorded (services/datarecipient/design/accounts-and-transactions.md, DR-1105, DR-1249).
+// recorded.
 const currentOfMember = `c.member_id = $1 AND c.authorised_at IS NOT NULL AND c.expires_at > $2
 	AND c.expired_at IS NULL
 	AND c.data_deleted_at IS NULL AND c.withdrawn_at IS NULL AND NOT EXISTS (
@@ -60,7 +60,7 @@ func (s Store) Connections(ctx context.Context, memberID int64, at time.Time) ([
 const accountColumns = `a.account_id::text, a.consent_id::text, a.display_name, a.product_category,
 	a.current_balance::text, a.available_balance::text, a.currency`
 
-// accountsOf returns the accounts of the member's current connections by consent ID, in name order.
+// accountsOf groups the accounts by consent ID, in name order.
 func (s Store) accountsOf(
 	ctx context.Context, memberID int64, at time.Time,
 ) (map[string][]app.CollectedAccount, error) {

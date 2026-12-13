@@ -9,17 +9,16 @@ import (
 	"time"
 )
 
-// NotificationKind is the kind of an email in the notifications area (services/datarecipient/design/notifications.md,
-// DR-1288). The value is also the kind in telemetry (DR-1300).
+// NotificationKind values also go to telemetry as the kind.
 type NotificationKind string
 
 const (
 	ReceiptOfConsent    NotificationKind = "receipt_consent"
 	ReceiptOfWithdrawal NotificationKind = "receipt_withdrawal"
 	// CollectionExpiryNotification tells the member that the collection consent ended while the use consent is
-	// current (DR-1274).
+	// current.
 	CollectionExpiryNotification NotificationKind = "collection_expiry"
-	// NinetyDayNotification says that a consent is still current (DR-1278 to DR-1284).
+	// NinetyDayNotification says that a consent is still current.
 	NinetyDayNotification NotificationKind = "ninety_day"
 )
 
@@ -41,8 +40,8 @@ func (RecordNotification) isConsentCommand() {}
 func (NotificationSent) isConsentEvent()     {}
 
 // DueNotifications returns the notifications that the consent needs and that the stream does not record, in send order.
-// Only a consent with an authorisation gets a CDR receipt (DR-1261 to DR-1264). The result does not depend on the time,
-// so the read model can store it; DueNotificationsAt returns the notifications to send.
+// Only a consent with an authorisation gets a CDR receipt. The result does not depend on the time, so the read model
+// can store it; DueNotificationsAt returns the notifications to send.
 func (s ConsentState) DueNotifications() []NotificationKind {
 	if s.Outcome != ConsentAuthorised {
 		return nil
@@ -54,7 +53,7 @@ func (s ConsentState) DueNotifications() []NotificationKind {
 		due = append(due, ReceiptOfConsent)
 	}
 
-	// Only a bank's notice ends the collection consent before the use consent (DR-0834, DR-1243).
+	// Only a bank's notice ends the collection consent before the use consent.
 	if _, sent := s.Notified[CollectionExpiryNotification]; s.CollectionEnded && !s.Expired && !s.Withdrawn && !sent {
 		due = append(due, CollectionExpiryNotification)
 	}
@@ -91,8 +90,8 @@ func applyNotification(state ConsentState, e NotificationSent) ConsentState {
 	return state
 }
 
-// DataCluster is a data cluster in the data language of the CDS (DR-0806). The text matches the newest consent page of
-// the web app (web/apps/datarecipient-app/src/consent), and a test compares them.
+// DataCluster text matches the newest consent page of the web app (web/apps/datarecipient-app/src/consent), and a test
+// compares them.
 type DataCluster struct {
 	Title       string
 	Permissions []string
@@ -125,7 +124,6 @@ func (c ConsentChoices) DataClusters() []DataCluster {
 	return clusters
 }
 
-// SharingPeriodLabel is the label of the sharing period on the consent page.
 func SharingPeriodLabel(days int) string {
 	if label, ok := sharingPeriodLabels[days]; ok {
 		return label
@@ -134,13 +132,12 @@ func SharingPeriodLabel(days int) string {
 	return fmt.Sprintf("%d days", days)
 }
 
-// UseStatement is the data use statement on the consent page (DR-0810).
 func UseStatement(brand string) string {
 	return "We use your data only to show your accounts, balances and transactions to you in " + brand +
 		". We do not use it for any other purpose."
 }
 
-// Receipt holds the facts of a CDR receipt (DR-1266 to DR-1273). It has no ID and no member data (DR-1290).
+// Receipt has no ID and no member data.
 type Receipt struct {
 	Kind     NotificationKind
 	BankName string
@@ -161,13 +158,12 @@ func NewReceipt(kind NotificationKind, state ConsentState, bankName string, agre
 	}
 }
 
-// Paths of the web app that the notifications link to.
 const (
 	DashboardPath = "/data-sharing"
 	CDRPolicyPath = "/cdr-policy"
 )
 
-// ReceiptEmail returns the CDR receipt. The subject has no consent data (DR-1301).
+// ReceiptEmail puts no consent data in the subject.
 func (c EmailContext) ReceiptEmail(r Receipt) Email {
 	brand := c.BrandName
 	heading := "You connected " + r.BankName
@@ -221,8 +217,7 @@ func (c EmailContext) ReceiptEmail(r Receipt) Email {
 	}
 }
 
-// EmailTime is a time in an email, in Sydney with its UTC offset, for example "30 November 2026, 7:00 pm UTC+11"
-// (DR-1341).
+// EmailTime is a time in an email, in Sydney with its UTC offset, for example "30 November 2026, 7:00 pm UTC+11".
 func EmailTime(t time.Time) string {
 	local := t.In(sydney)
 	_, offset := local.Zone()
@@ -230,12 +225,12 @@ func EmailTime(t time.Time) string {
 	return local.Format("2 January 2006, 3:04 pm") + " " + utcOffset(offset)
 }
 
-// EmailDate is the Sydney date of a time, for example "28 February 2027" (DR-1341).
+// EmailDate is the Sydney date of a time, for example "28 February 2027".
 func EmailDate(t time.Time) string {
 	return t.In(sydney).Format("2 January 2006")
 }
 
-// utcOffset returns "UTC", a sign and the hours, with the minutes when they are not zero (UI-0148, UI-0149).
+// utcOffset returns "UTC", a sign and the hours, with the minutes when they are not zero.
 func utcOffset(seconds int) string {
 	if seconds == 0 {
 		return "UTC"

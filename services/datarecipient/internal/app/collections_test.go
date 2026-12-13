@@ -25,8 +25,7 @@ var (
 	collectionBank = domain.Bank{
 		BrandID: "wattle", Name: "Wattle Bank", Issuer: bankIssuer, ResourceBaseURI: resourceBaseURI,
 	}
-	lastSignIn = startTime.Add(-time.Hour)
-	// consentExpiresAt is the end of the sharing period of newCollectionsTest's consent.
+	lastSignIn       = startTime.Add(-time.Hour)
 	consentExpiresAt = startTime.Add(90 * 24 * time.Hour)
 )
 
@@ -116,7 +115,7 @@ type signIns struct{}
 
 func (signIns) LastSignIn(context.Context, int64) (time.Time, error) { return lastSignIn, nil }
 
-// bankData is the bank. Each method asks for the access token once for each page that it returns.
+// bankData asks for the access token once for each page that it returns.
 type bankData struct {
 	accounts     []domain.Account
 	balances     []domain.Balance

@@ -11,7 +11,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 )
 
-// The transaction page sizes (services/datarecipient/design/accounts-and-transactions.md, DR-1116).
 const (
 	defaultPageSize = 25
 	maxPageSize     = 100

@@ -26,7 +26,6 @@ const (
 	testSoftwareProductID = "721450c3-5659-4316-aa02-934606b0f20c"
 )
 
-// certificateFiles writes one self-signed certificate and its key.
 func certificateFiles(t *testing.T) (certFile, keyFile string) {
 	t.Helper()
 

@@ -50,7 +50,6 @@ func (f *fakeNotifier) kinds() []domain.NotificationKind {
 	return kinds
 }
 
-// memoryDue returns the consents in due, and holds the lock of each consent in locked.
 type memoryDue struct {
 	due    []string
 	locked map[string]bool
@@ -93,7 +92,6 @@ type notificationsTest struct {
 	app.Notifications
 }
 
-// newNotificationsTest connects the callback and the withdrawals to the notifications.
 func newNotificationsTest() *notificationsTest {
 	c := newConsentsTest()
 	n := &notificationsTest{consentsTest: c, mail: &fakeNotifier{}, due: &memoryDue{locked: map[string]bool{}}}

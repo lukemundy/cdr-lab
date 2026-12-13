@@ -14,7 +14,6 @@ const logoPathPrefix = "/bank-logos/"
 
 type Banks interface {
 	Banks() []app.SelectableBank
-	// AccreditationNumber is the accreditation number of the data recipient on the Register.
 	AccreditationNumber() string
 	Logo(bankBrandID string) (app.Logo, bool)
 }

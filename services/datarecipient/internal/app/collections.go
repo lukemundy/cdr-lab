@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	// callsPerToken and callInterval are the DR-1013 limits: 100 calls per access token, 5 calls per second.
+	// callsPerToken and callInterval allow 100 calls per access token and 5 calls per second.
 	callsPerToken = 100
 	callInterval  = time.Second / 5
 	// tokenMargin refreshes an access token that expires before a call reaches the bank.
@@ -40,8 +40,7 @@ const (
 type CollectionRequest struct {
 	ConsentID string
 	Trigger   domain.CollectionTrigger
-	// Full fetches the bank's default window, as the first run does, so that the run replaces all stored transactions
-	// (DR-1345).
+	// Full fetches the bank's default window, as the first run does, so that the run replaces all stored transactions.
 	Full bool
 	// Customer is nil for an unattended run.
 	Customer *cdrclient.CustomerPresent
@@ -52,7 +51,6 @@ type CollectionResult struct {
 	Failure domain.CollectionFailure
 }
 
-// BankCall holds the values that every call in one run sends to the bank.
 type BankCall struct {
 	ResourceBaseURI string
 	AuthDate        time.Time
@@ -60,7 +58,7 @@ type BankCall struct {
 	AccessToken     func(ctx context.Context) (string, error)
 }
 
-// BankData fetches data from the CDS resource APIs. It returns ErrResponseNotValid for data that it cannot parse.
+// BankData returns ErrResponseNotValid for data that it cannot parse.
 type BankData interface {
 	Accounts(ctx context.Context, call BankCall) ([]domain.Account, error)
 	Balances(ctx context.Context, call BankCall) ([]domain.Balance, error)
@@ -87,7 +85,6 @@ type CollectedDataStore interface {
 	WithReplacement(ctx context.Context, consentID string, data domain.CollectedData) context.Context
 }
 
-// Collections runs the connections' collection runs (services/datarecipient/design/data-collection.md).
 type Collections struct {
 	Store         eventsourcing.Store
 	Banks         OfferedBanks
@@ -98,8 +95,7 @@ type Collections struct {
 	Bank          BankData
 	Collected     CollectedDataStore
 	Now           func() time.Time
-	// Wait waits for the duration, or returns the context's error.
-	Wait func(ctx context.Context, d time.Duration) error
+	Wait          func(ctx context.Context, d time.Duration) error
 }
 
 // Run returns an error only when the run records no outcome, for example when the database fails.
@@ -163,8 +159,7 @@ func (c Collections) recordFailure(
 }
 
 // record retries after an append from a different request, for example a withdrawal, so that the run sees the new
-// state. The run's data is in the append's transaction, so a refused append stores no data
-// (services/datarecipient/design/consent.md, DR-1197).
+// state. The run's data is in the append's transaction, so a refused append stores no data.
 func (c Collections) record(ctx context.Context, consentID string, command domain.ConsentCommand) error {
 	_, err := ConsentType.ExecuteLatest(ctx, c.Store, consentID, command)
 
@@ -200,7 +195,7 @@ func (c Collections) collect(
 		},
 		tokens: tokens,
 	}
-	// Each run except the first starts with a refresh (DR-1009).
+	// Each run except the first starts with a refresh.
 	if req.Trigger != domain.TriggerFirst {
 		budget.tokens.AccessToken = ""
 	}
@@ -242,7 +237,7 @@ func (c Collections) get(
 		}
 
 		for _, t := range transactions {
-			// The bank can return a transaction before the window, which the run does not replace (DR-1018).
+			// The bank can return a transaction before the window, which the run does not replace.
 			if data.WindowStart.IsZero() || !t.EffectiveTime().Before(data.WindowStart) {
 				data.Transactions = append(data.Transactions, t)
 			}
@@ -252,7 +247,7 @@ func (c Collections) get(
 	return data, nil
 }
 
-// callBudget returns the access token for each call, within the DR-1013 limits.
+// callBudget keeps each call within the limits of callsPerToken and callInterval.
 type callBudget struct {
 	collections Collections
 	consentID   string
@@ -319,7 +314,7 @@ type storeError struct{ err error }
 func (e storeError) Error() string { return e.err.Error() }
 func (e storeError) Unwrap() error { return e.err }
 
-// failureOf returns false for an error that did not come from the bank, so that the run records no outcome (DR-1016).
+// failureOf returns false for an error that did not come from the bank, so that the run records no outcome.
 func failureOf(err error) (domain.CollectionFailure, bool) {
 	call, isBank := errors.AsType[bankError](err)
 	if _, isStore := errors.AsType[storeError](err); isStore || !isBank {

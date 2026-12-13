@@ -90,7 +90,6 @@ func TestTheStatusOfAConsentIsItsStateAtTheTimeOfTheRequest(t *testing.T) {
 	}
 }
 
-// dashboardUses keeps each member's last use, or fails with err.
 type dashboardUses struct {
 	used map[int64]time.Time
 	err  error

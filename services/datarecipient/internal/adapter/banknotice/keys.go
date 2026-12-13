@@ -14,7 +14,6 @@ import (
 )
 
 const (
-	// keysMaxAge and keysMinRetry are the rules for caching a bank's JWKS (DR-1225).
 	keysMaxAge   = 5 * time.Minute
 	keysMinRetry = 10 * time.Second
 	maxJWKSBytes = 1 << 20
@@ -22,7 +21,6 @@ const (
 
 var errUnknownKey = errors.New("bank JWKS has no key for the signature's key ID")
 
-// keyCache keeps a copy of each bank's JWKS, keyed by the URL of its jwksEndpoint.
 type keyCache struct {
 	client *http.Client
 	now    func() time.Time

@@ -14,7 +14,6 @@ import (
 
 var noticeAt = time.Date(2026, 11, 30, 22, 0, 0, 0, time.UTC)
 
-// noticed is a consent with its receipt, whose collection consent the bank ended.
 func noticed(t *testing.T) domain.ConsentState {
 	t.Helper()
 

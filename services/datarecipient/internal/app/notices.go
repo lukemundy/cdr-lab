@@ -8,19 +8,18 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// ErrInvalidArrangement is a notice for an arrangement that the bank cannot end
-// (services/datarecipient/design/arrangement-revocation.md, DR-1231).
+// ErrInvalidArrangement is a notice for an arrangement that the bank cannot end.
 var ErrInvalidArrangement = errors.New("bank has no current arrangement with this ID")
 
 type NoticeStore interface {
-	// ConsentOfArrangement finds the consent even after its tokens are deleted (DR-1230).
+	// ConsentOfArrangement finds the consent even after its tokens are deleted.
 	ConsentOfArrangement(ctx context.Context, bankBrandID, arrangementID string) (string, bool, error)
-	// DeleteTokensOfEndedCollections deletes the tokens of each consent with a notice, and returns their count.
+	// DeleteTokensOfEndedCollections returns the number of consents.
 	DeleteTokensOfEndedCollections(ctx context.Context) (int, error)
 }
 
-// ReceiveNotice records the bank's notice before it returns, and deletes nothing (DR-1232, DR-1242). Only the consent's
-// state refuses a notice (DR-1344), so the second of two notices returns ErrInvalidArrangement (DR-1233).
+// ReceiveNotice records the bank's notice before it returns, and deletes nothing. Only the consent's state refuses a
+// notice, so the second of two notices returns ErrInvalidArrangement.
 func (e ConsentEnds) ReceiveNotice(ctx context.Context, bankBrandID, arrangementID string) error {
 	consentID, ok, err := e.Notices.ConsentOfArrangement(ctx, bankBrandID, arrangementID)
 	if err != nil {
@@ -45,7 +44,7 @@ func (e ConsentEnds) ReceiveNotice(ctx context.Context, bankBrandID, arrangement
 	return nil
 }
 
-// EndNoticedCollections deletes the tokens after a notice, and keeps the collected data (DR-1246).
+// EndNoticedCollections keeps the collected data.
 func (e ConsentEnds) EndNoticedCollections(ctx context.Context) (int, error) {
 	count, err := e.Notices.DeleteTokensOfEndedCollections(ctx)
 	if err != nil {

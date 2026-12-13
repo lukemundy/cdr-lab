@@ -6,8 +6,6 @@ import (
 	"time"
 )
 
-// ConsentStatus is a consent's state on the consumer dashboard (services/datarecipient/design/consumer-dashboard.md,
-// DR-1162 to DR-1167 and DR-1254).
 type ConsentStatus string
 
 const (
@@ -35,16 +33,15 @@ type ConsentRecord struct {
 	WithdrawnAt        *time.Time
 	DataDeletedAt      *time.Time
 	NeedsAttention     bool
-	// CollectionEndedAt is the time the bank's notice was received (DR-1255).
+	// CollectionEndedAt is the time the bank's notice was received.
 	CollectionEndedAt *time.Time
-	// The successful collection runs. Each run collects every data cluster of the consent (DR-1173).
+	// Each successful run collects every data cluster of the consent.
 	FirstCollectedAt *time.Time
 	LastCollectedAt  *time.Time
 	Collections      int
 }
 
-// StatusAt returns an expired consent after its sharing period ends, even before the end of consents records it
-// (DR-1160).
+// StatusAt returns an expired consent after its sharing period ends, even before the end of consents records it.
 func (r ConsentRecord) StatusAt(now time.Time) (ConsentStatus, *time.Time) {
 	switch {
 	case r.WithdrawnAt != nil:
@@ -57,7 +54,7 @@ func (r ConsentRecord) StatusAt(now time.Time) (ConsentStatus, *time.Time) {
 		return StatusWaiting, nil
 	case !now.Before(*r.ExpiresAt):
 		return StatusExpired, r.ExpiresAt
-	// A notice also ends a connection that needs attention (DR-1259).
+	// A notice also ends a connection that needs attention.
 	case r.CollectionEndedAt != nil:
 		return StatusEndedByBank, nil
 	case r.NeedsAttention:
@@ -73,8 +70,6 @@ type ConsentSummary struct {
 	EndedAt *time.Time
 }
 
-// DashboardUses keeps each member's last dashboard use, for the 90-day notifications
-// (services/datarecipient/design/notifications.md, DR-1278).
 type DashboardUses interface {
 	RecordDashboardUse(ctx context.Context, memberID int64, at time.Time) error
 }
@@ -86,7 +81,7 @@ type DashboardView struct {
 	UseError error
 }
 
-// Dashboard records the time as the member's last dashboard use after it reads the consents (DR-1278).
+// Dashboard records the use only after it reads the consents.
 func (c Consents) Dashboard(ctx context.Context, memberID int64) (DashboardView, error) {
 	records, err := c.Connections.ConsentRecords(ctx, memberID)
 	if err != nil {

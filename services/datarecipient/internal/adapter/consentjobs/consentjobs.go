@@ -17,8 +17,7 @@ import (
 )
 
 // Interval ends a flow within 35 minutes of its consent, and a consent, or the tokens after a notice, within 1 hour of
-// its end (services/datarecipient/design/consent.md, DR-0835, DR-0837, DR-0922 and DR-1246). It also sends a failed
-// notification and a 90-day notification within 5 minutes (notifications.md, DR-1281 and DR-1287).
+// its end. It also sends a failed notification and a 90-day notification within 5 minutes.
 const Interval = 5 * time.Minute
 
 type Ends interface {

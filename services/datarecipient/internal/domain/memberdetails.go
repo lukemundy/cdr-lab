@@ -27,7 +27,6 @@ var (
 
 	earliestDateOfBirth = time.Date(1900, time.January, 1, 0, 0, 0, 0, time.UTC)
 
-	// A mobile number with no spaces (services/datarecipient/design/sign-up.md, DR-0329).
 	mobileNumber = regexp.MustCompile(`^(?:04[0-9]{8}|\+614[0-9]{8})$`)
 	postcode     = regexp.MustCompile(`^[0-9]{4}$`)
 
@@ -45,7 +44,6 @@ func mustLoadLocation(name string) *time.Location {
 	return location
 }
 
-// MemberDetailsForm holds the member details values as the member entered them.
 type MemberDetailsForm struct {
 	GivenNames   string
 	FamilyName   string
@@ -80,8 +78,8 @@ func (d MemberDetails) OneName() bool {
 	return d.FamilyName == ""
 }
 
-// CheckMemberDetails returns a ValidationError with an error for each field that breaks the rules, in page order. now
-// supplies the date for the age check, in Sydney.
+// CheckMemberDetails returns a ValidationError with the field errors in page order. It checks the age on the date of
+// now in Sydney.
 func CheckMemberDetails(form MemberDetailsForm, now time.Time) (MemberDetails, error) {
 	var c checker
 
@@ -110,7 +108,6 @@ func CheckMemberDetails(form MemberDetailsForm, now time.Time) (MemberDetails, e
 	return details, nil
 }
 
-// checker collects a form's field errors. No detail holds a form value, because the text can go to telemetry.
 type checker struct {
 	errors []FieldError
 }
@@ -187,7 +184,7 @@ func (c *checker) dateOfBirth(value string, now time.Time) time.Time {
 
 	year, month, day := now.In(sydney).Date()
 	today := time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
-	// time.Date turns 29 February of a non-leap year into 1 March (DR-0327).
+	// time.Date turns 29 February of a non-leap year into 1 March.
 	adult := time.Date(born.Year()+minimumAge, born.Month(), born.Day(), 0, 0, 0, 0, time.UTC)
 
 	switch {

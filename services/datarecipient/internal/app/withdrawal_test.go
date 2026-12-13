@@ -17,7 +17,6 @@ import (
 
 const newConsentID = "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
 
-// revoker is the CDR client library for the revocation. It returns err for each revocation.
 type revoker struct {
 	err         error
 	revocations []cdrclient.Revocation
@@ -33,7 +32,6 @@ var revocationOfConsent = []cdrclient.Revocation{{
 	Issuer: bankIssuer, ClientID: bankClient, CDRArrangementID: "arrangement-1",
 }}
 
-// attention makes consentID's connection need attention.
 func attention(t *testing.T, c *consentsTest) {
 	t.Helper()
 

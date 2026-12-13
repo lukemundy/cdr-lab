@@ -122,7 +122,6 @@ func (s Store) Member(ctx context.Context, emailKey string) (domain.Member, bool
 	return s.member(ctx, "SELECT id, email, email_key, password_hash FROM members WHERE email_key = $1", emailKey)
 }
 
-// MemberEmail returns the address of the member with the ID.
 func (s Store) MemberEmail(ctx context.Context, memberID int64) (domain.EmailAddress, error) {
 	m, found, err := s.member(ctx, "SELECT id, email, email_key, password_hash FROM members WHERE id = $1", memberID)
 	if err == nil && !found {

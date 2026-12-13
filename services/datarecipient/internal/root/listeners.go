@@ -53,7 +53,6 @@ type useCases struct {
 	mailer        smtpmail.Mailer
 }
 
-// newUseCases connects the use cases to the database and to the configured mail server.
 func newUseCases(pool *pgxpool.Pool, cfg config) (useCases, error) {
 	header, headerText := smtpmail.HeaderColours(cfg.brand.Colours)
 
@@ -94,8 +93,7 @@ func newUseCases(pool *pgxpool.Pool, cfg config) (useCases, error) {
 	}, nil
 }
 
-// listeners holds the internal listener, which serves only the health probes, the web app listener and the public
-// listener.
+// listeners gives the internal listener only the health probes.
 func listeners(
 	pool *pgxpool.Pool, cfg config, certs listenerCertificates, ui fs.FS, cases useCases, p participantPorts,
 ) ([]httpserver.Listener, error) {

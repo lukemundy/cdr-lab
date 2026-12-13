@@ -12,7 +12,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// needsAttention makes the first consent a connection whose arrangement ended.
 func needsAttention(t *testing.T, events *eventstore.Store) {
 	t.Helper()
 
@@ -21,7 +20,6 @@ func needsAttention(t *testing.T, events *eventstore.Store) {
 	}))
 }
 
-// giveReplacement gives the second consent, which replaces the first.
 func giveReplacement(t *testing.T, events *eventstore.Store) {
 	t.Helper()
 

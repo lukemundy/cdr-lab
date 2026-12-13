@@ -44,7 +44,6 @@ func TestAHashVerifiesOnlyItsPassword(t *testing.T) {
 	assert.False(t, ok)
 }
 
-// A hash with parameters that differ from the current ones.
 // Verifies: DR-0319
 func TestAHashWithOtherParametersStillVerifies(t *testing.T) {
 	salt := []byte("somesalt-16bytes")

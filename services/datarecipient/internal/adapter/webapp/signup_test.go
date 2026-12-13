@@ -18,7 +18,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// fakeSignUps returns the configured error from each call, and records the arguments.
 type fakeSignUps struct {
 	signUpErr, verifyErr error
 	address              string

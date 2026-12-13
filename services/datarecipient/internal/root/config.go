@@ -23,7 +23,7 @@ import (
 
 type config struct {
 	brand branddir.Brand
-	// brandID is the brand's dataRecipientBrandId on the Register. It names the session cookie.
+	// brandID names the session cookie.
 	brandID string
 	// webAppHosts are the web app's Host header values, in lower case.
 	webAppHosts []string
@@ -175,7 +175,6 @@ func loadParticipant() (participantConfig, error) {
 	return p, errors.Join(errs...)
 }
 
-// loadBrand reads the brand from a data recipient preset or from a brand directory, and validates it.
 func loadBrand() (branddir.Brand, error) {
 	preset, dir := os.Getenv("DATA_RECIPIENT_BRAND"), os.Getenv("DATA_RECIPIENT_BRAND_DIR")
 

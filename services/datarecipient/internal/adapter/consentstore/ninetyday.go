@@ -16,7 +16,7 @@ var (
 	_ app.DashboardUses  = Store{}
 )
 
-// RecordDashboardUse stores each member's latest use time (services/datarecipient/design/notifications.md, DR-1278).
+// RecordDashboardUse stores only each member's latest use time.
 func (s Store) RecordDashboardUse(ctx context.Context, memberID int64, at time.Time) error {
 	_, err := s.pool.Exec(ctx, `
 		INSERT INTO dashboard_uses (member_id, used_at) VALUES ($1, $2)
@@ -37,8 +37,7 @@ func (s Store) DashboardUsedAt(ctx context.Context, memberID int64) (time.Time, 
 	return usedAt, err
 }
 
-// NinetyDayMembers returns each member with a consent whose clock started 90 days before the time. The threshold comes
-// from Go, so that the session time zone does not affect 90 × 24 hours (DR-1279).
+// NinetyDayMembers takes the threshold from Go, so that the session time zone does not affect 90 × 24 hours.
 func (s Store) NinetyDayMembers(ctx context.Context, at time.Time) ([]int64, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT DISTINCT c.member_id FROM consents c LEFT JOIN dashboard_uses d USING (member_id)
@@ -52,7 +51,7 @@ func (s Store) NinetyDayMembers(ctx context.Context, at time.Time) ([]int64, err
 	return pgx.CollectRows(rows, pgx.RowTo[int64])
 }
 
-// NinetyDayConsents returns each of the member's consents that its events have not ended, oldest first.
+// NinetyDayConsents returns the consents oldest first.
 func (s Store) NinetyDayConsents(ctx context.Context, memberID int64) ([]string, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT consent_id::text FROM consents WHERE member_id = $1 AND ninety_day_from IS NOT NULL
