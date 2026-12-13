@@ -10,7 +10,7 @@ import { type Bank, giveConsent } from "./api/client";
 import { BankLogo } from "./BankSelectionPage";
 import { useBanks } from "./banks";
 import { useBrand, usePageTitle } from "./brand";
-import * as text from "./consent/v3";
+import * as text from "./consent/v4";
 
 const day = 24 * 60 * 60 * 1000;
 

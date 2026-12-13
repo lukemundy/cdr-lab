@@ -15,7 +15,7 @@ const (
 
 	// ConsentTextVersion is the version of the consent page text that the web app shows. The web app keeps the text of
 	// each version.
-	ConsentTextVersion = 3
+	ConsentTextVersion = 4
 
 	day = 24 * time.Hour
 )

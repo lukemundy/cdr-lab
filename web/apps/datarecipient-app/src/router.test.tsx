@@ -220,10 +220,10 @@ test("the CDR policy gives the two methods of withdrawal, the consequences and t
     "Select Stop sharing on the Data sharing page",
     "email cdr@fernleaf.test",
     "as soon as we can, and within 2 business days",
-    "We stop the collection of data from the bank at once.",
-    "We delete the accounts, the balances and the transactions that we collected from the bank, within 1 hour.",
-    "We tell the bank to stop the sharing.",
-    "To see the accounts again, connect the bank again with a new consent.",
+    "We stop collecting data from the bank straight away.",
+    "We delete the accounts, balances and transactions that we collected from the bank within 1 hour.",
+    "We tell the bank to stop sharing your data.",
+    "To see these accounts again, connect to the bank with a new consent.",
     "ask us for free copies of your consent records and our records of collecting your data",
   ]) {
     expect(text).toContain(required);

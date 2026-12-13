@@ -1,12 +1,12 @@
 const deletion =
-  "We delete the accounts, the balances and the transactions that we collected from the bank, within 1 hour.";
-const connectAgain = "To see the accounts again, connect the bank again with a new consent.";
+  "We delete the accounts, balances and transactions that we collected from the bank within 1 hour.";
+const connectAgain = "To see these accounts again, connect to the bank with a new consent.";
 
 // The withdrawal dialog and the CDR policy show the same list.
 export const withdrawalConsequences = [
-  "We stop the collection of data from the bank at once.",
+  "We stop collecting data from the bank straight away.",
   deletion,
-  "We tell the bank to stop the sharing.",
+  "We tell the bank to stop sharing your data.",
   connectAgain,
 ] as const;
 
