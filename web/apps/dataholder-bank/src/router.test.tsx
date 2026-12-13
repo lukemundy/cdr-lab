@@ -118,7 +118,7 @@ test.each(pages)(
       .element(page.getByRole("contentinfo"))
       .toHaveTextContent(
         "Third parties never need your password to get your data under the Consumer Data Right." +
-          "Example Bank is not a real bank and this is just a demonstration.",
+          "Example Bank is not a real bank. This site is a demonstration.",
       );
   },
 );

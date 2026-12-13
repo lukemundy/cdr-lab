@@ -28,7 +28,7 @@ export const http = createOpenApiHttp<paths>();
 export function brandOf(brandName: string, fields: Partial<Brand> = {}) {
   return {
     brandName,
-    demonstrationNotice: `${brandName} is not a real bank and this is just a demonstration.`,
+    demonstrationNotice: `${brandName} is not a real bank. This site is a demonstration.`,
     layout: "meadow",
     photos: [],
     ...fields,
