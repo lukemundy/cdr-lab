@@ -10,7 +10,7 @@ This area describes the Register's lab-only operator console: its views, a parti
 ## Lists
 
 - <a id="reg-1002"></a>**REG-1002** The data recipient list shows, for each legal entity, the name, accreditation number, status, number of brands and number of software products. ([Judgement: the counts in the data recipient list include each status](operator-console-api.md#reg-1175))
-- <a id="reg-1003"></a>**REG-1003** The lab operator can filter the data recipient list by status and search it by legal entity name. ([Judgement: a search finds a part of the name, with no pattern syntax](operator-console-api.md#reg-1173))
+- <a id="reg-1003"></a>**REG-1003** The lab operator can filter the data recipient list by status and search it by legal entity name. ([Judgement: a search matches part of the name, with no pattern syntax](operator-console-api.md#reg-1173))
 - <a id="reg-1004"></a>**REG-1004** The data holder list shows, for each legal entity, the name, legal entity ID, status, number of brands and the industries of its brands. ([Judgement: one row for each data holder, with the number of its brands](operator-console-api.md#reg-1177))
 - <a id="reg-1005"></a>**REG-1005** The lab operator can filter the data holder list by status and search it by the legal entity's name or a brand's name, so a search for a brand name finds its data holder. ([Judgement: the data holder search also finds a brand name](operator-console-api.md#reg-1176))
 - <a id="reg-1006"></a>**REG-1006** Each row of a list links to the detail of its record. For example, a row in the data recipient list links to that data recipient's detail. ([Judgement: web UIs that the service embeds (ADR 0014)][adr-0014])
@@ -31,7 +31,7 @@ This area describes the Register's lab-only operator console: its views, a parti
 ## History
 
 - <a id="reg-1014"></a>**REG-1014** A participant's history lists each event in its legal entity's stream, newest first. ([Judgement: event sourcing (ADR 0003)][adr-0003])
-- <a id="reg-1015"></a>**REG-1015** Each history entry shows the time, the event type, the event type's text and only the fields that the table in this group lists for that event type. The detail shows the current values of the other fields. ([Judgement: only the fields of the table in the history](operator-console-api.md#reg-1184))
+- <a id="reg-1015"></a>**REG-1015** Each history entry shows the time, the event type, the event type's text and only the fields that the table in this group lists for that event type. The detail shows the current values of the other fields. ([Judgement: only the table's fields in the history](operator-console-api.md#reg-1184))
 - <a id="reg-1016"></a>**REG-1016** The history shows each event as one entry, in stream version order, and does not group the events of one action. For example, a suspension and each software product that it makes INACTIVE are separate entries. ([Judgement: one entry for each event](#reg-1081))
 - <a id="reg-1017"></a>**REG-1017** A software product's name in the history is its name at the time of the event. For example, after a rename, an earlier entry shows the earlier name. ([Judgement: the name at the time of the event](#reg-1082))
 - <a id="reg-1018"></a>**REG-1018** Each event type of a participant has one row in this group's table. ([Judgement: one business fact in each event type (ADR 0021)][adr-0021])
@@ -85,7 +85,7 @@ The [web platform package](../../../web/packages/web-platform/DESIGN.md) defines
 
 - <a id="reg-1048"></a>**REG-1048** The console is for desktop browsers, with the design system's minimum console width. ([the minimum width of a console](../../../web/packages/ui/design/layout.md#ui-0070); [Judgement: web UIs that the service embeds (ADR 0014)][adr-0014])
 - <a id="reg-1049"></a>**REG-1049** The console uses the design system's console shell, with the lab brand for each role and the compact density. ([the lab brand for each role that a participant brand does not give](../../../web/packages/ui/design/tokens-and-brands.md#ui-0034); [the compact density of a console](../../../web/packages/ui/design/tokens-and-brands.md#ui-0028))
-- <a id="reg-1050"></a>**REG-1050** The side navigation marks each page's section as current, even when the page's URL is not under the section's URL. For example, each form of a data recipient, a brand or a software product marks "Data recipients". ([Judgement: a form marks the section of its record as current](#reg-1087))
+- <a id="reg-1050"></a>**REG-1050** The side navigation marks each page's section as current, even when the page's URL is not under the section's URL. For example, each form of a data recipient, a brand or a software product marks "Data recipients". ([Judgement: a form marks its record's section as current](#reg-1087))
 - <a id="reg-1051"></a>**REG-1051** The header and the browser tab title show the name "CDR Register". ([Judgement: the name "CDR Register" in the header and the browser tab](#reg-1088))
 - <a id="reg-1053"></a>**REG-1053** A list's search applies while the lab operator types, as the design system defines. ([when the search of the filter bar applies](../../../web/packages/ui/design/components.md#ui-0271))
 - <a id="reg-1054"></a>**REG-1054** A search replaces the list's history entry, while a filter, a sort and a page add one. ([Judgement: a search replaces the history entry, and other list changes add one](#reg-1090))
@@ -118,7 +118,7 @@ The console is a web UI. The [web UI library](../../../pkg/platform/consolehttp/
 ### <a id="reg-1080"></a>REG-1080 No server certificates in the detail of a data holder brand
 
 - Kind: choice
-- Basis: Step 3.3. [The Register does not register a server certificate](certificate-management.md#reg-0629), and no API of the Register uses it ([Judgement: a server certificate issue is an event, not a registration](certificate-management.md#reg-0651)).
+- Basis: Step 3.3. [The Register does not register a server certificate](certificate-management.md#reg-0629), and no API of the Register uses it ([Judgement: issuing a server certificate is an event, not a registration](certificate-management.md#reg-0651)).
 - Reason: The issue event is the only record of a server certificate, and the history shows it with its thumbprint.
 
 ### <a id="reg-1081"></a>REG-1081 One entry for each event
@@ -157,7 +157,7 @@ The console is a web UI. The [web UI library](../../../pkg/platform/consolehttp/
 - Basis: Step 3.3. The CRL lists the revocations only in DER ([the CRL in DER](certificate-revocation.md#reg-0718)). The Register receives the certificate in each revocation request ([the request body of a revocation](certificate-revocation.md#reg-0702)).
 - Reason: The subject and the thumbprint let the lab operator compare a revocation with its confirmation and with a software product's registered thumbprints. The Register can store these values from the request.
 
-### <a id="reg-1087"></a>REG-1087 A form marks the section of its record as current
+### <a id="reg-1087"></a>REG-1087 A form marks its record's section as current
 
 - Kind: choice
 - Basis: Step 3.3. The design system defines the side navigation, but not the section of a form ([the structure of a console](../../../web/packages/ui/design/layout.md#ui-0071)).

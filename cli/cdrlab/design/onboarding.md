@@ -11,7 +11,7 @@ This area covers the commands that add participants to the Register and customer
 - <a id="cli-0183"></a>**CLI-0183** The command sends the file unchanged in one request, and the service checks the records. ([Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040])
 - <a id="cli-0184"></a>**CLI-0184** When the service refuses the file, the command fails, and the error shows the response's status and `detail`. ([RFC 9457][rfc9457])
 - <a id="cli-0185"></a>**CLI-0185** After a load, the participant add prints each identifier in [the load result](../../../services/register/design/operator-interface.md#reg-1537), with the word `added` or `existing`. ([Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040])
-- <a id="cli-0186"></a>**CLI-0186** After a load, the customer add prints how many customers the load created and how many already existed. It prints no customer value, for example: `2 customers created, 1 existed`. ([Judgement: no value of a customer in the output](#cli-0188))
+- <a id="cli-0186"></a>**CLI-0186** After a load, the customer add prints how many customers the load created and how many already existed. It prints no customer value, for example: `2 customers created, 1 existed`. ([Judgement: no customer values in the output](#cli-0188))
 - <a id="cli-0189"></a>**CLI-0189** The participant add and the customer add make 0 calls to the Kubernetes API. ([Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040])
 
 ## Onboarding
@@ -28,7 +28,7 @@ This area covers the commands that add participants to the Register and customer
 - Basis: Step 3.2. [CWE-214][cwe-214] lists a secret in a process's arguments as a weakness, because other users of the host can see the arguments. The certificate command reads the Register's token from `REGISTER_OPERATOR_TOKEN`.
 - Reason: A Job passes the token from a Secret as an environment variable. One variable per service lets a deployment use a different token for each service.
 
-### <a id="cli-0188"></a>CLI-0188 No value of a customer in the output
+### <a id="cli-0188"></a>CLI-0188 No customer values in the output
 
 - Kind: choice
 - Basis: Step 3.2. A Job container's output is its log ([Kubernetes: logging architecture][k8s-logging]). [No personal information in telemetry, also when it is mocked](../../../pkg/platform/telemetry/DESIGN.md#tele-0004).

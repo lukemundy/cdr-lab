@@ -74,16 +74,16 @@ flowchart LR
   - a Job in the namespace of [the CI cluster job](../charts/cdr-lab/DESIGN.md#lab-0110)
 - <a id="conf-0058"></a>**CONF-0058** In a cluster, the suite's Job has a Service named `conformance` with the suite's listen ports, so that the services reach the suite at the same URLs as in compose. ([Judgement: the suite runs on the network of the deployment](#conf-0037); [Judgement: a kind cluster in CI (ADR 0036)][adr-0036])
 - <a id="conf-0059"></a>**CONF-0059** No test depends on a name, port or file that exists in only one environment. Every setting comes from the suite's environment. ([Judgement: a kind cluster in CI (ADR 0036)][adr-0036])
-- <a id="conf-0060"></a>**CONF-0060** The suite reads the default preset brand's [browser base URI](../services/dataholder/design/authorisation-server.md#dh-2669) from an environment variable. A test that acts as the browser sends each authorisation flow request to the issuer, with the `authorization_endpoint` path. ([Judgement: the browser of the suite uses the issuer](#conf-0061))
-- <a id="conf-0070"></a>**CONF-0070** The suite reads the data holder's default preset brand issuer, as seen on the deployment network, from an environment variable, for example `https://wattle-bank:8081`. When a data recipient supplies an authorisation URL, the test checks that the URL is the browser base URI plus the issuer's `authorization_endpoint` path, and sends the request to the issuer with the same path and query. ([Judgement: the browser of the suite uses the issuer](#conf-0061); [Judgement: a missing setting fails the test](#conf-0038))
-- <a id="conf-0062"></a>**CONF-0062** The suite reads these settings for the data recipient's default preset brand from environment variables. The two base URIs are on the deployment network. ([Judgement: a missing setting fails the test](#conf-0038); [Judgement: the browser of the suite reaches the web app on the network](#conf-0066))
+- <a id="conf-0060"></a>**CONF-0060** The suite reads the default preset brand's [browser base URI](../services/dataholder/design/authorisation-server.md#dh-2669) from an environment variable. A test that acts as the browser sends each authorisation flow request to the issuer, with the `authorization_endpoint` path. ([Judgement: the suite's browser uses the issuer](#conf-0061))
+- <a id="conf-0070"></a>**CONF-0070** The suite reads the data holder's default preset brand issuer, as seen on the deployment network, from an environment variable, for example `https://wattle-bank:8081`. When a data recipient supplies an authorisation URL, the test checks that the URL is the browser base URI plus the issuer's `authorization_endpoint` path, and sends the request to the issuer with the same path and query. ([Judgement: the suite's browser uses the issuer](#conf-0061); [Judgement: a missing setting fails the test](#conf-0038))
+- <a id="conf-0062"></a>**CONF-0062** The suite reads these settings for the data recipient's default preset brand from environment variables. The two base URIs are on the deployment network. ([Judgement: a missing setting fails the test](#conf-0038); [Judgement: the suite's browser reaches the web app over the network](#conf-0066))
   - the legal entity ID
   - the software product ID
   - the public listener's base URI, for example `https://sorrel:8081`
   - the web app listener's base URI on the network, for example `https://sorrel:8085`
-- <a id="conf-0063"></a>**CONF-0063** Before a data recipient test uses its settings, it checks the software product's Register record. The record holds the JWKS URI and the recipient base URI of [the public listener](../services/datarecipient/design/participation.md#dr-0703), and [its sector identifier URI](../services/datarecipient/design/participation.md#dr-0730). ([CDS: JSON Web Key Sets][cds-json-web-key-sets]; [Judgement: the operator interface of the Register gives the URIs of a software product](#conf-0069))
-- <a id="conf-0064"></a>**CONF-0064** A test that acts as a member's browser sends every web app request to the web app's base URI on the network. The `Host` header is the host and port of the redirect URI in the Register record. ([Judgement: the browser of the suite reaches the web app on the network](#conf-0066))
-- <a id="conf-0072"></a>**CONF-0072** The suite acts as one test data holder brand. Its Register record in the seed files is one `ACTIVE` legal entity with one `ACTIVE` brand, the industry `energy` and a `jwksEndpoint` on its own suite listen port, for example `https://conformance:8445/jwks`. No service runs the brand. ([the participants of a test package](#conf-0020); [Judgement: a test data holder brand in the seed for the checks after the signature](#conf-0077))
+- <a id="conf-0063"></a>**CONF-0063** Before a data recipient test uses its settings, it checks the software product's Register record. The record holds the JWKS URI and the recipient base URI of [the public listener](../services/datarecipient/design/participation.md#dr-0703), and [its sector identifier URI](../services/datarecipient/design/participation.md#dr-0730). ([CDS: JSON Web Key Sets][cds-json-web-key-sets]; [Judgement: the Register operator interface gives a software product's URIs](#conf-0069))
+- <a id="conf-0064"></a>**CONF-0064** A test that acts as a member's browser sends every web app request to the web app's base URI on the network. The `Host` header is the host and port of the redirect URI in the Register record. ([Judgement: the suite's browser reaches the web app over the network](#conf-0066))
+- <a id="conf-0072"></a>**CONF-0072** The suite acts as one test data holder brand. Its Register record in the seed files is one `ACTIVE` legal entity with one `ACTIVE` brand, the industry `energy` and a `jwksEndpoint` on its own suite listen port, for example `https://conformance:8445/jwks`. No service runs the brand. ([the participants of a test package](#conf-0020); [Judgement: a seeded test data holder brand for the checks after the signature](#conf-0077))
 - <a id="conf-0073"></a>**CONF-0073** The suite reads the `REGISTER_CACHE_INTERVAL` of the data recipient's default preset brand from an environment variable. ([the data recipient's copy of the Register](../services/datarecipient/design/participation.md#dr-0716); [Judgement: a missing setting fails the test](#conf-0038))
 - <a id="conf-0011"></a>**CONF-0011** The suite serves the JWKS and endpoints of the software products it acts as. ([Judgement: the suite runs on the network of the deployment](#conf-0037))
 - <a id="conf-0012"></a>**CONF-0012** A test reads each setting from an environment variable, which `compose.yaml` or the cluster job's Job sets. ([Judgement: a missing setting fails the test](#conf-0038))
@@ -110,7 +110,7 @@ flowchart LR
 - <a id="conf-0026"></a>**CONF-0026** A poll stops as soon as its condition is true. ([Judgement: no long waits in the suite](#conf-0046))
 - <a id="conf-0027"></a>**CONF-0027** A poll's limit is the time the requirement or the lab configuration specifies, plus 2 seconds. For example, a status poll's limit is the data holder's status interval in `compose.yaml`, plus 2 seconds. ([Judgement: no long waits in the suite](#conf-0046); [Judgement: a margin of 2 seconds, and 15 seconds when no time is given](#conf-0053))
 - <a id="conf-0052"></a>**CONF-0052** When neither a requirement nor the lab configuration specifies a time, a poll's limit is 15 seconds, for example when polling the mail sink for an email. ([Judgement: a margin of 2 seconds, and 15 seconds when no time is given](#conf-0053))
-- <a id="conf-0074"></a>**CONF-0074** Before its first check, a test of the test data holder brand sends notices for an unknown arrangement, each with new JWTs, until one gets 422. The poll's limit is the data recipient's Register cache interval plus 2 seconds. ([the limit of a poll](#conf-0027); [Judgement: a test data holder brand in the seed for the checks after the signature](#conf-0077))
+- <a id="conf-0074"></a>**CONF-0074** Before its first check, a test of the test data holder brand sends notices for an unknown arrangement, each with new JWTs, until one gets 422. The poll's limit is the data recipient's Register cache interval plus 2 seconds. ([the limit of a poll](#conf-0027); [Judgement: a seeded test data holder brand for the checks after the signature](#conf-0077))
 - <a id="conf-0028"></a>**CONF-0028** The suite does not check a time rule with a longer period. A Go test that controls the clock proves it in-process, in the service or in its library in `pkg/`. For example, the suite does not check an authorisation code's lifetime or the 10-minute limit on an authorisation flow. ([Judgement: no long waits in the suite](#conf-0046))
 
 ## Exceptions
@@ -123,13 +123,13 @@ Each row is an exception to the rule on what a test checks, or to the check of e
 | <a id="conf-0065"></a>**CONF-0065** | The data recipient test of a connection | The test signs up a member and gives consent through the web app API as set-up. To see the outcome, it reads the customer's arrangements from the bank's operator interface, and the member's accounts from the web app API. | [Judgement: the web app API shows the outcome of a connection](#conf-0067) |
 | <a id="conf-0071"></a>**CONF-0071** | The data recipient test of a withdrawal | The test connects a member, as in the connection test, and withdraws consent through the web app API. To see the outcome, it reads the arrangement's end reason from the bank's operator interface. | [Judgement: the web app API shows the outcome of a connection](#conf-0067); [Judgement: the operator interface shows the end of an arrangement](#conf-0047) |
 | <a id="conf-0075"></a>**CONF-0075** | The data recipient test of a notice from a bank | The test connects a member, as in the connection test, and withdraws the authorisation through the bank's operator interface. To see the outcome, it reads the notice's outcome from the bank's operator interface and the consent from the web app's dashboard API. | [Judgement: the web app API shows the outcome of a connection](#conf-0067); [Judgement: the operator interface shows the end of an arrangement](#conf-0047) |
-| <a id="conf-0076"></a>**CONF-0076** | The data recipient tests of the test data holder brand | The test connects a member to the default preset brand, as in the connection test, to obtain an arrangement with a different bank. To see that a refused notice changes no consent, it reads the consent from the web app's dashboard API. | [Judgement: the web app API shows the outcome of a connection](#conf-0067); [Judgement: a test data holder brand in the seed for the checks after the signature](#conf-0077) |
-| <a id="conf-0068"></a>**CONF-0068** | The data recipient tests | The test reads the data recipient's software product from the Register's operator interface, to compare its URIs with the suite's settings. | [Judgement: the operator interface of the Register gives the URIs of a software product](#conf-0069) |
-| <a id="conf-0030"></a>**CONF-0030** | The data holder test of the logo | The test checks the logo's `Content-Security-Policy` and `X-Content-Type-Options` headers, which the CDR does not define. | [Judgement: the logo test checks the headers that stop a script](#conf-0048) |
+| <a id="conf-0076"></a>**CONF-0076** | The data recipient tests of the test data holder brand | The test connects a member to the default preset brand, as in the connection test, to obtain an arrangement with a different bank. To see that a refused notice changes no consent, it reads the consent from the web app's dashboard API. | [Judgement: the web app API shows the outcome of a connection](#conf-0067); [Judgement: a seeded test data holder brand for the checks after the signature](#conf-0077) |
+| <a id="conf-0068"></a>**CONF-0068** | The data recipient tests | The test reads the data recipient's software product from the Register's operator interface, to compare its URIs with the suite's settings. | [Judgement: the Register operator interface gives a software product's URIs](#conf-0069) |
+| <a id="conf-0030"></a>**CONF-0030** | The data holder test of the logo | The test checks the logo's `Content-Security-Policy` and `X-Content-Type-Options` headers, which the CDR does not define. | [Judgement: the logo test checks the headers that block scripts](#conf-0048) |
 | <a id="conf-0031"></a>**CONF-0031** | The data holder test of the stylesheets and the font of the authentication page | The test checks that the page's stylesheets, and one font they refer to, load from the page's origin. The CDR does not define the page's styles. | [Judgement: the test checks that the authentication page styles load from its origin](#conf-0049) |
 | <a id="conf-0032"></a>**CONF-0032** | The Register tests of Get SSA | The test does not check a 200 response against the specification. | [Judgement: no schema check of the SSA body](#conf-0050) |
 | <a id="conf-0033"></a>**CONF-0033** | The Register test of an unknown path | The test does not check the response against the specification. | [Judgement: no schema check of an unknown path](#conf-0051) |
-| <a id="conf-0054"></a>**CONF-0054** | The data holder tests of the banking APIs, Get Customer and the management of a registration | The test does not check a response against the specification when the operation does not define its status. For example, a 401 from Get Accounts has no check. | [Judgement: no schema check of a status that the operation does not give](#conf-0055) |
+| <a id="conf-0054"></a>**CONF-0054** | The data holder tests of the banking APIs, Get Customer and the management of a registration | The test does not check a response against the specification when the operation does not define its status. For example, a 401 from Get Accounts has no check. | [Judgement: no schema check for a status that the operation does not define](#conf-0055) |
 
 ## Judgements
 
@@ -217,7 +217,7 @@ Each row is an exception to the rule on what a test checks, or to the check of e
 - Basis: Step 3.1. The subject is a CDR behaviour, but no CDR API shows the test an arrangement's end reason or a notice's outcome.
 - Reason: In production, the data holder's consumer dashboard shows these values. The operator interface gives the test the same values.
 
-### <a id="conf-0048"></a>CONF-0048 The logo test checks the headers that stop a script
+### <a id="conf-0048"></a>CONF-0048 The logo test checks the headers that block scripts
 
 - Kind: choice
 - Basis: Step 3.1. The CDS makes a brand's `logoUri` mandatory ([CDS: Register API schemas][cds-register-schemas]), and a data recipient opens that URL.
@@ -247,7 +247,7 @@ Each row is an exception to the rule on what a test checks, or to the check of e
 - Basis: Step 3.3. A poll ends only after the test's request and the change in the component ([a poll stops as soon as its condition is true](#conf-0026)).
 - Reason: The 2-second margin covers the request and the change after the configured time. No CDR time rule is under test in a poll without a specified time, so its limit tolerates a lab stall of up to 15 seconds on a loaded CI node.
 
-### <a id="conf-0055"></a>CONF-0055 No schema check of a status that the operation does not give
+### <a id="conf-0055"></a>CONF-0055 No schema check for a status that the operation does not define
 
 - Kind: choice
 - Basis: Step 3.3. A CDS operation does not define every status the CDS permits. For example, the banking specification defines no 401 or 403 ([CDS: Banking APIs][cds-banking-apis]).
@@ -259,13 +259,13 @@ Each row is an exception to the rule on what a test checks, or to the check of e
 - Basis: Step 3.3. `go test` does not fix the order of a package's tests, and a fixture certificate costs a change to the PKI set-up and the seed files.
 - Reason: An idempotent change with one end state gives the same result in any order of the tests, so each test that needs it does not need its own fixture.
 
-### <a id="conf-0061"></a>CONF-0061 The browser of the suite uses the issuer
+### <a id="conf-0061"></a>CONF-0061 The suite's browser uses the issuer
 
 - Kind: choice
 - Basis: Step 3.3. The suite runs on the network of the deployment ([Judgement: the suite runs on the network of the deployment](#conf-0037)). In the lab, a bank's browser base URI is on the host's `localhost`, which the suite cannot reach. The public listener serves the same pages for every `Host` ([the pages for every Host](../services/dataholder/design/authorisation-server.md#dh-2672)).
 - Reason: The suite still checks that the `authorization_endpoint` is on the browser base URI, and it reaches the same pages at the issuer. In a cluster deployment the two base URIs are equal, so the test is the same.
 
-### <a id="conf-0066"></a>CONF-0066 The browser of the suite reaches the web app on the network
+### <a id="conf-0066"></a>CONF-0066 The suite's browser reaches the web app over the network
 
 - Kind: choice
 - Basis: Step 3.3. The suite runs on the network of the deployment ([Judgement: the suite runs on the network of the deployment](#conf-0037)). In the lab, the data recipient's redirect URI is on the host's `localhost`, which the suite cannot reach. The web app refuses a request whose `Host` is not in its allowlist ([the `Host` allowlist](../pkg/platform/consolehttp/DESIGN.md#cnsl-0004)).
@@ -277,13 +277,13 @@ Each row is an exception to the rule on what a test checks, or to the check of e
 - Basis: Step 3.1. The subject is a CDR behaviour of the data recipient: registration, the authorisation flow, the token exchange and collection. No CDR API of the data recipient shows the outcome to a test.
 - Reason: The arrangement at the bank shows that authorisation completed. The accounts in the web app show that the data recipient obtained the tokens and collected the data.
 
-### <a id="conf-0069"></a>CONF-0069 The operator interface of the Register gives the URIs of a software product
+### <a id="conf-0069"></a>CONF-0069 The Register operator interface gives a software product's URIs
 
 - Kind: choice
 - Basis: Step 3.1. A data holder obtains a software product's public keys only from the URI on the Register ([CDS: JSON Web Key Sets][cds-json-web-key-sets]). No public API of the Register exposes a software product's URIs. The SSA includes them, but only for the software product, with its client certificate.
 - Reason: The check proves that the data recipient serves the URIs a data holder receives in the SSA. The operator interface returns the same record the Register puts in the SSA.
 
-### <a id="conf-0077"></a>CONF-0077 A test data holder brand in the seed for the checks after the signature
+### <a id="conf-0077"></a>CONF-0077 A seeded test data holder brand for the checks after the signature
 
 - Kind: choice
 - Basis: Step 3.3. Only a key the Register supplies passes [the data recipient's signature check](../services/datarecipient/design/arrangement-revocation.md#dr-1221). The data recipient copies the Register at start-up and at each interval ([the Register copy](../services/datarecipient/design/participation.md#dr-0716)). The web app offers only an active banking brand ([the banks the web app offers](../services/datarecipient/design/participation.md#dr-0719)).

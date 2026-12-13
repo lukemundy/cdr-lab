@@ -40,7 +40,7 @@ These details apply to every consent, current and ended, unless the rule says ot
 - <a id="dr-1175"></a>**DR-1175** For an ended consent, the dashboard shows the date and time at which the brand deleted the collected data. Before the deletion, it says that the brand deletes the data within 1 hour of the end. ([CDR Rules][cdr-rules], rule 1.18; [DSB CX Guidelines: Consent management (data recipient)][cx-consent-dr]; [the deletion when a consent ends](consent.md#dr-0835))
 - <a id="dr-1255"></a>**DR-1255** For a consent whose collection the bank ended, the dashboard shows the date and time of the notice, even after the use consent ends. ([CDR Rules][cdr-rules], rule 1.14(3)(g) and rule 4.14(3))
 - <a id="dr-1176"></a>**DR-1176** The dashboard offers no consent amendment and no election to delete redundant data. ([CDR Rules][cdr-rules], rule 1.14(1)(e) and rule 1.14(3)(i); [Judgement: no election to delete, because the brand deletes all redundant data](consent.md#dr-0853); [no amendment of a consent](README.md#non-goals))
-- <a id="dr-1177"></a>**DR-1177** The dashboard says that the member can get copies of the records of their consents and collections at any time, at no cost, using [the copy of the records actions](copy-of-the-records.md#dr-1303) or by email to [the brand's contact address](web-app.md#dr-1206). ([CDR Rules][cdr-rules], rule 1.14(3A), rule 9.5(2) and rule 9.5(6); [Judgement: a JSON file and a printable page at once, with no approved form](copy-of-the-records.md#dr-1333); [Judgement: one contact address for the alternative method of withdrawal and the requests for records](#dr-1190))
+- <a id="dr-1177"></a>**DR-1177** The dashboard says that the member can get copies of the records of their consents and collections at any time, at no cost, using [the copy of the records actions](copy-of-the-records.md#dr-1303) or by email to [the brand's contact address](web-app.md#dr-1206). ([CDR Rules][cdr-rules], rule 1.14(3A), rule 9.5(2) and rule 9.5(6); [Judgement: a JSON file and a printable page at once, with no approved form](copy-of-the-records.md#dr-1333); [Judgement: one contact address for other withdrawal methods and record requests](#dr-1190))
 
 ## Withdrawal
 
@@ -96,7 +96,7 @@ These details apply to every consent, current and ended, unless the rule says ot
 - Basis: Step 3.2. The dashboard shows what CDR data was collected, when, and from which participant ([CDR Rules][cdr-rules], rule 7.4(1)). For a data holder dashboard, the ACCC accepts the first and last date of a disclosure for each data cluster ([CDR Support: Privacy Safeguard 5 - dates on the consumer dashboards][support-dashboard-dates]; [CDR Support: Data Holder Dashboard data sharing display at data cluster level][support-dashboard-clusters]).
 - Reason: A 12-month consent has about 365 runs, and listing each run makes the page too long for a phone. The stream keeps [each run](data-collection.md#dr-1015) as a record.
 
-### <a id="dr-1190"></a>DR-1190 One contact address for the alternative method of withdrawal and the requests for records
+### <a id="dr-1190"></a>DR-1190 One contact address for other withdrawal methods and record requests
 
 - Kind: choice
 - Basis: Step 1. The brand offers a simple alternative method of withdrawal and gives it effect within 2 business days ([CDR Rules][cdr-rules], rule 4.13(1)(b) and (2)). The dashboard tells the member how to ask for copies of records ([CDR Rules][cdr-rules], rule 1.14(3A)(b)). The data recipient has no operator interface ([non-goals](README.md#non-goals)).

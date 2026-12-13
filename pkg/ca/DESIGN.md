@@ -89,7 +89,7 @@ A CDR certificate copies the profile of the production server certificate for `s
 - <a id="ca-0035"></a>**CA-0035** A CDR certificate contains no OCSP URL and no CA issuers URL. ([Judgement: a CRL and no OCSP](#ca-0053))
 - <a id="ca-0036"></a>**CA-0036** A certificate's serial number is random and longer than 64 bits. ([CP section 10, Table 14][accc-cp]; [CA/Browser Forum Baseline Requirements, section 7.1][cabf-br])
 - <a id="ca-0056"></a>**CA-0056** A CDR certificate contains a subject key identifier, which is the SHA-1 hash of its subject public key. ([CP section 10, Table 14][accc-cp]; [RFC 5280, section 4.2.1.2][rfc5280-ski])
-- <a id="ca-0037"></a>**CA-0037** The CA does not check that the subject DN of a certificate is unique. ([CPS section 3.1][accc-cps]; [Judgement: no check of unique subject names](#ca-0055))
+- <a id="ca-0037"></a>**CA-0037** The CA does not check that the subject DN of a certificate is unique. ([CPS section 3.1][accc-cps]; [Judgement: no uniqueness check for subject names](#ca-0055))
 - <a id="ca-0038"></a>**CA-0038** A public TLS server certificate for a lab host has the same validity, key usage and extended key usage as a CDR server certificate. ([CA/Browser Forum Baseline Requirements, section 6.3.2][cabf-br]; [Judgement: the CDR server profile for a public TLS server certificate](#ca-0052))
 - <a id="ca-0039"></a>**CA-0039** The subject of a public TLS server certificate contains the CN only. ([Judgement: the CDR server profile for a public TLS server certificate](#ca-0052))
 - <a id="ca-0040"></a>**CA-0040** Each name in a public TLS server certificate obeys a server CSR's host name rules. ([Judgement: the CDR server profile for a public TLS server certificate](#ca-0052))
@@ -154,7 +154,7 @@ A CDR certificate copies the profile of the production server certificate for `s
 - Basis: Step 3.2. On 2026-10-02, the next update of the production CRL from "CDR Intermediate CA 2025" was 7 days after its issue.
 - Reason: The CRL copies production. With [a new CRL at least every 24 hours](../../pki/DESIGN.md#pki-0061), the current CRL is valid for 6 days or more while the Register runs.
 
-### <a id="ca-0055"></a>CA-0055 No check of unique subject names
+### <a id="ca-0055"></a>CA-0055 No uniqueness check for subject names
 
 - Kind: gap
 - Basis: Step 2. The [CPS section 3.1][accc-cps] requires a unique subject DN.

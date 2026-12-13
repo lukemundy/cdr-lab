@@ -45,7 +45,7 @@ This area covers the tokens of a CDR arrangement at the data holder authorisatio
 
 - <a id="auth-0218"></a>**AUTH-0218** The introspection endpoint accepts `POST` with the client assertion parameters and `token`. ([CDS: Introspection endpoint][cds-introspection-endpoint]; [RFC 7662, section 2.1][rfc7662-request])
 - <a id="auth-0219"></a>**AUTH-0219** For a client's refresh token that is neither expired nor revoked, the response is 200 with `active` set to `true`, `exp`, `scope` and `cdr_arrangement_id`. The `exp` is the end of the arrangement's sharing. The response contains no `username`. ([CDS: Introspection endpoint][cds-introspection-endpoint]; [CDS: Requesting Sharing Duration][cds-sharing-duration])
-- <a id="auth-0220"></a>**AUTH-0220** For any other token, the response is 200 with only `active` set to `false`. Examples are an access token, an ID token, another client's refresh token and a value that the server does not know. ([CDS: Introspection endpoint][cds-introspection-endpoint]: introspection of access tokens and ID tokens "MUST NOT be supported"; [RFC 7662, section 2.2][rfc7662-response]; [Judgement: active false for a token that is not a refresh token of the client](#auth-0236))
+- <a id="auth-0220"></a>**AUTH-0220** For any other token, the response is 200 with only `active` set to `false`. Examples are an access token, an ID token, another client's refresh token and a value that the server does not know. ([CDS: Introspection endpoint][cds-introspection-endpoint]: introspection of access tokens and ID tokens "MUST NOT be supported"; [RFC 7662, section 2.2][rfc7662-response]; [Judgement: active false for any token that is not the client's refresh token](#auth-0236))
 - <a id="auth-0221"></a>**AUTH-0221** A request with no `token` returns 400 with `invalid_request`. ([RFC 7662, section 2.3][rfc7662-errors])
 
 ## Token revocation
@@ -53,7 +53,7 @@ This area covers the tokens of a CDR arrangement at the data holder authorisatio
 - <a id="auth-0222"></a>**AUTH-0222** The token revocation endpoint accepts `POST` with the client assertion parameters, `token` and an optional `token_type_hint`. The server finds the token without the hint and ignores the hint. ([RFC 7009, section 2.1][rfc7009-request])
 - <a id="auth-0223"></a>**AUTH-0223** For an active refresh token of the client, the server first passes the arrangement to the service. The service decides whether the arrangement ends, for example a data holder ends a one-time collection. The server then revokes the refresh token and every access token of its grant. When the service returns an error, the response is 500 and the token stays unchanged, so a new request passes the arrangement to the service again. ([RFC 7009, section 2.1][rfc7009-request]; [CDS: Requesting Sharing Duration][cds-sharing-duration]; [Judgement: the service decides if a refresh token revocation ends the arrangement](#auth-0237))
 - <a id="auth-0224"></a>**AUTH-0224** For an access token of the client, the server revokes only that access token. A new access token from the refresh token is valid. The rule also applies to a client credentials token. ([CDS: Token Revocation endpoint][cds-token-revocation]: "Revocation of Refresh Tokens and Access Tokens MUST be supported"; [CDR Support: Guidance on revocation or withdrawal of consent][support-revocation-guidance])
-- <a id="auth-0225"></a>**AUTH-0225** For another client's token, the response is 400 with `unauthorized_client`, and the token stays unchanged. ([RFC 7009, section 2.1][rfc7009-request]: "the request is refused"; [Judgement: unauthorized_client for a token of a different client](#auth-0238))
+- <a id="auth-0225"></a>**AUTH-0225** For another client's token, the response is 400 with `unauthorized_client`, and the token stays unchanged. ([RFC 7009, section 2.1][rfc7009-request]: "the request is refused"; [Judgement: unauthorized_client for another client's token](#auth-0238))
 - <a id="auth-0226"></a>**AUTH-0226** For any other value, the response is 200 with no body, and nothing changes. Examples are an unknown token, an expired or revoked token, and an ID token. ([RFC 7009, section 2.2][rfc7009-response])
 - <a id="auth-0227"></a>**AUTH-0227** A request with no `token` returns 400 with `invalid_request`. ([RFC 7009, section 2.2.1][rfc7009-errors]; [RFC 6749, section 5.2][rfc6749-errors])
 
@@ -90,7 +90,7 @@ This area covers the tokens of a CDR arrangement at the data holder authorisatio
 - Basis: Step 3.1. The CDS requires only that the client certificate and the access token match on a resource request ([CDS: Holder of Key Mechanism][cds-hok]). FAPI 1.0 Advanced requires only sender-constrained access tokens ([section 5.2.2][fapi-advanced-server], item 5). Client authentication binds the refresh token to the client ([RFC 8705, section 7.1][rfc8705-refresh]), and a client keeps using its refresh token after it replaces its certificate ([RFC 8705, section 6.3][rfc8705-expiration]).
 - Reason: A sharing duration can be one year, and an authorisation must not end because a software product replaces its certificate.
 
-### <a id="auth-0236"></a>AUTH-0236 active false for a token that is not a refresh token of the client
+### <a id="auth-0236"></a>AUTH-0236 active false for any token that is not the client's refresh token
 
 - Kind: choice
 - Basis: Step 2. The CDS forbids introspection of access tokens and ID tokens, and defines no response for it ([CDS: Introspection endpoint][cds-introspection-endpoint]). The DSB says that RFC 7662 applies ([CDR Support: Introspection Endpoint RFC vs Standards clarification][support-introspection]), and RFC 7662 specifies this response for a token that the client must not see ([section 2.2][rfc7662-response]).
@@ -102,7 +102,7 @@ This area covers the tokens of a CDR arrangement at the data holder authorisatio
 - Basis: Step 2. The token revocation endpoint is for "token clean up" ([CDS: Token Revocation endpoint][cds-token-revocation]). The CDR arrangement revocation endpoint withdraws an authorisation ([CDR Support: Support for token revocation endpoints][support-token-revocation]). For a one-time collection, the data recipient calls the token revocation endpoint after the collection ([CDS: Requesting Sharing Duration][cds-sharing-duration]).
 - Reason: The service owns the rules for ending its arrangements, for example the end of a disclosure on one occasion. The server ends no arrangement itself, so a token revocation can leave a longer arrangement in place. The service receives only an active refresh token of the client, so a second revocation changes nothing.
 
-### <a id="auth-0238"></a>AUTH-0238 unauthorized_client for a token of a different client
+### <a id="auth-0238"></a>AUTH-0238 unauthorized_client for another client's token
 
 - Kind: choice
 - Basis: Step 3.2. RFC 7009 says that "the request is refused" and specifies no error code ([section 2.1][rfc7009-request]). The error format follows RFC 6749 ([RFC 7009, section 2.2.1][rfc7009-errors]).

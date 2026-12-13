@@ -53,15 +53,15 @@ This area covers an instance's brand identity, how the brand is selected, the fi
 ## Preset brands
 
 - <a id="dr-0121"></a>**DR-0121** The data recipient contains the preset brand `sorrel`, with the brand name "Sorrel". It is the default preset brand. ([Judgement: a brand directory as the data holder has](#dr-0150))
-- <a id="dr-0122"></a>**DR-0122** `sorrel` looks light, playful and warm. Its primary colours are a leaf green and a rose on a cream background, and its photos show gardens, markets and people outdoors. ([Judgement: two brands that are different in each part of their look](#dr-0153))
-- <a id="dr-0123"></a>**DR-0123** No preset brand shares a primary colour with a preset data holder brand. For example, `sorrel` has no yellow, red or blue primary colour. ([Judgement: two brands that are different in each part of their look](#dr-0153))
+- <a id="dr-0122"></a>**DR-0122** `sorrel` looks light, playful and warm. Its primary colours are a leaf green and a rose on a cream background, and its photos show gardens, markets and people outdoors. ([Judgement: two brands that differ in every part of their look](#dr-0153))
+- <a id="dr-0123"></a>**DR-0123** No preset brand shares a primary colour with a preset data holder brand. For example, `sorrel` has no yellow, red or blue primary colour. ([Judgement: two brands that differ in every part of their look](#dr-0153))
 - <a id="dr-0124"></a>**DR-0124** The brand names, email addresses and host names of every preset brand and of the lab configuration do not contain "Mock", "Example" or a similar word. ([the data holder's realistic names](../../dataholder/design/brand.md#dh-0361))
 - <a id="dr-0125"></a>**DR-0125** An invented domain uses the top-level domain `.test`, for example `sorrel.test`. ([RFC 6761, section 6.2][rfc6761-test])
-- <a id="dr-0128"></a>**DR-0128** The data recipient contains the preset brand `basalt`, with the brand name "Basalt" and both photos, `hero.webp` and `access.webp`. ([Judgement: two brands that are different in each part of their look](#dr-0153))
+- <a id="dr-0128"></a>**DR-0128** The data recipient contains the preset brand `basalt`, with the brand name "Basalt" and both photos, `hero.webp` and `access.webp`. ([Judgement: two brands that differ in every part of their look](#dr-0153))
 - <a id="dr-0129"></a>**DR-0129** `basalt` is [a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0037) with no light mode. ([Judgement: a dark brand with no light mode](#dr-0155))
-- <a id="dr-0130"></a>**DR-0130** `basalt` looks confident, modern, precise and energetic. Its primary colours are near basalt black `#16181B` and volcanic grey `#2C3036`. Its secondary colours are near electric lime `#C6F432` and ash `#E6E8EA`. ([Judgement: two brands that are different in each part of their look](#dr-0153))
-- <a id="dr-0131"></a>**DR-0131** The body font and heading font of `basalt` come from [the design system's fixed set](../../../web/packages/ui/design/tokens-and-brands.md#ui-0041), and neither is a `sorrel` font. ([Judgement: two brands that are different in each part of their look](#dr-0153))
-- <a id="dr-0132"></a>**DR-0132** The photos of `basalt` show dark rock, cities at night, high-contrast portraits or objects on dark surfaces. They show no famous landmark, and no brand name, logo or text of a real organisation. ([Judgement: two brands that are different in each part of their look](#dr-0153))
+- <a id="dr-0130"></a>**DR-0130** `basalt` looks confident, modern, precise and energetic. Its primary colours are near basalt black `#16181B` and volcanic grey `#2C3036`. Its secondary colours are near electric lime `#C6F432` and ash `#E6E8EA`. ([Judgement: two brands that differ in every part of their look](#dr-0153))
+- <a id="dr-0131"></a>**DR-0131** The body font and heading font of `basalt` come from [the design system's fixed set](../../../web/packages/ui/design/tokens-and-brands.md#ui-0041), and neither is a `sorrel` font. ([Judgement: two brands that differ in every part of their look](#dr-0153))
+- <a id="dr-0132"></a>**DR-0132** The photos of `basalt` show dark rock, cities at night, high-contrast portraits or objects on dark surfaces. They show no famous landmark, and no brand name, logo or text of a real organisation. ([Judgement: two brands that differ in every part of their look](#dr-0153))
 - <a id="dr-0133"></a>**DR-0133** The `basalt` logo is a badge: its mark and wordmark sit on a dark plate inside the image, so the logo is legible on white and on the header colour. ([the logo on the header colour and on white](#dr-0116); [Judgement: a badge logo for a dark brand](#dr-0156))
 - <a id="dr-0126"></a>**DR-0126** Each preset brand photo has a licence that permits copying and distribution. `ATTRIBUTION.md` names each photo, its author and its licence. ([Unsplash License][unsplash-license])
 
@@ -85,7 +85,7 @@ This area covers an instance's brand identity, how the brand is selected, the fi
 - Basis: Step 3.3. The web app is mobile-first ([the web app is mobile-first](web-app.md#dr-0216)). The data holder sets its photo sizes for a pixel ratio of 2 ([the data holder's photo sizes](../../dataholder/design/brand.md#dh-0378)).
 - Reason: A 4:3 photo fills the width of a phone screen and leaves room for the landing page's text and actions. One aspect ratio is the least complex.
 
-### <a id="dr-0153"></a>DR-0153 Two brands that are different in each part of their look
+### <a id="dr-0153"></a>DR-0153 Two brands that differ in every part of their look
 
 - Kind: choice
 - Basis: Step 3.3. A data holder's authorisation page shows the data holder's brand and the data recipient's brand name together ([the data recipient on the authorisation page](../../dataholder/design/authorisation.md#dh-0802)).

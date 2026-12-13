@@ -6,28 +6,28 @@ This area defines the operator console's API for creating, adding and changing r
 
 | ID | Action | Method and path | Success | Source |
 |---|---|---|---|---|
-| <a id="reg-1300"></a>**REG-1300** | Create a data recipient | `POST /api/data-recipients` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-1382) |
+| <a id="reg-1300"></a>**REG-1300** | Create a data recipient | `POST /api/data-recipients` | 201 | [Judgement: create and add give 201 with a `Location` and no body](#reg-1382) |
 | <a id="reg-1301"></a>**REG-1301** | Change the details of a data recipient | `POST /api/data-recipients/{legalEntityId}/change` | 204 | [Judgement: a `POST` for a change](#reg-1381) |
-| <a id="reg-1302"></a>**REG-1302** | Add a brand to a data recipient | `POST /api/data-recipients/{legalEntityId}/brands` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-1382) |
+| <a id="reg-1302"></a>**REG-1302** | Add a brand to a data recipient | `POST /api/data-recipients/{legalEntityId}/brands` | 201 | [Judgement: create and add give 201 with a `Location` and no body](#reg-1382) |
 | <a id="reg-1303"></a>**REG-1303** | Change the details of a data recipient brand | `POST /api/data-recipients/{legalEntityId}/brands/{brandId}/change` | 204 | [Judgement: a `POST` for a change](#reg-1381) |
-| <a id="reg-1304"></a>**REG-1304** | Add a software product to a data recipient brand | `POST /api/data-recipients/{legalEntityId}/brands/{brandId}/software-products` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-1382) |
+| <a id="reg-1304"></a>**REG-1304** | Add a software product to a data recipient brand | `POST /api/data-recipients/{legalEntityId}/brands/{brandId}/software-products` | 201 | [Judgement: create and add give 201 with a `Location` and no body](#reg-1382) |
 | <a id="reg-1305"></a>**REG-1305** | Change the details of a software product | `POST /api/data-recipients/{legalEntityId}/software-products/{softwareProductId}/change` | 204 | [Judgement: a `POST` for a change](#reg-1381) |
-| <a id="reg-1306"></a>**REG-1306** | Create a data holder | `POST /api/data-holders` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-1382) |
+| <a id="reg-1306"></a>**REG-1306** | Create a data holder | `POST /api/data-holders` | 201 | [Judgement: create and add give 201 with a `Location` and no body](#reg-1382) |
 | <a id="reg-1307"></a>**REG-1307** | Change the details of a data holder | `POST /api/data-holders/{legalEntityId}/change` | 204 | [Judgement: a `POST` for a change](#reg-1381) |
-| <a id="reg-1308"></a>**REG-1308** | Add a brand to a data holder | `POST /api/data-holders/{legalEntityId}/brands` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-1382) |
+| <a id="reg-1308"></a>**REG-1308** | Add a brand to a data holder | `POST /api/data-holders/{legalEntityId}/brands` | 201 | [Judgement: create and add give 201 with a `Location` and no body](#reg-1382) |
 | <a id="reg-1309"></a>**REG-1309** | Change the details of a data holder brand | `POST /api/data-holders/{legalEntityId}/brands/{brandId}/change` | 204 | [Judgement: a `POST` for a change](#reg-1381) |
 | <a id="reg-1310"></a>**REG-1310** | Remove a client certificate of a software product | `POST /api/data-recipients/{legalEntityId}/software-products/{softwareProductId}/certificates/{thumbprint}/remove` | 204 | [Judgement: a certificate removal is a `POST` on a path that ends with `/remove`](#reg-1383) |
 | <a id="reg-1311"></a>**REG-1311** | Issue a client certificate for a software product from a CSR, and register it | `POST /api/data-recipients/{legalEntityId}/software-products/{softwareProductId}/certificates/issue` | 200 | [the issue of a client certificate](certificate-management.md#reg-0632) |
 | <a id="reg-1312"></a>**REG-1312** | Issue a server certificate for a data holder brand from a CSR | `POST /api/data-holders/{legalEntityId}/brands/{brandId}/certificates/issue` | 200 | [the issue of a server certificate](certificate-management.md#reg-0634) |
 | <a id="reg-1313"></a>**REG-1313** | Get the CDR CA bundle | `GET /api/cdr-ca-bundle` | 200 | [the CDR CA bundle in the operator interface](certificate-management.md#reg-0633) |
 | <a id="reg-1314"></a>**REG-1314** | Get one page of the revocations of the mock CDR intermediate | `GET /api/cdr-certificates/revocations` | 200 | [Judgement: the console lists each revocation with its subject and thumbprint](operator-console.md#reg-1086) |
-| <a id="reg-1315"></a>**REG-1315** | Check a revocation with no change | `POST /api/cdr-certificates/check-revocation` | 200 | [Judgement: a check by the Register before the confirmation of a revocation](operator-console-actions.md#reg-1292) |
+| <a id="reg-1315"></a>**REG-1315** | Check a revocation with no change | `POST /api/cdr-certificates/check-revocation` | 200 | [Judgement: the Register checks a revocation before the confirmation](operator-console-actions.md#reg-1292) |
 | <a id="reg-1316"></a>**REG-1316** | Revoke a certificate of the mock CDR intermediate | `POST /api/cdr-certificates/revoke` | 204 | [the revocation in the operator interface](certificate-revocation.md#reg-0731) |
 
 ## Creates, adds and changes
 
-- <a id="reg-1320"></a>**REG-1320** A create and an add are a `POST` on the path of the record's list. For example, adding a data holder brand is a `POST` on `/api/data-holders/{legalEntityId}/brands`. ([RFC 9110, section 9.3.3][rfc9110-post]; [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-1382))
-- <a id="reg-1321"></a>**REG-1321** A create and an add return 201 with no body. The `Location` header holds the new record's path in the console API, which is the start of the paths of its actions. ([RFC 9110, section 15.3.2][rfc9110-201]; [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-1382))
+- <a id="reg-1320"></a>**REG-1320** A create and an add are a `POST` on the path of the record's list. For example, adding a data holder brand is a `POST` on `/api/data-holders/{legalEntityId}/brands`. ([RFC 9110, section 9.3.3][rfc9110-post]; [Judgement: create and add give 201 with a `Location` and no body](#reg-1382))
+- <a id="reg-1321"></a>**REG-1321** A create and an add return 201 with no body. The `Location` header holds the new record's path in the console API, which is the start of the paths of its actions. ([RFC 9110, section 15.3.2][rfc9110-201]; [Judgement: create and add give 201 with a `Location` and no body](#reg-1382))
 - <a id="reg-1322"></a>**REG-1322** A change is a `POST` on the record's path, with `/change` at the end. ([Judgement: a `POST` for a change](#reg-1381))
 - <a id="reg-1323"></a>**REG-1323** The body of a change contains the version and each field of the change, in the operator interface's names and format. ([the body of a change in the operator interface](operator-interface.md#reg-0818); [Judgement: a `POST` for a change](#reg-1381))
 - <a id="reg-1324"></a>**REG-1324** A field that is missing from the body of a change has no value after the change. For example, a change without `policyUri` removes the software product's policy URI. ([a field that is not in the body of a change](operator-interface.md#reg-0819))
@@ -59,7 +59,7 @@ This area defines the operator console's API for creating, adding and changing r
 - <a id="reg-1340"></a>**REG-1340** The list of revocations is sorted by revocation time, newest first, then by serial number. ([Judgement: the console lists each revocation with its subject and thumbprint](operator-console.md#reg-1086))
 - <a id="reg-1341"></a>**REG-1341** The console API returns a serial number in uppercase hexadecimal, with two digits for each byte and no separators, for example `01A2FF`, as `openssl x509 -serial` prints it. ([Judgement: a serial number in uppercase hexadecimal, as `openssl` gives it](#reg-1386))
 - <a id="reg-1342"></a>**REG-1342** The check of a revocation and the revocation carry the PEM certificate (`certificate`) and the reason (`reason`) in the JSON body, under the operator interface's rules. The body has [no version](operator-console-api.md#reg-1139). ([the request body of a revocation](certificate-revocation.md#reg-0702); [Judgement: no version in a revocation](#reg-1385))
-- <a id="reg-1343"></a>**REG-1343** The check of a revocation changes nothing. A successful check returns 200 with the first certificate's subject, serial number, thumbprint and validity end. ([Judgement: a check by the Register before the confirmation of a revocation](operator-console-actions.md#reg-1292))
+- <a id="reg-1343"></a>**REG-1343** The check of a revocation changes nothing. A successful check returns 200 with the first certificate's subject, serial number, thumbprint and validity end. ([Judgement: the Register checks a revocation before the confirmation](operator-console-actions.md#reg-1292))
 - <a id="reg-1344"></a>**REG-1344** A successful revocation returns 204. ([Judgement: a revocation gives 204 with no content](certificate-revocation.md#reg-0742))
 - <a id="reg-1345"></a>**REG-1345** When the Register refuses a value in a check or a revocation, the response is 400 with a field error at `#/certificate` or `#/reason`. ([Judgement: the `detail` as the CSR error, and field errors for a revocation](operator-console-actions.md#reg-1291))
 - <a id="reg-1346"></a>**REG-1346** When the certificate is already revoked, the check and the revocation return 409 with no field errors. The `detail` states the reason of the existing revocation. ([a second revocation gives 409](certificate-revocation.md#reg-0706))
@@ -78,7 +78,7 @@ This area defines the operator console's API for creating, adding and changing r
 - Basis: Step 3.2. A `PUT` replaces the representation that a `GET` of the same path returns ([RFC 9110, section 9.3.4][rfc9110-put]).
 - Reason: The `GET` of a participant returns its detail with its child records, version and actions, not the fields of the change. A brand and a software product have no `GET`. A `POST` with the version in the body has the same form as every other console action.
 
-### <a id="reg-1382"></a>REG-1382 A create or an add gives 201 with a `Location` and no body
+### <a id="reg-1382"></a>REG-1382 Create and add give 201 with a `Location` and no body
 
 - Kind: choice
 - Basis: Step 3.2. A `POST` that creates a resource returns 201 with a `Location` ([RFC 9110, section 9.3.3][rfc9110-post]).

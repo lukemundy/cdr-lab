@@ -32,7 +32,7 @@ This area defines the operator console's API for reads, the history, the key set
 - <a id="reg-1116"></a>**REG-1116** A paged response includes the total number of records across all pages. ([Judgement: a list gives the total number of records](#reg-1171))
 - <a id="reg-1117"></a>**REG-1117** A page after the last page returns 200 with no records and the total. For example, `page=9` of a list of 30 records returns no records and the total 30. ([Judgement: 200 with no records for a page after the last page](#reg-1172))
 - <a id="reg-1118"></a>**REG-1118** The data recipient list is filtered by status. ([the statuses of a data recipient legal entity](participants.md#reg-0202))
-- <a id="reg-1119"></a>**REG-1119** A search of the data recipient list matches part of the legal entity name, ignoring case. The characters `%` and `_` are plain text. `budget` finds "Mock Budgeting Pty Ltd", for example. ([Judgement: a search finds a part of the name, with no pattern syntax](#reg-1173))
+- <a id="reg-1119"></a>**REG-1119** A search of the data recipient list matches part of the legal entity name, ignoring case. The characters `%` and `_` are plain text. `budget` finds "Mock Budgeting Pty Ltd", for example. ([Judgement: a search matches part of the name, with no pattern syntax](#reg-1173))
 - <a id="reg-1120"></a>**REG-1120** The data recipient list is sorted by one of these values, then by the legal entity ID. The default is the name. ([Judgement: sorts in byte order, and then by the legal entity ID](#reg-1174))
   - the name
   - the accreditation number
@@ -48,8 +48,8 @@ This area defines the operator console's API for reads, the history, the key set
 
 ## Details
 
-- <a id="reg-1127"></a>**REG-1127** A participant's detail is one unpaged response with each brand and each software product. ([Judgement: one response for a detail and for the key sets](#reg-1178))
-- <a id="reg-1128"></a>**REG-1128** A participant's detail includes each brand and each software product in every status, in the record's order. ([Judgement: one response for a detail and for the key sets](#reg-1178))
+- <a id="reg-1127"></a>**REG-1127** A participant's detail is one unpaged response with each brand and each software product. ([Judgement: one response for a participant's detail and for the key sets](#reg-1178))
+- <a id="reg-1128"></a>**REG-1128** A participant's detail includes each brand and each software product in every status, in the record's order. ([Judgement: one response for a participant's detail and for the key sets](#reg-1178))
 - <a id="reg-1129"></a>**REG-1129** The fields of a detail use the names of the CDS Register schemas. The time of the last change is `lastUpdated`, and the registered client certificates' thumbprints are `clientCertificateThumbprints`. ([CDS: CDR Register API schemas][cds-register-schemas]; [Judgement: a detail has the CDS field names, and no `null`](#reg-1179))
 - <a id="reg-1130"></a>**REG-1130** An optional field with no value is absent from a detail, and a detail contains no `null`. A list is always present, even when empty. ([Judgement: a detail has the CDS field names, and no `null`](#reg-1179))
 - <a id="reg-1131"></a>**REG-1131** The detail of a data recipient and of a data holder includes the participant's version. The version changes at each change to the participant. ([Judgement: a version in the body, and 409 for a stale view](#reg-1180))
@@ -70,16 +70,16 @@ This area defines the operator console's API for reads, the history, the key set
 ## History
 
 - <a id="reg-1142"></a>**REG-1142** A participant's history is sorted by stream version, newest first. ([Judgement: event sourcing (ADR 0003)][adr-0003])
-- <a id="reg-1143"></a>**REG-1143** Each history entry contains the stream version, the event type, the time at which the Register recorded the event, and only the fields that [the history table](operator-console.md#reg-1018) lists for its event type. ([Judgement: only the fields of the table in the history](#reg-1184))
-- <a id="reg-1144"></a>**REG-1144** The console API returns no payload or metadata of an event. ([Judgement: only the fields of the table in the history](#reg-1184))
+- <a id="reg-1143"></a>**REG-1143** Each history entry contains the stream version, the event type, the time at which the Register recorded the event, and only the fields that [the history table](operator-console.md#reg-1018) lists for its event type. ([Judgement: only the table's fields in the history](#reg-1184))
+- <a id="reg-1144"></a>**REG-1144** The console API returns no payload or metadata of an event. ([Judgement: only the table's fields in the history](#reg-1184))
 - <a id="reg-1145"></a>**REG-1145** The history has one closed schema for each group of event types with the same fields, with `eventType` as the discriminator. A suspension entry with a thumbprint, for example, does not match the document. ([Judgement: one schema for each group of event types](#reg-1185))
 - <a id="reg-1146"></a>**REG-1146** An entry for a brand contains `brandId` and `brandName`. The `brandId` of a data holder brand is its `dataHolderBrandId`, or its `interimId` when it has no `dataHolderBrandId`. ([Judgement: the history gives a brand as `brandId` and `brandName`](#reg-1186))
 
 ## Key sets
 
-- <a id="reg-1147"></a>**REG-1147** The key sets are one response. ([Judgement: one response for a detail and for the key sets](#reg-1178))
+- <a id="reg-1147"></a>**REG-1147** The key sets are one response. ([Judgement: one response for a participant's detail and for the key sets](#reg-1178))
 - <a id="reg-1148"></a>**REG-1148** The key sets include no private key and no public key. For example, a key has only its key ID, state and creation time. ([Judgement: no key material in the console](#reg-1187))
-- <a id="reg-1149"></a>**REG-1149** The key sets are `access-token` and `ssa`. The states of a key are `signing`, `next` and `previous`. ([Judgement: the key set names of the operator interface paths](#reg-1188))
+- <a id="reg-1149"></a>**REG-1149** The key sets are `access-token` and `ssa`. The states of a key are `signing`, `next` and `previous`. ([Judgement: the operator interface's key set names](#reg-1188))
 - <a id="reg-1150"></a>**REG-1150** Each key set lists the actions that the rules permit for its current state, with each key's state before and after. ([the two steps of a key change](authorisation-server.md#reg-0468); [Judgement: the domain rules give the permitted actions and their changes](#reg-1181))
 - <a id="reg-1151"></a>**REG-1151** Each key set includes its version, which is 1 when the Register creates the key set. ([Judgement: a key set has a version of the same type as a participant](#reg-1189))
 - <a id="reg-1152"></a>**REG-1152** Each publish and each activation adds 1 to the key set's version, including through the operator interface. A step that the rules refuse does not change the version. ([Judgement: a key set has a version of the same type as a participant](#reg-1189))
@@ -104,7 +104,7 @@ This area defines the operator console's API for reads, the history, the key set
 - Basis: Step 3.3. The CDS specifies 422 for a page after the last page, but only for the CDR APIs ([CDS: Pagination][cds-pagination]).
 - Reason: After a filter change, the UI can show "no records" and go back to page 1.
 
-### <a id="reg-1173"></a>REG-1173 A search finds a part of the name, with no pattern syntax
+### <a id="reg-1173"></a>REG-1173 A search matches part of the name, with no pattern syntax
 
 - Kind: choice
 - Basis: Step 3.3. Neither the CDS nor the ACCC sets a rule for a tool of the lab operator.
@@ -134,7 +134,7 @@ This area defines the operator console's API for reads, the history, the key set
 - Basis: Step 3.3. Neither the CDS nor the ACCC sets a rule for a tool of the lab operator.
 - Reason: One row per legal entity stays short, even for a data holder with many brands. The detail shows each brand with its status.
 
-### <a id="reg-1178"></a>REG-1178 One response for a detail and for the key sets
+### <a id="reg-1178"></a>REG-1178 One response for a participant's detail and for the key sets
 
 - Kind: choice
 - Basis: Step 3.3. The records of one legal entity are one aggregate and one stream ([ADR 0003][adr-0003]).
@@ -170,7 +170,7 @@ This area defines the operator console's API for reads, the history, the key set
 - Basis: Step 3.3. An action of the operator interface returns 204 with no body ([the operator interface](operator-interface.md#reg-0863)).
 - Reason: One response per action in both interfaces is the least complex. The UI reloads its views' data after each action.
 
-### <a id="reg-1184"></a>REG-1184 Only the fields of the table in the history
+### <a id="reg-1184"></a>REG-1184 Only the table's fields in the history
 
 - Kind: choice
 - Basis: Step 3.3. The console serves only data that a domain type provides ([ADR 0011][adr-0011]), and each console API schema is closed ([ADR 0017][adr-0017]).
@@ -194,7 +194,7 @@ This area defines the operator console's API for reads, the history, the key set
 - Basis: Step 3.3. The JWKS endpoints publish the public keys ([CDS: Get JWKS][cds-get-jwks]).
 - Reason: The console needs only the key ID, to compare with a `kid`. A private key never leaves the Register.
 
-### <a id="reg-1188"></a>REG-1188 The key set names of the operator interface paths
+### <a id="reg-1188"></a>REG-1188 The operator interface's key set names
 
 - Kind: choice
 - Basis: Step 3.3. The CDS does not name the key sets or the states of a key.

@@ -30,13 +30,13 @@ This area covers client authentication at each endpoint that authenticates a cli
 
 The library provides a JWT ID store in a PostgreSQL table that the service owns. A service that is not an authorisation server can use it too, for example [the data recipient](../../../services/datarecipient/design/arrangement-revocation.md#dr-1224).
 
-- <a id="auth-0255"></a>**AUTH-0255** The store accepts each JWT ID once. It refuses a JWT ID that it retains, even after the service restarts. ([CDS: Private Key JWT Client Authentication][cds-private-key-jwt]; [Judgement: one store of the JWT IDs for each service](#auth-0257))
-- <a id="auth-0256"></a>**AUTH-0256** The store retains each JWT ID for a retention period that the service supplies, or until an expiry time that the service supplies for each JWT ID. After that time, it accepts the JWT ID again. ([the retention of a JWT ID](#auth-0250); [Judgement: one store of the JWT IDs for each service](#auth-0257))
+- <a id="auth-0255"></a>**AUTH-0255** The store accepts each JWT ID once. It refuses a JWT ID that it retains, even after the service restarts. ([CDS: Private Key JWT Client Authentication][cds-private-key-jwt]; [Judgement: one JWT ID store for each service](#auth-0257))
+- <a id="auth-0256"></a>**AUTH-0256** The store retains each JWT ID for a retention period that the service supplies, or until an expiry time that the service supplies for each JWT ID. After that time, it accepts the JWT ID again. ([the retention of a JWT ID](#auth-0250); [Judgement: one JWT ID store for each service](#auth-0257))
 
 ## JWKS of a client
 
-- <a id="auth-0242"></a>**AUTH-0242** When the authorisation server fetches a client's JWKS, it does not follow a redirect. For example, a JWKS URI that responds with 302 yields no keys. ([Judgement: limits on the request for the JWKS of a client](#auth-0244))
-- <a id="auth-0243"></a>**AUTH-0243** Performance: the authorisation server abandons a request for a client's JWKS after 5 seconds. ([Judgement: limits on the request for the JWKS of a client](#auth-0244))
+- <a id="auth-0242"></a>**AUTH-0242** When the authorisation server fetches a client's JWKS, it does not follow a redirect. For example, a JWKS URI that responds with 302 yields no keys. ([Judgement: limits on fetching a client's JWKS](#auth-0244))
+- <a id="auth-0243"></a>**AUTH-0243** Performance: the authorisation server abandons a request for a client's JWKS after 5 seconds. ([Judgement: limits on fetching a client's JWKS](#auth-0244))
 
 ## Refusal
 
@@ -63,13 +63,13 @@ The library provides a JWT ID store in a PostgreSQL table that the service owns.
 - Basis: Step 2. ACCC guidance says: "When client authentication occurs against the token endpoint and the sub claim on the client assertion is missing or does not match the client, then the most appropriate response is to return 400: invalid_client in the body." ([CDR Support: Error scenarios and responses][support-error-scenarios]). RFC 6749 permits 401: "The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported" ([RFC 6749, section 5.2][rfc6749-errors]).
 - Reason: The ACCC text says "most appropriate", so it is not a requirement. The authorisation server library returns 401 for every `invalid_client`, because one status code for all client authentication failures is the least complex. A client that follows RFC 6749 accepts both status codes.
 
-### <a id="auth-0257"></a>AUTH-0257 One store of the JWT IDs for each service
+### <a id="auth-0257"></a>AUTH-0257 One JWT ID store for each service
 
 - Kind: choice
 - Basis: Step 3.3. The Register, the data holder and the data recipient each refuse a JWT ID that they accepted earlier ([CDS: Private Key JWT Client Authentication][cds-private-key-jwt]; [CDS: Self-signed JWT Client Authentication][cds-self-signed-jwt]). Each service has its own database ([ADR 0002][adr-0002]).
 - Reason: One implementation of the rule replaces a copy in each service. The service supplies the table, so the store lives in the service's own database. An expiry time for each JWT ID lets a service retain a JWT ID until its JWT expires, with no fixed retention period.
 
-### <a id="auth-0244"></a>AUTH-0244 Limits on the request for the JWKS of a client
+### <a id="auth-0244"></a>AUTH-0244 Limits on fetching a client's JWKS
 
 - Kind: choice
 - Basis: Step 3.2. A server that fetches a URL that a client supplied must not follow a redirect ([OWASP: Server-Side Request Forgery Prevention][owasp-ssrf]).

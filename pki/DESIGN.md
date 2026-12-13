@@ -76,7 +76,7 @@ The [Register certificate revocation area](../services/register/design/certifica
 - <a id="pki-0068"></a>**PKI-0068** The set-up obtains the fixture `conformance/revoked.crt` through the Register issue path before the conformance tests start, like every other fixture, and does not revoke it. ([Judgement: each conformance test revokes the fixture](#pki-0090))
 - <a id="pki-0069"></a>**PKI-0069** When a conformance test needs a revoked certificate, the test revokes the fixture through the Register operator interface with the reason `keyCompromise`. ([Judgement: each conformance test revokes the fixture](#pki-0090))
 - <a id="pki-0070"></a>**PKI-0070** When the fixture is already revoked (409), the conformance test accepts the response. ([Judgement: each conformance test revokes the fixture](#pki-0090))
-- <a id="pki-0096"></a>**PKI-0096** When a conformance test needs a client certificate that the Register does not accept, the test first removes the fixture's registration `conformance/unregistered.crt` through the Register operator interface. ([Judgement: each conformance test removes the registration of the fixture](#pki-0097))
+- <a id="pki-0096"></a>**PKI-0096** When a conformance test needs a client certificate that the Register does not accept, the test first removes the fixture's registration `conformance/unregistered.crt` through the Register operator interface. ([Judgement: each conformance test removes the fixture's registration](#pki-0097))
 
 ## Keys
 
@@ -90,7 +90,7 @@ The [Register certificate revocation area](../services/register/design/certifica
 
 ## Judgements
 
-### <a id="pki-0081"></a>PKI-0081 Only the Register checks the participant names of a CSR
+### <a id="pki-0081"></a>PKI-0081 Only the Register checks participant names in a CSR
 
 - Kind: choice
 - Basis: Step 3.3. The [CDS: Certificate Signing Request Profile][cds-csr-profile] derives the CN and O of a client certificate, and the O of a server certificate, from the participant's names.
@@ -150,7 +150,7 @@ The [Register certificate revocation area](../services/register/design/certifica
 - Basis: Step 3.3. Lab containers read the keys as a different user ([production gaps][production-gaps]).
 - Reason: The intermediate key signs only lab certificates, a lab certificate's key protects only a throwaway lab identity, and the lab data has no value.
 
-### <a id="pki-0097"></a>PKI-0097 Each conformance test removes the registration of the fixture
+### <a id="pki-0097"></a>PKI-0097 Each conformance test removes the fixture's registration
 
 - Kind: choice
 - Basis: Step 3.3. [Issuing a client certificate also registers the certificate](../services/register/design/certificate-management.md#reg-0610), and [an unnecessary removal changes nothing](../services/register/design/operator-interface.md#reg-0842). Tests can [share a change that is idempotent](../conformance/DESIGN.md#conf-0056).

@@ -56,7 +56,7 @@ None.
 - <a id="srv-0005"></a>**SRV-0005** A server stops a request when the client does not send the whole request, including its body, within 30 seconds. ([Judgement: limits that stop slow and idle connections](#srv-0008))
 - <a id="srv-0006"></a>**SRV-0006** A server stops a response that it has not finished writing within 60 seconds of the end of the request headers. ([Judgement: limits that stop slow and idle connections](#srv-0008))
 - <a id="srv-0007"></a>**SRV-0007** A server closes a keep-alive connection that receives no request for 120 seconds. ([Judgement: limits that stop slow and idle connections](#srv-0008))
-- <a id="srv-0014"></a>**SRV-0014** When the service stops, its servers accept no new connection and give open requests at most 5 seconds to complete. ([Judgement: a stop of 5 seconds at most](#srv-0017))
+- <a id="srv-0014"></a>**SRV-0014** When the service stops, its servers accept no new connection and give open requests at most 5 seconds to complete. ([Judgement: a graceful stop of 5 seconds at most](#srv-0017))
 
 ## Judgements
 
@@ -84,7 +84,7 @@ None.
 - Basis: Step 3.2. The kubelet uses only an HTTP probe's status code ([Kubernetes: HTTP probes][k8s-http-probes]). An error message must not expose internal data to a client ([OWASP: Error Handling][owasp-error-handling]).
 - Reason: The probes need no authentication, so any client can read the response. The cause can contain internal data, for example the database's host name.
 
-### <a id="srv-0017"></a>SRV-0017 A stop of 5 seconds at most
+### <a id="srv-0017"></a>SRV-0017 A graceful stop of 5 seconds at most
 
 - Kind: choice
 - Basis: Step 3.2. By default, Docker sends SIGKILL to a Linux container 10 seconds after the stop signal ([Docker: docker container stop][docker-stop]).

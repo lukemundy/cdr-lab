@@ -53,13 +53,13 @@ flowchart LR
 
 ## Metrics
 
-- <a id="tele-0010"></a>**TELE-0010** A long-running process sends only metrics of its state, with no attributes other than the ones listed here: the Go runtime metrics `go.config.gogc`, `go.goroutine.count`, `go.memory.allocated`, `go.memory.allocations`, `go.memory.gc.goal`, `go.processor.limit` and `go.memory.used` (with `go.memory.type` `stack` or `other`), `http.server.active_requests` (the HTTP server requests that the process has not completed, with no attributes), and the [connection pool statistics](../database/DESIGN.md#dbase-0006). Each long-running process therefore has 23 series. A request's, query's or job's duration and status are in its span, not in a metric. ([Judgement: metrics only for the state of the process](#tele-0013))
-- <a id="tele-0011"></a>**TELE-0011** A one-shot subcommand, for example `migrate`, sends no metrics. ([Judgement: metrics only for the state of the process](#tele-0013))
+- <a id="tele-0010"></a>**TELE-0010** A long-running process sends only metrics of its state, with no attributes other than the ones listed here: the Go runtime metrics `go.config.gogc`, `go.goroutine.count`, `go.memory.allocated`, `go.memory.allocations`, `go.memory.gc.goal`, `go.processor.limit` and `go.memory.used` (with `go.memory.type` `stack` or `other`), `http.server.active_requests` (the HTTP server requests that the process has not completed, with no attributes), and the [connection pool statistics](../database/DESIGN.md#dbase-0006). Each long-running process therefore has 23 series. A request's, query's or job's duration and status are in its span, not in a metric. ([Judgement: metrics only for process state](#tele-0013))
+- <a id="tele-0011"></a>**TELE-0011** A one-shot subcommand, for example `migrate`, sends no metrics. ([Judgement: metrics only for process state](#tele-0013))
 - <a id="tele-0012"></a>**TELE-0012** The resource attribute `service.instance.id` is the process's host name, or a random UUID when the host name is unavailable. For example, in Kubernetes it is the pod name. ([Judgement: the host name as the instance ID](#tele-0014))
 
 ## Judgements
 
-### <a id="tele-0013"></a>TELE-0013 Metrics only for the state of the process
+### <a id="tele-0013"></a>TELE-0013 Metrics only for process state
 
 - Kind: choice
 - Basis: Step 3.2. "Every unique combination of key-value label pairs represents a new time series" ([Prometheus: labels][prometheus-labels]). The traces record each request's route, status and duration, and a backend can calculate rates and percentiles from them. The OpenTelemetry convention for `http.server.active_requests` requires `http.request.method` and `url.scheme` ([OpenTelemetry: HTTP metrics][otel-http-active-requests]). This library omits them so that the metric has one series.

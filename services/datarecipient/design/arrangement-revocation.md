@@ -17,7 +17,7 @@ The bank authenticates with a self-signed JWT as a bearer token. The checks run 
 
 - <a id="dr-1218"></a>**DR-1218** A request with no `Authorization` header that uses the `Bearer` scheme gets 401 with `WWW-Authenticate: Bearer`. ([CDS: Self-signed JWT Client Authentication][cds-self-signed-jwt]; [RFC 6750, section 3.1][rfc6750-errors])
 - <a id="dr-1219"></a>**DR-1219** When the bearer JWT breaks any of the rules below, the request gets 401 with `WWW-Authenticate: Bearer error="invalid_token"`. ([CDS: Self-signed JWT Client Authentication][cds-self-signed-jwt]; [RFC 6750, section 3.1][rfc6750-errors])
-- <a id="dr-1220"></a>**DR-1220** The bearer JWT's `iss` and `sub` are equal. They are the data holder brand ID of a brand in the latest copy of the Register, in any status. ([CDS: Self-signed JWT Client Authentication][cds-self-signed-jwt]; [Judgement: a notice from each data holder brand in the copy of the Register](#dr-1238))
+- <a id="dr-1220"></a>**DR-1220** The bearer JWT's `iss` and `sub` are equal. They are the data holder brand ID of a brand in the latest copy of the Register, in any status. ([CDS: Self-signed JWT Client Authentication][cds-self-signed-jwt]; [Judgement: notices from any data holder brand in the Register copy](#dr-1238))
 - <a id="dr-1221"></a>**DR-1221** The bearer JWT's signature is PS256 or ES256, made with a key from the brand's `jwksEndpoint`. The `jwksEndpoint` is in [the brand's `authDetails`](../../../pkg/cdrclient/DESIGN.md#cdrc-0103) with the `registerUType` `SIGNED-JWT`. A JWT with the algorithm `none` or `RS256`, for example, gets 401. ([CDS: Self-signed JWT Client Authentication][cds-self-signed-jwt]; [CDS: Register API schemas][cds-register-schemas]; [FAPI 1.0 Advanced, section 8.6][fapi-algorithms])
 - <a id="dr-1222"></a>**DR-1222** The bearer JWT's `aud` is [the endpoint URL](#dr-1217), or a list that contains it. ([CDS: Self-signed JWT Client Authentication][cds-self-signed-jwt])
 - <a id="dr-1223"></a>**DR-1223** The bearer JWT has an `exp`. The data recipient accepts an `exp` up to 30 seconds before the request time, and an `iat` or `nbf` up to 30 seconds after it. ([CDS: Self-signed JWT Client Authentication][cds-self-signed-jwt]; [the authorisation server library's clock leeway](../../../pkg/authserver/design/client-authentication.md#auth-0251))
@@ -44,7 +44,7 @@ The bank authenticates with a self-signed JWT as a bearer token. The checks run 
   - The consent's collection consent is not current.
 - <a id="dr-1232"></a>**DR-1232** When the request passes every check, the data recipient [records the notice](consent.md#dr-1243), and then responds with 204 and no body. ([CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]; [CDR Rules][cdr-rules], rule 4.14(3))
 - <a id="dr-1233"></a>**DR-1233** When two notices for one arrangement arrive at the same time, one gets 204 and the other gets 422, and the consent's stream records one notice. ([CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]; [CDR Rules][cdr-rules], rule 9.3(2)(c))
-- <a id="dr-1234"></a>**DR-1234** Performance: the endpoint responds within 10 seconds, even when it fetches the bank's JWKS. The request calls no bank except for the JWKS, and it deletes no data. ([the data holder's notice time limit](../../dataholder/design/end-of-an-arrangement.md#dh-0934); [Judgement: a record of the notice in the request, and the deletion later](#dr-1242))
+- <a id="dr-1234"></a>**DR-1234** Performance: the endpoint responds within 10 seconds, even when it fetches the bank's JWKS. The request calls no bank except for the JWKS, and it deletes no data. ([the data holder's notice time limit](../../dataholder/design/end-of-an-arrangement.md#dh-0934); [Judgement: record the notice during the request, and delete later](#dr-1242))
 
 ## Telemetry
 
@@ -64,7 +64,7 @@ The bank authenticates with a self-signed JWT as a bearer token. The checks run 
 - Basis: Step 3.3. The JWT's `aud` is the endpoint's resource path ([CDS: Self-signed JWT Client Authentication][cds-self-signed-jwt]). The Register supplies the recipient base URI in the SSA ([CDS: SSA Definition][cds-ssa-definition]), and the bank sends the notice to that URI ([the notice URI](../../dataholder/design/end-of-an-arrangement.md#dh-0925)).
 - Reason: The Register is then the only source of the URL, as it is for [the accreditation number](participation.md#dr-0752). A setting would be a second copy that a lab user must keep in step. The request's `Host` is not a source, because the public listener has no `Host` allowlist.
 
-### <a id="dr-1238"></a>DR-1238 A notice from each data holder brand in the copy of the Register
+### <a id="dr-1238"></a>DR-1238 Notices from any data holder brand in the Register copy
 
 - Kind: choice
 - Basis: Step 3.3. The CDS has no rule on the status of a data holder brand that sends a notice ([CDS: Participant Statuses][cds-participant-statuses]). A collection consent expires when the data recipient receives the notice ([CDR Rules][cdr-rules], rule 4.14(3)).
@@ -88,7 +88,7 @@ The bank authenticates with a self-signed JWT as a bearer token. The checks run 
 - Basis: Step 1. The data recipient refuses a `cdr_arrangement_id` that is unrelated to the client, and responds with 422 for an arrangement identifier that is invalid or not found ([CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]).
 - Reason: The same response for every case tells a bank nothing about another bank's arrangements. A second notice for an ended arrangement then gets 422, and the bank completes it.
 
-### <a id="dr-1242"></a>DR-1242 A record of the notice in the request, and the deletion later
+### <a id="dr-1242"></a>DR-1242 Record the notice during the request, and delete later
 
 - Kind: choice
 - Basis: Step 3.3. The bank abandons a notice attempt after 10 seconds and tries again ([the notice attempts](../../dataholder/design/end-of-an-arrangement.md#dh-0934)). The collection consent expires when the data recipient receives the notice ([CDR Rules][cdr-rules], rule 4.14(3)).

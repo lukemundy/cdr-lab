@@ -28,7 +28,7 @@ This area covers the preset brands in the lab: their ports, databases, mail and 
 
 - <a id="dr-0630"></a>**DR-0630** The lab's Register seed has a record for each preset brand, even when its profile is off. A record has a legal entity, one brand with the instance's brand ID, and one software product. Each of these has the status `ACTIVE`. ([CDS: Register API schemas][cds-register-schemas]; [the data holder's Register records](../../dataholder/design/deployment.md#dh-1313); [Judgement: a legal entity for each preset brand](#dr-0654))
 - <a id="dr-0631"></a>**DR-0631** The legal entity of `sorrel` is named "Sorrel Pty Ltd" and that of `basalt` "Basalt Pty Ltd". Each has its own invented accreditation number and the accreditation level `UNRESTRICTED`. ([a data recipient's accreditation](../../register/design/participants.md#reg-0211); [names without "Mock"](brand.md#dr-0124))
-- <a id="dr-0632"></a>**DR-0632** In the lab, each preset brand's software product has these URIs. ([CDS: SSA Definition][cds-ssa-definition]; [Judgement: the redirect URI on the web app, and the JWKS on the public listener](participation.md#dr-0750); [Judgement: a sector identifier URI for each brand on its public listener](participation.md#dr-0756); [Judgement: the CDR policy as the policy and the terms of the software product](#dr-0652))
+- <a id="dr-0632"></a>**DR-0632** In the lab, each preset brand's software product has these URIs. ([CDS: SSA Definition][cds-ssa-definition]; [Judgement: the redirect URI on the web app, and the JWKS on the public listener](participation.md#dr-0750); [Judgement: a sector identifier URI for each brand on its public listener](participation.md#dr-0756); [Judgement: the CDR policy as the software product's policy and terms](#dr-0652))
 
   | Field | `sorrel` | `basalt` |
   |---|---|---|
@@ -43,7 +43,7 @@ This area covers the preset brands in the lab: their ports, databases, mail and 
 
 - <a id="dr-0633"></a>**DR-0633** Each preset brand's software product has the scopes `openid`, `profile`, `bank:accounts.basic:read`, `bank:transactions:read` and `cdr:registration`. ([the scopes that the Register requires](../../register/design/participants.md#reg-1496); [Judgement: the account cluster is required and the transaction cluster is optional](consent.md#dr-0851))
 - <a id="dr-0634"></a>**DR-0634** `cdrlab up` obtains a client certificate for each preset brand's software product from the Register before the instances start. The lab's certificate list has an entry for each preset brand. ([Judgement: CDR certificates from the Register (ADR 0032)][adr-0032]; [Judgement: CDR certificates issued from the host (ADR 0038)][adr-0038])
-- <a id="dr-0635"></a>**DR-0635** In the lab, `REGISTER_CACHE_INTERVAL` is 1 minute, so a bank that a lab user adds appears in the web app within 1 minute. ([Judgement: a cache interval of the Register in the configuration](participation.md#dr-0753))
+- <a id="dr-0635"></a>**DR-0635** In the lab, `REGISTER_CACHE_INTERVAL` is 1 minute, so a bank that a lab user adds appears in the web app within 1 minute. ([Judgement: the Register cache interval as a setting](participation.md#dr-0753))
 - <a id="dr-0636"></a>**DR-0636** The instance calls the Register and each bank by their compose service names on the lab network. ([the names of the instances of the data holder](../../dataholder/design/brand.md#dh-0360))
 
 ## Image and chart
@@ -52,7 +52,7 @@ This area covers the preset brands in the lab: their ports, databases, mail and 
 - <a id="dr-0611"></a>**DR-0611** The image is built for `linux/amd64` and `linux/arm64`. ([ADR 0030][adr-0030])
 - <a id="dr-0612"></a>**DR-0612** CI publishes the chart of the data recipient from `main` as `oci://ghcr.io/lukemundy/cdr-lab/charts/datarecipient`, by the same rules as the data holder chart. ([the publication of the data holder chart](../../dataholder/design/deployment.md#dh-1331); [the chart's gate](../../dataholder/design/deployment.md#dh-1332))
 - <a id="dr-0613"></a>**DR-0613** One image and one chart serve all brands. Brands differ only in the chart values and the brand directory. ([one artifact for all data holder brands](../../dataholder/design/deployment.md#dh-1340))
-- <a id="dr-0614"></a>**DR-0614** The chart runs one pod and stops it before starting a new one. ([Judgement: sessions in the memory of the process](sign-in.md#dr-0453))
+- <a id="dr-0614"></a>**DR-0614** The chart runs one pod and stops it before starting a new one. ([Judgement: sessions in process memory](sign-in.md#dr-0453))
 - <a id="dr-0625"></a>**DR-0625** In a cluster deployment, each data recipient brand's Service also sends requests to a pod that is not ready. ([Kubernetes: Service][k8s-service]; [Judgement: a Service that reaches a pod that is not ready](#dr-0656))
 - <a id="dr-0615"></a>**DR-0615** The umbrella chart deploys each data recipient preset brand that its values list. Its example values list `sorrel` and `basalt`. ([Judgement: one umbrella chart for the lab (ADR 0033)][adr-0033])
 - <a id="dr-0616"></a>**DR-0616** In a cluster deployment, the chart values set the mail server, the public TLS certificates, the client certificate, the CDR CA bundle, the web app's base URI, the contact address, the software product ID, the Register's base URIs and the Register cache interval. The chart has no default for them. ([Judgement: settings with no lab default](#dr-0650))
@@ -80,7 +80,7 @@ This area covers the preset brands in the lab: their ports, databases, mail and 
 - Basis: Step 3.3. A setting whose default is a lab value works in the lab but fails silently in any other deployment.
 - Reason: A required setting with no default fails at start-up with an error that names it. The compose file and the example values supply the lab values.
 
-### <a id="dr-0652"></a>DR-0652 The CDR policy as the policy and the terms of the software product
+### <a id="dr-0652"></a>DR-0652 The CDR policy as the software product's policy and terms
 
 - Kind: choice
 - Basis: Step 3.3. The SSA has a `policy_uri` and a `tos_uri` ([CDS: SSA Definition][cds-ssa-definition]). The web app has a CDR policy and a privacy policy and no terms of service ([the web app's pages](web-app.md#dr-0212)).

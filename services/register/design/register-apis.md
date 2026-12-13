@@ -19,7 +19,7 @@ This area sets the rules for all Register APIs: the endpoints, versions and head
 - <a id="reg-0307"></a>**REG-0307** The TLS APIs and the mTLS APIs have different base URIs. For example, production uses `api.cdr.gov.au` and `secure.api.cdr.gov.au`. ([CDS: Register APIs][cds-register-apis])
 - <a id="reg-0308"></a>**REG-0308** On a data holder API, `{industry}` accepts `banking`, `energy`, `non-bank-lending`, `telco` and `all`. ([CDS: Register API schemas][cds-register-schemas])
 - <a id="reg-0309"></a>**REG-0309** On a data recipient API and on [Get SSA](software-statement-assertion.md#reg-0400), `{industry}` accepts only `all`. ([CDS: Register API schemas][cds-register-schemas])
-- <a id="reg-0310"></a>**REG-0310** On Get Data Holder Statuses, an `{industry}` other than `all` returns only the data holder legal entities that have a brand in that industry, whatever the brand's status. ([CDS: Get Data Holder Statuses][cds-get-dh-statuses]; [Judgement: Get Data Holder Statuses filters by the industry of a brand in each status](#reg-0382))
+- <a id="reg-0310"></a>**REG-0310** On Get Data Holder Statuses, an `{industry}` other than `all` returns only the data holder legal entities that have a brand in that industry, whatever the brand's status. ([CDS: Get Data Holder Statuses][cds-get-dh-statuses]; [Judgement: Get Data Holder Statuses filters by brand industry, in any brand status](#reg-0382))
 - <a id="reg-0311"></a>**REG-0311** On Get Data Holder Statuses, `all` returns all data holder legal entities. ([CDS: Get Data Holder Statuses][cds-get-dh-statuses])
 - <a id="reg-0312"></a>**REG-0312** The Register checks a request's version headers before its `{industry}`. For example, a request with an unsupported `x-v` and an invalid `{industry}` gets 406. ([Judgement: the Register checks the version before the `{industry}`](#reg-0371))
 
@@ -75,14 +75,14 @@ The secure APIs are Get Data Holder Brands and [Get SSA](software-statement-asse
 - <a id="reg-0333"></a>**REG-0333** Get Data Holder Brands returns each brand that has a `dataHolderBrandId`, in every status: ACTIVE, INACTIVE and REMOVED. ([CDS: Get Data Holder Brands][cds-get-dh-brands]; [Judgement: all brand statuses on Get Data Holder Brands, as the CDS says](#reg-0378))
 - <a id="reg-0334"></a>**REG-0334** Get Data Holder Brands returns the brands in ID order. ([Judgement: Get Data Holder Brands in the order of the IDs](#reg-0376))
 - <a id="reg-0335"></a>**REG-0335** The Get Data Holder Brands response has no `ETag`. ([CDS: Get Data Holder Brands][cds-get-dh-brands]; [Judgement: no `ETag` on Get Data Holder Brands](#reg-0377))
-- <a id="reg-0336"></a>**REG-0336** A brand's `lastUpdated` on Get Data Holder Brands is the time of the last change to its data holder, so a change to a different brand of the same data holder also changes it. ([CDS: Get Data Holder Brands][cds-get-dh-brands]; [Judgement: `lastUpdated` includes the changes to the children](#reg-0380))
+- <a id="reg-0336"></a>**REG-0336** A brand's `lastUpdated` on Get Data Holder Brands is the time of the last change to its data holder, so a change to a different brand of the same data holder also changes it. ([CDS: Get Data Holder Brands][cds-get-dh-brands]; [Judgement: `lastUpdated` includes changes to child records](#reg-0380))
 - <a id="reg-0337"></a>**REG-0337** A list API other than Get Data Holder Brands is not paginated. It uses [the response envelope with `links.self` and an empty `meta`](../../../pkg/cds/DESIGN.md#cdsl-0034). ([CDS: Register API schemas][cds-register-schemas])
 - <a id="reg-0338"></a>**REG-0338** The status APIs and Get Data Recipients include the records in all statuses, not only ACTIVE. ([CDS: Participant Statuses][cds-participant-statuses])
-- <a id="reg-0339"></a>**REG-0339** A data recipient's `lastUpdated` on Get Data Recipients is the time of the last change to the data recipient, its brands or its software products. ([CDS: Get Data Recipients][cds-get-drs]; [Judgement: `lastUpdated` includes the changes to the children](#reg-0380))
+- <a id="reg-0339"></a>**REG-0339** A data recipient's `lastUpdated` on Get Data Recipients is the time of the last change to the data recipient, its brands or its software products. ([CDS: Get Data Recipients][cds-get-drs]; [Judgement: `lastUpdated` includes changes to child records](#reg-0380))
 - <a id="reg-0340"></a>**REG-0340** Get Data Holder Brands Summary includes the brands that have only an `interimId` and no `dataHolderBrandId`. ([CDS: DataHolderBrandSummaryV2][cds-schema-brand-summary]; [ACCC Developer Portal: Get Data Holder Brands Summary][accc-brands-summary])
 - <a id="reg-0341"></a>**REG-0341** Get Data Holder Brands Summary includes the ACTIVE and INACTIVE brands but no REMOVED brand. ([ACCC Developer Portal: Get Data Holder Brands Summary][accc-brands-summary]; [Judgement: no REMOVED brand in the summary](#reg-0379))
 - <a id="reg-0342"></a>**REG-0342** On Get Data Holder Brands Summary, an `{industry}` other than `all` returns only the brands that have that industry. ([ACCC Developer Portal: Get Data Holder Brands Summary][accc-brands-summary])
-- <a id="reg-0343"></a>**REG-0343** A brand's `lastUpdated` on Get Data Holder Brands Summary is the time of the last change to its data holder. ([CDS: DataHolderBrandSummaryV2][cds-schema-brand-summary]; [Judgement: `lastUpdated` includes the changes to the children](#reg-0380))
+- <a id="reg-0343"></a>**REG-0343** A brand's `lastUpdated` on Get Data Holder Brands Summary is the time of the last change to its data holder. ([CDS: DataHolderBrandSummaryV2][cds-schema-brand-summary]; [Judgement: `lastUpdated` includes changes to child records](#reg-0380))
 
 ## CORS
 
@@ -163,13 +163,13 @@ The secure APIs are Get Data Holder Brands and [Get SSA](software-statement-asse
 - Basis: Step 3.3. Neither the CDS nor the ACCC says which statuses the summary includes, and the summary has no status field ([CDS: DataHolderBrandSummaryV2][cds-schema-brand-summary]).
 - Reason: The production list omits the brands of data holders that left the CDR. A REMOVED brand has no endpoints to discover, and an INACTIVE brand can be unavailable for only a short time.
 
-### <a id="reg-0380"></a>REG-0380 `lastUpdated` includes the changes to the children
+### <a id="reg-0380"></a>REG-0380 `lastUpdated` includes changes to child records
 
 - Kind: choice
 - Basis: Step 3.3. The CDS says only "the date/time that the Legal Entity was last updated" ([CDS: Get Data Recipients][cds-get-drs]).
 - Reason: A change to a brand or a software product is a change to the legal entity record that the API returns, so a data holder that polls the API sees each change. The brands of a data holder follow the same rule.
 
-### <a id="reg-0382"></a>REG-0382 Get Data Holder Statuses filters by the industry of a brand in each status
+### <a id="reg-0382"></a>REG-0382 Get Data Holder Statuses filters by brand industry, in any brand status
 
 - Kind: choice
 - Basis: Step 3.3. The CDS says only that the parameter is "the industry the participant is retrieving data for" ([CDS: Get Data Holder Statuses][cds-get-dh-statuses]). Get Data Holder Brands and the summary return only the brands of the industry.

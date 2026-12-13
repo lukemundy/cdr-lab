@@ -31,7 +31,7 @@ This area covers starting, stopping and resetting the compose lab with `cdrlab`,
 - <a id="cli-0147"></a>**CLI-0147** The certificate list holds the URL of the Register operator interface as seen from the host, and the operator token. For each certificate, it holds the inputs for its command and its files. ([Judgement: the compose lab from a compose project in the binary (ADR 0038)][adr-0038])
 - <a id="cli-0193"></a>**CLI-0193** The certificate list is the JSON file `lab/certificates.json` of the compose project. When a path in the list is outside the lab directory, `cdrlab up` changes nothing and fails. ([Judgement: the compose lab from a compose project in the binary (ADR 0038)][adr-0038])
 - <a id="cli-0194"></a>**CLI-0194** The keys of each CDR certificate in the list are the flag names of [the certificate command](certificates.md#cli-0030), so that a different tool can pass the entries to that command. For example, the key `legal-entity-id` maps to `-legal-entity-id`. ([Judgement: the compose lab from a compose project in the binary (ADR 0038)][adr-0038])
-- <a id="cli-0148"></a>**CLI-0148** `cdrlab up` obtains every certificate in the certificate list, even for a service it does not start, such as the three other preset brands and `basalt`. ([Judgement: each certificate of the list at each start](#cli-0176))
+- <a id="cli-0148"></a>**CLI-0148** `cdrlab up` obtains every certificate in the certificate list, even for a service it does not start, such as the three other preset brands and `basalt`. ([Judgement: every listed certificate at each start](#cli-0176))
 - <a id="cli-0149"></a>**CLI-0149** Any user can read every key file in the certificate list. ([PKI: lab keys that any user can read](../../../pki/DESIGN.md#pki-0077))
 - <a id="cli-0150"></a>**CLI-0150** When the inputs name services, `cdrlab up` starts only those services and their dependencies in step 6. ([Compose: up][compose-up])
 - <a id="cli-0151"></a>**CLI-0151** An input starts the three other preset brands as well (the compose profile `all-banks`). ([Judgement: one preset brand by default](../../../services/dataholder/design/deployment.md#dh-1360))
@@ -66,7 +66,7 @@ This area covers starting, stopping and resetting the compose lab with `cdrlab`,
 - Basis: Step 3.3. A release makes no promise about a deployment's data while the major version is 0 ([ADR 0027][adr-0027]).
 - Reason: Images of a different version can fail on the lab's data, and the cause is then unclear. A refusal with a clear error costs a reset, and the lab data has no value. The record also prevents overwriting a checkout or another compose project. The check covers every project file, not only the compose file, because the release mode must never overwrite a file it did not write.
 
-### <a id="cli-0176"></a>CLI-0176 Each certificate of the list at each start
+### <a id="cli-0176"></a>CLI-0176 Every listed certificate at each start
 
 - Kind: choice
 - Basis: Step 3.3. A start with a compose profile can follow an earlier start without one.

@@ -11,31 +11,31 @@ This area describes the lab-only HTTP API that creates, loads, changes and reads
 - <a id="reg-0804"></a>**REG-0804** The lab operator can remove a data holder legal entity. ([CDS: Participant Statuses][cds-participant-statuses])
 - <a id="reg-0805"></a>**REG-0805** Each status action obeys [the status transitions](participants.md#reg-0222) and [the cascades](participants.md#reg-0227). For example, suspending a data recipient makes its ACTIVE software products INACTIVE. ([CDS: Status Mapping][cds-status-mapping])
 - <a id="reg-0806"></a>**REG-0806** When the lab operator reinstates a data recipient to ACTIVE, its software products keep their status, and the lab operator activates each one. ([CDS: Status Mapping][cds-status-mapping])
-- <a id="reg-0807"></a>**REG-0807** A removal is a status action that sets the status REMOVED. The Register deletes no record. ([CDS: Participant Statuses][cds-participant-statuses]; [Judgement: a removal is a change of status](participants.md#reg-0270))
+- <a id="reg-0807"></a>**REG-0807** A removal is a status action that sets the status REMOVED. The Register deletes no record. ([CDS: Participant Statuses][cds-participant-statuses]; [Judgement: a removal is a status change](participants.md#reg-0270))
 - <a id="reg-0808"></a>**REG-0808** A data recipient legal entity has no remove action, because it has no REMOVED status. Revoking or surrendering it is its removal. ([CDS: Participant Statuses][cds-participant-statuses])
 
 ## Creates, adds and changes
 
-- <a id="reg-0809"></a>**REG-0809** The lab operator can create a data recipient and a data holder. The request body is one legal entity in [the load file format](deployment.md#reg-0905), with its brands and, for a data recipient, their software products. ([Judgement: a create or an add has the format of the load file](#reg-0888))
+- <a id="reg-0809"></a>**REG-0809** The lab operator can create a data recipient and a data holder. The request body is one legal entity in [the load file format](deployment.md#reg-0905), with its brands and, for a data recipient, their software products. ([Judgement: create and add use the load file format](#reg-0888))
 - <a id="reg-0810"></a>**REG-0810** When a legal entity with the same identifier exists, a create returns 409. ([RFC 9110, section 15.5.10][rfc9110-409])
-- <a id="reg-0811"></a>**REG-0811** The lab operator can add a brand to a legal entity, and a software product to a data recipient brand. The request body is one brand or one software product in the format of the load file. ([Judgement: a create or an add has the format of the load file](#reg-0888))
-- <a id="reg-0812"></a>**REG-0812** The body of an add of a data recipient brand can include the brand's software products. ([Judgement: a create or an add has the format of the load file](#reg-0888))
+- <a id="reg-0811"></a>**REG-0811** The lab operator can add a brand to a legal entity, and a software product to a data recipient brand. The request body is one brand or one software product in the format of the load file. ([Judgement: create and add use the load file format](#reg-0888))
+- <a id="reg-0812"></a>**REG-0812** The body of an add of a data recipient brand can include the brand's software products. ([Judgement: create and add use the load file format](#reg-0888))
 - <a id="reg-0813"></a>**REG-0813** The body of a create or an add supplies the identifier of each new record, under [the identifier rules](participants.md#reg-0219). ([CDS: Register API schemas][cds-register-schemas]; [Judgement: the lab operator gives the identifiers](#reg-0889))
-- <a id="reg-0814"></a>**REG-0814** The body of a create or an add can set any status on any record, within the status rules. For example, the lab operator can add an INACTIVE software product. ([Judgement: a create or an add can give each status](#reg-0890))
-- <a id="reg-0815"></a>**REG-0815** A create and an add return 201 with no body. ([RFC 9110, section 15.3.2][rfc9110-201]; [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-0891))
-- <a id="reg-0816"></a>**REG-0816** The `Location` header of a create or an add holds the new record's path in the operator interface. For example, a create of a data holder returns `/v1/data-holders/{legalEntityId}`. ([RFC 9110, section 15.3.2][rfc9110-201]; [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-0891))
+- <a id="reg-0814"></a>**REG-0814** The body of a create or an add can set any status on any record, within the status rules. For example, the lab operator can add an INACTIVE software product. ([Judgement: create and add can set any status](#reg-0890))
+- <a id="reg-0815"></a>**REG-0815** A create and an add return 201 with no body. ([RFC 9110, section 15.3.2][rfc9110-201]; [Judgement: create and add give 201 with a `Location` and no body](#reg-0891))
+- <a id="reg-0816"></a>**REG-0816** The `Location` header of a create or an add holds the new record's path in the operator interface. For example, a create of a data holder returns `/v1/data-holders/{legalEntityId}`. ([RFC 9110, section 15.3.2][rfc9110-201]; [Judgement: create and add give 201 with a `Location` and no body](#reg-0891))
 - <a id="reg-0817"></a>**REG-0817** A change is a `PUT` on the record's path and returns 204. ([RFC 9110, section 9.3.4][rfc9110-put]; [Judgement: a change replaces each field of the record](#reg-0892))
 - <a id="reg-0818"></a>**REG-0818** The body of a change contains each field of the record in the load file format, except the identifiers, the status, the brands, the software products and the client certificates. ([Judgement: a change replaces each field of the record](#reg-0892))
 - <a id="reg-0819"></a>**REG-0819** A field that is missing from the body of a change has no value after the change. ([RFC 9110, section 9.3.4][rfc9110-put]; [Judgement: a change replaces each field of the record](#reg-0892))
 - <a id="reg-0820"></a>**REG-0820** A record's identifiers do not change. ([Judgement: identifiers that do not change](#reg-0893))
 - <a id="reg-0821"></a>**REG-0821** The path of a data holder brand contains its `dataHolderBrandId`, or its `interimId` when the brand has no `dataHolderBrandId`. ([CDS: Register API schemas][cds-register-schemas])
-- <a id="reg-0822"></a>**REG-0822** After a create, an add or a change, the participant obeys the participant model and the status rules, as after a load. ([Judgement: a create or an add has the format of the load file](#reg-0888))
-- <a id="reg-0823"></a>**REG-0823** For a create, an add or a change, the Register checks the full legal entity, with its brands and software products. For example, adding an ACTIVE software product to an INACTIVE brand returns 409. ([Judgement: a create or an add has the format of the load file](#reg-0888))
+- <a id="reg-0822"></a>**REG-0822** After a create, an add or a change, the participant obeys the participant model and the status rules, as after a load. ([Judgement: create and add use the load file format](#reg-0888))
+- <a id="reg-0823"></a>**REG-0823** For a create, an add or a change, the Register checks the full legal entity, with its brands and software products. For example, adding an ACTIVE software product to an INACTIVE brand returns 409. ([Judgement: create and add use the load file format](#reg-0888))
 
 ## Read of a data recipient
 
-- <a id="reg-1543"></a>**REG-1543** The lab operator can read a data recipient. The response body is the legal entity in [the load file format](deployment.md#reg-0905), with its brands, their software products and the status of each record. ([Judgement: a read of a data recipient in the operator interface](#reg-1547))
-- <a id="reg-1544"></a>**REG-1544** The body of a read lists the thumbprints of each software product's registered client certificates in `clientCertificates`, in [the format of a removal path](#reg-0840). ([Judgement: a read of a data recipient in the operator interface](#reg-1547))
+- <a id="reg-1543"></a>**REG-1543** The lab operator can read a data recipient. The response body is the legal entity in [the load file format](deployment.md#reg-0905), with its brands, their software products and the status of each record. ([Judgement: read a data recipient through the operator interface](#reg-1547))
+- <a id="reg-1544"></a>**REG-1544** The body of a read lists the thumbprints of each software product's registered client certificates in `clientCertificates`, in [the format of a removal path](#reg-0840). ([Judgement: read a data recipient through the operator interface](#reg-1547))
 - <a id="reg-1545"></a>**REG-1545** When no data recipient has the legal entity ID, a read returns 404. ([RFC 9110, section 15.5.5][rfc9110-404])
 
 ## Participant load
@@ -43,10 +43,10 @@ This area describes the lab-only HTTP API that creates, loads, changes and reads
 A participant load adds the records of a load file that the Register does not yet have. It is the participant format of the [umbrella chart](../../../charts/cdr-lab/DESIGN.md) and of `cdrlab`.
 
 - <a id="reg-1532"></a>**REG-1532** The body of a participant load is one load file. ([the load file uses the CDS field names](deployment.md#reg-0905); [Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040])
-- <a id="reg-1533"></a>**REG-1533** When the file's legal entity already has a record of the same kind with the identifier of a record in the file, the load changes nothing for that record. This holds even when the fields or status differ, and when a software product is in a different brand of the legal entity. A load never changes the status of an existing brand, for example. ([Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040]; [Judgement: a record exists in the legal entity of the file](#reg-1541))
-- <a id="reg-1534"></a>**REG-1534** The load adds each other record in the file: each legal entity, brand and software product, with its status. A new software product of an existing brand is added to that brand, for example. ([Judgement: a create or an add has the format of the load file](#reg-0888); [Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040])
+- <a id="reg-1533"></a>**REG-1533** When the file's legal entity already has a record of the same kind with the identifier of a record in the file, the load changes nothing for that record. This holds even when the fields or status differ, and when a software product is in a different brand of the legal entity. A load never changes the status of an existing brand, for example. ([Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040]; [Judgement: the load looks for a record only in the file's legal entity](#reg-1541))
+- <a id="reg-1534"></a>**REG-1534** The load adds each other record in the file: each legal entity, brand and software product, with its status. A new software product of an existing brand is added to that brand, for example. ([Judgement: create and add use the load file format](#reg-0888); [Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040])
 - <a id="reg-1535"></a>**REG-1535** The Register checks each legal entity that the load changes, with its brands and software products, against the rules of [a create or an add](#reg-0823). When one record is not valid, the response is 400 or 409, as for a create. The response is 409 only when every invalid record breaks only a status rule. ([Judgement: 400 for a body that is not valid alone, and 409 for a conflict](#reg-0894))
-- <a id="reg-1536"></a>**REG-1536** When an identifier in the file is the identifier of a record of a different kind, or of a record in a different legal entity, the response is 409. ([an identifier in use by a different record](#reg-0858); [Judgement: a record exists in the legal entity of the file](#reg-1541))
+- <a id="reg-1536"></a>**REG-1536** When an identifier in the file is the identifier of a record of a different kind, or of a record in a different legal entity, the response is 409. ([an identifier in use by a different record](#reg-0858); [Judgement: the load looks for a record only in the file's legal entity](#reg-1541))
 - <a id="reg-1537"></a>**REG-1537** The response has `added` and `existing`: the identifiers of the legal entities, brands and software products in the file that the load added, and of those that already existed. Each list follows the order of the file. ([Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040])
 - <a id="reg-1538"></a>**REG-1538** A participant load follows [the rules for a create and an add](#reg-0824) on when a change becomes visible. ([CDS: Metadata Cache Management][cds-metadata-cache])
 - <a id="reg-1539"></a>**REG-1539** Integrity: when the response of a participant load is not 200, the load changes 0 records. ([Judgement: add-only loads of the operator interfaces (ADR 0040)][adr-0040])
@@ -69,11 +69,11 @@ A participant load adds the records of a load file that the Register does not ye
 
 - <a id="reg-0834"></a>**REG-0834** The lab operator can register a client certificate for a software product and remove a registered client certificate. ([ACCC Developer Portal: Token Endpoint][accc-token])
 - <a id="reg-0835"></a>**REG-0835** The request body of a registration is one PEM certificate. When it is not, the response is 400. ([RFC 7468][rfc7468])
-- <a id="reg-0836"></a>**REG-0836** The Register stores the SHA-256 thumbprint of a registered certificate, not the certificate. ([RFC 8705, section 3.1][rfc8705-x5t]; [Judgement: only the thumbprint of a registered certificate](#reg-0882))
-- <a id="reg-0837"></a>**REG-0837** The Register does not check a certificate's issuer at registration. ([Judgement: only the thumbprint of a registered certificate](#reg-0882))
+- <a id="reg-0836"></a>**REG-0836** The Register stores the SHA-256 thumbprint of a registered certificate, not the certificate. ([RFC 8705, section 3.1][rfc8705-x5t]; [Judgement: store only a registered certificate's thumbprint](#reg-0882))
+- <a id="reg-0837"></a>**REG-0837** The Register does not check a certificate's issuer at registration. ([Judgement: store only a registered certificate's thumbprint](#reg-0882))
 - <a id="reg-0838"></a>**REG-0838** When the certificate is already registered for the software product, a registration changes nothing and returns 204. ([Judgement: a registration and a removal that are idempotent](#reg-0885))
 - <a id="reg-0839"></a>**REG-0839** When the software product is REMOVED, a registration returns 409. ([CDS: Participant Statuses][cds-participant-statuses]; [Judgement: no certificate for a REMOVED record](certificate-management.md#reg-0642))
-- <a id="reg-0840"></a>**REG-0840** The path of a removal contains the certificate's thumbprint in the base64url format of the RFC 8705 `x5t#S256` value. ([RFC 8705, section 3.1][rfc8705-x5t]; [Judgement: a removal as a `DELETE` on the thumbprint](#reg-0884))
+- <a id="reg-0840"></a>**REG-0840** The path of a removal contains the certificate's thumbprint in the base64url format of the RFC 8705 `x5t#S256` value. ([RFC 8705, section 3.1][rfc8705-x5t]; [Judgement: remove with a `DELETE` on the thumbprint](#reg-0884))
 - <a id="reg-0841"></a>**REG-0841** When the thumbprint is not a base64url SHA-256 value, a removal returns 400. ([RFC 8705, section 3.1][rfc8705-x5t])
 - <a id="reg-0842"></a>**REG-0842** When the thumbprint is not registered for the software product, a removal changes nothing and returns 204. ([RFC 9110, section 9.2.2][rfc9110-idempotent]; [Judgement: a registration and a removal that are idempotent](#reg-0885))
 - <a id="reg-0843"></a>**REG-0843** The lab operator can remove a client certificate in any status of the software product, including REMOVED. ([Judgement: a removal in each status](#reg-0886))
@@ -116,19 +116,19 @@ The operator interface follows the [operator interface library](../../../pkg/pla
 | <a id="reg-0863"></a>**REG-0863** | Suspend, revoke, surrender or reinstate a data recipient | `POST /v1/data-recipients/{legalEntityId}/{suspend,revoke,surrender,reinstate}` | 204 | [Judgement: a lab-only operator interface](#reg-0880) |
 | <a id="reg-0864"></a>**REG-0864** | Activate, deactivate or remove a software product | `POST /v1/data-recipients/{legalEntityId}/software-products/{softwareProductId}/{activate,deactivate,remove}` | 204 | [Judgement: a lab-only operator interface](#reg-0880) |
 | <a id="reg-0865"></a>**REG-0865** | Register a client certificate for a software product | `POST /v1/data-recipients/{legalEntityId}/software-products/{softwareProductId}/certificates` | 204 | [Judgement: a lab-only operator interface](#reg-0880) |
-| <a id="reg-0866"></a>**REG-0866** | Remove a client certificate of a software product | `DELETE /v1/data-recipients/{legalEntityId}/software-products/{softwareProductId}/certificates/{thumbprint}` | 204 | [Judgement: a removal as a `DELETE` on the thumbprint](#reg-0884) |
-| <a id="reg-0867"></a>**REG-0867** | Create a data recipient | `POST /v1/data-recipients` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-0891) |
-| <a id="reg-1546"></a>**REG-1546** | Read a data recipient | `GET /v1/data-recipients/{legalEntityId}` | 200 | [Judgement: a read of a data recipient in the operator interface](#reg-1547) |
+| <a id="reg-0866"></a>**REG-0866** | Remove a client certificate of a software product | `DELETE /v1/data-recipients/{legalEntityId}/software-products/{softwareProductId}/certificates/{thumbprint}` | 204 | [Judgement: remove with a `DELETE` on the thumbprint](#reg-0884) |
+| <a id="reg-0867"></a>**REG-0867** | Create a data recipient | `POST /v1/data-recipients` | 201 | [Judgement: create and add give 201 with a `Location` and no body](#reg-0891) |
+| <a id="reg-1546"></a>**REG-1546** | Read a data recipient | `GET /v1/data-recipients/{legalEntityId}` | 200 | [Judgement: read a data recipient through the operator interface](#reg-1547) |
 | <a id="reg-0868"></a>**REG-0868** | Change the details of a data recipient | `PUT /v1/data-recipients/{legalEntityId}` | 204 | [Judgement: a change replaces each field of the record](#reg-0892) |
-| <a id="reg-0869"></a>**REG-0869** | Add a brand to a data recipient | `POST /v1/data-recipients/{legalEntityId}/brands` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-0891) |
+| <a id="reg-0869"></a>**REG-0869** | Add a brand to a data recipient | `POST /v1/data-recipients/{legalEntityId}/brands` | 201 | [Judgement: create and add give 201 with a `Location` and no body](#reg-0891) |
 | <a id="reg-0870"></a>**REG-0870** | Change the details of a data recipient brand | `PUT /v1/data-recipients/{legalEntityId}/brands/{brandId}` | 204 | [Judgement: a change replaces each field of the record](#reg-0892) |
 | <a id="reg-0871"></a>**REG-0871** | Activate, deactivate or remove a data recipient brand | `POST /v1/data-recipients/{legalEntityId}/brands/{brandId}/{activate,deactivate,remove}` | 204 | [Judgement: a lab-only operator interface](#reg-0880) |
-| <a id="reg-0872"></a>**REG-0872** | Add a software product to a data recipient brand | `POST /v1/data-recipients/{legalEntityId}/brands/{brandId}/software-products` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-0891) |
+| <a id="reg-0872"></a>**REG-0872** | Add a software product to a data recipient brand | `POST /v1/data-recipients/{legalEntityId}/brands/{brandId}/software-products` | 201 | [Judgement: create and add give 201 with a `Location` and no body](#reg-0891) |
 | <a id="reg-0873"></a>**REG-0873** | Change the details of a software product | `PUT /v1/data-recipients/{legalEntityId}/software-products/{softwareProductId}` | 204 | [Judgement: a change replaces each field of the record](#reg-0892) |
-| <a id="reg-0874"></a>**REG-0874** | Create a data holder | `POST /v1/data-holders` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-0891) |
+| <a id="reg-0874"></a>**REG-0874** | Create a data holder | `POST /v1/data-holders` | 201 | [Judgement: create and add give 201 with a `Location` and no body](#reg-0891) |
 | <a id="reg-0875"></a>**REG-0875** | Change the details of a data holder | `PUT /v1/data-holders/{legalEntityId}` | 204 | [Judgement: a change replaces each field of the record](#reg-0892) |
 | <a id="reg-0876"></a>**REG-0876** | Remove a data holder | `POST /v1/data-holders/{legalEntityId}/remove` | 204 | [Judgement: a lab-only operator interface](#reg-0880) |
-| <a id="reg-0877"></a>**REG-0877** | Add a brand to a data holder | `POST /v1/data-holders/{legalEntityId}/brands` | 201 | [Judgement: a create or an add gives 201 with a `Location` and no body](#reg-0891) |
+| <a id="reg-0877"></a>**REG-0877** | Add a brand to a data holder | `POST /v1/data-holders/{legalEntityId}/brands` | 201 | [Judgement: create and add give 201 with a `Location` and no body](#reg-0891) |
 | <a id="reg-0878"></a>**REG-0878** | Change the details of a data holder brand | `PUT /v1/data-holders/{legalEntityId}/brands/{brandId}` | 204 | [Judgement: a change replaces each field of the record](#reg-0892) |
 | <a id="reg-0879"></a>**REG-0879** | Activate, deactivate or remove a data holder brand | `POST /v1/data-holders/{legalEntityId}/brands/{brandId}/{activate,deactivate,remove}` | 204 | [Judgement: a lab-only operator interface](#reg-0880) |
 | <a id="reg-0896"></a>**REG-0896** | Publish the next key of a key set, or activate it. `{keySet}` is `access-token` or `ssa`. | `POST /v1/key-sets/{keySet}/{publish-next,activate-next}` | 204 | [Judgement: a lab-only operator interface](#reg-0880) |
@@ -148,7 +148,7 @@ The operator interface follows the [operator interface library](../../../pkg/pla
 - Basis: Step 3.2. The CDS error codes are for the CDR APIs ([CDS: Error Codes][cds-error-codes]). [RFC 9457][rfc9457] is the HTTP standard for error details.
 - Reason: The operator interface is not a CDR API, so the HTTP standard applies.
 
-### <a id="reg-0882"></a>REG-0882 Only the thumbprint of a registered certificate
+### <a id="reg-0882"></a>REG-0882 Store only a registered certificate's thumbprint
 
 - Kind: choice
 - Basis: Step 3.2. The token endpoint compares client certificates by their SHA-256 thumbprint, which is also the `x5t#S256` value of [RFC 8705, section 3.1][rfc8705-x5t].
@@ -160,7 +160,7 @@ The operator interface follows the [operator interface library](../../../pkg/pla
 - Basis: Step 3.3. The CDS transport rules apply to the CDR APIs ([CDS: Transaction Security][cds-transaction-security]), and the operator interface is not a CDR API.
 - Reason: The operator interface is not a CDR API, and it is lab-only.
 
-### <a id="reg-0884"></a>REG-0884 A removal as a `DELETE` on the thumbprint
+### <a id="reg-0884"></a>REG-0884 Remove with a `DELETE` on the thumbprint
 
 - Kind: choice
 - Basis: Step 3.2. A `DELETE` on the item is the usual HTTP form of a removal ([RFC 9110, section 9.3.5][rfc9110-delete]).
@@ -184,7 +184,7 @@ The operator interface follows the [operator interface library](../../../pkg/pla
 - Basis: Step 2. The token endpoint checks the registered certificates when it issues a token ([ACCC Developer Portal: Token Endpoint][accc-token]).
 - Reason: An access token is valid for 5 minutes, and checking the certificates at each secure API call would add a database read to close only a short window.
 
-### <a id="reg-0888"></a>REG-0888 A create or an add has the format of the load file
+### <a id="reg-0888"></a>REG-0888 Create and add use the load file format
 
 - Kind: choice
 - Basis: Step 3.3. The CDS defines no API to create participants.
@@ -196,13 +196,13 @@ The operator interface follows the [operator interface library](../../../pkg/pla
 - Basis: Step 3.3. In production, the Register issues the identifiers ([CDS: Register API schemas][cds-register-schemas]).
 - Reason: The lab services receive their identifiers in their configuration before they start, as with the load file. A GUID is the usual value.
 
-### <a id="reg-0890"></a>REG-0890 A create or an add can give each status
+### <a id="reg-0890"></a>REG-0890 Create and add can set any status
 
 - Kind: choice
 - Basis: Step 3.3. The CDS defines no API to create participants.
 - Reason: The load permits any status, so a create and an add do too. A lab user can then create a record in any status to test a data holder or a data recipient.
 
-### <a id="reg-0891"></a>REG-0891 A create or an add gives 201 with a `Location` and no body
+### <a id="reg-0891"></a>REG-0891 Create and add give 201 with a `Location` and no body
 
 - Kind: choice
 - Basis: Step 3.2. A `POST` that creates a resource returns 201 with a `Location` header ([RFC 9110, section 15.3.2][rfc9110-201]).
@@ -232,13 +232,13 @@ The operator interface follows the [operator interface library](../../../pkg/pla
 - Basis: Step 3.2. [RFC 9110, section 15.5.14][rfc9110-413] defines 413 for content larger than the server accepts.
 - Reason: A legal entity in the seed data is under 20 KiB, a PEM certificate or CSR is under 16 KiB, and a limit stops a body that would fill the memory. The data holder's CDS APIs also return [413 for a body that is too large](../../dataholder/design/api-standards.md#dh-0453), so a client gets the same status on every lab interface.
 
-### <a id="reg-1541"></a>REG-1541 A record exists in the legal entity of the file
+### <a id="reg-1541"></a>REG-1541 The load looks for a record only in the file's legal entity
 
 - Kind: choice
 - Basis: Step 3.3. The CDS defines no API to load participants. [ADR 0040][adr-0040] says that a change to a record in the values changes nothing in the deployment.
 - Reason: A brand or a software product is part of its legal entity, so the load looks for it only there. A software product that the file puts in a different brand of the same data recipient is a change to the values, and a change must not make the load fail. A record with that identifier in a different legal entity is a different participant: a load that added the legal entity without that record would give a result that the file does not show, so a 409 that names the identifier is clearer. A search across all legal entities is also more complex.
 
-### <a id="reg-1547"></a>REG-1547 A read of a data recipient in the operator interface
+### <a id="reg-1547"></a>REG-1547 Read a data recipient through the operator interface
 
 - Kind: choice
 - Basis: Step 3.3. No public Register API returns a software product's URIs. The SSA contains them, but only the software product can fetch it, with its client certificate ([Get SSA][cds-get-ssa]). The conformance suite compares the record's URIs with the deployed data recipient ([the URIs of a software product for the suite](../../../conformance/DESIGN.md#conf-0068)).

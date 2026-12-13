@@ -30,7 +30,7 @@ This area covers how a consumer authenticates with a one-time password, the OTP 
 - <a id="dh-1221"></a>**DH-1221** After the consumer enters a user identifier, the next page asks for the OTP. ([CDS: Redirect to Web with One Time Password][cds-cx-otp])
 - <a id="dh-2604"></a>**DH-2604** The OTP page has a single field for the OTP, with `autocomplete="one-time-code"`, rather than one field for each digit. ([WCAG 2.2, SC 3.3.8][wcag-3-3-8]; [Judgement: one field for the OTP](#dh-2612))
 - <a id="dh-1222"></a>**DH-1222** When the consumer enters the correct OTP, the data holder authenticates that OTP's customer, and the authorisation is then for that customer. ([CDS: One-Time Password Credential Requirements][cds-otp])
-- <a id="dh-1223"></a>**DH-1223** When no customer has the user identifier, the data holder sends no email and shows the same OTP page, on which no OTP is correct. ([CDS: One-Time Password Credential Requirements][cds-otp]; [Judgement: no enumeration of user identifiers](#dh-1274))
+- <a id="dh-1223"></a>**DH-1223** When no customer has the user identifier, the data holder sends no email and shows the same OTP page, on which no OTP is correct. ([CDS: One-Time Password Credential Requirements][cds-otp]; [Judgement: user identifiers cannot be enumerated](#dh-1274))
 - <a id="dh-1224"></a>**DH-1224** An OTP has 6 decimal digits from a cryptographic random source, unless a [fixed OTP](#dh-1264) applies, in which case the OTP is the fixed value. ([CDS: One-Time Password Credential Requirements][cds-otp]; [Judgement: an OTP of 6 digits for 5 minutes, with 3 entries at most](#dh-1277))
 - <a id="dh-1225"></a>**DH-1225** An OTP is valid for 5 minutes. ([CDS: One-Time Password Credential Requirements][cds-otp]; [Judgement: an OTP of 6 digits for 5 minutes, with 3 entries at most](#dh-1277))
 - <a id="dh-1226"></a>**DH-1226** An OTP is valid for one use only, and only in the authorisation flow that generated it. ([CDS: One-Time Password Credential Requirements][cds-otp])
@@ -56,7 +56,7 @@ This area covers how a consumer authenticates with a one-time password, the OTP 
 - <a id="dh-1261"></a>**DH-1261** When the brand is [a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0037), the HTML part's header uses the brand colour and its body uses the lab brand's colours, for example a light body below a dark header. ([an email of a dark brand](../../../web/packages/ui/design/tokens-and-brands.md#ui-0054))
 - <a id="dh-1255"></a>**DH-1255** The OTP is text in the HTML part, not an image, so the consumer can copy it. ([WCAG 2.2, SC 3.3.8][wcag-3-3-8]; [Judgement: an OTP that the consumer can copy](#dh-1284))
 - <a id="dh-1256"></a>**DH-1256** The OTP email has no link or button, offers no other products or services and refers to no other documents. ([CDS: Common Authentication Standards][cds-cx-authentication]; [CX Guidelines: Redirect to Web with One Time Password][cx-otp])
-- <a id="dh-1257"></a>**DH-1257** Both parts of the OTP email include the [consumer pages' footer text](authorisation.md#dh-0837), without a link. ([Judgement: the footer text of the consumer pages in the email](#dh-1285))
+- <a id="dh-1257"></a>**DH-1257** Both parts of the OTP email include the [consumer pages' footer text](authorisation.md#dh-0837), without a link. ([Judgement: the consumer page footer text in the email](#dh-1285))
 - <a id="dh-1258"></a>**DH-1258** The HTML part sets the language `en-AU` on its `html` element and has a title. ([WCAG 2.2, SC 3.1.1][wcag-3-1-1]; [Judgement: web page accessibility rules for the HTML part of the email](#dh-1286))
 - <a id="dh-1259"></a>**DH-1259** Each layout table in the HTML part has the role `presentation`. ([WCAG 2.2, SC 1.3.1][wcag-1-3-1]; [Judgement: web page accessibility rules for the HTML part of the email](#dh-1286))
 - <a id="dh-1260"></a>**DH-1260** The data holder sends no email other than the OTP email. For example, it sends the consumer no email when an arrangement ends. ([CDR Rules][cdr-rules], rules 4.26A to 4.28; [Judgement: no email other than the OTP email](#dh-1287))
@@ -93,7 +93,7 @@ These rules are lab-only. A production data holder uses its own OTP channel.
 - Basis: Step 3.3. The CDS does not permit a memorised secret as the single factor to achieve "LoA 2" ([CDS: Restricted Credentials][cds-restricted-credentials]).
 - Reason: The OTP is the only factor, so the pages need no password. The online bank site's sign-in asks for a password, so a page that never asks for one is easy to tell apart.
 
-### <a id="dh-1274"></a>DH-1274 No enumeration of user identifiers
+### <a id="dh-1274"></a>DH-1274 User identifiers cannot be enumerated
 
 - Kind: choice
 - Basis: Step 3.3. The data holder "SHOULD implement additional controls to minimise the risk of enumeration attacks" ([CDS: One-Time Password Credential Requirements][cds-otp]). The CDS does not say which controls.
@@ -135,7 +135,7 @@ These rules are lab-only. A production data holder uses its own OTP channel.
 - Basis: Step 3.2. An authentication must not require a cognitive function test, for example a transcription, unless a mechanism helps ([WCAG 2.2, SC 3.3.8][wcag-3-3-8]).
 - Reason: A consumer who can copy the OTP does not have to transcribe it.
 
-### <a id="dh-1285"></a>DH-1285 The footer text of the consumer pages in the email
+### <a id="dh-1285"></a>DH-1285 The consumer page footer text in the email
 
 - Kind: choice
 - Basis: Step 3.3. No source requires a footer in an OTP email. The [footer of the consumer pages](authorisation.md#dh-0860) rests on the same reason.

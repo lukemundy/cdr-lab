@@ -26,10 +26,10 @@ The data holder refuses requests as follows:
 - <a id="dh-0670"></a>**DH-0670** When the SSA in a `PUT` has a `software_id` that differs from the registration's, the response is 400 with `invalid_software_statement`. ([CDS: PUT Operations][cds-put-operations])
 - <a id="dh-0671"></a>**DH-0671** A `PUT` replaces all of the registration's values with those in the request and its SSA. The client ID and `client_id_issued_at` do not change. ([CDS: PUT Operations][cds-put-operations])
 - <a id="dh-0672"></a>**DH-0672** A successful `PUT` returns 200 with the registration. ([CDS: PUT Operations][cds-put-operations])
-- <a id="dh-0673"></a>**DH-0673** A `DELETE` deletes the registration and returns 204. ([CDS: DCR APIs][cds-dcr-apis]; [Judgement: support for the deletion of a registration](#dh-0712))
+- <a id="dh-0673"></a>**DH-0673** A `DELETE` deletes the registration and returns 204. ([CDS: DCR APIs][cds-dcr-apis]; [Judgement: registration deletion is supported](#dh-0712))
 - <a id="dh-0674"></a>**DH-0674** After a `DELETE`, client authentication with the registration's client ID fails. ([CDS: DCR APIs][cds-dcr-apis])
-- <a id="dh-0675"></a>**DH-0675** After a `DELETE`, the software product can register again and receives a new client ID. ([Judgement: support for the deletion of a registration](#dh-0712))
-- <a id="dh-0676"></a>**DH-0676** When a software product deletes its registration, each of the client's arrangements that is still active ends at the time of the request. The end is a [revocation by the data recipient](end-of-an-arrangement.md#dh-0902), and the data holder sends no notice to the data recipient. ([CDR Support: Guidance on Dynamic Client Registration][support-dcr]; [Judgement: a deletion ends the arrangements of the client as a revocation](#dh-0713))
+- <a id="dh-0675"></a>**DH-0675** After a `DELETE`, the software product can register again and receives a new client ID. ([Judgement: registration deletion is supported](#dh-0712))
+- <a id="dh-0676"></a>**DH-0676** When a software product deletes its registration, each of the client's arrangements that is still active ends at the time of the request. The end is a [revocation by the data recipient](end-of-an-arrangement.md#dh-0902), and the data holder sends no notice to the data recipient. ([CDR Support: Guidance on Dynamic Client Registration][support-dcr]; [Judgement: a deletion revokes the client's arrangements](#dh-0713))
 - <a id="dh-0677"></a>**DH-0677** After a `DELETE`, the data holder accepts no token from the client. ([CDS: Dynamic Client Registration endpoints][cds-dcr-endpoints])
 
 ## Participant statuses
@@ -45,8 +45,8 @@ The data holder refuses requests as follows:
 - <a id="dh-0687"></a>**DH-0687** When the response has no status, or an unknown status, for a software product, the data holder keeps that software product's previous status. ([CDS: Data Holder Responsibilities][cds-dh-responsibilities])
 - <a id="dh-0688"></a>**DH-0688** When the data holder has no status for a software product, it responds to that software product as for INACTIVE. ([Judgement: INACTIVE for a software product with no status](#dh-0715))
 - <a id="dh-0689"></a>**DH-0689** The readiness probe fails until the data holder has fetched the statuses once. ([the readiness probe](../../../pkg/platform/httpserver/DESIGN.md#srv-0002); [Judgement: INACTIVE for a software product with no status](#dh-0715))
-- <a id="dh-0690"></a>**DH-0690** When the data holder receives the status REMOVED for a software product, it ends every arrangement of every registration of that software product at once. ([CDS: Data Holder Responsibilities][cds-dh-responsibilities]; [CDR Support: Status of consent when an ADR Software Product is "Removed"][support-removed]; [Judgement: the clean-up at once when a software product is REMOVED](#dh-0716))
-- <a id="dh-0691"></a>**DH-0691** When the data holder receives the status REMOVED for a software product, it deletes every registration of that software product. Client authentication with the client ID then fails, and the data holder accepts no token from the client. ([CDS: Data Holder Responsibilities][cds-dh-responsibilities]; [CDR Support: Status of consent when an ADR Software Product is "Removed"][support-removed]; [Judgement: the clean-up at once when a software product is REMOVED](#dh-0716))
+- <a id="dh-0690"></a>**DH-0690** When the data holder receives the status REMOVED for a software product, it ends every arrangement of every registration of that software product at once. ([CDS: Data Holder Responsibilities][cds-dh-responsibilities]; [CDR Support: Status of consent when an ADR Software Product is "Removed"][support-removed]; [Judgement: immediate clean-up when a software product is REMOVED](#dh-0716))
+- <a id="dh-0691"></a>**DH-0691** When the data holder receives the status REMOVED for a software product, it deletes every registration of that software product. Client authentication with the client ID then fails, and the data holder accepts no token from the client. ([CDS: Data Holder Responsibilities][cds-dh-responsibilities]; [CDR Support: Status of consent when an ADR Software Product is "Removed"][support-removed]; [Judgement: immediate clean-up when a software product is REMOVED](#dh-0716))
 - <a id="dh-0692"></a>**DH-0692** The data holder sends the data recipient no notice when a REMOVED status ends an arrangement. ([CDR Support: Status of consent when an ADR Software Product is "Removed"][support-removed])
 - <a id="dh-0693"></a>**DH-0693** When the status of the SSA's software product is REMOVED, the data holder refuses a registration request with 400 and the error `unapproved_software_statement`. An SSA that the Register issued before the status changed to REMOVED therefore cannot register the software product again. ([CDS: Data Holder Responsibilities][cds-dh-responsibilities]; [CDR Support: Status of consent when an ADR Software Product is "Removed"][support-removed]; [Judgement: only the status REMOVED stops a registration](registration.md#dh-0705))
 
@@ -73,13 +73,13 @@ The authorisation server library specifies the reaction at [the PAR endpoint](..
 - Basis: Step 3.2. The DCR OpenAPI specification uses 401 for an "unknown or invalid Client or invalid access token" and 403 when the client "does not have permission", with no body schema ([`cds_dcr.json`][cds-openapi-dcr]). [RFC 6750, section 3.1][rfc6750-errors] defines the error values. A certificate that does not match produces `invalid_token` ([RFC 8705, section 3][rfc8705-binding]).
 - Reason: The status codes follow the CDS specification, and the `WWW-Authenticate` values follow the RFCs it uses. A response with no body matches the CDS specification, which defines no body schema.
 
-### <a id="dh-0712"></a>DH-0712 Support for the deletion of a registration
+### <a id="dh-0712"></a>DH-0712 Registration deletion is supported
 
 - Kind: choice
 - Basis: Step 3.3. The CDS marks registration `DELETE` as optional ([CDS: Dynamic Client Registration endpoints][cds-dcr-endpoints]).
 - Reason: A lab user or the conformance suite can then register a software product again without resetting the lab.
 
-### <a id="dh-0713"></a>DH-0713 A deletion ends the arrangements of the client as a revocation
+### <a id="dh-0713"></a>DH-0713 A deletion revokes the client's arrangements
 
 - Kind: choice
 - Basis: Step 2. The CDS has no rule for the arrangements of a registration that the software product deletes ([CDS: Dynamic Client Registration endpoints][cds-dcr-endpoints]). ACCC guidance says: "After an ADR registration deletion request there should be no active consents for that ADR" ([CDR Support: Guidance on Dynamic Client Registration][support-dcr]).
@@ -97,7 +97,7 @@ The authorisation server library specifies the reaction at [the PAR endpoint](..
 - Basis: Step 3.1. The CDS says to keep the previous status and has no rule for a software product with no previous status ([CDS: Data Holder Responsibilities][cds-dh-responsibilities]).
 - Reason: Data must not go to a software product whose status is unknown. INACTIVE stops sharing and leaves every arrangement unchanged. A registration needs an SSA from the Register, so every registered software product has a status after the next request to the Register.
 
-### <a id="dh-0716"></a>DH-0716 The clean-up at once when a software product is REMOVED
+### <a id="dh-0716"></a>DH-0716 Immediate clean-up when a software product is REMOVED
 
 - Kind: choice
 - Basis: Step 3.3. The CDS permits a batch, for example nightly ([CDS: Data Holder Responsibilities][cds-dh-responsibilities]). The ACCC also permits one each time the Register cache refreshes ([CDR Support: Status of consent when an ADR Software Product is "Removed"][support-removed]).

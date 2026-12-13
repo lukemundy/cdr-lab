@@ -45,12 +45,12 @@ A production data holder lacks these features. Real components must not depend o
   - `redgum-bank`: 8280 to 8285
   - `harbour-bank`: 8380 to 8385
   - `kestrel-bank`: 8480 to 8485
-- <a id="dh-1312"></a>**DH-1312** The databases, users and certificates for all four instances exist in every lab, even without the profile, so a lab that turns the profile on later needs no reset. ([PostgreSQL image][postgres-image-init]; [Judgement: the set-up of all four instances, also with no profile](#dh-1363))
+- <a id="dh-1312"></a>**DH-1312** The databases, users and certificates for all four instances exist in every lab, even without the profile, so a lab that turns the profile on later needs no reset. ([PostgreSQL image][postgres-image-init]; [Judgement: every lab sets up all four instances, even with no profile](#dh-1363))
 - <a id="dh-2674"></a>**DH-2674** In the lab, each instance's [browser base URI](authorisation-server.md#dh-2669) is `https://localhost` plus the host port of its public listener. For example, `https://localhost:8181` for `wattle-bank` and `https://localhost:8281` for `redgum-bank`. ([Judgement: a browser base URI for the authorisation endpoint](authorisation-server.md#dh-2673))
 - <a id="dh-2675"></a>**DH-2675** `mise run openid-conformance` runs the default preset brand with its issuer as the browser base URI, because the OpenID conformance suite's browser is on the lab network. ([Judgement: a browser base URI for the authorisation endpoint](authorisation-server.md#dh-2673))
 - <a id="dh-2677"></a>**DH-2677** In the lab, each instance resolves the name `host.docker.internal` to the host, so a lab user can serve a software product's JWKS on the host at `https://host.docker.internal:<port>`. ([Judgement: the host as `host.docker.internal` for the lab services](#dh-2678))
-- <a id="dh-1313"></a>**DH-1313** The lab's Register seed has a record for each of the four preset brands, each with its own legal entity. ([Judgement: Register records with the status `ACTIVE` for the brands that do not run](#dh-1364))
-- <a id="dh-1314"></a>**DH-1314** The legal entity and brand of each record have the status `ACTIVE`, even without the profile. ([Judgement: Register records with the status `ACTIVE` for the brands that do not run](#dh-1364))
+- <a id="dh-1313"></a>**DH-1313** The lab's Register seed has a record for each of the four preset brands, each with its own legal entity. ([Judgement: `ACTIVE` Register records for the brands that do not run](#dh-1364))
+- <a id="dh-1314"></a>**DH-1314** The legal entity and brand of each record have the status `ACTIVE`, even without the profile. ([Judgement: `ACTIVE` Register records for the brands that do not run](#dh-1364))
 - <a id="dh-1315"></a>**DH-1315** Each record has its preset brand's brand name and its instance's base URIs. ([CDS: Register API schemas][cds-register-schemas])
 - <a id="dh-1316"></a>**DH-1316** Each record's legal entity name is the brand name followed by "Limited". For example, "Wattle Bank Limited". ([CDS: Register API schemas][cds-register-schemas]; [Judgement: legal entity names that end with "Limited", and `.test` domains](#dh-1365))
 - <a id="dh-1317"></a>**DH-1317** Each record's `websiteUri` is `https://<name>bank.test`. For example, `https://wattlebank.test`. ([CDS: Register API schemas][cds-register-schemas]; [Judgement: legal entity names that end with "Limited", and `.test` domains](#dh-1365))
@@ -64,13 +64,13 @@ A production data holder lacks these features. Real components must not depend o
 - <a id="dh-1325"></a>**DH-1325** CI publishes the data holder image from `main` to `ghcr.io/lukemundy/cdr-lab/dataholder`. Its tags are the full and short commit IDs. ([Judgement: promote the tested image with no rebuild (ADR 0029)][adr-0029]; [Judgement: commit ID tags and versions, as for the other published artifacts](#dh-1370))
 - <a id="dh-1326"></a>**DH-1326** CI publishes a commit's image only after these jobs for that commit pass: lint, test, conformance, web and the data holder image. ([GitHub Actions: `needs`][gha-needs]; [Judgement: the image publishes only after its gate jobs pass or are skipped](#dh-1371))
 - <a id="dh-1327"></a>**DH-1327** When a gate job fails or is cancelled, CI does not publish the image. When CI skips a job because its inputs did not change, CI still publishes the image. ([GitHub Actions: status check functions][gha-status-checks]; [Judgement: the image publishes only after its gate jobs pass or are skipped](#dh-1371))
-- <a id="dh-1328"></a>**DH-1328** Each commit on `main` that changes an input of the image gets an image. The inputs are these. ([Judgement: the image job runs for each input of the image](#dh-1372))
+- <a id="dh-1328"></a>**DH-1328** Each commit on `main` that changes an input of the image gets an image. The inputs are these. ([Judgement: the image job runs when any image input changes](#dh-1372))
   - the data holder's Go code
   - the Go code in `pkg/`
   - `go.mod` and `go.sum`
   - the web workspace
   - the data holder's `Dockerfile`
-- <a id="dh-1329"></a>**DH-1329** A pull request's image job has the same inputs as the `main` image job. ([Judgement: the image job runs for each input of the image](#dh-1372))
+- <a id="dh-1329"></a>**DH-1329** A pull request's image job has the same inputs as the `main` image job. ([Judgement: the image job runs when any image input changes](#dh-1372))
 - <a id="dh-1330"></a>**DH-1330** The data holder in a published image identifies its commit in telemetry: [`service.version` is the build's short commit ID](../../../pkg/platform/telemetry/DESIGN.md#tele-0003). The image tag carries the same short commit ID. ([`service.version` is the short commit ID](../../../pkg/platform/telemetry/DESIGN.md#tele-0003); [Judgement: commit ID tags and versions, as for the other published artifacts](#dh-1370))
 - <a id="dh-1331"></a>**DH-1331** When the chart changes or when CI publishes the data holder image, CI publishes the chart from `main` as `oci://ghcr.io/lukemundy/cdr-lab/charts/dataholder`. The version is `0.0.0-g<short commit>`. ([Register chart][register-chart]; [Judgement: commit ID tags and versions, as for the other published artifacts](#dh-1370); [Judgement: promote the tested image with no rebuild (ADR 0029)][adr-0029])
 - <a id="dh-1332"></a>**DH-1332** CI publishes a commit's chart only after that commit's chart tests pass. ([Judgement: the chart publishes after only its own tests pass](#dh-1373))
@@ -94,7 +94,7 @@ A production data holder lacks these features. Real components must not depend o
 - <a id="dh-1348"></a>**DH-1348** Before the data holder starts, the chart applies the migrations as the owner user. ([Kubernetes: init containers][k8s-init-containers]; [ADR 0020][adr-0020])
 - <a id="dh-1349"></a>**DH-1349** After the migrations complete, the chart loads the brand's product catalogue as the service user when the data holder has no products, and the data holder starts after the load. ([the product load](product-reference-data.md); [Kubernetes: init containers][k8s-init-containers]; [Judgement: the chart loads the product catalogue when no products exist](#dh-1378))
 - <a id="dh-1350"></a>**DH-1350** The chart runs one pod, and an upgrade stops the old pod before it starts the new one. ([Judgement: a restart keeps the data, and not the flows or the sessions](non-functional-requirements.md#dh-0022))
-- <a id="dh-1351"></a>**DH-1351** The chart builds the Register JWKS URL from the Register's public APIs base URI and the CDS path `/cdr-register/v1/jwks`. For example, for the base URI `https://register.test`, the URL is `https://register.test/cdr-register/v1/jwks`. ([CDS: Register APIs][cds-register-apis]; [Judgement: a Register JWKS URL from the public base URI of the Register](#dh-1379))
+- <a id="dh-1351"></a>**DH-1351** The chart builds the Register JWKS URL from the Register's public APIs base URI and the CDS path `/cdr-register/v1/jwks`. For example, for the base URI `https://register.test`, the URL is `https://register.test/cdr-register/v1/jwks`. ([CDS: Register APIs][cds-register-apis]; [Judgement: the Register JWKS URL from the Register's public base URI](#dh-1379))
 - <a id="dh-2676"></a>**DH-2676** The chart sets the browser base URI to the public base URI and has no value of its own for it. ([Judgement: a browser base URI for the authorisation endpoint](authorisation-server.md#dh-2673))
 - <a id="dh-1352"></a>**DH-1352** The [participant statuses interval](registration-management.md#dh-0683) is a value without a default. ([Judgement: no default for a value of one deployment](#dh-1375))
 - <a id="dh-1353"></a>**DH-1353** The chart has no value for [fixed OTPs](consumer-authentication.md#dh-1264). ([Judgement: no fixed OTPs in the chart](#dh-1380))
@@ -128,13 +128,13 @@ A production data holder lacks these features. Real components must not depend o
 - Basis: Step 3.3. No source specifies a lab's ports.
 - Reason: Ports 8280 to 8485 are not used in the lab. An operator can find every listener of every instance from one pattern, and each listener's last digit matches [the same listener on the Register](../../register/design/deployment.md#reg-1500).
 
-### <a id="dh-1363"></a>DH-1363 The set-up of all four instances, also with no profile
+### <a id="dh-1363"></a>DH-1363 Every lab sets up all four instances, even with no profile
 
 - Kind: choice
 - Basis: Step 3.3. The PostgreSQL image runs its initialisation scripts only when the data directory is empty ([PostgreSQL image][postgres-image-init]).
 - Reason: A database that only the profile creates is missing when a lab turns the profile on later. An empty database and three more certificates cost little, and the application role's grants then do not depend on a service in the profile ([Compose: profiles][compose-profiles]).
 
-### <a id="dh-1364"></a>DH-1364 Register records with the status `ACTIVE` for the brands that do not run
+### <a id="dh-1364"></a>DH-1364 `ACTIVE` Register records for the brands that do not run
 
 - Kind: choice
 - Basis: Step 3.3. No source specifies a test lab's Register data.
@@ -176,7 +176,7 @@ A production data holder lacks these features. Real components must not depend o
 - Basis: Step 3.2. A job with `needs` is skipped when a job it needs fails, unless its condition uses a status check function ([GitHub Actions: `needs`][gha-needs], [GitHub Actions: status check functions][gha-status-checks]).
 - Reason: CI skips a job only when its inputs did not change, so the previous commit's result applies. "Tested image" then has one meaning for every service's image. The conformance job and the image job test the same images, which one job builds for the commit.
 
-### <a id="dh-1372"></a>DH-1372 The image job runs for each input of the image
+### <a id="dh-1372"></a>DH-1372 The image job runs when any image input changes
 
 - Kind: choice
 - Basis: Step 3.3. No source specifies a CI job's path filter.
@@ -218,7 +218,7 @@ A production data holder lacks these features. Real components must not depend o
 - Basis: Step 3.3. No source specifies how to load product reference data into a mock data holder.
 - Reason: Each preset brand and brand directory has a product catalogue, and the load changes nothing when products exist. The data holder is a mock, so its chart can run a lab-only feature, as the lab does.
 
-### <a id="dh-1379"></a>DH-1379 A Register JWKS URL from the public base URI of the Register
+### <a id="dh-1379"></a>DH-1379 The Register JWKS URL from the Register's public base URI
 
 - Kind: choice
 - Basis: Step 1. The CDS places the Register's JWKS at `/cdr-register/v1/jwks` on its public APIs base URI ([CDS: Register APIs][cds-register-apis]).

@@ -57,7 +57,7 @@ None.
   - Without a breaking change, a `feat` commit produces the next minor version.
   - Without a breaking change or a `feat` commit, a `fix` commit produces the next patch version.
 - <a id="rls-0006"></a>**RLS-0006** When the repository has no version tag, the version is `v0.1.0`. ([SemVer 2.0.0: FAQ][semver-faq-initial]; [Judgement: one version from a manual workflow on main (ADR 0027)][adr-0027])
-- <a id="rls-0007"></a>**RLS-0007** When no commit after the earlier version tag changes the version, for example because they are all `docs` commits, the release refuses the commit. ([Judgement: no release with the same version as the earlier release](#rls-0100))
+- <a id="rls-0007"></a>**RLS-0007** When no commit after the earlier version tag changes the version, for example because they are all `docs` commits, the release refuses the commit. ([Judgement: no release reuses an earlier release's version](#rls-0100))
 - <a id="rls-0008"></a>**RLS-0008** When the version already has a git tag, the release refuses it. ([SemVer 2.0.0, item 3][semver]; [Judgement: a published version never changes](#rls-0101))
 - <a id="rls-0009"></a>**RLS-0009** Every artifact of a release carries the release's version. ([Judgement: one version from a manual workflow on main (ADR 0027)][adr-0027])
   - each service's image
@@ -110,7 +110,7 @@ None.
 - <a id="rls-0053"></a>**RLS-0053** Every chart in a release has a provenance attestation from GitHub artifact attestations, created by the release. ([GitHub: artifact attestations][gh-attestations]; [Judgement: the provenance comes from the build that made the artifact](#rls-0105))
 - <a id="rls-0054"></a>**RLS-0054** Every image in a release has an SBOM attestation in SPDX JSON, created by the CI run on `main` that built the image. ([GitHub: use artifact attestations][gh-attestations-use]; [SPDX 2.3][spdx]; [Judgement: an SBOM in SPDX JSON](#rls-0106))
 - <a id="rls-0055"></a>**RLS-0055** An image's SBOM lists the Go modules of the service binary. ([Judgement: the SBOM does not list the npm packages](#rls-0107))
-- <a id="rls-0056"></a>**RLS-0056** Each attestation is stored with the repository's attestations and in the registry alongside the artifact. ([GitHub: use artifact attestations][gh-attestations-use]; [Judgement: the attestations also in the registry](#rls-0108))
+- <a id="rls-0056"></a>**RLS-0056** Each attestation is stored with the repository's attestations and in the registry alongside the artifact. ([GitHub: use artifact attestations][gh-attestations-use]; [Judgement: the attestations in the registry too](#rls-0108))
 - <a id="rls-0057"></a>**RLS-0057** Security: the repository and its secrets hold 0 private signing keys. ([Judgement: keyless cosign and GitHub artifact attestations (ADR 0031)][adr-0031])
 - <a id="rls-0058"></a>**RLS-0058** Security: no job that runs for a pull request has permission to write packages, write attestations or obtain an OIDC token. ([GitHub Actions: permissions][gha-permissions]; [Judgement: keyless cosign and GitHub artifact attestations (ADR 0031)][adr-0031])
 
@@ -129,8 +129,8 @@ None.
 - <a id="rls-0121"></a>**RLS-0121** An archive's SBOM lists the Go modules of its binary. ([Judgement: an SBOM in SPDX JSON](#rls-0106))
 - <a id="rls-0122"></a>**RLS-0122** `go install github.com/lukemundy/cdr-lab/cli/cdrlab/cmd/cdrlab@vX.Y.Z` builds the release's `cdrlab`. ([Go: go install][go-install]; [Judgement: build the binaries in the release (ADR 0039)][adr-0039])
 - <a id="rls-0123"></a>**RLS-0123** The release notes include the commands that download a platform's archive and verify its checksum, the cosign signature of the checksum file and the archive's provenance attestation. They also include the `go install` command and the `cdrlab up` command. ([cosign: verify][cosign-verify]; [GitHub CLI: `gh attestation verify`][gh-attestation-verify]; [Judgement: build the binaries in the release (ADR 0039)][adr-0039])
-- <a id="rls-0124"></a>**RLS-0124** In the modes `rehearse` and `release`, before the GitHub Release is published, the release runs `cdrlab up` in the release mode with the run's `linux/amd64` binary and the run's images. It runs in a directory without a repository checkout. ([Judgement: start the compose lab from the binary before the publication](#rls-0132))
-- <a id="rls-0125"></a>**RLS-0125** When the run's compose lab does not become healthy, the release fails. ([Judgement: start the compose lab from the binary before the publication](#rls-0132); [Judgement: the release fails closed](#rls-0103))
+- <a id="rls-0124"></a>**RLS-0124** In the modes `rehearse` and `release`, before the GitHub Release is published, the release runs `cdrlab up` in the release mode with the run's `linux/amd64` binary and the run's images. It runs in a directory without a repository checkout. ([Judgement: start the compose lab from the binary before publishing](#rls-0132))
+- <a id="rls-0125"></a>**RLS-0125** When the run's compose lab does not become healthy, the release fails. ([Judgement: start the compose lab from the binary before publishing](#rls-0132); [Judgement: the release fails closed](#rls-0103))
 
 ## Release notes
 
@@ -173,7 +173,7 @@ None.
 
 ## Judgements
 
-### <a id="rls-0100"></a>RLS-0100 No release with the same version as the earlier release
+### <a id="rls-0100"></a>RLS-0100 No release reuses an earlier release's version
 
 - Kind: choice
 - Basis: Step 3.3. A `docs`, `chore` or `refactor` commit changes no part of the version ([Conventional Commits 1.0.0][conventional-commits]).
@@ -221,7 +221,7 @@ None.
 - Basis: Step 3.2. An SBOM lists every component of the software ([NTIA: minimum elements of an SBOM][ntia-sbom]).
 - Reason: A service binary embeds the web UIs, and the image has no npm lock file, so scanning the image does not find the npm packages. Scanning the lock file and filtering to each image's packages is more work than the first SBOM version needs. The notes and the chart READMEs state the gap, so that a user does not rely on the SBOM for npm packages.
 
-### <a id="rls-0108"></a>RLS-0108 The attestations also in the registry
+### <a id="rls-0108"></a>RLS-0108 The attestations in the registry too
 
 - Kind: choice
 - Basis: Step 3.2. GitHub can push an image's attestation to its registry ([GitHub: use artifact attestations][gh-attestations-use]), and `gh attestation verify` can read the attestation from the registry ([GitHub CLI: `gh attestation verify`][gh-attestation-verify]).
@@ -275,7 +275,7 @@ None.
 - Basis: Step 3.2. `cosign verify-blob` verifies a file with its Sigstore bundle ([cosign: verify][cosign-verify]). `sha256sum --check` verifies every file listed in a checksum file ([GNU coreutils: sha256sum][sha256sum]).
 - Reason: A lab user verifies one signature per platform, and the release has two more assets than the archives. Each archive's provenance attestation also records its digest.
 
-### <a id="rls-0132"></a>RLS-0132 Start the compose lab from the binary before the publication
+### <a id="rls-0132"></a>RLS-0132 Start the compose lab from the binary before publishing
 
 - Kind: choice
 - Basis: Step 3.3. No CI job on `main` builds a release binary ([ADR 0039][adr-0039]), and a published version never changes ([Judgement: a published version never changes](#rls-0101)).

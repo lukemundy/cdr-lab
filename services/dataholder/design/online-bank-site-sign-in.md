@@ -4,11 +4,11 @@ This area specifies sign-up, sign-in, sign-out and sessions on the online bank s
 
 ## Sign-up
 
-- <a id="dh-2000"></a>**DH-2000** The sign-up page asks only for the first name, last name and email address. The first name is optional. ([Judgement: the sign-up is a create of a customer of the operator](#dh-2100))
-- <a id="dh-2001"></a>**DH-2001** The sign-up page asks for no password or identity document, and the data holder checks no identity at sign-up. ([Judgement: the sign-up is a create of a customer of the operator](#dh-2100))
-- <a id="dh-2002"></a>**DH-2002** A sign-up creates the customer under the rules for [creating a customer in the operator interface](operator-interface.md#dh-0720), for each value. [The `lastName` rule](operator-interface.md#dh-0734) applies, for example. ([Judgement: the sign-up is a create of a customer of the operator](#dh-2100))
-- <a id="dh-2003"></a>**DH-2003** A sign-up assigns the new customer a customer number under the customer number rules. ([the customer number](consumer-authentication.md#dh-1201); [Judgement: the sign-up is a create of a customer of the operator](#dh-2100))
-- <a id="dh-2004"></a>**DH-2004** The operator interface and the operator console show a customer who signed up in the same way as a customer that the operator created. The data holder records no sign-up channel. ([Judgement: the sign-up is a create of a customer of the operator](#dh-2100))
+- <a id="dh-2000"></a>**DH-2000** The sign-up page asks only for the first name, last name and email address. The first name is optional. ([Judgement: a sign-up creates a customer as the operator does](#dh-2100))
+- <a id="dh-2001"></a>**DH-2001** The sign-up page asks for no password or identity document, and the data holder checks no identity at sign-up. ([Judgement: a sign-up creates a customer as the operator does](#dh-2100))
+- <a id="dh-2002"></a>**DH-2002** A sign-up creates the customer under the rules for [creating a customer in the operator interface](operator-interface.md#dh-0720), for each value. [The `lastName` rule](operator-interface.md#dh-0734) applies, for example. ([Judgement: a sign-up creates a customer as the operator does](#dh-2100))
+- <a id="dh-2003"></a>**DH-2003** A sign-up assigns the new customer a customer number under the customer number rules. ([the customer number](consumer-authentication.md#dh-1201); [Judgement: a sign-up creates a customer as the operator does](#dh-2100))
+- <a id="dh-2004"></a>**DH-2004** The operator interface and the operator console show a customer who signed up in the same way as a customer that the operator created. The data holder records no sign-up channel. ([Judgement: a sign-up creates a customer as the operator does](#dh-2100))
 - <a id="dh-2005"></a>**DH-2005** The sign-up page says that the data holder is a demonstration and that the consumer must enter only invented details. ([Judgement: no rule for the domain of the email address](#dh-2102))
 - <a id="dh-2006"></a>**DH-2006** The sign-up page shows an example email address on the reserved domain `.test`, such as `name@example.test`. ([RFC 6761, section 6.2][rfc6761-test]; [Judgement: no rule for the domain of the email address](#dh-2102))
 - <a id="dh-2007"></a>**DH-2007** The data holder does not refuse an email address on a domain other than `.test`. ([Judgement: no rule for the domain of the email address](#dh-2102))
@@ -50,9 +50,9 @@ This area specifies sign-up, sign-in, sign-out and sessions on the online bank s
 - <a id="dh-2036"></a>**DH-2036** Each sign-in and sign-up starts a new session with a new session ID. ([OWASP ASVS 5.0, 7.2.4][asvs-v7]; [OWASP Session Management Cheat Sheet][owasp-session])
 - <a id="dh-2038"></a>**DH-2038** A session ends 24 hours after its start. ([OWASP ASVS 5.0, 7.1.1 and 7.1.2][asvs-v7]; [WCAG 2.2, SC 2.2.1][wcag-2-2-1]; [Judgement: no inactivity timeout](#dh-2107))
 - <a id="dh-2039"></a>**DH-2039** A session has no inactivity timeout. ([Judgement: no inactivity timeout](#dh-2107))
-- <a id="dh-2041"></a>**DH-2041** The data holder keeps at most 10,000 sessions that have not ended. ([Judgement: sessions in the memory of the process](#dh-2106))
-- <a id="dh-2042"></a>**DH-2042** When the data holder has 10,000 sessions that have not ended and has no [free place for the request](../../../pkg/platform/websession/DESIGN.md#sess-0006), it refuses a sign-up or a sign-in with 503. A refused sign-up creates no customer. ([Judgement: sessions in the memory of the process](#dh-2106))
-- <a id="dh-2045"></a>**DH-2045** When the data holder no longer has a session's customer, the session is not valid. The data holder ends it at the session's next request, even a read of the session. ([Judgement: a session ends when the data holder does not have its customer](#dh-2112))
+- <a id="dh-2041"></a>**DH-2041** The data holder keeps at most 10,000 sessions that have not ended. ([Judgement: sessions in process memory](#dh-2106))
+- <a id="dh-2042"></a>**DH-2042** When the data holder has 10,000 sessions that have not ended and has no [free place for the request](../../../pkg/platform/websession/DESIGN.md#sess-0006), it refuses a sign-up or a sign-in with 503. A refused sign-up creates no customer. ([Judgement: sessions in process memory](#dh-2106))
+- <a id="dh-2045"></a>**DH-2045** When the data holder no longer has a session's customer, the session is not valid. The data holder ends it at the session's next request, even a read of the session. ([Judgement: a session ends when the data holder no longer has its customer](#dh-2112))
 - <a id="dh-2046"></a>**DH-2046** The session cookie's name is `__Host-bank-session-<DATA_HOLDER_BRAND_ID>`, where the ID is the instance's `dataHolderBrandId`. ([RFC 6265bis, section 4.1.3.2][rfc6265bis-host]; [Judgement: a `__Host-` session cookie with the brand ID in its name](#dh-2108))
 - <a id="dh-2047"></a>**DH-2047** The session cookie has `SameSite=Strict`. ([OWASP Session Management Cheat Sheet][owasp-session]; [the attributes of a session cookie](../../../pkg/platform/websession/DESIGN.md#sess-0009))
 - <a id="dh-2050"></a>**DH-2050** The response to a sign-out has no `Clear-Site-Data` header. ([MDN: Clear-Site-Data][mdn-clear-site-data]; [Judgement: no `Clear-Site-Data` at a sign-out](#dh-2109))
@@ -78,24 +78,24 @@ The sign-in of the site asks for a password, and the CDR authentication does not
 
 The site is a web UI. The [web UI library specification](../../../pkg/platform/consolehttp/DESIGN.md) sets the rules for its `Host` allowlist, browser security, cache headers and routes. The settings below are the site's own choices.
 
-- <a id="dh-2063"></a>**DH-2063** The site has its own listener, separate from the public and internal listeners. ([Judgement: a listener of its own for the site](#dh-2113))
+- <a id="dh-2063"></a>**DH-2063** The site has its own listener, separate from the public and internal listeners. ([Judgement: the site has its own listener](#dh-2113))
 - <a id="dh-2064"></a>**DH-2064** The setting `BANK_SITE_ENABLED` [turns the site on](../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0002). ([Judgement: the `BANK_SITE_` prefix for the site settings](#dh-2114))
 - <a id="dh-2065"></a>**DH-2065** The setting `BANK_SITE_ALLOWED_HOSTS` is the site's [`Host` allowlist](../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0003), with [the `Host` header values](../../../pkg/platform/hostallowlist/DESIGN.md#host-0001), for example `localhost:8185`. ([Judgement: the `BANK_SITE_` prefix for the site settings](#dh-2114))
-- <a id="dh-2066"></a>**DH-2066** The site's listener uses TLS, with the public listener's certificate and key. ([Judgement: TLS on the site with the certificate of the public listener](#dh-2115))
-- <a id="dh-2067"></a>**DH-2067** The site's listener uses [the CDR listeners' TLS versions and cipher suites](api-standards.md#dh-0460). ([Judgement: TLS on the site with the certificate of the public listener](#dh-2115))
-- <a id="dh-2068"></a>**DH-2068** The site's listener does not request a client certificate. ([Judgement: TLS on the site with the certificate of the public listener](#dh-2115))
+- <a id="dh-2066"></a>**DH-2066** The site's listener uses TLS, with the public listener's certificate and key. ([Judgement: The site's TLS uses the public listener's certificate](#dh-2115))
+- <a id="dh-2067"></a>**DH-2067** The site's listener uses [the CDR listeners' TLS versions and cipher suites](api-standards.md#dh-0460). ([Judgement: The site's TLS uses the public listener's certificate](#dh-2115))
+- <a id="dh-2068"></a>**DH-2068** The site's listener does not request a client certificate. ([Judgement: The site's TLS uses the public listener's certificate](#dh-2115))
 - <a id="dh-2069"></a>**DH-2069** The site's responses have no `Strict-Transport-Security` header. ([RFC 6797, Appendix B][rfc6797-b]; [Judgement: no HSTS on the site](#dh-2116))
 - <a id="dh-2070"></a>**DH-2070** The site sets one cookie: [the session cookie](#dh-2046). ([Judgement: one session cookie for a consumer UI with a sign-in (ADR 0014)][adr-0014])
 - <a id="dh-2071"></a>**DH-2071** The site's listener serves the brand's styles, logo and mark at [the public listener's paths](authorisation.md#dh-2090). ([Judgement: brand files at fixed paths under `/brand/`](authorisation.md#dh-2120))
 - <a id="dh-2072"></a>**DH-2072** The site's listener serves each of the brand's photos at `/brand/<file name>`, for example `/brand/hero.webp`. ([Judgement: brand files at fixed paths under `/brand/`](authorisation.md#dh-2120))
 - <a id="dh-2073"></a>**DH-2073** The site's listener serves the fonts in the data holder's fixed set. ([the fixed set of fonts](../../../pkg/platform/branddir/DESIGN.md#brand-0012))
 - <a id="dh-2074"></a>**DH-2074** The brand files, photos and fonts on the site's listener are subject to the site's [`Host` allowlist](../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0004) and [response headers](../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0007). ([Judgement: a strict CSP with Trusted Types](../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0020))
-- <a id="dh-2075"></a>**DH-2075** The data holder starts the site's listener only when the site is on, in the process that runs the APIs. ([Judgement: a listener of its own for the site](#dh-2113))
+- <a id="dh-2075"></a>**DH-2075** The data holder starts the site's listener only when the site is on, in the process that runs the APIs. ([Judgement: the site has its own listener](#dh-2113))
 - <a id="dh-2076"></a>**DH-2076** A process that runs only the workers needs no site settings. ([a process needs only the settings that it uses](non-functional-requirements.md#dh-0010))
 
 ## Judgements
 
-### <a id="dh-2100"></a>DH-2100 The sign-up is a create of a customer of the operator
+### <a id="dh-2100"></a>DH-2100 A sign-up creates a customer as the operator does
 
 - Kind: choice
 - Basis: Step 3.3. The CDR Rules require records of authorisations and their withdrawals (rule 9.3) but none of how a person became a customer ([CDR Rules][cdr-rules]).
@@ -131,7 +131,7 @@ The site is a web UI. The [web UI library specification](../../../pkg/platform/c
 - Basis: Step 3.3. The CDR authentication hides which user identifiers exist ([CDS: One-Time Password Credential Requirements][cds-otp]; [no email for an unknown user identifier](consumer-authentication.md#dh-1223)), and the CDS has no rule for the site.
 - Reason: With any password accepted, each sign-in that needs only the user identifier shows which email addresses and customer numbers exist, so a refusal that hides them protects nothing. The site is lab-only and its data is invented, and plain-language text helps the consumer more.
 
-### <a id="dh-2106"></a>DH-2106 Sessions in the memory of the process
+### <a id="dh-2106"></a>DH-2106 Sessions in process memory
 
 - Kind: choice
 - Basis: Step 3.2. A server-side session ends at sign-out without a revocation list ([OWASP ASVS 5.0, 7.4.1][asvs-v7]), and [RFC 10017, section 7.1][rfc10017-cookie-session] permits a cookie session for an application on one domain without OAuth.
@@ -167,13 +167,13 @@ The site is a web UI. The [web UI library specification](../../../pkg/platform/c
 - Basis: Step 3.1. The friction standard forbids a reference to a different service in the authentication flow, and the CDS leaves the phrasing of the password statement to the data holder ([CDS: Common Authentication Standards][cds-cx-authentication]: Authentication: Friction, Authentication: Passwords).
 - Reason: A consumer must not learn to enter a password when a data recipient starts the CDR authentication, so the note is on the site and the consumer pages do not change. The data recipient starts the authorisation flow, so the site has no link to it. The CDR authentication always asks for the user identifier and the one-time password, and it never uses a site session.
 
-### <a id="dh-2112"></a>DH-2112 A session ends when the data holder does not have its customer
+### <a id="dh-2112"></a>DH-2112 A session ends when the data holder no longer has its customer
 
 - Kind: choice
 - Basis: Step 3.3. The CDS has no rule for a data holder's online web site.
 - Reason: The account routes already refuse a session whose customer no longer exists, and one rule for every route is simplest.
 
-### <a id="dh-2113"></a>DH-2113 A listener of its own for the site
+### <a id="dh-2113"></a>DH-2113 The site has its own listener
 
 - Kind: choice
 - Basis: Step 3.3. The site is lab-only, and the CDS sets the rules for the public listener ([CDS: CORS][cds-cors]). An origin is the scheme, the host and the port ([RFC 6454, section 4][rfc6454-origin]). [ADR 0025][adr-0025] keeps the site on its own listener.
@@ -185,7 +185,7 @@ The site is a web UI. The [web UI library specification](../../../pkg/platform/c
 - Basis: Step 3.3. The [web UI library](../../../pkg/platform/consolehttp/DESIGN.md#cnsl-0002) defines a setting that turns a web UI on and an allowlist setting, but does not name them.
 - Reason: The names follow `CONSOLE_ENABLED` and `INTERNAL_ALLOWED_HOSTS`. `BANK_SITE` says what the listener serves, and differs from the CDR names "public" and "secure".
 
-### <a id="dh-2115"></a>DH-2115 TLS on the site with the certificate of the public listener
+### <a id="dh-2115"></a>DH-2115 The site's TLS uses the public listener's certificate
 
 - Kind: choice
 - Basis: Step 3.2. The `__Host-` prefix of the session cookie requires the `Secure` attribute ([RFC 6265bis, section 4.1.3.2][rfc6265bis-host]).

@@ -5,7 +5,7 @@ This area describes the operator console forms that create, add and change parti
 ## Forms
 
 - <a id="reg-1400"></a>**REG-1400** The console performs the operator interface's creates, adds and changes under the same rules: an add in the console follows the same status rules as an add in the operator interface. ([the creates, the adds and the changes of the operator interface](operator-interface.md#reg-0809); [Judgement: the console creates and changes participants](#reg-1480))
-- <a id="reg-1401"></a>**REG-1401** Creating a data recipient or a data holder makes the legal entity without brands, and the lab operator adds each brand after the create. ([Judgement: a create of the legal entity only](#reg-1481))
+- <a id="reg-1401"></a>**REG-1401** Creating a data recipient or a data holder makes the legal entity without brands, and the lab operator adds each brand after the create. ([Judgement: create the legal entity only](#reg-1481))
 - <a id="reg-1402"></a>**REG-1402** The lab operator can add a brand to a legal entity and a software product to a data recipient brand. ([the add of a brand or a software product](operator-interface.md#reg-0811))
 - <a id="reg-1403"></a>**REG-1403** The lab operator can change the details of a legal entity, a brand or a software product. A change form has the fields that a change in the operator interface replaces. ([the body of a change in the operator interface](operator-interface.md#reg-0818))
 - <a id="reg-1404"></a>**REG-1404** Each create, add and change is a form on its own page with its own URL, not a dialog. ([Judgement: forms on their own pages](#reg-1482))
@@ -20,14 +20,14 @@ This area describes the operator console forms that create, add and change parti
   - "Change brand" for each brand
   - "Add software product" for each data recipient brand
   - "Change software product" for each software product
-- <a id="reg-1409"></a>**REG-1409** The console shows each form link for every record in every status, so a REMOVED brand has "Change brand", for example. ([Judgement: links to the forms in each status](#reg-1484))
+- <a id="reg-1409"></a>**REG-1409** The console shows each form link for every record in every status, so a REMOVED brand has "Change brand", for example. ([Judgement: form links for records in every status](#reg-1484))
 - <a id="reg-1410"></a>**REG-1410** Each form link comes directly after its record's heading. ([the links of a section](../../../web/packages/ui/design/components.md#ui-0231))
 - <a id="reg-1411"></a>**REG-1411** "Add software product" is at the "Software products" heading of its brand. ([the links of a section](../../../web/packages/ui/design/components.md#ui-0231))
 
 ## Fields
 
 - <a id="reg-1415"></a>**REG-1415** A create form and an add form contain each field of one record in the load file format, with the identifiers and the status. ([the body of a create](operator-console-change-api.md#reg-1325); [the body of an add](operator-console-change-api.md#reg-1326))
-- <a id="reg-1416"></a>**REG-1416** A create form and an add form have no fields for a child record or a client certificate. ([the body of a create](operator-console-change-api.md#reg-1325); [Judgement: a create of the legal entity only](#reg-1481))
+- <a id="reg-1416"></a>**REG-1416** A create form and an add form have no fields for a child record or a client certificate. ([the body of a create](operator-console-change-api.md#reg-1325); [Judgement: create the legal entity only](#reg-1481))
 - <a id="reg-1417"></a>**REG-1417** For each identifier of a create or an add, the form shows a new random UUID in a field that the lab operator can change, for example to enter a brand ID from a lab service's configuration. ([RFC 9562, section 5.4][rfc9562-v4]; [Judgement: a form shows a new random UUID for each identifier](#reg-1485))
 - <a id="reg-1418"></a>**REG-1418** The add form of a data holder brand shows the UUID in the `dataHolderBrandId` field and leaves its `interimId` field empty. ([the identifiers of a data holder brand](participants.md#reg-0208); [Judgement: a form shows a new random UUID for each identifier](#reg-1485))
 - <a id="reg-1419"></a>**REG-1419** The status of a create or an add is a field whose values are the record's status values, with ACTIVE selected at first. ([the participant records](participants.md#reg-0200); [a status in a create or an add](operator-interface.md#reg-0814); [Judgement: ACTIVE selected first](#reg-1486))
@@ -40,7 +40,7 @@ This area describes the operator console forms that create, add and change parti
 - <a id="reg-1426"></a>**REG-1426** A data holder brand's endpoints are a [group of related fields](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0317). ([WCAG 2.2, SC 1.3.1][wcag-1-3-1])
 - <a id="reg-1427"></a>**REG-1427** In a create, a select for a required value that has no usual value has [no selected value](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0309). For example, the accreditation level of a data recipient has none selected. ([Judgement: no accreditation level selected first](#reg-1488))
 - <a id="reg-1428"></a>**REG-1428** Each field that the console API schema does not require is an optional field, as the design system defines it. ([the label of an optional field](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0326))
-- <a id="reg-1429"></a>**REG-1429** The help text of the identifier fields of a data holder brand says that a brand without a `dataHolderBrandId` needs only its public details. ([WCAG 2.2, SC 3.3.2][wcag-3-3-2]; [Judgement: only the public details for a brand of product data](participants.md#reg-0261))
+- <a id="reg-1429"></a>**REG-1429** The help text of the identifier fields of a data holder brand says that a brand without a `dataHolderBrandId` needs only its public details. ([WCAG 2.2, SC 3.3.2][wcag-3-3-2]; [Judgement: only public details for a product data brand](participants.md#reg-0261))
 
 ## Values that the console sends
 
@@ -80,7 +80,7 @@ The design system requires that [the UI never sends a request of a form again by
 - Basis: Step 3.3. The CDS defines no API to create participants, and the operator interface creates and changes each record ([the creates, the adds and the changes of the operator interface](operator-interface.md#reg-0809)).
 - Reason: A lab user who tests their own data recipient software must register it first. Requiring an HTTP client with the operator token is a barrier to the most frequent set-up tasks. The console API and the operator interface stay separate adapters on the same use cases ([ADR 0014][adr-0014]).
 
-### <a id="reg-1481"></a>REG-1481 A create of the legal entity only
+### <a id="reg-1481"></a>REG-1481 Create the legal entity only
 
 - Kind: choice
 - Basis: Step 3.3. The operator interface can create a legal entity without brands ([the body of a create in the operator interface](operator-interface.md#reg-0809)).
@@ -98,7 +98,7 @@ The design system requires that [the UI never sends a request of a form again by
 - Basis: Step 3.2. [WCAG 2.2, SC 3.3.4][wcag-3-3-4] is met when the Register checks the values and the lab operator can correct them, or when the change is reversible.
 - Reason: A second change reverses a change, and a create or an add changes no other record.
 
-### <a id="reg-1484"></a>REG-1484 Links to the forms in each status
+### <a id="reg-1484"></a>REG-1484 Form links for records in every status
 
 - Kind: choice
 - Basis: Step 3.3. The domain permits a change and an add in every status, and refuses only a value or a status that breaks a rule ([the Register checks the full legal entity](operator-interface.md#reg-0823)).
@@ -113,7 +113,7 @@ The design system requires that [the UI never sends a request of a form again by
 ### <a id="reg-1486"></a>REG-1486 ACTIVE selected first
 
 - Kind: choice
-- Basis: Step 3.3. The operator interface permits any status in a create or an add ([a status in a create or an add](operator-interface.md#reg-0814); [Judgement: a create or an add can give each status](operator-interface.md#reg-0890)).
+- Basis: Step 3.3. The operator interface permits any status in a create or an add ([a status in a create or an add](operator-interface.md#reg-0814); [Judgement: create and add can set any status](operator-interface.md#reg-0890)).
 - Reason: ACTIVE is the usual status. With a fixed status of ACTIVE, an add under a parent that is not ACTIVE would always fail, for example a software product of an INACTIVE brand. The field needs no rule in the UI, because the Register refuses a status that breaks a rule at the status field.
 
 ### <a id="reg-1487"></a>REG-1487 Text areas for lists, and selects and checkboxes for fixed sets

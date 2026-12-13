@@ -6,8 +6,8 @@ This area covers a data holder instance's brand: the brand directory, the preset
 
 - <a id="dh-0300"></a>**DH-0300** One instance of the data holder is one data holder brand. ([CDR Support: White Labelled brands in the CDR][support-white-label]; [CDS: Multi-Brand Support][cds-multi-brand])
 - <a id="dh-0301"></a>**DH-0301** Each brand has its own product reference data, Get Status and Get Outages endpoints. ([CDR Support: White Labelled brands in the CDR][support-white-label])
-- <a id="dh-0302"></a>**DH-0302** The instance takes its brand identity from its configuration. For example, the configuration selects the brand directory and sets the brand ID. ([Judgement: the brand of an instance from its configuration](#dh-0370))
-- <a id="dh-0303"></a>**DH-0303** The instance takes its base URIs from its configuration. ([Judgement: the brand of an instance from its configuration](#dh-0370))
+- <a id="dh-0302"></a>**DH-0302** The instance takes its brand identity from its configuration. For example, the configuration selects the brand directory and sets the brand ID. ([Judgement: each instance gets its brand from its configuration](#dh-0370))
+- <a id="dh-0303"></a>**DH-0303** The instance takes its base URIs from its configuration. ([Judgement: each instance gets its brand from its configuration](#dh-0370))
 - <a id="dh-0304"></a>**DH-0304** The brand name is the brand's `brandName` on the Register. ([CDS: Register API schemas][cds-register-schemas])
 - <a id="dh-0305"></a>**DH-0305** The brand directory supplies the brand name, and the data holder has no other setting for it. ([Judgement: the brand directory is the one source of the brand name](#dh-0371))
 - <a id="dh-0306"></a>**DH-0306** The consumer pages, the operator console and the OTP email show the brand name. ([the brand on the consumer pages](authorisation.md#dh-0836); [the brand in the console](operator-console.md#dh-1466); [the brand name as the sender name of an email](../../../pkg/platform/email/DESIGN.md#mail-0001))
@@ -50,7 +50,7 @@ This area covers a data holder instance's brand: the brand directory, the preset
   - `brandName`: the brand name, which follows [the brand name rules](../../../pkg/platform/branddir/DESIGN.md#brand-0006)
   - `bsb`: the BSB for accounts that a consumer opens on the online bank site
   - `layout`: the online bank site's layout
-- <a id="dh-0334"></a>**DH-0334** The `bsb` has 6 digits and follows the operator interface's `bsb` rule. ([the BSB rule](operator-interface.md#dh-0739); [Judgement: the BSB of the brand for an account that the consumer opens](online-bank-site-accounts.md#dh-2304))
+- <a id="dh-0334"></a>**DH-0334** The `bsb` has 6 digits and follows the operator interface's `bsb` rule. ([the BSB rule](operator-interface.md#dh-0739); [Judgement: the brand's BSB for an account that the consumer opens](online-bank-site-accounts.md#dh-2304))
 - <a id="dh-0335"></a>**DH-0335** The `layout` is one of these values. ([Judgement: the brand directory of a data holder (ADR 0023)][adr-0023]; [the online bank site's layouts](online-bank-site.md#dh-1834))
   - `meadow`
   - `ledger`
@@ -70,12 +70,12 @@ This area covers a data holder instance's brand: the brand directory, the preset
 
 ## Preset brands
 
-- <a id="dh-0346"></a>**DH-0346** The data holder includes these four preset brands, and `wattle-bank` is the default. ([Judgement: the name of the preset brand for each name of its instance](#dh-0379))
+- <a id="dh-0346"></a>**DH-0346** The data holder includes these four preset brands, and `wattle-bank` is the default. ([Judgement: each instance is named after its preset brand](#dh-0379))
   - `wattle-bank`, with the brand name "Wattle Bank"
   - `redgum-bank`
   - `harbour-bank`
   - `kestrel-bank`
-- <a id="dh-0360"></a>**DH-0360** In the lab, an instance's compose service, host name, database and certificate directory are all named after its preset brand. For example, the `wattle-bank` instance has the host name `wattle-bank`. ([Judgement: the name of the preset brand for each name of its instance](#dh-0379))
+- <a id="dh-0360"></a>**DH-0360** In the lab, an instance's compose service, host name, database and certificate directory are all named after its preset brand. For example, the `wattle-bank` instance has the host name `wattle-bank`. ([Judgement: each instance is named after its preset brand](#dh-0379))
 - <a id="dh-0361"></a>**DH-0361** The brand names, product names, email addresses and host names of each preset brand and of the lab configuration do not contain "Mock", "Example" or a similar word. ([Judgement: realistic names in the lab](#dh-0380))
 - <a id="dh-0362"></a>**DH-0362** An invented domain uses the `.test` top-level domain. For example, `wattlebank.test`. ([RFC 6761, section 6.2][rfc6761-test]; [Judgement: `.test` for an invented domain](#dh-0381))
 - <a id="dh-0363"></a>**DH-0363** By default, the lab runs only the default preset brand. ([Judgement: one preset brand by default](deployment.md#dh-1360))
@@ -84,7 +84,7 @@ This area covers a data holder instance's brand: the brand directory, the preset
 
 ## Judgements
 
-### <a id="dh-0370"></a>DH-0370 The brand of an instance from its configuration
+### <a id="dh-0370"></a>DH-0370 Each instance gets its brand from its configuration
 
 - Kind: choice
 - Basis: Step 3.3. The CDS gives each brand its own issuer ([CDS: Multi-Brand Support][cds-multi-brand]) and sets no rule for how an instance learns its brand.
@@ -126,7 +126,7 @@ This area covers a data holder instance's brand: the brand directory, the preset
 - Basis: Step 3.3. [ADR 0023][adr-0023] requires a minimum and a maximum width for each photo but does not state the numbers.
 - Reason: The widths give a sharp photo on a screen with a pixel ratio of 2 at the layouts' size. The limits keep a preset brand with seven photos within one ConfigMap ([Kubernetes: ConfigMaps][k8s-configmap]).
 
-### <a id="dh-0379"></a>DH-0379 The name of the preset brand for each name of its instance
+### <a id="dh-0379"></a>DH-0379 Each instance is named after its preset brand
 
 - Kind: choice
 - Basis: Step 3.3. The CDS sets no rule for the brand names of a mock data holder.

@@ -21,8 +21,8 @@ The [operator interface](operator-interface.md) defines the fields of a request 
   - a creation time
   - a status, open or closed
   - a closing time, when closed
-- <a id="dh-1006"></a>**DH-1006** An account is open when the lab operator creates it or when the consumer opens it on the online bank site. ([opening an account on the site](online-bank-site-accounts.md#dh-2210); [Judgement: only the close of an account changes the customer data](operator-interface.md#dh-0772))
-- <a id="dh-1007"></a>**DH-1007** The lab operator, or the consumer on the online bank site, can close an open account. A closed account cannot be reopened. ([Judgement: only the close of an account changes the customer data](operator-interface.md#dh-0772); [Judgement: a closed account stays in its arrangements](#dh-1160))
+- <a id="dh-1006"></a>**DH-1006** An account is open when the lab operator creates it or when the consumer opens it on the online bank site. ([opening an account on the site](online-bank-site-accounts.md#dh-2210); [Judgement: closing an account is the only change to customer data](operator-interface.md#dh-0772))
+- <a id="dh-1007"></a>**DH-1007** The lab operator, or the consumer on the online bank site, can close an open account. A closed account cannot be reopened. ([Judgement: closing an account is the only change to customer data](operator-interface.md#dh-0772); [Judgement: a closed account stays in its arrangements](#dh-1160))
 - <a id="dh-1008"></a>**DH-1008** A customer is eligible while they have an open account. When the customer has no open account, [their arrangements end](end-of-an-arrangement.md#dh-0918). ([CDR Rules][cdr-rules], rule 1.10B(1)(b))
 - <a id="dh-1009"></a>**DH-1009** Each account can be accessed online. ([CDR Rules][cdr-rules], Schedule 3, clause 2.1)
 - <a id="dh-1010"></a>**DH-1010** The data holder creates an account identifier for each account, a random RFC 4122 UUID. It identifies the account only inside the data holder and is never sent to a data recipient. ([Judgement: a random account identifier with no meaning](#dh-1151))
@@ -62,7 +62,7 @@ The rules in this group apply to the APIs on the resource base URI and to the Us
 
 ## Resource identifiers
 
-- <a id="dh-1040"></a>**DH-1040** An `accountId` or a `transactionId` is a version 8 UUID built from a SHA-256 hash of three values: the software product ID, the customer number and the account's or transaction's identifier inside the data holder. ([RFC 9562, section 5.8][rfc9562-v8]; [CDS: ID Permanence][cds-id-permanence]; [Judgement: a hash with no key for the resource identifiers](#dh-1157))
+- <a id="dh-1040"></a>**DH-1040** An `accountId` or a `transactionId` is a version 8 UUID built from a SHA-256 hash of three values: the software product ID, the customer number and the account's or transaction's identifier inside the data holder. ([RFC 9562, section 5.8][rfc9562-v8]; [CDS: ID Permanence][cds-id-permanence]; [Judgement: an unkeyed hash for resource identifiers](#dh-1157))
 - <a id="dh-1041"></a>**DH-1041** An `accountId` or `transactionId` carries no meaning and is not an operator interface identifier. ([CDS: ID Permanence][cds-id-permanence])
 - <a id="dh-1042"></a>**DH-1042** A software product receives the same identifier for an account or transaction in every arrangement of the customer, even after it registers again. ([CDS: ID Permanence][cds-id-permanence]; [CDR Support: ID Permanence and PPID][support-ppid])
 - <a id="dh-1043"></a>**DH-1043** A different software product or customer receives a different identifier for the same account or transaction. ([CDS: ID Permanence][cds-id-permanence]; [CDR Support: ID Permanence and PPID][support-ppid])
@@ -87,21 +87,21 @@ The rules in this group apply to the APIs on the resource base URI and to the Us
 - <a id="dh-1071"></a>**DH-1071** Get Bulk Balances returns the balances of the arrangement's accounts, with [the Get Accounts filters](#dh-1061). ([CDS: Get Bulk Balances][cds-get-bulk-balances])
 - <a id="dh-1072"></a>**DH-1072** Get Balances For Specific Accounts returns the balances for the accounts in `data.accountIds`. ([CDS: Get Balances For Specific Accounts][cds-get-balances-specific])
 - <a id="dh-1073"></a>**DH-1073** A balance has `accountId`, `currentBalance`, `availableBalance` and `creditLimit`, derived from [the account's balances](#dh-1013). It has no `amortisedLimit`, `currency` or `purses`, so the currency is the default `AUD`. ([CDS: BankingBalance][cds-schema-balance])
-- <a id="dh-1074"></a>**DH-1074** Get Balances For Specific Accounts returns one balance for each distinct `accountId` in `data.accountIds`, in Get Accounts order, with pagination. For example, an `accountId` listed twice produces one balance. ([CDS: Get Balances For Specific Accounts][cds-get-balances-specific]; [Judgement: one balance for each different accountId, in the sequence of Get Accounts](#dh-1161))
-- <a id="dh-1075"></a>**DH-1075** When `data.accountIds` is empty, Get Balances For Specific Accounts returns an empty list. ([CDS: Get Balances For Specific Accounts][cds-get-balances-specific]; [Judgement: one balance for each different accountId, in the sequence of Get Accounts](#dh-1161))
+- <a id="dh-1074"></a>**DH-1074** Get Balances For Specific Accounts returns one balance for each distinct `accountId` in `data.accountIds`, in Get Accounts order, with pagination. For example, an `accountId` listed twice produces one balance. ([CDS: Get Balances For Specific Accounts][cds-get-balances-specific]; [Judgement: one balance for each distinct accountId, in Get Accounts order](#dh-1161))
+- <a id="dh-1075"></a>**DH-1075** When `data.accountIds` is empty, Get Balances For Specific Accounts returns an empty list. ([CDS: Get Balances For Specific Accounts][cds-get-balances-specific]; [Judgement: one balance for each distinct accountId, in Get Accounts order](#dh-1161))
 
 ## Transactions
 
 - <a id="dh-1080"></a>**DH-1080** Get Transactions For Account returns the transactions of one of the arrangement's accounts as `BankingTransactionV2` records. ([CDS: Get Transactions For Account][cds-get-transactions])
 - <a id="dh-1081"></a>**DH-1081** The Get Transactions For Account response sets [`meta.isQueryParamUnsupported` to `false`](../../../pkg/cds/DESIGN.md#cdsl-0032). ([CDS: Get Transactions For Account][cds-get-transactions])
 - <a id="dh-1082"></a>**DH-1082** A transaction's effective time is its `postingDateTime` when it has one, and its `executionDateTime` otherwise. ([CDS: Get Transactions For Account][cds-get-transactions]; [Judgement: a required execution time for a pending transaction](#dh-1162))
-- <a id="dh-1083"></a>**DH-1083** The list is in descending order of effective time. Transactions with the same effective time are in descending order of creation. ([CDS: Get Transactions For Account][cds-get-transactions]; [Judgement: the creation as the second order of the transactions](#dh-1163))
+- <a id="dh-1083"></a>**DH-1083** The list is in descending order of effective time. Transactions with the same effective time are in descending order of creation. ([CDS: Get Transactions For Account][cds-get-transactions]; [Judgement: creation time as the secondary sort for transactions](#dh-1163))
 - <a id="dh-1084"></a>**DH-1084** The filters are `oldest-time`, `newest-time`, `min-amount`, `max-amount` and `text`. A transaction must match every filter in the request. ([CDS: Get Transactions For Account][cds-get-transactions])
 - <a id="dh-1085"></a>**DH-1085** When `newest-time` is absent, it is the request time, and when `oldest-time` is absent, it is `newest-time` minus 90 days. ([CDS: Get Transactions For Account][cds-get-transactions]; [Judgement: the time of the request as the default newest-time](#dh-1164))
 - <a id="dh-1086"></a>**DH-1086** The time filters include their limits and apply to the effective time. ([CDS: Get Transactions For Account][cds-get-transactions])
 - <a id="dh-1087"></a>**DH-1087** The `text` filter returns the transactions whose `description` or `reference` contains the value, ignoring case. For example, `text=coffee` returns a transaction with the description "Corner Coffee". ([CDS: Get Transactions For Account][cds-get-transactions]; [Judgement: support for the text filter](#dh-1165))
-- <a id="dh-1088"></a>**DH-1088** The data holder returns only transactions whose effective time is no more than 2 years before the request time. ([CDR Rules][cdr-rules], Schedule 3, clause 3.2(6)(a); [Judgement: transactions of 2 years at most](#dh-1166))
-- <a id="dh-1089"></a>**DH-1089** An `oldest-time` more than 2 years before the request time is not an error. ([CDR Support: Error scenarios and responses][support-error-scenarios]; [Judgement: transactions of 2 years at most](#dh-1166))
+- <a id="dh-1088"></a>**DH-1088** The data holder returns only transactions whose effective time is no more than 2 years before the request time. ([CDR Rules][cdr-rules], Schedule 3, clause 3.2(6)(a); [Judgement: transactions from the last 2 years only](#dh-1166))
+- <a id="dh-1089"></a>**DH-1089** An `oldest-time` more than 2 years before the request time is not an error. ([CDR Support: Error scenarios and responses][support-error-scenarios]; [Judgement: transactions from the last 2 years only](#dh-1166))
 - <a id="dh-1090"></a>**DH-1090** A transaction has `isDetailAvailable` set to `true` only when it has `extendedData`. ([CDS: BankingTransactionV2][cds-schema-transaction]; [Judgement: detail only for a transaction with extended data](#dh-1167))
 - <a id="dh-1091"></a>**DH-1091** Get Transaction Detail returns one of the account's transactions as a `BankingTransactionDetailV3` record, with its `extendedData`. [The 2-year limit](#dh-1088) applies. ([CDS: Get Transaction Detail][cds-get-transaction-detail]; [the error for a transaction without detail](api-standards.md#dh-0448))
 
@@ -118,17 +118,17 @@ The rules in this group apply to the APIs on the resource base URI and to the Us
 
 - <a id="dh-1110"></a>**DH-1110** The data holder records each disclosure of CDR data. A disclosure is a 2xx response from an API on the resource base URI or from the UserInfo endpoint, for an arrangement's access token. ([CDR Rules][cdr-rules], rule 7.9(1) and rule 9.3(1)(d); [Judgement: one record for each response](#dh-1170))
 - <a id="dh-1111"></a>**DH-1111** A record holds the `cdr_arrangement_id`, the data cluster and the response time. ([CDR Rules][cdr-rules], rule 9.3(1)(d); [Judgement: one record for each response](#dh-1170))
-- <a id="dh-1112"></a>**DH-1112** The record identifies the data cluster by the API's scope, using the data cluster for that scope in [the authorisation page's scope table](authorisation.md#dh-0805). ([CDR Support: Data Holder Dashboard data sharing display at data cluster level][support-dashboard-clusters]; [Judgement: the scope of the API as the data cluster](#dh-1171))
-- <a id="dh-1113"></a>**DH-1113** For an API with the scope `bank:accounts.detail:read`, the data cluster depends on the arrangement's scopes, as on the authorisation page. For example, with `bank:accounts.basic:read` it is [Account numbers and features](authorisation.md#dh-0807). ([CDR Support: Data Holder Dashboard data sharing display at data cluster level][support-dashboard-clusters]; [Judgement: the scope of the API as the data cluster](#dh-1171))
+- <a id="dh-1112"></a>**DH-1112** The record identifies the data cluster by the API's scope, using the data cluster for that scope in [the authorisation page's scope table](authorisation.md#dh-0805). ([CDR Support: Data Holder Dashboard data sharing display at data cluster level][support-dashboard-clusters]; [Judgement: the API's scope as the data cluster](#dh-1171))
+- <a id="dh-1113"></a>**DH-1113** For an API with the scope `bank:accounts.detail:read`, the data cluster depends on the arrangement's scopes, as on the authorisation page. For example, with `bank:accounts.basic:read` it is [Account numbers and features](authorisation.md#dh-0807). ([CDR Support: Data Holder Dashboard data sharing display at data cluster level][support-dashboard-clusters]; [Judgement: the API's scope as the data cluster](#dh-1171))
 - <a id="dh-1114"></a>**DH-1114** For the UserInfo endpoint, the data cluster is [the `profile` data cluster](authorisation.md#dh-0810). ([CDR Support: Data Holder Dashboard data sharing display at data cluster level][support-dashboard-clusters])
 - <a id="dh-1115"></a>**DH-1115** A UserInfo response for a token without the `profile` scope creates no record. ([CDS: Data Language Standards][cds-data-language]; [Judgement: no record for a UserInfo response with no profile scope](#dh-1174))
 - <a id="dh-1116"></a>**DH-1116** A 2xx response with no records is still a disclosure, for example a response with no transactions in the period. ([CDR Rules][cdr-rules], rule 9.3(1)(d); [Judgement: a response with no records is a disclosure](#dh-1173))
-- <a id="dh-1117"></a>**DH-1117** The data holder writes the record before it sends any byte of the response. ([CDR Rules][cdr-rules], rule 9.3(1)(d); [Judgement: the record before the response](#dh-1172))
-- <a id="dh-1118"></a>**DH-1118** When the data holder cannot write the record, the response is 500 without CDR data. ([CDR Rules][cdr-rules], rule 9.3(1)(d); [Judgement: the record before the response](#dh-1172))
+- <a id="dh-1117"></a>**DH-1117** The data holder writes the record before it sends any byte of the response. ([CDR Rules][cdr-rules], rule 9.3(1)(d); [Judgement: the disclosure record before the response](#dh-1172))
+- <a id="dh-1118"></a>**DH-1118** When the data holder cannot write the record, the response is 500 without CDR data. ([CDR Rules][cdr-rules], rule 9.3(1)(d); [Judgement: the disclosure record before the response](#dh-1172))
 - <a id="dh-1119"></a>**DH-1119** A response that is not 2xx creates no record. ([CDR Rules][cdr-rules], rule 9.3(1)(d))
 - <a id="dh-1120"></a>**DH-1120** A response to `HEAD` creates no record, because it has no body. ([RFC 9110, section 9.3.2][rfc9110-head])
 - <a id="dh-1121"></a>**DH-1121** The [consumer dashboard](consumer-dashboard.md#dh-1919) shows a disclosure at the first read after the response. ([CDR Rules][cdr-rules], rule 7.9(1))
-- <a id="dh-1122"></a>**DH-1122** The data holder never removes a disclosure record. ([CDR Rules][cdr-rules], rule 9.3(5); [Judgement: no removal of the records of disclosures](#dh-1175))
+- <a id="dh-1122"></a>**DH-1122** The data holder never removes a disclosure record. ([CDR Rules][cdr-rules], rule 9.3(5); [Judgement: disclosure records are never removed](#dh-1175))
 
 ## Judgements
 
@@ -174,7 +174,7 @@ The rules in this group apply to the APIs on the resource base URI and to the Us
 - Basis: Step 1. The CDS lists 403 `Authorisation/RevokedConsent` for an ended arrangement, as a SHOULD ([CDS: Consent Is Revoked][cds-error-403-revoked-consent]). The CDS also requires that ending an arrangement revokes its tokens ([CDS: CDR Arrangement Revocation endpoint][cds-arrangement-revocation]), and FAPI requires the RFC 6750 errors, which give 401 `invalid_token` for a revoked token ([FAPI 1.0 Baseline, section 6.2.1][fapi-baseline-resource]; [CDR Support: Error scenarios and responses][support-error-scenarios]).
 - Reason: The token of an ended arrangement is a revoked token, so the MUST rules apply.
 
-### <a id="dh-1157"></a>DH-1157 A hash with no key for the resource identifiers
+### <a id="dh-1157"></a>DH-1157 An unkeyed hash for resource identifiers
 
 - Kind: choice
 - Basis: Step 3.3. The CDS forbids an identifier that carries meaning or is shared between two software products, and it names a hash for a `transactionId` ([CDS: ID Permanence][cds-id-permanence]; [CDS: BankingTransactionV2][cds-schema-transaction]). The ACCC suggests an identifier for each subject, or for each pair of subject and client ([CDR Support: ID Permanence and PPID][support-ppid]).
@@ -198,7 +198,7 @@ The rules in this group apply to the APIs on the resource base URI and to the Us
 - Basis: Step 3.3. A closed account's data is voluntary consumer data ([CDR Rules][cdr-rules], Schedule 3, clause 3.2(7); [CDR Support: Closed accounts in the banking and non-bank lenders sectors][support-closed-accounts]).
 - Reason: A data recipient can then test `openStatus` and its filter. A consumer selects an account so that its data is shared, and the arrangements end when the customer has no open account.
 
-### <a id="dh-1161"></a>DH-1161 One balance for each different accountId, in the sequence of Get Accounts
+### <a id="dh-1161"></a>DH-1161 One balance for each distinct accountId, in Get Accounts order
 
 - Kind: choice
 - Basis: Step 3.3. The schema permits an empty `accountIds` and sets no rule for duplicates or ordering ([CDS: Get Balances For Specific Accounts][cds-get-balances-specific]).
@@ -210,7 +210,7 @@ The rules in this group apply to the APIs on the resource base URI and to the Us
 - Basis: Step 3.3. The CDS uses the posting time, then the execution time, then a time that the data holder chooses ([CDS: Get Transactions For Account][cds-get-transactions]).
 - Reason: The lab operator must supply a pending transaction's `executionDateTime`, so the third case does not occur.
 
-### <a id="dh-1163"></a>DH-1163 The creation as the second order of the transactions
+### <a id="dh-1163"></a>DH-1163 Creation time as the secondary sort for transactions
 
 - Kind: choice
 - Basis: Step 3.3. The CDS defines only ordering by effective time ([CDS: Get Transactions For Account][cds-get-transactions]).
@@ -228,7 +228,7 @@ The rules in this group apply to the APIs on the resource base URI and to the Us
 - Basis: Step 3.3. The CDS makes the `text` filter optional for a data holder ([CDS: Get Transactions For Account][cds-get-transactions]).
 - Reason: A substring match is simple, and lets a data recipient test the filter.
 
-### <a id="dh-1166"></a>DH-1166 Transactions of 2 years at most
+### <a id="dh-1166"></a>DH-1166 Transactions from the last 2 years only
 
 - Kind: choice
 - Basis: Step 3.3. Older transactions are not required consumer data ([CDR Rules][cdr-rules], Schedule 3, clause 3.2(6)(a)). The ACCC permits an error for an older `oldest-time` but does not require one ([CDR Support: Error scenarios and responses][support-error-scenarios]).
@@ -252,13 +252,13 @@ The rules in this group apply to the APIs on the resource base URI and to the Us
 - Basis: Step 3.3. The dashboard must show what CDR data was disclosed and when, and the data holder must keep records of disclosures ([CDR Rules][cdr-rules], rule 1.15(3)(f), rule 7.9(1) and rule 9.3(1)(d)). The ACCC says that the dashboard shows the first and last date for each data cluster ([CDR Support: Privacy Safeguard 5 - dates on the consumer dashboards][support-dashboard-dates]; [CDR Support: Data Holder Dashboard data sharing display at data cluster level][support-dashboard-clusters]).
 - Reason: One record for each response meets all three rules, and the dashboard derives the first and last date from the records. A disclosure does not change an arrangement's state, so it is a record and not an event, like a transaction ([ADR 0003][adr-0003]).
 
-### <a id="dh-1171"></a>DH-1171 The scope of the API as the data cluster
+### <a id="dh-1171"></a>DH-1171 The API's scope as the data cluster
 
 - Kind: choice
 - Basis: Step 3.3. The ACCC says that the dashboard shows the sharing for each data cluster ([CDR Support: Data Holder Dashboard data sharing display at data cluster level][support-dashboard-clusters]), and defines no form for the record.
 - Reason: The scope is stable and selects one data cluster for an arrangement, while a data cluster's language can change with the CDS.
 
-### <a id="dh-1172"></a>DH-1172 The record before the response
+### <a id="dh-1172"></a>DH-1172 The disclosure record before the response
 
 - Kind: choice
 - Basis: Step 3.3. Rule 9.3(1)(d) requires a record of each disclosure ([CDR Rules][cdr-rules]), and no source says when to write the record.
@@ -276,7 +276,7 @@ The rules in this group apply to the APIs on the resource base URI and to the Us
 - Basis: Step 3.3. The `sub` belongs to no CDS data cluster ([CDS: Data Language Standards][cds-data-language]).
 - Reason: The dashboard has no data cluster to show for that response.
 
-### <a id="dh-1175"></a>DH-1175 No removal of the records of disclosures
+### <a id="dh-1175"></a>DH-1175 Disclosure records are never removed
 
 - Kind: choice
 - Basis: Step 3.3. Rule 9.3(5) requires the data holder to keep the records for 6 years ([CDR Rules][cdr-rules]).

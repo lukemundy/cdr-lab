@@ -40,7 +40,7 @@ The first table lists the data holder's CDR APIs and the second lists its securi
 - <a id="dh-0425"></a>**DH-0425** Each API's path follows the CDS URI structure, after the base URI that the Register holds for the brand. For example, Get Accounts is at the resource base URI plus `/cds-au/v1/banking/accounts`. ([CDS: URI Structure][cds-uri-structure]; [CDR Support: Product Base URI][support-product-base-uri])
 - <a id="dh-0426"></a>**DH-0426** The product base URI is the public base URI. ([CDS: Participant Endpoints][cds-participant-endpoints]; [Judgement: one base URI for the public endpoints](#dh-0482))
 - <a id="dh-0427"></a>**DH-0427** The resource base URI is the mTLS listener's base URI, and is the brand's `resourceBaseUri` on the Register. ([CDS: Participant Endpoints][cds-participant-endpoints])
-- <a id="dh-0428"></a>**DH-0428** When a request on the resource base URI is for a CDS banking API that is out of scope, or for Get Customer Detail, the response is 404 with `urn:au-cds:error:cds-all:Resource/NotImplemented`. For example, Get Payees returns this response. ([CDS: Resource Not Implemented][cds-error-404-not-implemented]; [Judgement: no implementation of the other banking APIs](#dh-0483))
+- <a id="dh-0428"></a>**DH-0428** When a request on the resource base URI is for a CDS banking API that is out of scope, or for Get Customer Detail, the response is 404 with `urn:au-cds:error:cds-all:Resource/NotImplemented`. For example, Get Payees returns this response. ([CDS: Resource Not Implemented][cds-error-404-not-implemented]; [Judgement: the other banking APIs are not implemented](#dh-0483))
 - <a id="dh-0429"></a>**DH-0429** The data holder does not check the token on a request for an API that is out of scope, so a request with a token and one without get the same response. ([Judgement: no token check for an API that is out of scope](#dh-0484))
 
 ## Versioning and headers
@@ -71,7 +71,7 @@ The first table lists the data holder's CDR APIs and the second lists its securi
 - <a id="dh-0449"></a>**DH-0449** When a request body is not a JSON object that matches its schema's structure, the response is 400 with `urn:au-cds:error:cds-all:Field/Invalid`. For example, a body that is a JSON list. ([CDS: Invalid Field][cds-error-400-field-invalid])
 - <a id="dh-0450"></a>**DH-0450** When a request body lacks a required field, the response is 400 with `urn:au-cds:error:cds-all:Field/Missing`. ([CDS: Missing Required Field][cds-error-400-field-missing])
 - <a id="dh-0451"></a>**DH-0451** The `detail` of a request body error is the field name, or `data` when the body is not JSON. For example, a body with no `accountIds` gets the `detail` `data.accountIds`. ([CDS: Invalid Field][cds-error-400-field-invalid]; [Judgement: data as the detail of a body that is not JSON](#dh-0489))
-- <a id="dh-0452"></a>**DH-0452** The data holder ignores request body fields that the schema does not define. ([CDS: Get Balances For Specific Accounts][cds-get-balances-specific]; [Judgement: no refusal of a field that the schema does not give](#dh-0490))
+- <a id="dh-0452"></a>**DH-0452** The data holder ignores request body fields that the schema does not define. ([CDS: Get Balances For Specific Accounts][cds-get-balances-specific]; [Judgement: fields outside the schema are not refused](#dh-0490))
 - <a id="dh-0453"></a>**DH-0453** When a request body is larger than 64 KiB, the response is 413 with `urn:au-cds:error:cds-all:GeneralError/Expected`. ([RFC 9110, section 15.5.14][rfc9110-413]; [Judgement: a request body of 64 KiB at most](#dh-0491); [Judgement: GeneralError/Expected for 413 and 415](#dh-0492))
 - <a id="dh-0454"></a>**DH-0454** When a `POST` request has a `Content-Type` that is not `application/json`, the response is 415 with `urn:au-cds:error:cds-all:GeneralError/Expected`. ([CDS: HTTP Headers][cds-http-headers]; [CDS: HTTP Response Codes][cds-http-response-codes]; [Judgement: GeneralError/Expected for 413 and 415](#dh-0492))
 - <a id="dh-0455"></a>**DH-0455** When a request's path is unknown, the response is [404 with `urn:au-cds:error:cds-all:Resource/NotFound`](../../../pkg/cds/DESIGN.md#cdsl-0082). ([CDS: Resource Not Found][cds-error-404-not-found])
@@ -97,7 +97,7 @@ The first table lists the data holder's CDR APIs and the second lists its securi
 - <a id="dh-0465"></a>**DH-0465** When a client presents no client certificate, the mTLS listener ends the TLS handshake. ([CDS: Transaction Security][cds-transaction-security])
 - <a id="dh-0466"></a>**DH-0466** The data holder checks the revocation status of each client certificate with [the CDS HTTP library's CRL check](../../../pkg/cds/DESIGN.md#cdsl-0048), and [refuses the certificate when the check fails](../../../pkg/cds/DESIGN.md#cdsl-0047). ([a revocation check for an mTLS listener](../../../pkg/cds/DESIGN.md#cdsl-0046))
 - <a id="dh-0467"></a>**DH-0467** The optional setting `CRL_MAX_AGE` sets the [maximum CRL age](../../../pkg/cds/DESIGN.md#cdsl-0052), 0 or more. For example, `30s`. When the setting is absent, the maximum age is [the default of 1 minute](../../../pkg/cds/DESIGN.md#cdsl-0053). A revocation then [takes effect within 1 minute](../../../pkg/cds/DESIGN.md#cdsl-0058). ([Judgement: a maximum CRL age of 1 minute](../../../pkg/cds/DESIGN.md#cdsl-0068))
-- <a id="dh-0468"></a>**DH-0468** In the lab, the maximum CRL age is 0. The data holder then [loads the CRL at each check](../../../pkg/cds/DESIGN.md#cdsl-0054). ([Judgement: a CRL load at each check in the lab](#dh-0496))
+- <a id="dh-0468"></a>**DH-0468** In the lab, the maximum CRL age is 0. The data holder then [loads the CRL at each check](../../../pkg/cds/DESIGN.md#cdsl-0054). ([Judgement: the lab loads the CRL at each check](#dh-0496))
 - <a id="dh-0469"></a>**DH-0469** The data holder reads these values from its configuration. ([the CDR CA bundle of an mTLS listener](../../../pkg/cds/DESIGN.md#cdsl-0045); [a real client changes the data holder with configuration only](non-functional-requirements.md#dh-0013))
   - the mTLS listener's base URI
   - the mTLS listener's server certificate and key
@@ -123,7 +123,7 @@ The first table lists the data holder's CDR APIs and the second lists its securi
 - Basis: Step 3.3. The CDS permits a product base URI that equals the public base URI ([CDS: Participant Endpoints][cds-participant-endpoints]).
 - Reason: A single base URI for all public endpoints is the simplest option.
 
-### <a id="dh-0483"></a>DH-0483 No implementation of the other banking APIs
+### <a id="dh-0483"></a>DH-0483 The other banking APIs are not implemented
 
 - Kind: choice
 - Basis: Step 3.3. The CDS says that `Resource/NotImplemented` "SHOULD be supported for unimplemented APIs" ([CDS: Resource Not Implemented][cds-error-404-not-implemented]).
@@ -165,7 +165,7 @@ The first table lists the data holder's CDR APIs and the second lists its securi
 - Basis: Step 3.3. The CDS defines the `detail` of a body error as the field name ([CDS: Invalid Field][cds-error-400-field-invalid]).
 - Reason: A body that is not JSON has no fields, and `data` is the top-level field of every request schema.
 
-### <a id="dh-0490"></a>DH-0490 No refusal of a field that the schema does not give
+### <a id="dh-0490"></a>DH-0490 Fields outside the schema are not refused
 
 - Kind: choice
 - Basis: Step 3.2. The request schemas allow other properties, and `meta` is an open object ([CDS: Get Balances For Specific Accounts][cds-get-balances-specific]).
@@ -201,7 +201,7 @@ The first table lists the data holder's CDR APIs and the second lists its securi
 - Basis: Step 3.2. The CDS says that the authorisation endpoint does "not require CORS" ([CDS: OpenID Provider Configuration endpoint][cds-oidc-config]).
 - Reason: The authorisation endpoint and its flow's pages are pages for a consumer, not an API, and a different web site must not read them.
 
-### <a id="dh-0496"></a>DH-0496 A CRL load at each check in the lab
+### <a id="dh-0496"></a>DH-0496 The lab loads the CRL at each check
 
 - Kind: choice
 - Basis: Step 3.3. The [default maximum CRL age](../../../pkg/cds/DESIGN.md#cdsl-0068) delays a revocation by up to 1 minute.

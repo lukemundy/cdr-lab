@@ -12,8 +12,8 @@ This area specifies the brand's lab-only online bank site: its pages and how the
 
 ## Landing page
 
-- <a id="dh-1805"></a>**DH-1805** The landing page has a heading that names the brand, one sentence about the brand and a link to the product list. ([Judgement: one text of the landing page for each brand](#dh-1880))
-- <a id="dh-1806"></a>**DH-1806** The data holder supplies the landing page text, which includes the brand name. A brand directory cannot change it. ([Judgement: one text of the landing page for each brand](#dh-1880))
+- <a id="dh-1805"></a>**DH-1805** The landing page has a heading that names the brand, one sentence about the brand and a link to the product list. ([Judgement: landing page text for each brand](#dh-1880))
+- <a id="dh-1806"></a>**DH-1806** The data holder supplies the landing page text, which includes the brand name. A brand directory cannot change it. ([Judgement: landing page text for each brand](#dh-1880))
 - <a id="dh-1807"></a>**DH-1807** The landing page has one link for each product category that has a current product, showing the category name and its number of current products. ([CDS: Product Categories][cds-product-categories]; [Judgement: a link for each product category on the landing page](#dh-1881))
 - <a id="dh-1808"></a>**DH-1808** Each product category link goes to that category's group in the product list. ([Judgement: a link for each product category on the landing page](#dh-1881))
 - <a id="dh-1809"></a>**DH-1809** The landing page has a short statement that the brand shares a consumer's data under the Consumer Data Right only with the consumer's authorisation. ([Judgement: a statement about CDR sharing on the landing page](#dh-1882))
@@ -23,7 +23,7 @@ This area specifies the brand's lab-only online bank site: its pages and how the
 
 - <a id="dh-1811"></a>**DH-1811** The product list shows each current product of the brand. It shows no future product and no product whose `effectiveTo` is in the past. ([CDS: Get Products][cds-get-products]; [a current product](product-reference-data.md#dh-0219); [Judgement: only current products on the site](online-bank-site-api.md#dh-1786))
 - <a id="dh-1812"></a>**DH-1812** The product list groups the products by `productCategory`, in the CDS category order. Only a category with a current product has a group. ([CDS: Product Categories][cds-product-categories])
-- <a id="dh-1813"></a>**DH-1813** Within a group, products are in name order. ([Judgement: the products in a group in the order of their names](#dh-1884))
+- <a id="dh-1813"></a>**DH-1813** Within a group, products are in name order. ([Judgement: products in each group sorted by name](#dh-1884))
 - <a id="dh-1814"></a>**DH-1814** For each product, the product list shows its name and description and links to the product detail. ([CDS: BankingProductV6][cds-schema-product]; [Judgement: only the name and the description in the product list](#dh-1885))
 - <a id="dh-1815"></a>**DH-1815** The product detail shows each of these fields that the data holder holds for the product. ([CDS: BankingProductDetailV7][cds-schema-product-detail])
   - the name, category and description
@@ -35,7 +35,7 @@ This area specifies the brand's lab-only online bank site: its pages and how the
 - <a id="dh-1816"></a>**DH-1816** When `isTailored` is true, the product detail says that the rates and fees can differ for the consumer. ([CDS: BankingProductDetailV7][cds-schema-product-detail])
 - <a id="dh-1817"></a>**DH-1817** When a product is not current or does not exist, its detail is the site's "not found" page. ([Judgement: only current products on the site](online-bank-site-api.md#dh-1786))
 - <a id="dh-1818"></a>**DH-1818** The site shows the same products and values as the brand's Get Products and Get Product Detail at the same time. ([the products of the site API](online-bank-site-api.md#dh-1729); [Judgement: the products from the same source as Get Products](online-bank-site-api.md#dh-1785))
-- <a id="dh-1819"></a>**DH-1819** The site shows a plain-language label for each value of a CDS enumeration, with the meaning that the CDS defines for the value. It shows labels for `TRANS_AND_SAVINGS_ACCOUNTS` and `MONTHLY_ACCOUNT_FEE`, for example. ([CDS: BankingProductDetailV7][cds-schema-product-detail]; [CDS: Product Categories][cds-product-categories]; [plain language in a consumer UI](../../../web/packages/ui/design/content.md#ui-0142); [Judgement: the values of each CDS enumeration in the OpenAPI document](online-bank-site-api.md#dh-1787))
+- <a id="dh-1819"></a>**DH-1819** The site shows a plain-language label for each value of a CDS enumeration, with the meaning that the CDS defines for the value. It shows labels for `TRANS_AND_SAVINGS_ACCOUNTS` and `MONTHLY_ACCOUNT_FEE`, for example. ([CDS: BankingProductDetailV7][cds-schema-product-detail]; [CDS: Product Categories][cds-product-categories]; [plain language in a consumer UI](../../../web/packages/ui/design/content.md#ui-0142); [Judgement: each CDS enumeration's values in the OpenAPI document](online-bank-site-api.md#dh-1787))
 - <a id="dh-1820"></a>**DH-1820** The site shows each RateString as a percentage, so `0.0125` appears as "1.25%". ([CDS: Common Field Types][cds-common-field-types]; [the formats with `Intl` and `en-AU`](../../../web/packages/ui/design/content.md#ui-0160))
 - <a id="dh-1821"></a>**DH-1821** The site shows each AmountString as an amount. ([CDS: Common Field Types][cds-common-field-types]; [the format of an amount](../../../web/packages/ui/design/content.md#ui-0157))
 - <a id="dh-1822"></a>**DH-1822** The site shows each ISO 8601 duration in words: `P1M` appears as "each month" for an `applicationFrequency`, and `P55D` appears as "55 days". ([CDS: Common Field Types][cds-common-field-types]; [plain language in a consumer UI](../../../web/packages/ui/design/content.md#ui-0142))
@@ -104,13 +104,13 @@ The site API also follows the Telemetry library's rules for [route patterns inst
 - <a id="dh-1857"></a>**DH-1857** Telemetry: the site API produces the same HTTP server telemetry as the data holder's other listeners. ([traces, metrics and logs with OpenTelemetry](../../../pkg/platform/telemetry/DESIGN.md#tele-0001); [Judgement: OpenTelemetry for traces, metrics and logs (ADR 0006)][adr-0006])
 - <a id="dh-1858"></a>**DH-1858** Telemetry: no span, metric or log from the site contains a request body or a cookie value. ([no secret values in telemetry](non-functional-requirements.md#dh-0007); [no personal information in telemetry](non-functional-requirements.md#dh-0008))
 - <a id="dh-1859"></a>**DH-1859** Telemetry: no site API log contains a query string or a path value. ([no personal information in telemetry](non-functional-requirements.md#dh-0008); [Judgement: OpenTelemetry for traces, metrics and logs (ADR 0006)][adr-0006])
-- <a id="dh-1860"></a>**DH-1860** Telemetry: no log of opening or closing an account contains the product ID or an arrangement ID. ([no personal information in telemetry](non-functional-requirements.md#dh-0008); [Judgement: no product ID and no data recipient name in the telemetry of the site](#dh-1894))
+- <a id="dh-1860"></a>**DH-1860** Telemetry: no log of opening or closing an account contains the product ID or an arrangement ID. ([no personal information in telemetry](non-functional-requirements.md#dh-0008); [Judgement: no product IDs or data recipient names in site telemetry](#dh-1894))
 - <a id="dh-1861"></a>**DH-1861** Telemetry: the web UI of the site sends no telemetry. ([Judgement: web UIs as single-page applications that the service embeds (ADR 0014)][adr-0014])
 - <a id="dh-1863"></a>**DH-1863** Performance: the response for an account's transactions contains one page and the total number of transactions, and the data holder reads only that page from the database. The first page of 10,000 transactions, for example, holds 25 transactions and reports the total 10,000. ([Judgement: one page from the database, as for the operator consoles](#dh-1895))
 
 ## Judgements
 
-### <a id="dh-1880"></a>DH-1880 One text of the landing page for each brand
+### <a id="dh-1880"></a>DH-1880 Landing page text for each brand
 
 - Kind: choice
 - Basis: Step 3.3. The brand directory has no field for the landing page text ([Judgement: the brand directory of a data holder (ADR 0023)][adr-0023]).
@@ -134,7 +134,7 @@ The site API also follows the Telemetry library's rules for [route patterns inst
 - Basis: Step 3.1. The sources have no rule for the text of a mock data holder.
 - Reason: The brand is invented, and the site's text must not deceive anyone.
 
-### <a id="dh-1884"></a>DH-1884 The products in a group in the order of their names
+### <a id="dh-1884"></a>DH-1884 Products in each group sorted by name
 
 - Kind: choice
 - Basis: Step 3.3. The CDS defines the order of the categories, not the order of products within a category ([CDS: Product Categories][cds-product-categories]).
@@ -194,7 +194,7 @@ The site API also follows the Telemetry library's rules for [route patterns inst
 - Basis: Step 3.3. The site API is the web UI's only data source ([ADR 0014][adr-0014]).
 - Reason: The site uses the same rule as the operator console, which says "Data holder". "Bank" is true for every brand.
 
-### <a id="dh-1894"></a>DH-1894 No product ID and no data recipient name in the telemetry of the site
+### <a id="dh-1894"></a>DH-1894 No product IDs or data recipient names in site telemetry
 
 - Kind: choice
 - Basis: Step 3.1. Telemetry contains no personal information ([ADR 0006][adr-0006]).

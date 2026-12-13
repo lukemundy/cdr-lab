@@ -4,7 +4,7 @@ This area covers the emails that the data recipient sends to a consumer: their c
 
 ## Sending
 
-- <a id="dr-0500"></a>**DR-0500** The data recipient sends each email through the SMTP server named in the setting `SMTP_ADDRESS`, from the address in the setting `MAIL_FROM`. Both settings are required and have no default. ([RFC 5321][rfc5321]; [Judgement: the mail settings of the data holder](#dr-0550))
+- <a id="dr-0500"></a>**DR-0500** The data recipient sends each email through the SMTP server named in the setting `SMTP_ADDRESS`, from the address in the setting `MAIL_FROM`. Both settings are required and have no default. ([RFC 5321][rfc5321]; [Judgement: the same mail settings as the data holder](#dr-0550))
 - <a id="dr-0501"></a>**DR-0501** The `From` header has the brand name as its display name and the `MAIL_FROM` address as its address. The header is valid for any brand name that the brand directory permits. ([RFC 5322, section 3.4][rfc5322-3-4]; [an email's sender name](../../../pkg/platform/email/DESIGN.md#mail-0001); [one valid `From` header](../../../pkg/platform/email/DESIGN.md#mail-0002))
 - <a id="dr-0502"></a>**DR-0502** When the data recipient cannot send a sign-up email, the sign-up returns 503 and keeps no pending sign-up. Every branch of a sign-up sends an email, so the 503 does not reveal whether a member has the address. ([Judgement: no change without its email](#dr-0551))
 - <a id="dr-0514"></a>**DR-0514** When the data recipient cannot send any other email, the request's response does not change and the request's span records the failure. For example, a reset request for an address that belongs to a member returns the same response when the mail server is down. ([OWASP ASVS 5.0, 6.3.8][asvs-v6])
@@ -31,7 +31,7 @@ This area covers the emails that the data recipient sends to a consumer: their c
 
 ## Judgements
 
-### <a id="dr-0550"></a>DR-0550 The mail settings of the data holder
+### <a id="dr-0550"></a>DR-0550 The same mail settings as the data holder
 
 - Kind: choice
 - Basis: Step 3.3. The data holder sends its OTP email using the settings `SMTP_ADDRESS` and `MAIL_FROM` ([the email library's mail settings](../../../pkg/platform/email/DESIGN.md#mail-0008)).

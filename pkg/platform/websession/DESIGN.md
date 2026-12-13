@@ -37,10 +37,10 @@ None.
 
 ## Store
 
-- <a id="sess-0001"></a>**SESS-0001** The store keeps each session on the server, with its subject and end time. The session cookie carries only the session ID. ([RFC 10017, section 7.1][rfc10017-cookie-session]; [Judgement: sessions in the memory of the process](#sess-0014))
+- <a id="sess-0001"></a>**SESS-0001** The store keeps each session on the server, with its subject and end time. The session cookie carries only the session ID. ([RFC 10017, section 7.1][rfc10017-cookie-session]; [Judgement: sessions in process memory](#sess-0014))
 - <a id="sess-0002"></a>**SESS-0002** The session ID is a random value from a cryptographic random source, with at least 128 bits of entropy. ([OWASP ASVS 5.0, 7.2.3][asvs-v7])
 - <a id="sess-0003"></a>**SESS-0003** Each new session gets a new session ID. When the request has a session cookie, that cookie's session ends when the new session starts. A reservation that starts no session leaves that session in place. ([OWASP ASVS 5.0, 7.2.4][asvs-v7]; [OWASP Session Management Cheat Sheet][owasp-session])
-- <a id="sess-0004"></a>**SESS-0004** A subject can have any number of simultaneous sessions. For example, a customer signs in from two browsers. ([Judgement: sessions in the memory of the process](#sess-0014))
+- <a id="sess-0004"></a>**SESS-0004** A subject can have any number of simultaneous sessions. For example, a customer signs in from two browsers. ([Judgement: sessions in process memory](#sess-0014))
 - <a id="sess-0005"></a>**SESS-0005** The store holds at most the number of sessions that have not ended, as the service sets. A full store refuses a new session, but first removes the sessions that ended. ([Judgement: a full store refuses a new session](#sess-0015))
 - <a id="sess-0006"></a>**SESS-0006** In a full store, the place held by the request's valid session stays free for that request only. For example, a different request cannot take the place while a sign-in checks the user. ([Judgement: a full store refuses a new session](#sess-0015))
 - <a id="sess-0007"></a>**SESS-0007** After a session ends, its session ID no longer grants access. ([OWASP ASVS 5.0, 7.4.1][asvs-v7])
@@ -59,7 +59,7 @@ None.
 
 ## Judgements
 
-### <a id="sess-0014"></a>SESS-0014 Sessions in the memory of the process
+### <a id="sess-0014"></a>SESS-0014 Sessions in process memory
 
 - Kind: choice
 - Basis: Step 3.2. A server-side session ends at sign-out without a revocation list ([OWASP ASVS 5.0, 7.4.1][asvs-v7]). [RFC 10017, section 7.1][rfc10017-cookie-session] permits a cookie session for an application on one domain without OAuth.

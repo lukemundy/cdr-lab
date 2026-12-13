@@ -38,19 +38,19 @@ The [web platform package](../../../web/packages/web-platform/DESIGN.md) defines
 
 ## Certificate issue
 
-- <a id="reg-1227"></a>**REG-1227** The software product card has the button "Issue certificate" after "Register certificate", in its action row. ([the action row of a record](../../../web/packages/ui/design/components.md#ui-0246); [Judgement: an issue on the record card, and other certificate actions on one page](#reg-1286))
-- <a id="reg-1228"></a>**REG-1228** The data holder brand card has the button "Issue certificate" after its status actions, in its action row. ([the action row of a record](../../../web/packages/ui/design/components.md#ui-0246); [Judgement: an issue on the record card, and other certificate actions on one page](#reg-1286))
+- <a id="reg-1227"></a>**REG-1227** The software product card has the button "Issue certificate" after "Register certificate", in its action row. ([the action row of a record](../../../web/packages/ui/design/components.md#ui-0246); [Judgement: issue from the record card, and the other certificate actions on one page](#reg-1286))
+- <a id="reg-1228"></a>**REG-1228** The data holder brand card has the button "Issue certificate" after its status actions, in its action row. ([the action row of a record](../../../web/packages/ui/design/components.md#ui-0246); [Judgement: issue from the record card, and the other certificate actions on one page](#reg-1286))
 - <a id="reg-1229"></a>**REG-1229** The console shows each "Issue certificate" button only when the console API permits the action, so a REMOVED software product has no button. ([the permitted certificate actions](operator-console-api.md#reg-1136); [the server certificate actions of a brand](operator-console-api.md#reg-1137))
-- <a id="reg-1230"></a>**REG-1230** The side navigation has the section "CDR certificates" after "Signing keys", with its own page. ([the structure of a console](../../../web/packages/ui/design/layout.md#ui-0071); [Judgement: an issue on the record card, and other certificate actions on one page](#reg-1286))
-- <a id="reg-1231"></a>**REG-1231** The CDR certificates page shows the CDR CA bundle with a "Save as file" button, then a "Revoke certificate" button in an action row, then the list of revocations. ([the action row of a record](../../../web/packages/ui/design/components.md#ui-0246); [Judgement: an issue on the record card, and other certificate actions on one page](#reg-1286))
+- <a id="reg-1230"></a>**REG-1230** The side navigation has the section "CDR certificates" after "Signing keys", with its own page. ([the structure of a console](../../../web/packages/ui/design/layout.md#ui-0071); [Judgement: issue from the record card, and the other certificate actions on one page](#reg-1286))
+- <a id="reg-1231"></a>**REG-1231** The CDR certificates page shows the CDR CA bundle with a "Save as file" button, then a "Revoke certificate" button in an action row, then the list of revocations. ([the action row of a record](../../../web/packages/ui/design/components.md#ui-0246); [Judgement: issue from the record card, and the other certificate actions on one page](#reg-1286))
 - <a id="reg-1232"></a>**REG-1232** An issue is a dialog with one PEM CSR field and a CSR file input. The field and the input follow the same rules as registering a client certificate. ([the request body of an issue](certificate-management.md#reg-0602))
 - <a id="reg-1233"></a>**REG-1233** The help text of the CSR field says that the Register needs only the CSR and never the private key. ([ACCC CPS, section 3.2.1][accc-cps]; [the Register never gets the private key](certificate-management.md#reg-0603))
-- <a id="reg-1234"></a>**REG-1234** For a client certificate, the help text of the CSR field states the subject that the Register requires, with the record's names. The CN is the software product's name, and the O is its brand's name. ([CDS: Certificate Signing Request Profile][cds-csr-profile]; [WCAG 2.2, SC 3.3.2][wcag-3-3-2]; [Judgement: the help text of a CSR field gives the subject that the Register requires](#reg-1287))
-- <a id="reg-1235"></a>**REG-1235** For a server certificate, the help text of the CSR field states the subject that the Register requires, with the records' names. The CN is the primary DNS name, and the O is the name of the brand or of its legal entity. ([CDS: Certificate Signing Request Profile][cds-csr-profile]; [WCAG 2.2, SC 3.3.2][wcag-3-3-2]; [Judgement: the help text of a CSR field gives the subject that the Register requires](#reg-1287))
+- <a id="reg-1234"></a>**REG-1234** For a client certificate, the help text of the CSR field states the subject that the Register requires, with the record's names. The CN is the software product's name, and the O is its brand's name. ([CDS: Certificate Signing Request Profile][cds-csr-profile]; [WCAG 2.2, SC 3.3.2][wcag-3-3-2]; [Judgement: the CSR field's help text gives the subject that the Register requires](#reg-1287))
+- <a id="reg-1235"></a>**REG-1235** For a server certificate, the help text of the CSR field states the subject that the Register requires, with the records' names. The CN is the primary DNS name, and the O is the name of the brand or of its legal entity. ([CDS: Certificate Signing Request Profile][cds-csr-profile]; [WCAG 2.2, SC 3.3.2][wcag-3-3-2]; [Judgement: the CSR field's help text gives the subject that the Register requires](#reg-1287))
 - <a id="reg-1236"></a>**REG-1236** When the Register refuses the CSR (400), the console shows the problem's `detail` as the CSR field's error. ([WCAG 2.2, SC 3.3.1][wcag-3-3-1]; [Judgement: the `detail` as the CSR error, and field errors for a revocation](#reg-1291))
 - <a id="reg-1237"></a>**REG-1237** When the Register refuses an issue for any other reason, the console shows the `detail` in an alert in the dialog. A REMOVED record or a stale version (409) shows in the alert, for example. ([WCAG 2.2, SC 3.3.1][wcag-3-3-1])
-- <a id="reg-1238"></a>**REG-1238** After a successful issue, the dialog stays open and shows the result in place of the form, and the console shows no toast. ([Judgement: the result of an issue shows in its dialog, with no toast](#reg-1288))
-- <a id="reg-1239"></a>**REG-1239** The result of an issue has these parts, in this order. ([Judgement: the result of an issue shows in its dialog, with no toast](#reg-1288))
+- <a id="reg-1238"></a>**REG-1238** After a successful issue, the dialog stays open and shows the result in place of the form, and the console shows no toast. ([Judgement: the issue result shows in its dialog, with no toast](#reg-1288))
+- <a id="reg-1239"></a>**REG-1239** The result of an issue has these parts, in this order. ([Judgement: the issue result shows in its dialog, with no toast](#reg-1288))
   - a heading that names the certificate type and the record
   - the thumbprint of the certificate
   - the PEM chain, in a text area that the lab operator cannot change
@@ -61,7 +61,7 @@ The [web platform package](../../../web/packages/web-platform/DESIGN.md) defines
 - <a id="reg-1242"></a>**REG-1242** The result says that the Register does not store the certificate, so the console cannot show it again, and tells the lab operator to save the chain before closing the dialog. ([the Register keeps only the thumbprint](certificate-management.md#reg-0614); [WCAG 2.2, SC 3.3.2][wcag-3-3-2]; [Judgement: an issue gives 200 and the certificate chain with no root](certificate-management.md#reg-0644))
 - <a id="reg-1243"></a>**REG-1243** The result of a client certificate issue says that the Register registered the certificate for the software product and that the token endpoint accepts it at once. ([the registration of an issued client certificate](certificate-management.md#reg-0610); [the token endpoint accepts the certificate at once](certificate-management.md#reg-0611))
 - <a id="reg-1244"></a>**REG-1244** The result of a server certificate issue says that the Register does not register a server certificate and that a TLS client that trusts the CDR CA bundle accepts it. ([no registration of a server certificate](certificate-management.md#reg-0629))
-- <a id="reg-1245"></a>**REG-1245** The lab operator closes the result with "Close" or the Escape key, without confirmation, even when they did not save the chain. ([WAI-ARIA APG: Dialog][apg-dialog]; [Judgement: the result of an issue closes with no confirmation](#reg-1289))
+- <a id="reg-1245"></a>**REG-1245** The lab operator closes the result with "Close" or the Escape key, without confirmation, even when they did not save the chain. ([WAI-ARIA APG: Dialog][apg-dialog]; [Judgement: the issue result closes with no confirmation](#reg-1289))
 - <a id="reg-1246"></a>**REG-1246** While the result shows, the views load the current state after the issue. For example, the software product card shows the new thumbprint. ([Judgement: no body after an action](operator-console-api.md#reg-1183))
 - <a id="reg-1247"></a>**REG-1247** "Save as file" saves the PEM text that the Register returned, unchanged, as a file with the extension `.pem`. ([HTML: Downloading resources][html-download]; [Judgement: the browser saves the PEM text, with a file name from the ID](#reg-1290))
 - <a id="reg-1248"></a>**REG-1248** The name of a saved file is one of these. ([Judgement: the browser saves the PEM text, with a file name from the ID](#reg-1290))
@@ -75,11 +75,11 @@ The [web platform package](../../../web/packages/web-platform/DESIGN.md) defines
 - <a id="reg-1250"></a>**REG-1250** "Revoke certificate" opens a dialog with a PEM certificate field, a certificate file input and a reason. ([the request body of a revocation](certificate-revocation.md#reg-0702))
 - <a id="reg-1251"></a>**REG-1251** The reason is a native select with no value selected at first. Its values are the operator interface's reasons in words. For example, "Key compromise" for `keyCompromise`. ([the request body of a revocation](certificate-revocation.md#reg-0702); [Judgement: no reason selected first](#reg-1293))
 - <a id="reg-1252"></a>**REG-1252** The help text of the certificate field says that the field accepts one PEM certificate or the file of an issue, and that the Register revokes the first certificate. ([the first certificate of a PEM chain](certificate-revocation.md#reg-0703); [WCAG 2.2, SC 3.3.2][wcag-3-3-2])
-- <a id="reg-1253"></a>**REG-1253** The submit button of the revocation dialog is "Continue". It sends [the check of a revocation](operator-console-change-api.md#reg-1343), which changes nothing and returns the certificate. ([Judgement: a check by the Register before the confirmation of a revocation](#reg-1292))
+- <a id="reg-1253"></a>**REG-1253** The submit button of the revocation dialog is "Continue". It sends [the check of a revocation](operator-console-change-api.md#reg-1343), which changes nothing and returns the certificate. ([Judgement: the Register checks a revocation before the confirmation](#reg-1292))
 - <a id="reg-1254"></a>**REG-1254** When the Register refuses the check, the dialog shows each field error at its field, with the error summary at its top, as a form does. A refusal that names no field shows in the summary. ([WCAG 2.2, SC 3.3.1][wcag-3-3-1]; [Judgement: the `detail` as the CSR error, and field errors for a revocation](#reg-1291))
 - <a id="reg-1255"></a>**REG-1255** A certificate that is already revoked is a refusal that names no field (409). ([a second revocation gives 409](certificate-revocation.md#reg-0706))
-- <a id="reg-1256"></a>**REG-1256** After a successful check, the console asks the lab operator to confirm. The confirmation names the certificate with its subject, serial number, thumbprint and validity end, and names the reason. ([Judgement: a check by the Register before the confirmation of a revocation](#reg-1292))
-- <a id="reg-1257"></a>**REG-1257** The confirmation of a revocation states these four facts. ([a revocation takes effect at the Register at once](certificate-revocation.md#reg-0725); [a revocation does not remove a registration](certificate-revocation.md#reg-0709); [Judgement: a check by the Register before the confirmation of a revocation](#reg-1292))
+- <a id="reg-1256"></a>**REG-1256** After a successful check, the console asks the lab operator to confirm. The confirmation names the certificate with its subject, serial number, thumbprint and validity end, and names the reason. ([Judgement: the Register checks a revocation before the confirmation](#reg-1292))
+- <a id="reg-1257"></a>**REG-1257** The confirmation of a revocation states these four facts. ([a revocation takes effect at the Register at once](certificate-revocation.md#reg-0725); [a revocation does not remove a registration](certificate-revocation.md#reg-0709); [Judgement: the Register checks a revocation before the confirmation](#reg-1292))
   - The CRL lists the certificate.
   - The Register refuses the certificate at once, and other relying parties within 1 minute.
   - A registration of the certificate for a software product stays unchanged.
@@ -118,25 +118,25 @@ The [web platform package](../../../web/packages/web-platform/DESIGN.md) defines
 - Basis: Step 3.3. The Register checks each certificate and each CSR ([the CSR rules of the Register](certificate-management.md#reg-0604)).
 - Reason: The console then has one value to send, and the rules live only in the Register.
 
-### <a id="reg-1286"></a>REG-1286 An issue on the record card, and other certificate actions on one page
+### <a id="reg-1286"></a>REG-1286 Issue from the record card, and the other certificate actions on one page
 
 - Kind: choice
 - Basis: Step 3.3. The design system puts an action on one record in that record's action row ([the action row of a record](../../../web/packages/ui/design/components.md#ui-0246)).
 - Reason: An issue is an action on one record. The CA bundle and a revocation do not belong to a participant, because [a revocation can target a lab set-up certificate](certificate-revocation.md#reg-0701), so they get their own page, as the key sets do. A revocation needs the certificate, which the Register does not store, so revoking from a registered thumbprint is not possible ([Judgement: the certificate identifies the certificate to revoke](certificate-revocation.md#reg-0740)).
 
-### <a id="reg-1287"></a>REG-1287 The help text of a CSR field gives the subject that the Register requires
+### <a id="reg-1287"></a>REG-1287 The CSR field's help text gives the subject that the Register requires
 
 - Kind: choice
 - Basis: Step 3.2. [WCAG 2.2, SC 3.3.2][wcag-3-3-2] asks for instructions when the content needs input from the user. The CDS specifies the CN and the O ([CDS: Certificate Signing Request Profile][cds-csr-profile]).
 - Reason: A CN or an O that does not match is the most likely refusal. The text states the CDS rule and the names that the view already shows. It is not a check, because the Register still checks the CSR.
 
-### <a id="reg-1288"></a>REG-1288 The result of an issue shows in its dialog, with no toast
+### <a id="reg-1288"></a>REG-1288 The issue result shows in its dialog, with no toast
 
 - Kind: choice
 - Basis: Step 3.3. The response is the only copy of the certificate ([Judgement: an issue gives 200 and the certificate chain with no root](certificate-management.md#reg-0644)). A toast closes by itself ([WCAG 2.2, SC 2.2.1][wcag-2-2-1]; [only a success shows in a toast](../../../web/packages/ui/design/forms-and-dialogs.md#ui-0336)).
 - Reason: The text area lets the lab operator see and copy the chain. The console does not read the certificate, so the Register supplies the thumbprint, which the lab operator can find again in the software product card and in the history.
 
-### <a id="reg-1289"></a>REG-1289 The result of an issue closes with no confirmation
+### <a id="reg-1289"></a>REG-1289 The issue result closes with no confirmation
 
 - Kind: choice
 - Basis: Step 3.3. The Escape key closes a dialog in the [WAI-ARIA APG: Dialog][apg-dialog] pattern.
@@ -154,7 +154,7 @@ The [web platform package](../../../web/packages/web-platform/DESIGN.md) defines
 - Basis: Step 3.3. [The field errors of the problem details library](../../../pkg/platform/problem/DESIGN.md#prob-0003) apply to a request with more than one field.
 - Reason: An issue has one field, so the `detail` is its error, as when registering a client certificate. A revocation has two fields, so it uses field errors.
 
-### <a id="reg-1292"></a>REG-1292 A check by the Register before the confirmation of a revocation
+### <a id="reg-1292"></a>REG-1292 The Register checks a revocation before the confirmation
 
 - Kind: choice
 - Basis: Step 3.3. The confirmation names its record ([the confirmation of an action](#reg-1212)), but the console does not read the certificate ([the console reads no certificate](#reg-1226)).

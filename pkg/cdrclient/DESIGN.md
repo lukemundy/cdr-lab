@@ -71,7 +71,7 @@ flowchart LR
 - <a id="cdrc-0020"></a>**CDRC-0020** The library fetches an authorisation server's OpenID Provider configuration from `<issuer>/.well-known/openid-configuration`. ([OpenID Connect Discovery, section 4][oidc-discovery])
 - <a id="cdrc-0021"></a>**CDRC-0021** The library refuses a configuration whose `issuer` differs from the issuer that the service supplies. ([OpenID Connect Discovery, section 4.3][oidc-discovery-validation])
 - <a id="cdrc-0022"></a>**CDRC-0022** The library takes each endpoint from the configuration, not from a path that it knows. For example, it takes the PAR endpoint from `pushed_authorization_request_endpoint`. ([CDS: OpenID Provider Configuration endpoint][cds-oidc-config])
-- <a id="cdrc-0023"></a>**CDRC-0023** The library refetches an authorisation server's configuration and JWKS when they are more than 5 minutes old, and when a signature has a `kid` that its cached JWKS lacks. It refetches at most once every 10 seconds. ([CDS: Metadata Cache Management][cds-metadata-cache]; [Judgement: a copy of the configuration for 5 minutes](#cdrc-0053))
+- <a id="cdrc-0023"></a>**CDRC-0023** The library refetches an authorisation server's configuration and JWKS when they are more than 5 minutes old, and when a signature has a `kid` that its cached JWKS lacks. It refetches at most once every 10 seconds. ([CDS: Metadata Cache Management][cds-metadata-cache]; [Judgement: the configuration is cached for 5 minutes](#cdrc-0053))
 
 ## Register
 
@@ -114,7 +114,7 @@ flowchart LR
   - `state` and `nonce`: values of 128 bits or more from a cryptographic random source
   - `code_challenge`: the S256 challenge of a new code verifier, and `code_challenge_method`: `S256`
   - `claims.id_token.acr`: essential, with the value `urn:cds.au:cdr:2`
-- <a id="cdrc-0062"></a>**CDRC-0062** The request object contains no `cdr_arrangement_id`. ([Judgement: no amendment of an arrangement](../authserver/design/authorisation-request.md#auth-0120))
+- <a id="cdrc-0062"></a>**CDRC-0062** The request object contains no `cdr_arrangement_id`. ([Judgement: arrangements cannot be amended](../authserver/design/authorisation-request.md#auth-0120))
 - <a id="cdrc-0063"></a>**CDRC-0063** The code verifier is 43 to 128 characters from a cryptographic random source. ([RFC 7636, section 4.1][rfc7636-verifier])
 - <a id="cdrc-0064"></a>**CDRC-0064** The library passes the service the authorisation endpoint URL with the response's `client_id` and `request_uri`, and no other parameter. The service stores the `state`, the `nonce` and the code verifier with the flow. ([RFC 9126, section 4][rfc9126-authorise])
 
@@ -190,7 +190,7 @@ flowchart LR
 - Basis: Step 3.2. The CDS requires an `exp` and sets no lifetime for a client assertion or a registration JWT ([CDS: Private Key JWT Client Authentication][cds-private-key-jwt]). The lab's data holder accepts an `exp` up to 10 minutes after the request ([the `exp` of a registration JWT](../../services/dataholder/design/registration.md#dh-0607)).
 - Reason: The library sends each JWT at once, so a short life is enough and limits replay. 60 seconds, with a 30-second margin on a token, covers the difference between two clocks.
 
-### <a id="cdrc-0053"></a>CDRC-0053 A copy of the configuration for 5 minutes
+### <a id="cdrc-0053"></a>CDRC-0053 The configuration is cached for 5 minutes
 
 - Kind: choice
 - Basis: Step 3.3. The CDS sets no cache period for a data holder's configuration and JWKS ([CDS: Metadata Cache Management][cds-metadata-cache]).

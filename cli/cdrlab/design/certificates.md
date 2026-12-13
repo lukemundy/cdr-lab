@@ -50,20 +50,20 @@ This area covers setting up the mock CDR CA and the mock public CA, the CDR cert
 - <a id="cli-0124"></a>**CLI-0124** When the output is files, the command writes the issue response's certificate chain to the certificate file and the private key to the key file, in PEM. ([RFC 8555, section 9.1][rfc8555-chain]; [RFC 7468][rfc7468])
 - <a id="cli-0125"></a>**CLI-0125** Only the owner can read a key file the command writes, unless an input permits any user to read it. ([Judgement: a key file for the owner only, by default](#cli-0171))
 - <a id="cli-0126"></a>**CLI-0126** Integrity: the command replaces each file as one unit, so a reader gets either the earlier file or the new file, never a partial file. ([reloading a certificate file](../../../pkg/cds/DESIGN.md#cdsl-0089))
-- <a id="cli-0127"></a>**CLI-0127** When an input supplies a CSR file, the command sends that CSR and writes only the certificate file. It takes the subject and DNS names from the CSR. ([Judgement: an issue from the CSR of a lab user](#cli-0172))
-- <a id="cli-0128"></a>**CLI-0128** When an input supplies a CSR file together with a subject, a DNS name or a key file, the command fails. ([Judgement: an issue from the CSR of a lab user](#cli-0172))
-- <a id="cli-0129"></a>**CLI-0129** With a CSR file, the key in [the renewal check](#cli-0035) is the CSR's public key. ([Judgement: an issue from the CSR of a lab user](#cli-0172))
+- <a id="cli-0127"></a>**CLI-0127** When an input supplies a CSR file, the command sends that CSR and writes only the certificate file. It takes the subject and DNS names from the CSR. ([Judgement: certificates issued from a lab user's CSR](#cli-0172))
+- <a id="cli-0128"></a>**CLI-0128** When an input supplies a CSR file together with a subject, a DNS name or a key file, the command fails. ([Judgement: certificates issued from a lab user's CSR](#cli-0172))
+- <a id="cli-0129"></a>**CLI-0129** With a CSR file, the key in [the renewal check](#cli-0035) is the CSR's public key. ([Judgement: certificates issued from a lab user's CSR](#cli-0172))
 
 ## Public TLS certificate
 
 - <a id="cli-0130"></a>**CLI-0130** The public certificate command issues a TLS server certificate from the mock public CA in the input directory, for the DNS names in the input. The first DNS name is the CN. ([CA library: the profile of a public TLS server certificate](../../../pkg/ca/DESIGN.md#ca-0038); [CA library: the subject of a public TLS server certificate](../../../pkg/ca/DESIGN.md#ca-0039))
-- <a id="cli-0131"></a>**CLI-0131** The command creates a new RSA 2048 key, and writes the certificate file and the key file under the rules for [CDR certificate files](#cli-0124). ([Judgement: public TLS certificates from the files of the public CA](#cli-0170))
+- <a id="cli-0131"></a>**CLI-0131** The command creates a new RSA 2048 key, and writes the certificate file and the key file under the rules for [CDR certificate files](#cli-0124). ([Judgement: public TLS certificates from the public CA files](#cli-0170))
 - <a id="cli-0132"></a>**CLI-0132** When the certificate file holds a certificate that meets every one of these conditions, the command changes nothing and exits with status 0. ([Judgement: a renewal window of 30 days](#cli-0101))
   - It expires more than the renewal window after the run time.
   - It chains to the directory's public root certificate.
   - It has the DNS names from the inputs.
   - Its key matches the key file.
-- <a id="cli-0133"></a>**CLI-0133** The command makes 0 network calls. ([Judgement: public TLS certificates from the files of the public CA](#cli-0170))
+- <a id="cli-0133"></a>**CLI-0133** The command makes 0 network calls. ([Judgement: public TLS certificates from the public CA files](#cli-0170))
 
 ## Judgements
 
@@ -85,7 +85,7 @@ This area covers setting up the mock CDR CA and the mock public CA, the CDR cert
 - Basis: Step 3.3. The CDS permits a renewal with the same subject ([CA library: no check of a unique subject DN](../../../pkg/ca/DESIGN.md#ca-0037)). A replaced lab certificate is not compromised.
 - Reason: Its key exists only in the output, which the command overwrites. Revocation would add a call that can fail after a successful renewal.
 
-### <a id="cli-0170"></a>CLI-0170 Public TLS certificates from the files of the public CA
+### <a id="cli-0170"></a>CLI-0170 Public TLS certificates from the public CA files
 
 - Kind: choice
 - Basis: Step 3.3. The Register is not a public CA ([Judgement: no server certificate for a data recipient](../../../services/register/design/certificate-management.md#reg-0647)), and the public CA is separate from the CDR CA ([CA library: a public CA that is separate from the CDR CA](../../../pkg/ca/DESIGN.md#ca-0009)).
@@ -97,7 +97,7 @@ This area covers setting up the mock CDR CA and the mock public CA, the CDR cert
 - Basis: Step 3.2. [CWE-732][cwe-732] lists an overly broad permission on a critical resource as a weakness. The compose lab's containers read the keys as a different user ([Judgement: lab keys that any user can read](../../../pki/DESIGN.md#pki-0095)).
 - Reason: The default must suit every deployment, so it is the narrow permission. `cdrlab up` applies the wider permission for the compose lab only.
 
-### <a id="cli-0172"></a>CLI-0172 An issue from the CSR of a lab user
+### <a id="cli-0172"></a>CLI-0172 Certificates issued from a lab user's CSR
 
 - Kind: choice
 - Basis: Step 3.1. A participant supplies a CSR, and the CA never receives its private key ([Register: no private key](../../../services/register/design/certificate-management.md#reg-0603)).

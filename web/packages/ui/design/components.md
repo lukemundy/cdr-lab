@@ -54,10 +54,10 @@ This area defines the components that more than one UI uses, their states, and t
 - <a id="ui-0231"></a>**UI-0231** A section is a region of a page with a heading, optional links directly after the heading, and an optional description. ([WCAG 2.2, SC 1.3.1][wcag-1-3-1]; [SC 2.4.6][wcag-2-4-6])
 - <a id="ui-0232"></a>**UI-0232** A section's links go to pages for the section's record. For example, a link goes to the record's form. ([Judgement: links in the title bar and buttons in an action row](#ui-0280))
 - <a id="ui-0233"></a>**UI-0233** A section's heading level follows the page structure. Sections can nest. ([WCAG 2.2, SC 1.3.1][wcag-1-3-1])
-- <a id="ui-0234"></a>**UI-0234** A section of one record is a card. A card has a border and a title bar with the heading and links. ([GOV.UK Design System: Summary list, summary cards][govuk-summary-card]; [Judgement: a card for the section of one record, at most two levels deep](#ui-0281))
-- <a id="ui-0235"></a>**UI-0235** A card in a card has a different background. ([Judgement: a card for the section of one record, at most two levels deep](#ui-0281))
-- <a id="ui-0236"></a>**UI-0236** A section for a group of records has no card, and its heading has more space above it. ([Judgement: a card for the section of one record, at most two levels deep](#ui-0281))
-- <a id="ui-0237"></a>**UI-0237** A page has at most two levels of cards. ([Judgement: a card for the section of one record, at most two levels deep](#ui-0281))
+- <a id="ui-0234"></a>**UI-0234** A section of one record is a card. A card has a border and a title bar with the heading and links. ([GOV.UK Design System: Summary list, summary cards][govuk-summary-card]; [Judgement: a card for each section of a record, at most two levels deep](#ui-0281))
+- <a id="ui-0235"></a>**UI-0235** A card in a card has a different background. ([Judgement: a card for each section of a record, at most two levels deep](#ui-0281))
+- <a id="ui-0236"></a>**UI-0236** A section for a group of records has no card, and its heading has more space above it. ([Judgement: a card for each section of a record, at most two levels deep](#ui-0281))
+- <a id="ui-0237"></a>**UI-0237** A page has at most two levels of cards. ([Judgement: a card for each section of a record, at most two levels deep](#ui-0281))
 - <a id="ui-0238"></a>**UI-0238** A card can collapse to its title bar. The card's heading then contains a button that exposes the expanded state. ([WAI-ARIA APG: Disclosure][apg-disclosure]; [Judgement: a card can collapse to its title bar, which shows the status](#ui-0282))
 - <a id="ui-0239"></a>**UI-0239** A collapsible card's title bar shows its record's status and its links. ([Judgement: a card can collapse to its title bar, which shows the status](#ui-0282))
 - <a id="ui-0240"></a>**UI-0240** A card's collapsed content is `hidden="until-found"`, so that a find-in-page search opens the card. ([HTML: the hidden attribute][html-hidden])
@@ -127,7 +127,7 @@ This area defines the components that more than one UI uses, their states, and t
 - Basis: Step 3.3. No source says where a record's controls go.
 - Reason: Links and buttons in one row looked the same. In two places, the user can see which controls go to a page and which change the record, and reads the details before any action. A link with the look of a button announces "link", but does not activate with the Space key.
 
-### <a id="ui-0281"></a>UI-0281 A card for the section of one record, at most two levels deep
+### <a id="ui-0281"></a>UI-0281 A card for each section of a record, at most two levels deep
 
 - Kind: choice
 - Basis: Step 3.2. A border around a record groups its content ([Nielsen Norman Group: Common region][nng-common-region]).

@@ -21,7 +21,7 @@ After authentication, one page asks the consumer to authorise disclosure of CDR 
 | <a id="dh-0809"></a>**DH-0809** | `bank:transactions:read` | Transaction details | Incoming and outgoing transactions; Amounts; Dates; Descriptions of transactions; Who you have sent money to and received money from | [CDS: Banking Language][cds-banking-language] |
 | <a id="dh-0810"></a>**DH-0810** | `profile` | Name | Full name and title(s) | [CDS: Customer Language][cds-customer-language] |
 
-- <a id="dh-0811"></a>**DH-0811** When the request's `sharing_duration` is absent, 0, or 24 hours or less, the authorisation page says that the disclosure is on one occasion. ([CDR Rules][cdr-rules], rule 4.23(1)(d); [CDS: Requesting Sharing Duration][cds-sharing-duration]; [Judgement: a disclosure on one occasion ends at the revocation of its refresh token](end-of-an-arrangement.md#dh-0950))
+- <a id="dh-0811"></a>**DH-0811** When the request's `sharing_duration` is absent, 0, or 24 hours or less, the authorisation page says that the disclosure is on one occasion. ([CDR Rules][cdr-rules], rule 4.23(1)(d); [CDS: Requesting Sharing Duration][cds-sharing-duration]; [Judgement: a one-time disclosure ends when its refresh token is revoked](end-of-an-arrangement.md#dh-0950))
 - <a id="dh-0812"></a>**DH-0812** When the `sharing_duration` is more than 24 hours, the authorisation page says that the disclosure is for a period, and shows the duration and the date the sharing ends. ([CDR Rules][cdr-rules], rule 4.23(1)(e); [CX Guidelines: Authorisation to disclose][cx-authorise])
 - <a id="dh-0813"></a>**DH-0813** The authorisation page shows the duration in days and hours, and shows one year for the longest duration. For example, a duration of 90,000 seconds is "1 day and 1 hour". ([Judgement: UTC times and durations in days and hours on the authorisation page](#dh-0851))
 - <a id="dh-0814"></a>**DH-0814** The authorisation page shows the date the sharing ends in UTC, labelled "UTC". ([Judgement: UTC times and durations in days and hours on the authorisation page](#dh-0851))
@@ -44,7 +44,7 @@ After authentication, one page asks the consumer to authorise disclosure of CDR 
 
 - <a id="dh-0824"></a>**DH-0824** The authorisation page has one control to confirm and one to cancel. ([CDS: Authorisation Standards][cds-authorisation-standards])
 - <a id="dh-0825"></a>**DH-0825** When the consumer cancels, the flow ends with the error `access_denied` in the [authorisation response](../../../pkg/authserver/design/authorisation-request.md#auth-0104). ([CDR Support: Error scenarios and responses][support-error-scenarios])
-- <a id="dh-0826"></a>**DH-0826** When a confirmation meets one of these conditions, the data holder creates no arrangement. It shows the authorisation page again with status 400, and the flow continues. ([CDS: Authorisation Standards][cds-authorisation-standards]; [Judgement: the page again with 400 for a confirmation that breaks an account rule](#dh-0856))
+- <a id="dh-0826"></a>**DH-0826** When a confirmation meets one of these conditions, the data holder creates no arrangement. It shows the authorisation page again with status 400, and the flow continues. ([CDS: Authorisation Standards][cds-authorisation-standards]; [Judgement: the page shows again with 400 when a confirmation breaks an account rule](#dh-0856))
   - no account, for a request with a scope with the prefix `bank:`
   - an account that does not belong to the customer
   - an account that is closed
@@ -68,7 +68,7 @@ The authorisation server library defines the authorisation response: [the redire
 - <a id="dh-0830"></a>**DH-0830** When the registration changes after the confirmation, the data recipient names in the arrangement do not change. For example, a `PUT` with a new `client_name` does not change the name on the consumer dashboard. ([Judgement: the arrangement keeps the data recipient names of the authorisation](#dh-0857))
 - <a id="dh-0831"></a>**DH-0831** The `cdr_arrangement_id` is a random RFC 4122 UUID and does not identify the consumer. ([CDS: CDR Arrangement ID][cds-arrangement-id])
 - <a id="dh-0832"></a>**DH-0832** Each confirmation creates a new arrangement, so a consumer can have several arrangements with one software product. ([CDR Support: Concurrent consent and arrangement ID requirements][support-concurrent-consent])
-- <a id="dh-0833"></a>**DH-0833** An arrangement starts at the confirmation. When the software product does not exchange the authorisation code, the arrangement remains without a token. ([CDR Support: Failure to obtain token within Authorisation Code expiry period][support-code-expiry]; [Judgement: the start of an arrangement at the confirmation](#dh-0858))
+- <a id="dh-0833"></a>**DH-0833** An arrangement starts at the confirmation. When the software product does not exchange the authorisation code, the arrangement remains without a token. ([CDR Support: Failure to obtain token within Authorisation Code expiry period][support-code-expiry]; [Judgement: the arrangement starts at the confirmation](#dh-0858))
 - <a id="dh-0834"></a>**DH-0834** An arrangement's sharing ends at the confirmation time plus the sharing duration. With a sharing duration of 0, it ends at the confirmation plus the [access token lifetime](../../../pkg/authserver/design/tokens-of-an-arrangement.md#auth-0207), for example 5 minutes after the confirmation. An arrangement can [end before that time](end-of-an-arrangement.md#dh-0900). ([CDS: Requesting Sharing Duration][cds-sharing-duration]; [Judgement: an arrangement with the sharing duration 0 ends when its access token expires](end-of-an-arrangement.md#dh-2619))
 
 ## Presentation of the consumer pages
@@ -125,7 +125,7 @@ These rules apply to every authentication and authorisation page. [Consumer auth
 - Basis: Step 3.3. Rule 4.5(1)(c) asks for an authorisation only for a request on behalf of an eligible CDR consumer, and rule 4.26(1)(c) expires an authorisation when the consumer is not eligible ([CDR Rules][cdr-rules]). The CX Guidelines cover unavailable accounts, not an ineligible consumer ([CX Guidelines: Authorisation to disclose][cx-authorise]).
 - Reason: The page follows the same pattern as for a request with a scope with the prefix `bank:` and no open account.
 
-### <a id="dh-0856"></a>DH-0856 The page again with 400 for a confirmation that breaks an account rule
+### <a id="dh-0856"></a>DH-0856 The page shows again with 400 when a confirmation breaks an account rule
 
 - Kind: choice
 - Basis: Step 3.3. The CDS requires the consumer to select accounts, and defines no response for a form that breaks the rule ([CDS: Authorisation Standards][cds-authorisation-standards]).
@@ -137,7 +137,7 @@ These rules apply to every authentication and authorisation page. [Consumer auth
 - Basis: Step 3.3. Rule 9.3 requires records of each authorisation, and rule 7.9(1)(c) requires that the dashboard identifies the data recipient ([CDR Rules][cdr-rules]). The ACCC recommends that a data holder's dashboard show the data recipient's brand name, software product name and legal entity name ([CDR Support: Dashboards][support-dashboards]).
 - Reason: The authorisation page showed these names to the consumer. A record that changes with the registration is not a record of the authorisation. The names also survive a `DELETE` of the registration.
 
-### <a id="dh-0858"></a>DH-0858 The start of an arrangement at the confirmation
+### <a id="dh-0858"></a>DH-0858 The arrangement starts at the confirmation
 
 - Kind: choice
 - Basis: Step 2. When the software product does not exchange the code, the data holder's action "is at the discretion of the DH" ([CDR Support: Failure to obtain token within Authorisation Code expiry period][support-code-expiry]).
