@@ -49,6 +49,7 @@ jobs:
       chart: ${{ steps.diff.outputs.chart }}
       cluster: ${{ steps.diff.outputs.cluster }}
       spec: ${{ steps.diff.outputs.spec }}
+      workflows: ${{ steps.diff.outputs.workflows }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -84,7 +85,7 @@ jobs:
           if [ "$EVENT" = schedule ]; then
             printf '%s\n' go=false conformance=false web=false register-image=false dataholder-image=false \
               datarecipient-image=false cdrlab-image=false audit=true chart=false cluster=false spec=false \
-              >> "$GITHUB_OUTPUT"
+              workflows=false >> "$GITHUB_OUTPUT"
           else
             {
               # Go tests check the brand directory contract against the token names and the fonts of the design system.
@@ -118,6 +119,8 @@ jobs:
               echo "cluster=$cluster"
               # The specifications, the Go imports that their library tables list, and the tests' Verifies comments.
               echo "spec=$(changed_all "${shared[@]}" tools/speccheck '*.md' '*.go' '*.ts' '*.tsx')"
+              # mise.toml pins the workflow linters.
+              echo "workflows=$(changed_all mise.toml .github)"
             } >> "$GITHUB_OUTPUT"
           fi
           cat "$GITHUB_OUTPUT"
@@ -163,9 +166,6 @@ jobs:
 
       - name: Check the Go and Node image versions
         run: mise run lint:versions
-
-      - name: Check that the ci-gate job needs every job
-        run: mise run lint:ci
 
       # Only main saves a cache, so that a pull request cannot change the cache that other runs use.
       - name: Save the Go and golangci-lint caches
@@ -269,8 +269,9 @@ jobs:
       - name: Save the images
         run: |
           set -euo pipefail
-          docker save $(docker-compose --profile all-banks --profile all-recipients config --images | grep -v /) \
-            --output "$RUNNER_TEMP/images.tar"
+          list=$(docker-compose --profile all-banks --profile all-recipients config --images | grep -v /)
+          mapfile -t images <<<"$list"
+          docker save "${images[@]}" --output "$RUNNER_TEMP/images.tar"
 
       - name: Upload the images
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1082,6 +1083,25 @@ jobs:
       - name: Check the specifications
         run: mise run lint:spec
 
+  workflows:
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - *install-mise
+
+      - name: Check the workflows and the composite actions
+        run: mise run lint:workflows
+
+      - name: Check that the ci-gate job needs every job
+        run: mise run lint:ci
+
   # Known vulnerabilities and known malicious packages (MAL- advisories) in the Go and npm dependencies.
   audit:
     needs: changes
@@ -1123,6 +1143,7 @@ jobs:
       - cdrlab-image-publish
       - spec
       - audit
+      - workflows
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
