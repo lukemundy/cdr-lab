@@ -400,6 +400,72 @@ if [ "$usage_id" != "$manifest" ] && [ "$usage_id" != "$config" ]; then
 fi
 """
 
+# The profiles all-banks and all-recipients add the compose services of the other preset brands, for example basalt.
+[tasks."image:load-lab"]
+description = "Load the linux/amd64 image in .lab/images/<name>/ (build:index) with the image name of each compose service that builds it, and check each loaded image"
+usage = 'arg "<name>..." help="The service directory name, for example register"'
+shell = "bash -c"
+run = """
+set -euo pipefail
+config=$(docker-compose --profile all-banks --profile all-recipients config --format json)
+for name in $usage_name; do
+  mapfile -t tags < <(jq -r --arg file "services/$name/Dockerfile" \
+    '.name as $project | .services | to_entries[] | select(.value.build.dockerfile == $file) |
+      .value.image // "\\($project)-\\(.key)"' <<< "$config")
+  mise run image:load "$name" "${tags[@]}"
+  for tag in "${tags[@]}"; do
+    mise run image:check "$name" "$(docker image inspect --format '{{ "{{" }}.Id{{ "}}" }}' "$tag")"
+  done
+done
+"""
+
+# The images that have no registry in their name are the images that compose builds.
+[tasks."image:save-lab"]
+description = "Save the images that compose builds, with all preset brands, to one archive for docker load"
+usage = 'arg "<file>" help="The archive, for example images.tar"'
+shell = "bash -c"
+run = """
+set -euo pipefail
+list=$(docker-compose --profile all-banks --profile all-recipients config --images | grep -v /)
+mapfile -t images <<< "$list"
+docker save "${images[@]}" --output "$usage_file"
+"""
+
+# The web UIs are built files in the image, so Node and the npm packages stay in the build stage.
+[tasks."image:check-no-node"]
+description = "Fail when the running container of a compose service contains Node or npm packages"
+usage = 'arg "<service>" help="The compose service, for example wattle-bank"'
+shell = "bash -c"
+run = """
+set -euo pipefail
+files=$(docker export "$(docker-compose ps --quiet "$usage_service")" | tar -t)
+if grep -E '(^|/)(node|node_modules|npm|pnpm)(/|$)' <<< "$files"; then
+  echo "The image of the compose service $usage_service contains Node or npm packages." >&2
+  exit 1
+fi
+"""
+
+# The commit has no -dirty suffix, so the image must come from a clean checkout, as in CI.
+[tasks."image:check-cdrlab"]
+description = "Check the cdrlab image in Docker: the commit of its version, its help, a user that is not root, and its licence files"
+usage = 'arg "[image]" help="The image name in Docker" default="cdrlab"'
+shell = "bash -c"
+run = """
+set -euo pipefail
+commit=$(git describe --always --abbrev=40 --exclude='*')
+docker run --rm "$usage_image" version | grep --fixed-strings "commit $commit,"
+docker run --rm "$usage_image" -h > /dev/null
+user=$(docker image inspect --format '{{ "{{" }}.Config.User{{ "}}" }}' "$usage_image")
+case "$user" in
+  "" | 0 | 0:* | root | root:*) echo "The $usage_image image runs as root." >&2; exit 1 ;;
+esac
+container=$(docker create "$usage_image")
+files=$(docker export "$container" | tar -t)
+docker rm "$container" > /dev/null
+grep --line-regexp --fixed-strings licenses/go/third-party-notices.txt <<< "$files"
+grep --line-regexp --fixed-strings licenses/NOTICE <<< "$files"
+"""
+
 [tasks."build:go"]
 description = "Build all service binaries and the cdrlab CLI into bin/"
 run = """
@@ -714,6 +780,20 @@ for _ in $(seq 60); do
 done
 echo "The conformance Job has no result." >&2
 exit 1
+"""
+
+[tasks."cluster:state"]
+description = "Show the pods, Jobs, certificates, Secrets and events of the kind cluster of cluster:up, and the logs of each pod"
+shell = "bash -c"
+run = """
+k() { kubectl --context kind-cdr-lab --namespace lab "$@"; }
+k get pods,jobs,certificates,secrets
+k get events --sort-by=.lastTimestamp
+for pod in $(k get pods --output name); do
+  echo "::group::$pod"
+  k logs "$pod" --all-containers --prefix || true
+  echo "::endgroup::"
+done
 """
 
 [tasks."cluster:down"]

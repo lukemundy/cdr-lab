@@ -96,13 +96,9 @@ jobs:
         env:
           GO_SUM_HASH: ${{ hashFiles('go.sum') }}
         run: |
-          set -euo pipefail
           version=$(go env GOVERSION)
-          {
-            echo "version=$version"
-            echo "prefix=$version-$GO_SUM_HASH"
-            echo "week=$(date -u +%G-W%V)"
-          } >> "$GITHUB_OUTPUT"
+          week=$(date -u +%G-W%V)
+          printf 'version=%s\nprefix=%s-%s\nweek=%s\n' "$version" "$version" "$GO_SUM_HASH" "$week" >> "$GITHUB_OUTPUT"
 
       - name: Restore the Go and golangci-lint caches
         id: cache
@@ -211,30 +207,11 @@ jobs:
           BUILD_ID: ${{ github.run_id }}
         run: mise run build:index services/register services/dataholder services/datarecipient
 
-      # Each compose service that builds from services/<name>/Dockerfile receives the layout's linux/amd64 image. The
-      # profiles all-banks and all-recipients add the tags of the other preset brands, for example redgum-bank and
-      # basalt of the data recipient job.
       - name: Load the linux/amd64 images
-        run: |
-          set -euo pipefail
-          config=$(docker-compose --profile all-banks --profile all-recipients config --format json)
-          for name in register dataholder datarecipient; do
-            mapfile -t tags < <(jq -r --arg file "services/$name/Dockerfile" \
-              '.name as $project | .services | to_entries[] | select(.value.build.dockerfile == $file) |
-                .value.image // "\($project)-\(.key)"' <<< "$config")
-            mise run image:load "$name" "${tags[@]}"
-            for tag in "${tags[@]}"; do
-              mise run image:check "$name" "$(docker image inspect --format '{{.Id}}' "$tag")"
-            done
-          done
+        run: mise run image:load-lab register dataholder datarecipient
 
-      # The images that have no registry in their name are the images that compose builds.
       - name: Save the images
-        run: |
-          set -euo pipefail
-          list=$(docker-compose --profile all-banks --profile all-recipients config --images | grep -v /)
-          mapfile -t images <<<"$list"
-          docker save "${images[@]}" --output "$RUNNER_TEMP/images.tar"
+        run: mise run image:save-lab "$RUNNER_TEMP/images.tar"
 
       - name: Upload the images
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -460,13 +437,7 @@ jobs:
         run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry register
 
       - name: Check that the Register image has no Node
-        run: |
-          set -euo pipefail
-          files=$(docker export "$(docker-compose ps --quiet register)" | tar -t)
-          if grep -E '(^|/)(node|node_modules|npm|pnpm)(/|$)' <<< "$files"; then
-            echo "The Register image contains Node or npm packages." >&2
-            exit 1
-          fi
+        run: mise run image:check-no-node register
 
       - name: Run the browser tests
         run: mise run test:lab-web --project register-console
@@ -621,9 +592,7 @@ jobs:
 
       - name: Install the umbrella chart in a kind cluster
         run: |
-          set -euo pipefail
-          docker load --input "$RUNNER_TEMP/images.tar"
-          docker load --input "$RUNNER_TEMP/cdrlab.tar"
+          docker load --input "$RUNNER_TEMP/images.tar" && docker load --input "$RUNNER_TEMP/cdrlab.tar"
           CONFORMANCE_GO_CACHE="$HOME/.cache/conformance-go" mise run cluster:up
 
       # Before the suite, because the suite changes the statuses of participants and adds customers.
@@ -635,14 +604,7 @@ jobs:
 
       - name: Show the state of the cluster
         if: failure()
-        run: |
-          kubectl --context kind-cdr-lab --namespace lab get pods,jobs,certificates,secrets
-          kubectl --context kind-cdr-lab --namespace lab get events --sort-by=.lastTimestamp
-          for pod in $(kubectl --context kind-cdr-lab --namespace lab get pods --output name); do
-            echo "::group::$pod"
-            kubectl --context kind-cdr-lab --namespace lab logs "$pod" --all-containers --prefix || true
-            echo "::endgroup::"
-          done
+        run: mise run cluster:state
 
       - name: Delete the cluster
         if: always()
@@ -752,13 +714,7 @@ jobs:
         run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry wattle-bank
 
       - name: Check that the data holder image has no Node
-        run: |
-          set -euo pipefail
-          files=$(docker export "$(docker-compose ps --quiet wattle-bank)" | tar -t)
-          if grep -E '(^|/)(node|node_modules|npm|pnpm)(/|$)' <<< "$files"; then
-            echo "The data holder image contains Node or npm packages." >&2
-            exit 1
-          fi
+        run: mise run image:check-no-node wattle-bank
 
       - name: Run the browser tests
         run: mise run test:lab-web --project dataholder-console --project dataholder-bank
@@ -846,13 +802,7 @@ jobs:
         run: docker load --input "$RUNNER_TEMP/images.tar" && mise run up --no-build --no-telemetry sorrel basalt redgum-bank
 
       - name: Check that the data recipient image has no Node
-        run: |
-          set -euo pipefail
-          files=$(docker export "$(docker-compose ps --quiet sorrel)" | tar -t)
-          if grep -E '(^|/)(node|node_modules|npm|pnpm)(/|$)' <<< "$files"; then
-            echo "The data recipient image contains Node or npm packages." >&2
-            exit 1
-          fi
+        run: mise run image:check-no-node sorrel
 
       - name: Run the browser tests
         run: mise run test:lab-web --project datarecipient-app --project datarecipient-app-desktop
@@ -923,24 +873,11 @@ jobs:
 
       - name: Load the linux/amd64 image
         run: |
-          set -euo pipefail
           mise run image:load cdrlab cdrlab
           mise run image:check cdrlab "$(docker image inspect --format '{{.Id}}' cdrlab)"
 
       - name: Check the image
-        run: |
-          set -euo pipefail
-          docker run --rm cdrlab version | grep --fixed-strings "commit $(git describe --always --abbrev=40 --exclude='*'),"
-          docker run --rm cdrlab -h > /dev/null
-          user=$(docker image inspect --format '{{.Config.User}}' cdrlab)
-          case "$user" in
-            "" | 0 | 0:* | root | root:*) echo "The cdrlab image runs as root." >&2; exit 1 ;;
-          esac
-          container=$(docker create cdrlab)
-          files=$(docker export "$container" | tar -t)
-          docker rm "$container" > /dev/null
-          grep --line-regexp --fixed-strings licenses/go/third-party-notices.txt <<< "$files"
-          grep --line-regexp --fixed-strings licenses/NOTICE <<< "$files"
+        run: mise run image:check-cdrlab cdrlab
 
       # The publish job pushes the image only when it is this tested image.
       - name: Record the tested image
