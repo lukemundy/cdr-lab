@@ -131,6 +131,12 @@ if [ -n "$missing" ]; then
 fi
 """
 
+# The changes job of ci.yml runs the same tool, with the base commit of its event. Uncommitted changes do not count.
+[tasks."ci:changes"]
+description = "Print the outputs of the changes job of ci.yml for the commits from a base commit to HEAD"
+usage = 'arg "[base]" help="The base commit. The default is the merge base of origin/main and HEAD"'
+run = 'go run ./tools/ci changes -base "${usage_base:-$(git merge-base origin/main HEAD)}"'
+
 # actionlint does not read composite actions, so the loop gives their bash and sh run: steps to shellcheck, with a
 # placeholder for each ${{ }} expression. zizmor reads its rules from .github/zizmor.yml.
 [tasks."lint:workflows"]
