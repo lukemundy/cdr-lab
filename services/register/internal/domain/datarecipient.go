@@ -83,8 +83,7 @@ type SoftwareProduct struct {
 	RevocationURI              string   `json:"revocationUri"`
 	RecipientBaseURI           string   `json:"recipientBaseUri"`
 	Scopes                     []string `json:"scopes"`
-	// ClientCertificates holds the thumbprints of the client certificates that the Register trusts for the software
-	// product.
+	// ClientCertificates holds the thumbprints of the trusted client certificates.
 	ClientCertificates []string `json:"clientCertificates,omitempty"`
 }
 

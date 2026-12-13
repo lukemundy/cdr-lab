@@ -53,7 +53,6 @@ func registration(t *testing.T, version int64, certificate string) string {
 	return string(body)
 }
 
-// The seed data recipient has an ACTIVE and a REMOVED software product.
 func seedForCertificates(t *testing.T) console.Ports {
 	t.Helper()
 

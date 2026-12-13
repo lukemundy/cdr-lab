@@ -35,7 +35,6 @@ func dataHolderEventTypes(t *testing.T) []string {
 	return codec.EventTypes()
 }
 
-// designTableEventTypes returns the event types in the history table of the operator console specification.
 func designTableEventTypes(t *testing.T) []string {
 	t.Helper()
 

@@ -47,7 +47,7 @@ func seedStore(t *testing.T, participants domain.Participants) (*eventstore.Stor
 	return store, readmodel.NewQueries(pool)
 }
 
-// withoutRecordedAt checks that each recordedAt is a UTC time near now, and returns the body without recordedAt.
+// withoutRecordedAt also checks that each recordedAt is a UTC time near now.
 func withoutRecordedAt(t *testing.T, body string) string {
 	t.Helper()
 

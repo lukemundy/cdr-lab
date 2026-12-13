@@ -114,7 +114,6 @@ func TestAnAddGivesTheLocationOfAnIdentifierWithCharactersOfAPath(t *testing.T) 
 
 // Verifies: REG-1329
 func TestAnAddWithAnIdentifierThatADifferentRecordHasGivesAnErrorAtTheIdentifier(t *testing.T) {
-	// These IDs belong to a data recipient, a data holder, a brand and a software product.
 	for _, id := range []string{"dr-1", "dh-1", "dr-1-b1", "sp-1"} {
 		for _, add := range []struct{ target, body, field string }{
 			{target: addBrand, body: newBrandRequest("1", id), field: "dataRecipientBrandId"},

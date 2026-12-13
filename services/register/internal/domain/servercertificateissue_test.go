@@ -11,7 +11,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// serverCertificateFixture has dhb-1 (ACTIVE), dhb-2 (interim ID only), dhb-inactive and dhb-removed.
 func serverCertificateFixture() domain.DataHolderState {
 	dh := validDataHolder()
 	dh.Brands[0].InterimID = "interim-1"

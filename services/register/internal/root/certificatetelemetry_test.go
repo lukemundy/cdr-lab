@@ -37,8 +37,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/migrations"
 )
 
-// secretPEM returns a certificate and the texts that must not appear in telemetry: every line of the PEM and the
-// thumbprint.
 func secretPEM(t *testing.T) (pemText, thumbprint string, secrets []string) {
 	t.Helper()
 
@@ -68,7 +66,6 @@ func pemLines(text string) []string {
 	return lines
 }
 
-// issuedSecrets returns every line of the PEM chain, and the thumbprint of the issued certificate.
 func issuedSecrets(t *testing.T, chain []byte) []string {
 	t.Helper()
 

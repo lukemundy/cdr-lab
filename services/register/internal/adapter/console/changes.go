@@ -22,7 +22,6 @@ const (
 		"an integer of 1 or more, and the change's fields."
 )
 
-// A change request embeds versioned alongside the change's fields.
 type versioned struct {
 	Version *int64 `json:"version"`
 }

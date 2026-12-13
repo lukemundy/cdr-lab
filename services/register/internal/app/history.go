@@ -9,8 +9,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// HistoryEntry has only the fields that the history table in services/register/design/operator-console.md lists, so
-// that no payload reaches a reader.
+// HistoryEntry carries no event payload, so that no payload reaches a reader.
 type HistoryEntry struct {
 	StreamVersion int64
 	EventType     string

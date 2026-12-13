@@ -31,7 +31,7 @@ func (failingReader) DataHolder(context.Context, string) (app.DataHolderItem, er
 	return app.DataHolderItem{}, errors.New("a message that contains Mock Holdings")
 }
 
-// withoutLastUpdated checks that lastUpdated is a UTC time near now, and returns the body without lastUpdated.
+// withoutLastUpdated also checks that lastUpdated is a UTC time near now.
 func withoutLastUpdated(t *testing.T, body string) string {
 	t.Helper()
 

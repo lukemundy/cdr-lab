@@ -34,8 +34,7 @@ func (s *Store) NewestCRL(ctx context.Context) (app.CRL, error) {
 func (s *Store) ChangeCA(ctx context.Context, change func(app.CAState) (app.CAChange, error)) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		// The lock covers even a CA that has no CRL row yet, so that two instances that start together do not sign two
-		// CRLs
-		// with the same number.
+		// CRLs with the same number.
 		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtext('cdr_crl'))"); err != nil {
 			return err
 		}

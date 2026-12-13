@@ -9,7 +9,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// statusFixture has products in every status under an active brand, and one product under an inactive brand.
 func statusFixture(status domain.DataRecipientStatus) domain.DataRecipientState {
 	dr := validDataRecipient()
 	dr.Status = status

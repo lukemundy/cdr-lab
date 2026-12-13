@@ -86,8 +86,8 @@ func bearerToken(tokens TokenVerifier) httproute.Middleware {
 	}
 }
 
-// activeCaller reads the status on each call, because a token stays
-// valid after its software product stops being ACTIVE.
+// activeCaller reads the status on each call, because a token stays valid after its software product stops being
+// ACTIVE.
 func activeCaller(clients app.SoftwareProductClientReader) httproute.Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -107,7 +107,7 @@ func activeCaller(clients app.SoftwareProductClientReader) httproute.Middleware 
 	}
 }
 
-// inactiveStatus returns the status that causes the software product to be refused, or "" when nothing does.
+// inactiveStatus returns "" when no status refuses the software product.
 func inactiveStatus(
 	ctx context.Context,
 	clients app.SoftwareProductClientReader,
@@ -129,7 +129,7 @@ func inactiveStatus(
 	}
 }
 
-// callerID returns the access token's software product ID, which bearerToken puts in the context.
+// bearerToken puts the software product ID in the context.
 func callerID(ctx context.Context) string {
 	id, _ := ctx.Value(ctxKeyCaller{}).(string)
 

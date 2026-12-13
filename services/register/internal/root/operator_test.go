@@ -222,7 +222,6 @@ const (
 	dataRecipientList   = "data recipients"
 )
 
-// publicView is the statuses on the public APIs, keyed by API and then by ID, and the ETag of each API.
 type publicView struct {
 	etags      map[string]string
 	recipients map[string]map[string]string
@@ -317,8 +316,6 @@ type statusChange struct {
 	changedAPIs          []string
 }
 
-// change checks that the public APIs show the status change at the end of the operator request, with a new ETag on each
-// changed API.
 func change(t *testing.T, handlers map[int]http.Handler, c statusChange) {
 	t.Helper()
 

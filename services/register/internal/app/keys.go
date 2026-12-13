@@ -6,7 +6,6 @@ import (
 	"time"
 )
 
-// KeySet is a set of signing keys that the Register publishes in one JWKS.
 type KeySet string
 
 const (
@@ -113,7 +112,7 @@ func hasState(keys []Key, state KeyState) bool {
 	return false
 }
 
-// KeyState is the role of a key in its key set. The JWKS publishes the keys in every state.
+// KeyState does not limit publication: the JWKS publishes the keys in every state.
 type KeyState string
 
 const (

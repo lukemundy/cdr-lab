@@ -6,7 +6,6 @@ import (
 	"unicode/utf8"
 )
 
-// IssueServerCertificate records a server certificate that the mock CDR intermediate issued for a data holder brand.
 type IssueServerCertificate struct {
 	BrandID string
 	// Thumbprint uses the format of the RFC 8705 x5t#S256 value.

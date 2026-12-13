@@ -222,7 +222,7 @@ func TestKeyChangeStepsThatAreNotValid(t *testing.T) {
 	assert.Equal(t, before, keyIDs(t, store, app.SSAKeys), "a refused step changes nothing")
 }
 
-// createdAt returns the creation time of each key in the set, in JWKS order.
+// createdAt returns the times in JWKS order.
 func createdAt(t *testing.T, pool *pgxpool.Pool, set app.KeySet) []time.Time {
 	t.Helper()
 

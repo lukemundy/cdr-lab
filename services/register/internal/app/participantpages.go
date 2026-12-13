@@ -1,6 +1,6 @@
 package app
 
-// ParticipantSort is a sort key. Each participant list accepts only some of the keys.
+// ParticipantSort has keys that only some participant lists accept.
 type ParticipantSort string
 
 const (

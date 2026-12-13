@@ -20,8 +20,8 @@ var (
 )
 
 type SSAIssuer interface {
-	// Issue returns app.ErrNotBrandOfSoftwareProduct or an error that wraps
-	// domain.ErrNotActive when it refuses the request.
+	// Issue returns app.ErrNotBrandOfSoftwareProduct or an error that wraps domain.ErrNotActive when it refuses the
+	// request.
 	Issue(ctx context.Context, softwareProductID, dataRecipientBrandID string) (string, error)
 }
 
