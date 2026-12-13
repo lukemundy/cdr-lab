@@ -16,8 +16,7 @@ import {
 } from "./connection";
 import { newMemberWithDetails, password, signIn } from "./member";
 
-// The second bank of the data recipient CI job (services/datarecipient/design/deployment.md, DR-0623). The lab runs it
-// with mise run up --all-banks.
+// The second bank of the data recipient CI job. The lab runs it with mise run up --all-banks.
 const secondBank = { name: "Redgum Bank", operatorURL: "http://localhost:8280" };
 
 // Waiting for the logo copy can take one Register refresh.
@@ -144,7 +143,6 @@ test("a member connects two banks and sees the accounts of both", async ({ page 
 
   await connect(page, secondBank.name, second);
 
-  // The newest connection is first, and each connection shows its account.
   const connections = page.getByRole("list", { name: "Your connected banks" });
   await expect(connections.getByRole("heading", { level: 2 })).toHaveText([secondBank.name, bank]);
   const accountOf = (name: string, customer: { account: string }) =>
@@ -186,7 +184,6 @@ test("a member stops the sharing on the dashboard, and the bank ends the arrange
   const withdrawn = page
     .getByRole("region", { name: "Ended consents" })
     .getByRole("article", { name: bank });
-  // The status badge is beside the bank's name, and the end time has the term "Withdrawn" too.
   await expect(
     withdrawn.locator(".connection-bank").getByText("Withdrawn", { exact: true }),
   ).toBeVisible();
@@ -302,7 +299,6 @@ async function expectCopyOfTheRecords(page: Page, customer: Customer & { account
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the OpenAPI document defines the shape, and the checks below fail when the copy does not have it.
   const copy = JSON.parse(text) as RecordsCopy;
 
-  // The member has one consent.
   expect(copy.consents).toHaveLength(1);
   const [consent] = copy.consents;
   if (!consent) throw new Error("The copy has no consent.");

@@ -113,8 +113,7 @@ func (s *Spec) CheckClosed() error {
 	return nil
 }
 
-// ValidateResponse returns an error that names each invalid field, and
-// replaces resp.Body so that the caller can read it again.
+// ValidateResponse replaces resp.Body so that the caller can read it again.
 func (s *Spec) ValidateResponse(resp *http.Response) error {
 	return s.validate(resp, true)
 }

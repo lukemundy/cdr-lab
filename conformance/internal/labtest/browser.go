@@ -37,7 +37,6 @@ func NewBrowser(t *testing.T) *Browser {
 	}}
 }
 
-// WebPage is a response to a browser.
 type WebPage struct {
 	Status int
 	Header http.Header

@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { useBrand, usePageTitle } from "./brand";
 import { withdrawalConsequences } from "./withdrawal";
 
-// The policies are invented text for a demonstration brand (services/datarecipient/design/web-app.md, DR-0226 to
-// DR-0228). They agree with the data recipient specification: no outsourced service provider, no sponsor, no CDR
-// representative, no disclosure, no de-identification and deletion of all redundant data.
+// The policies are invented text for a demonstration brand. They agree with the data recipient specification: no
+// outsourced service provider, no sponsor, no CDR representative, no disclosure, no de-identification and deletion of
+// all redundant data.
 
 function Policy({ title, children }: { title: string; children: ReactNode }) {
   usePageTitle(title);

@@ -3,8 +3,7 @@ import { consoleShellPairs, contrastPairs } from "./contrast.ts";
 import { consoleColor } from "./shell.ts";
 import { colorRoles, loadTokens, toColor } from "./tokens.ts";
 
-// The semantic colour roles (web/packages/ui/design/tokens-and-brands.md, UI-0010). A new role needs a change to that
-// list first.
+// The semantic colour roles (UI-0010). A new role needs a change to that list first.
 const designRoles = [
   "color.page",
   "color.surface",

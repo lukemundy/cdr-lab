@@ -45,7 +45,6 @@ func New(t *testing.T) *DataHolder {
 	return d
 }
 
-// Refuse makes each later load fail with the status and the detail.
 func (d *DataHolder) Refuse(status int, detail string) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -53,7 +52,6 @@ func (d *DataHolder) Refuse(status int, detail string) {
 	d.refusal, d.detail = status, detail
 }
 
-// Loads returns the body of each load request.
 func (d *DataHolder) Loads() [][]byte {
 	d.mu.Lock()
 	defer d.mu.Unlock()

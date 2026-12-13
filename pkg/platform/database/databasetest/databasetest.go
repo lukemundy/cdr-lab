@@ -14,7 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/database"
 )
 
-// New returns a pool for a new database on the PG* server, which it removes when the test ends.
+// New uses the PG* server, and removes the database when the test ends.
 func New(t testing.TB) *pgxpool.Pool {
 	t.Helper()
 

@@ -19,7 +19,6 @@ export function renderApp(url: string) {
   return renderAppShell(createAppRouter(createMemoryHistory({ initialEntries: [url] })));
 }
 
-// The detail page of a participant with each card open.
 export async function renderDetail(url: string) {
   const router = renderApp(url);
   await page.getByRole("button", { name: "Show all brands" }).click();

@@ -8,8 +8,7 @@ import { newMemberWithDetails, password, signIn } from "./member";
 test.describe.configure({ timeout: 120_000 });
 
 // The receipt goes in the callback and withdrawal requests, so it is in the mail sink when the page shows
-// the result (services/datarecipient/design/notifications.md, DR-1299). The first email to the member is the sign-up
-// email.
+// the result. The first email to the member is the sign-up email.
 //
 // Verifies: DR-1302
 test("a member gets a CDR receipt of the connection and of the withdrawal", async ({ page }) => {

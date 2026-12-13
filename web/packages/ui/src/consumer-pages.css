@@ -1,8 +1,6 @@
 /*
- * The styles of the data holder's consumer pages, which are Go pages with no script
- * (services/dataholder/internal/adapter/consumerpages/templates). The build puts tokens.css and fonts.css before this
- * file, and the data holder serves /brand/styles.css after it with the brand's values. design/consumer-pages.md
- * sets out the rules.
+ * The data holder's consumer pages are Go templates with no script. The build puts tokens.css and fonts.css before this
+ * file, and the data holder serves /brand/styles.css after it with the brand's values.
  *
  * The templates' class names and element structure are the contract with this file. The conformance suite
  * reads the forms, the data clusters and the accounts with patterns, so those elements have no class.
@@ -226,7 +224,6 @@ ul {
   border-radius: var(--ds-radius-md);
 }
 
-/* The statement about passwords, below the card. */
 .cp-note {
   display: flex;
   align-items: flex-start;

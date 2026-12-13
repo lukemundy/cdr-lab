@@ -40,7 +40,6 @@ func TestEachModeSubcommandIsAMode(t *testing.T) {
 	}
 }
 
-// onlyCASettings removes every setting that a process without APIs does not need.
 func onlyCASettings(t *testing.T) {
 	t.Helper()
 

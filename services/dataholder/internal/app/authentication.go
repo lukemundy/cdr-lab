@@ -16,7 +16,6 @@ type Mailer interface {
 	Send(ctx context.Context, to string, email domain.Email) error
 }
 
-// Authenticator authenticates the consumer of an authorisation flow with a one-time password.
 type Authenticator struct {
 	Customers CustomerStore
 	Mail      Mailer

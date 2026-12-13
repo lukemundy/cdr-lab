@@ -7,7 +7,6 @@ import { ProblemError } from "./problem";
 export type ActionDialog = {
   trigger: ReactElement;
   title: string;
-  // The name of the confirm button.
   name: string;
   effects: ReactNode[];
   irreversible: boolean;
@@ -16,7 +15,6 @@ export type ActionDialog = {
 };
 
 export type RecordActionsProps<A extends { action: string }> = {
-  // The accessible name of the action group.
   label: string;
   // Only the actions that the console API currently permits.
   actions: A[];

@@ -23,7 +23,7 @@ import { NotFoundPage } from "./NotFoundPage";
 const notFound = 404;
 const needsAttention = 409;
 // After the member asks for new data, the page fetches the account at this interval until the run ends, for at most
-// runWait (services/datarecipient/design/data-collection.md, DR-1004).
+// runWait.
 const runPoll = 2000;
 const runWait = 60_000;
 
@@ -37,7 +37,6 @@ type Refresh =
 
 type AccountPageProps = { accountId: string; page: number };
 
-// The account page (services/datarecipient/design/accounts-and-transactions.md, DR-1107 to DR-1114).
 export function AccountPage({ accountId, page }: AccountPageProps) {
   const [refresh, setRefresh] = useState<Refresh>({ state: "idle" });
   const account = useQuery({
@@ -114,8 +113,6 @@ type GetNewDataProps = {
   onRefresh: (refresh: Refresh) => void;
 };
 
-// The actions to get new data (DR-1004) and all transactions (DR-1345), the wait before the member can ask again
-// (DR-1005), and the message when the run that the member started fails (DR-1024).
 function GetNewData({ connection, refresh, onRefresh }: GetNewDataProps) {
   const { name } = useBrand();
   const queryClient = useQueryClient();
@@ -203,7 +200,6 @@ function GetNewData({ connection, refresh, onRefresh }: GetNewDataProps) {
 
 type TransactionsProps = { accountId: string; page: number; bank: string };
 
-// The transactions, 25 to a page, the newest first (DR-1109 to DR-1112).
 function Transactions({ accountId, page, bank }: TransactionsProps) {
   const navigate = useNavigate();
   const list = useQuery({

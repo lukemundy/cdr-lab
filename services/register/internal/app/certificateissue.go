@@ -12,7 +12,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// CertificateIssuer is the mock CDR intermediate CA of a running lab.
 type CertificateIssuer struct {
 	store     eventsourcing.Store
 	authority ca.Authority

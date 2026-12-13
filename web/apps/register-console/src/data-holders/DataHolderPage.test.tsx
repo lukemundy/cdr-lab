@@ -80,7 +80,6 @@ describe("the data holder page", () => {
     expect(valueOf("Legal entity", "Legal entity ID")).toContain(id);
     expect(valueOf("Legal entity", "Logo URI")).toContain(detail.logoUri);
     expect(valueOf("Legal entity", "Status")).toBe("ACTIVE");
-    // The tests run in Australia/Perth (vitest.config.ts).
     const changed = definitionOf(region("Legal entity").element(), "Last changed");
     expect(changed.textContent).toContain("23 October 2026, 7:59 am UTC+8");
     expect(changed.querySelector("time")?.dateTime).toBe("2026-10-22T23:59:59.000Z");

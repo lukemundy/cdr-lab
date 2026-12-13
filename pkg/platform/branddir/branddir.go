@@ -28,14 +28,13 @@ const (
 	maxBrandNameLength = 200
 )
 
-// Limit is a file size limit. Text formats the limit for an error, for example "1 MiB".
+// Limit has Text, which formats the limit for an error, for example "1 MiB".
 type Limit struct {
 	Bytes int64
 	Text  string
 }
 
-// JSONLimit is the limit for each JSON file. It and the limit for the whole directory equal the size of a ConfigMap,
-// which can hold a brand directory.
+// JSONLimit and the limit for the whole directory equal the size of a ConfigMap, which can hold a brand directory.
 var JSONLimit = Limit{Bytes: 1 << 20, Text: "1 MiB"}
 
 var (
@@ -50,7 +49,6 @@ var sharedFiles = map[string]Limit{
 
 // BrandFields are the fields of brand.json that every brand directory contains. A service's brand file embeds them.
 type BrandFields struct {
-	// BrandName is the brand's brandName on the Register.
 	BrandName string `json:"brandName"`
 }
 
@@ -61,7 +59,7 @@ type Fields interface {
 	brandFields() *BrandFields
 }
 
-// Spec describes a service's files and their rules. Each field is optional.
+// Spec fields are all optional.
 type Spec struct {
 	// BrandFile receives the fields of brand.json. Load refuses a field that it lacks. When it is nil, brand.json holds
 	// only the fields of BrandFields.
@@ -69,12 +67,11 @@ type Spec struct {
 	// CheckBrandFile returns the error for a service rule on the fields of BrandFile. Load calls it only when the
 	// shared rules of brand.json pass.
 	CheckBrandFile func() error
-	// Files lists each required file of the service, with its size limit.
+	// The service files in Files are required.
 	Files map[string]Limit
-	// Optional returns the size limit of an optional service file, and false for a name that the service does not
-	// define.
+	// Optional returns false for a name that the service does not define.
 	Optional func(name string) (Limit, bool)
-	// Check returns an error for each service file rule that fails. Build each error with FileError.
+	// Build each error with FileError.
 	Check func(d Directory) []error
 }
 
@@ -86,8 +83,7 @@ type Directory struct {
 	// Colours holds each opaque colour role of the tokens, in hex notation, for example "#1d4ed8".
 	Colours map[string]string
 	// Dark is true when the OKLCH lightness of the page background is less than 0.5.
-	Dark bool
-	// Files holds the content of each service file that the directory contains, by file name.
+	Dark  bool
 	Files map[string][]byte
 
 	logo         []byte
@@ -95,7 +91,7 @@ type Directory struct {
 	declarations []declaration
 }
 
-// Load validates each file in the root of dir, and returns one error that names each file and rule that fails.
+// Load reads only the root of dir, and returns one error that names each file and rule that fails.
 func Load(dir fs.FS, spec Spec) (Directory, error) {
 	files, errs := readFiles(dir, spec)
 
@@ -157,7 +153,7 @@ func Load(dir fs.FS, spec Spec) (Directory, error) {
 	return d, nil
 }
 
-// FileError returns err prefixed with the file name, or nil when err is nil.
+// FileError returns nil when err is nil.
 func FileError(file string, err error) error {
 	if err == nil {
 		return nil
@@ -266,7 +262,6 @@ func readFile(dir fs.FS, name string, limit Limit) ([]byte, error) {
 	return fs.ReadFile(dir, name)
 }
 
-// parseBrandFile returns the brand name when every rule of the brand file passes.
 func parseBrandFile(data []byte, spec Spec) (string, error) {
 	file := spec.BrandFile
 	if file == nil {

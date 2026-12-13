@@ -7,7 +7,7 @@ import { bank, connect, newCustomer } from "./connection";
 import { newMember, newMemberWithDetails, password, signIn } from "./member";
 
 // The other browser tests run on sorrel only. This short test finds any part of the web app that ignores the colours of
-// the dark brand basalt (services/datarecipient/design/deployment.md, DR-0622).
+// the dark brand basalt.
 const baseURL = process.env.DATARECIPIENT_BASALT_WEB_APP_URL;
 if (!baseURL)
   throw new Error("Set DATARECIPIENT_BASALT_WEB_APP_URL to the URL of the web app of basalt.");

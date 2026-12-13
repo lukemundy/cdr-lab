@@ -68,7 +68,7 @@ export default defineConfig({
     {
       name: "datarecipient-app",
       testMatch: "datarecipient-app/e2e/**/*.spec.ts",
-      // The web app is mobile-first (services/datarecipient/design/web-app.md, DR-0216).
+      // The web app is mobile-first.
       use: { ...datarecipientApp, viewport: { width: 360, height: 800 } },
     },
     {

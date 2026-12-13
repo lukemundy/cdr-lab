@@ -33,7 +33,6 @@ const openBSB = "376100"
 // openScopes grant Get Account Detail, the balances and the transactions.
 var openScopes = []string{"bank:accounts.basic:read", "bank:accounts.detail:read", "bank:transactions:read"}
 
-// detailToken returns the token of arrangement-1 with openScopes, for the value consentAccess.
 type detailToken struct{}
 
 func (detailToken) VerifyConsentToken(
@@ -55,7 +54,6 @@ func (detailToken) VerifyConsentToken(
 type openedAccount struct {
 	accountData
 
-	// opened is the account in the open response.
 	opened record
 }
 
@@ -65,7 +63,6 @@ func everydayProduct() domain.Product {
 	}
 }
 
-// newOpenedAccount opens an account for the product on the site with the body, as a consumer does.
 func newOpenedAccount(t *testing.T, now time.Time, product domain.Product, body string) openedAccount {
 	t.Helper()
 

@@ -7,7 +7,6 @@ import (
 
 type CreateDataRecipient struct{ DataRecipient DataRecipient }
 
-// DataRecipientDetails holds the fields of a data recipient legal entity that a change replaces.
 type DataRecipientDetails struct {
 	LegalEntityName     string             `json:"legalEntityName"`
 	AccreditationNumber string             `json:"accreditationNumber"`
@@ -19,7 +18,6 @@ type ChangeDataRecipientDetails struct{ Details DataRecipientDetails }
 
 type AddDataRecipientBrand struct{ Brand DataRecipientBrand }
 
-// DataRecipientBrandDetails holds the fields of a data recipient brand that a change replaces.
 type DataRecipientBrandDetails struct {
 	BrandName string `json:"brandName"`
 	LogoURI   string `json:"logoUri"`
@@ -41,8 +39,6 @@ type AddSoftwareProduct struct {
 	SoftwareProduct SoftwareProduct
 }
 
-// SoftwareProductDetails holds the fields of a software product that a change replaces: every field except the ID, the
-// status and the client certificates.
 type SoftwareProductDetails struct {
 	SoftwareProductName        string   `json:"softwareProductName"`
 	SoftwareProductDescription string   `json:"softwareProductDescription"`

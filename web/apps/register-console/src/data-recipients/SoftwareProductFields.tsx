@@ -7,7 +7,6 @@ function uri(label: string, name: keyof SoftwareProductChange, value: string | u
   return <TextField label={label} name={name} spellCheck={false} defaultValue={value ?? ""} />;
 }
 
-// The fields that a change replaces, which are also the add fields except the ID and the status.
 export function SoftwareProductFields({ loaded }: { loaded?: SoftwareProductChange | undefined }) {
   return (
     <>

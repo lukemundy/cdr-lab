@@ -86,7 +86,6 @@ func (r *Register) NewCA(t *testing.T) {
 	r.Root, r.Intermediate = root, intermediate
 }
 
-// Refuse makes each later issue and participant load fail with the status and the detail.
 func (r *Register) Refuse(status int, detail string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -94,7 +93,6 @@ func (r *Register) Refuse(status int, detail string) {
 	r.refusal, r.detail = status, detail
 }
 
-// Issues returns the method and the path of each issue request.
 func (r *Register) Issues() []string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -102,7 +100,6 @@ func (r *Register) Issues() []string {
 	return append([]string(nil), r.issues...)
 }
 
-// SetParticipantLoad sets the result of each later participant load.
 func (r *Register) SetParticipantLoad(added, existing []string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -110,7 +107,6 @@ func (r *Register) SetParticipantLoad(added, existing []string) {
 	r.added, r.existing = added, existing
 }
 
-// ParticipantLoads returns the body of each participant load request.
 func (r *Register) ParticipantLoads() [][]byte {
 	r.mu.Lock()
 	defer r.mu.Unlock()

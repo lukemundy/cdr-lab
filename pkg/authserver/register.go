@@ -72,7 +72,7 @@ type RegisterConfig struct {
 	SecureBaseURL string
 	Clients       ClientStore
 	JTIs          JTIStore
-	// SigningKeys returns the access token keys. The first key signs. The JWKS publishes all keys.
+	// The first key signs. The JWKS publishes all keys.
 	SigningKeys func(context.Context) ([]SigningKey, error)
 	// JWKSTransport is optional: nil is http.DefaultTransport.
 	JWKSTransport http.RoundTripper

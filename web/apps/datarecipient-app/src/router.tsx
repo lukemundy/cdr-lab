@@ -26,7 +26,6 @@ import { SignInPage } from "./SignInPage";
 import { CheckEmailPage, SignUpPage } from "./SignUpPage";
 import { VerifyEmailPage } from "./VerifyEmailPage";
 
-// The web app pages (services/datarecipient/design/web-app.md) are routes below the root.
 const rootRoute = createRootRoute({
   component: () => (
     <Shell>
@@ -192,7 +191,7 @@ const noticeRoute = createRoute({
   },
 });
 
-// The software product's redirect URI (services/datarecipient/design/participation.md, DR-0702).
+// The software product's redirect URI.
 const callbackRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/connect/callback",

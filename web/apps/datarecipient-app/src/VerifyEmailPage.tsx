@@ -13,13 +13,13 @@ import { useLinkToken } from "./link-token";
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
-    // The sign-in page shows that the email address is verified (services/datarecipient/design/sign-up.md, DR-0336).
+    // The sign-in page shows that the email address is verified.
     verified?: boolean;
   }
 }
 
-// The token is in the link's fragment, which the browser does not send to the server
-// (services/datarecipient/design/sign-up.md, DR-0330 and DR-0333). The page sends no request before the submit.
+// The token is in the link's fragment, which the browser does not send to the server. The page sends no request
+// before the submit.
 export function VerifyEmailPage() {
   usePageTitle("Set your password");
   const { name } = useBrand();

@@ -30,8 +30,7 @@ var dirFiles = []string{
 	"public/root.key",
 }
 
-// RunDir creates the mock CDR CA and the mock public CA in dir, only when none of their files exists. It returns
-// created false when all of them exist.
+// RunDir writes only when none of the files exists. It returns created false when all of them exist.
 func RunDir(dir string, keyBits int, now func() time.Time) (created bool, err error) {
 	var missing []string
 
@@ -98,7 +97,7 @@ func newDirCAs(keyBits int, now func() time.Time) ([]dirFile, error) {
 	return []dirFile{
 		{"cdr/root.crt", ca.EncodeCertificates(cdrRoot), pemfile.AnyUser},
 		{"cdr/intermediate.crt", ca.EncodeCertificates(intermediate), pemfile.AnyUser},
-		// The Register container reads the intermediate key as a different user (pki/DESIGN.md#pki-0074).
+		// The Register container reads the intermediate key as a different user.
 		{"cdr/intermediate.key", intermediateKey, pemfile.AnyUser},
 		{"cdr/ca-bundle.pem", ca.EncodeCertificates(intermediate, cdrRoot), pemfile.AnyUser},
 		{"public/root.crt", ca.EncodeCertificates(lab.PublicRoot.Certificate), pemfile.AnyUser},

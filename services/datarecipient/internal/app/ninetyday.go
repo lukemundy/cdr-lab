@@ -10,12 +10,11 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// NinetyDayStore finds the members with a due consent. The domain rule decides for each consent before the send
-// (services/datarecipient/design/notifications.md, DR-1279 and DR-1281).
+// NinetyDayStore finds the members with a due consent. The domain rule decides for each consent before the send.
 type NinetyDayStore interface {
 	// NinetyDayMembers returns each member with a consent that can be due at the time.
 	NinetyDayMembers(ctx context.Context, at time.Time) ([]int64, error)
-	// NinetyDayConsents returns each of the member's consents that its events have not ended.
+	// NinetyDayConsents returns the consents that their events have not ended.
 	NinetyDayConsents(ctx context.Context, memberID int64) ([]string, error)
 	// DashboardUsedAt returns the zero time for a member who has never used the dashboard.
 	DashboardUsedAt(ctx context.Context, memberID int64) (time.Time, error)
@@ -23,8 +22,8 @@ type NinetyDayStore interface {
 	WithMemberLock(ctx context.Context, memberID int64, send func(ctx context.Context) error) (bool, error)
 }
 
-// SendNinetyDay sends each member with a due consent one 90-day notification, and returns the number of members who
-// might need one (DR-1281, DR-1296).
+// SendNinetyDay sends each member one 90-day notification for all due consents, and returns the number of members who
+// might need one.
 func (n Notifications) SendNinetyDay(ctx context.Context) (int, error) {
 	members, err := n.NinetyDay.NinetyDayMembers(ctx, n.Now())
 	if err != nil {
@@ -80,7 +79,7 @@ func (n Notifications) sendNinetyDay(ctx context.Context, memberID int64) error 
 		return fmt.Errorf("%w: %w", ErrMailNotSent, err)
 	}
 
-	// Each listed consent records the same send time (DR-1288). A failure to record one does not stop the others.
+	// Each listed consent records the same send time. A failure to record one does not stop the others.
 	sentAt := n.Now()
 
 	var errs []error
@@ -94,7 +93,7 @@ func (n Notifications) sendNinetyDay(ctx context.Context, memberID int64) error 
 	return errors.Join(errs...)
 }
 
-// dueConsents returns the member's due consents in agreement order (DR-1279, DR-1281).
+// dueConsents returns the due consents in agreement order.
 func (n Notifications) dueConsents(ctx context.Context, memberID int64) ([]dueConsent, error) {
 	consentIDs, err := n.NinetyDay.NinetyDayConsents(ctx, memberID)
 	if err != nil {

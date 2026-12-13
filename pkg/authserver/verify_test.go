@@ -25,7 +25,6 @@ func (l *lab) issuedToken() string {
 	return r.body["access_token"].(string)
 }
 
-// craftedToken is a token that the token endpoint does not issue, signed as the test chooses.
 func (l *lab) craftedToken(
 	alg jose.SignatureAlgorithm,
 	key *rsa.PrivateKey,

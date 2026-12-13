@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// SinkEmail is an email that the mail sink of the lab keeps.
 type SinkEmail struct {
 	Subject string `json:"Subject"`
 	Text    string `json:"Text"`
@@ -35,7 +34,7 @@ func mailSink(t *testing.T, path string, into any) {
 	require.NoError(t, json.Unmarshal(body, into), string(body))
 }
 
-// EmailsTo returns the emails to the address, oldest first.
+// EmailsTo returns the emails oldest first.
 func EmailsTo(t *testing.T, address string) []SinkEmail {
 	t.Helper()
 
@@ -85,7 +84,6 @@ func EmailCount(t *testing.T) int {
 
 var emailOTP = regexp.MustCompile(`one-time password is ([0-9]{6})\.`)
 
-// OTP returns the one-time password in a data holder email.
 func (e SinkEmail) OTP(t *testing.T) string {
 	t.Helper()
 

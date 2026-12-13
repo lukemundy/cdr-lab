@@ -55,11 +55,10 @@ export const sessionEnded = {
   detail: "The bank signed you out. Sign in again.",
 };
 
-// The test customer is invented.
 export const customer = { customerNumber: "00047291", firstName: "Zebracorn", lastName: "Quoll" };
 
 // The response to a request after the session ends expires the session cookie, so each later session read gets the 403
-// of a request without a session (services/dataholder/design/online-bank-site-api.md, DH-1744).
+// of a request without a session (DH-1744).
 export function endSession() {
   worker.use(http.get("/api/session", ({ response }) => response(403).json(noSession)));
 }
@@ -74,8 +73,6 @@ export const worker = setupWorker(
   http.get("/api/session", ({ response }) => response(403).json(noSession)),
 );
 
-// services/dataholder/design/online-bank-site.md (Accessibility): each page is usable at 320 CSS px without
-// horizontal scrolling.
 export const narrowWidth = 320;
 
 // No worker.stop() after the file: in Firefox, it stops the mocks of the next test file too.
@@ -90,7 +87,6 @@ afterEach(() => {
   for (const link of document.head.querySelectorAll("link[data-brand]")) link.remove();
 });
 
-// termsOf returns each term of the description lists in within, with its value, as "term:value".
 export function termsOf(within: ParentNode): string[] {
   return [...within.querySelectorAll("dl > div")].map(
     (row) => `${row.querySelector("dt")?.textContent}:${row.querySelector("dd")?.textContent}`,
@@ -103,7 +99,6 @@ export function renderApp(url: string) {
   return router;
 }
 
-// The site API returns each product with its detail fields, and a 404 for an unknown product.
 export function serveProducts(products: ProductDetail[]) {
   worker.use(
     http.get("/api/products", ({ response }) => response(200).json({ products })),
@@ -121,7 +116,6 @@ export function serveProducts(products: ProductDetail[]) {
   );
 }
 
-// All product data in the tests is invented.
 export function product(productId: string, fields: Partial<ProductDetail> = {}) {
   return {
     productId,
@@ -142,8 +136,6 @@ const notFound = {
   detail: "You have no account with this ID.",
 } as const;
 
-// The site API returns a session, the customer's accounts, and the transactions of each account in pages of
-// pageSize. An account that is not in the list returns 404.
 export function serveAccounts(
   accounts: Account[],
   transactions: Record<string, Transaction[]> = {},
@@ -170,7 +162,6 @@ export function serveAccounts(
   );
 }
 
-// All account data in the tests is invented.
 export function account(accountId: string, fields: Partial<Account> = {}) {
   return {
     accountId,
@@ -181,20 +172,17 @@ export function account(accountId: string, fields: Partial<Account> = {}) {
     productCategory: "TRANS_AND_SAVINGS_ACCOUNTS",
     productName: "Everyday Account",
     balance: { currentBalance: "1250.00", availableBalance: "1200.00", creditLimit: "0.00" },
-    // The site API offers an open account the close action and a closed account none.
     actions: fields.openStatus === "CLOSED" ? [] : [{ action: "close", ends: [] }],
     ...fields,
   } satisfies Account;
 }
 
-// The site API returns a session and the customer's consents.
 export function serveConsents(consents: Consent[]) {
   serveSession();
   worker.use(http.get("/api/consents", ({ response }) => response(200).json({ consents })));
 }
 
-// All consent data in the tests is invented. The times are at midday in UTC, so each date is the same in every
-// test browser time zone.
+// The times are at midday in UTC, so each date is the same in every test browser time zone.
 export function consent(arrangementId: string, fields: Partial<Consent> = {}) {
   return {
     arrangementId,
@@ -245,7 +233,6 @@ export function transaction(transactionId: string, fields: Partial<Transaction> 
   } satisfies Transaction;
 }
 
-// A pending transaction has an execution time and no posting time.
 export function pendingTransaction(transactionId: string, fields: Partial<Transaction> = {}) {
   const { postingDateTime: _posted, ...pending } = transaction(transactionId, {
     status: "PENDING",
@@ -330,9 +317,8 @@ function showLogo(image: HTMLImageElement, url: string, attempts = 3): Promise<u
   });
 }
 
-// showPreset serves the preset's brand and products, and loads its stylesheet. The page's logo has the data holder's
-// URL, so the test changes it to the test server's URL. (The browser keeps an image for its URL, so one URL cannot
-// supply the logo of each preset.)
+// The page's logo has the data holder's URL, so the test changes it to the test server's URL. The browser keeps
+// an image for its URL, so one URL cannot supply the logo of each preset.
 export async function showPreset(preset: Preset, url: string) {
   worker.use(
     http.get("/api/brand", ({ response }) =>

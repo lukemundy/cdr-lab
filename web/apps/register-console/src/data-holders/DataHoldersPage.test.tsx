@@ -4,7 +4,6 @@ import { page, userEvent } from "vitest/browser";
 
 import { holder, http, renderApp, worker } from "../test/app";
 
-// Each page request, as the search string of its URL.
 function serve(body: { data: ReturnType<typeof holder>[]; totalRecords: number }) {
   const requests: string[] = [];
   worker.use(

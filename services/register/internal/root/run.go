@@ -17,8 +17,7 @@ const (
 	apiPort      = 8081
 	securePort   = 8083
 	// With app.CRLRenewalAge, less than 24 hours (ACCC CP, section 4.9.7). The job compares wall-clock times, so the
-	// first
-	// run after the host suspends renews the CRL.
+	// first run after the host suspends renews the CRL.
 	crlRenewalInterval = 10 * time.Minute
 	// A failed renewal of the mTLS listener's certificate is retried at the next check.
 	listenerCertificateCheckInterval = time.Hour
@@ -26,7 +25,7 @@ const (
 	telemetryShutdownTimeout = 3 * time.Second
 )
 
-// Run runs the subcommand named in the arguments, which are the command-line arguments without the program name.
+// Run takes the command-line arguments without the program name.
 func Run(ctx context.Context, args []string) error {
 	m, serving := modeOf(args)
 

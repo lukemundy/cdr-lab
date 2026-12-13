@@ -16,15 +16,13 @@ import (
 )
 
 var (
-	// The Register signs an SSA with PS256.
 	ssaAlgs     = []jose.SignatureAlgorithm{jose.PS256}
 	requestAlgs = []jose.SignatureAlgorithm{jose.PS256, jose.ES256}
 )
 
 type Verifier struct {
 	registerKeys *RegisterKeys
-	// client fetches a software product's JWKS.
-	client *http.Client
+	client       *http.Client
 }
 
 var _ app.RegistrationJWTs = (*Verifier)(nil)

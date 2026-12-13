@@ -16,11 +16,9 @@ import (
 	"github.com/lukemundy/cdr-lab/cli/cdrlab/internal/pemfile"
 )
 
-// RecordFile is the version record, relative to the lab directory.
 const RecordFile = ".lab/cdrlab-version"
 
-// Write writes each file of project into dir. It changes nothing when dir already holds a project file but no record,
-// or a record for a different version.
+// Write changes nothing when dir already holds a project file but no record, or a record for a different version.
 func Write(dir string, project fs.FS, version string) error {
 	names, err := files(project)
 	if err != nil {
@@ -71,13 +69,12 @@ func notOwnError(dir, name string) error {
 		"run cdrlab up in an empty directory, or use -source in a checkout of the repository", dir, name)
 }
 
-// Recorded reports whether dir has a version record, that is, a lab of the release mode.
 func Recorded(dir string) (bool, error) {
 	_, found, err := readRecord(dir)
 	return found, err
 }
 
-// Remove deletes each file of project, the record, and each directory that becomes empty. It deletes no other file.
+// Remove deletes only the project files, the record and the directories that become empty.
 func Remove(dir string, project fs.FS) error {
 	names, err := files(project)
 	if err != nil {

@@ -14,7 +14,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// memoryNotices finds consentID for its bank and arrangement, as the read model does.
 type memoryNotices struct {
 	tokensDeleted int
 }

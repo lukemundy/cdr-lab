@@ -7,7 +7,6 @@ import (
 	"math"
 )
 
-// PhotoRule is the size rule for a photo that a service supplies.
 type PhotoRule struct {
 	MinWidth, MaxWidth int
 	// AspectRatio is the width divided by the height. 0 means no aspect ratio check.

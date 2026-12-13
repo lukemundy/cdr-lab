@@ -5,7 +5,6 @@ import { page, userEvent } from "vitest/browser";
 import type { CustomerSummary } from "../api/client";
 import { customer, http, renderApp, worker } from "../test/app";
 
-// Each page request, as the search string of its URL.
 function serve(body: { data: CustomerSummary[]; totalRecords: number }) {
   const requests: string[] = [];
   worker.use(

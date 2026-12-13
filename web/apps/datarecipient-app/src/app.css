@@ -1,7 +1,4 @@
-/*
- * The web app layout (services/datarecipient/design/web-app.md, Presentation). The layout targets a viewport
- * 360 CSS px wide first, and the media query supplies the layout for a wide viewport.
- */
+/* The layout targets a viewport 360 CSS px wide first, and the media query supplies the layout for a wide viewport. */
 @layer components {
   .app {
     display: flex;
@@ -108,7 +105,6 @@
     text-underline-offset: 0.2em;
   }
 
-  /* The footer: the statements and the policy links, at the left edge of the content. */
   .app .cp-footer {
     padding-inline: 0;
     border-block-start: 1px solid var(--ds-color-border);
@@ -151,7 +147,6 @@
     min-inline-size: var(--ds-space-6);
   }
 
-  /* The landing page: a band in the hero colour with the sentence, the actions and the hero photo. */
   .landing-hero {
     background: var(--ds-color-hero);
     color: var(--ds-color-fg-on-hero);
@@ -194,7 +189,6 @@
     padding-inline: var(--ds-space-6);
   }
 
-  /* The bank selection page (services/datarecipient/design/consent.md, DR-0801). */
   .bank-list {
     display: grid;
     gap: var(--ds-space-3);
@@ -222,7 +216,7 @@
     border-color: var(--ds-color-border-strong);
   }
 
-  /* A connected bank's label is text, and the colour only supports it (DR-0839). */
+  /* A connected bank's label is text, and the colour only supports it. */
   .bank-connected {
     margin-inline-start: auto;
     padding: 0 var(--ds-space-2);
@@ -234,7 +228,6 @@
     white-space: nowrap;
   }
 
-  /* The consent page (services/datarecipient/design/consent.md, DR-0804 to DR-0822). */
   .consent-bank {
     display: flex;
     align-items: center;
@@ -249,7 +242,6 @@
     padding-inline-start: var(--ds-space-6);
   }
 
-  /* The connections and accounts (services/datarecipient/design/accounts-and-transactions.md). */
   .connection-list,
   .account-list,
   .transaction-list {
@@ -307,7 +299,6 @@
     font-size: var(--ds-font-size-xl);
   }
 
-  /* The consumer dashboard (services/datarecipient/design/consumer-dashboard.md). */
   .consent-group {
     margin-block-start: var(--ds-space-6);
   }
@@ -329,7 +320,6 @@
     font-weight: 600;
   }
 
-  /* The copy of the records (services/datarecipient/design/copy-of-the-records.md). */
   .records-actions {
     display: flex;
     flex-wrap: wrap;
@@ -506,7 +496,6 @@
     color: var(--ds-color-fg-muted);
   }
 
-  /* The policies: one column of text with a readable line length. */
   .policy {
     max-inline-size: calc(65ch + 2 * var(--ds-space-4));
   }
@@ -524,7 +513,6 @@
     border-radius: var(--ds-radius-md);
   }
 
-  /* The sign-up, sign-in and password reset pages: a crop of the access photo above the form. */
   .access {
     display: grid;
     gap: var(--ds-space-6);
@@ -564,7 +552,6 @@
   }
 
   @media (min-width: 64rem) {
-    /* The portrait access photo sits next to the form. */
     .access {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       gap: var(--ds-space-12);
@@ -610,10 +597,8 @@
   }
 }
 
-/*
- * Paper (copy-of-the-records.md, DR-1312). Browsers do not print backgrounds, so each brand prints with the light
- * system colours. The rules are not in a layer, so they apply over the brand's stylesheet.
- */
+/* Browsers do not print backgrounds, so each brand prints with the light system colours. The rules are not in a */
+/* layer, so they apply over the brand's stylesheet. */
 @media print {
   :root:root:root {
     color-scheme: light;

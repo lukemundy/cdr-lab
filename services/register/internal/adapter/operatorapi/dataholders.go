@@ -65,7 +65,6 @@ func registerDataHolders(routes *httproute.Routes, operator Operator) {
 	}
 }
 
-// create runs the command on the body's legal entity ID and returns the path of the new legal entity.
 func create[B, C any](execute executor[C], participant string, command func(B) (string, C)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body B

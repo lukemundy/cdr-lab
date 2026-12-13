@@ -21,7 +21,6 @@ import { pageSize, validatePageSearch, type PageSearch } from "@cdr-lab/web-plat
 
 type HistoryEntry = DataRecipientHistoryEntry | DataHolderHistoryEntry;
 
-// The history table texts in services/register/design/operator-console.md.
 const eventTexts = {
   DataRecipientImported: "Loaded into the Register",
   DataHolderImported: "Loaded into the Register",

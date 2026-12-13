@@ -19,7 +19,6 @@ import (
 
 const signedIn = "00000001"
 
-// accounts returns the accounts of the customer signedIn, and keeps the last page of a transaction request.
 type accounts struct {
 	list         []app.AccountDetail
 	arrangements []domain.ArrangementState
@@ -86,7 +85,6 @@ func everyday() app.AccountDetail {
 	}
 }
 
-// signedInGet signs in the customer signedIn, and sends the request with the session cookie.
 func signedInGet(t *testing.T, reader *accounts, target string) response {
 	t.Helper()
 

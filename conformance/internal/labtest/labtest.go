@@ -41,7 +41,6 @@ func CDRCABundle(t *testing.T) *x509.CertPool {
 	return certPool(t, "PKI_CA_BUNDLE")
 }
 
-// ClientCertificate loads a certificate and its key from the files that two environment variables name.
 func ClientCertificate(t *testing.T, certVariable, keyVariable string) tls.Certificate {
 	t.Helper()
 

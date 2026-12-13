@@ -34,7 +34,6 @@ func (p *participants) currentBankKeys() []authserver.SigningKey {
 	return p.bankKeys
 }
 
-// rotateBankKey replaces the old key in the bank's JWKS with a new key.
 func (p *participants) rotateBankKey() authserver.SigningKey {
 	p.t.Helper()
 
@@ -49,7 +48,6 @@ func (p *participants) rotateBankKey() authserver.SigningKey {
 	return key
 }
 
-// bankJWT signs the claims as the bank, with the key and algorithm that the test supplies.
 func (p *participants) bankJWT(key authserver.SigningKey, claims map[string]any) string {
 	p.t.Helper()
 
@@ -65,7 +63,7 @@ func (p *participants) bankJWT(key authserver.SigningKey, claims map[string]any)
 	return token
 }
 
-// with returns a copy of claims with the changes. A nil value removes the claim.
+// A nil value in changes removes the claim.
 func with(claims map[string]any, changes map[string]any) map[string]any {
 	out := maps.Clone(claims)
 
@@ -104,7 +102,7 @@ func (p *participants) idTokenClaims() map[string]any {
 	}
 }
 
-// tokenResponse returns the response of the token endpoint with the changes. A nil value removes the member.
+// A nil value in changes removes the member.
 func (p *participants) tokenResponse(changes map[string]any) map[string]any {
 	return with(map[string]any{
 		"access_token":       accessToken,
@@ -128,7 +126,6 @@ func (p *participants) codeExchange() cdrclient.CodeExchange {
 	}
 }
 
-// form parses the form body of the only request to the path.
 func (p *participants) form(method, path string) url.Values {
 	p.t.Helper()
 

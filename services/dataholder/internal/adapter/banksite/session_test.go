@@ -22,13 +22,11 @@ import (
 )
 
 const (
-	brandID    = "8a6bd0a4-9c3e-4bfb-9a0e-3a64c3ef0d61"
-	cookieName = "__Host-bank-session-" + brandID
-	// The type of the 403 for a session cookie without a valid session.
+	brandID          = "8a6bd0a4-9c3e-4bfb-9a0e-3a64c3ef0d61"
+	cookieName       = "__Host-bank-session-" + brandID
 	sessionEndedType = "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010"
 )
 
-// customers is an in-memory customer store, with the data holder's rules for a create.
 type customers struct {
 	mu        sync.Mutex
 	records   map[string]domain.Customer
@@ -81,7 +79,6 @@ func (c *customers) Customer(_ context.Context, customerNumber string) (app.Cust
 	return app.CustomerRecord{Customer: customer}, nil
 }
 
-// Identify applies the rule of app.Customers.Identify to the fake's customers.
 func (c *customers) Identify(ctx context.Context, identifier string) (app.CustomerRecord, error) {
 	identifier = strings.TrimSpace(identifier)
 	if !strings.Contains(identifier, "@") {
@@ -128,7 +125,6 @@ var quoll = domain.Customer{
 	CustomerNumber: "00047291", FirstName: "Zebracorn", LastName: "Quoll", EmailAddress: "quoll@mail.test",
 }
 
-// site is one instance of the site, so that a test can send several requests to the same sessions.
 type site struct {
 	t     *testing.T
 	mux   *http.ServeMux
@@ -141,7 +137,6 @@ func newSite(t *testing.T, store banksite.Customers) *site {
 	return newSiteWith(t, banksite.Ports{Customers: store})
 }
 
-// newSiteWith returns the site for the ports, with the brand ID, the products and the site clock.
 func newSiteWith(t *testing.T, ports banksite.Ports) *site {
 	t.Helper()
 
@@ -208,12 +203,10 @@ func (s *site) readSession(cookies ...*http.Cookie) response {
 	return s.do(request{method: http.MethodGet, target: "/api/session", cookies: cookies})
 }
 
-// requestCookie is a cookie that a browser sends, with the session cookie's attributes.
 func requestCookie(name, value string) *http.Cookie {
 	return &http.Cookie{Name: name, Value: value, Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode}
 }
 
-// sessionCookie returns the response's session cookie, and fails when the response has a different cookie.
 func sessionCookie(t *testing.T, resp response) *http.Cookie {
 	t.Helper()
 
@@ -602,7 +595,6 @@ func TestAFullStoreKeepsTheValidSessionOfAFailedSignInOrSignUp(t *testing.T) {
 	}
 }
 
-// fullSite returns a site whose session store is full, with 10,000 sessions of quoll, and the last session's cookie.
 func fullSite(t *testing.T, store *customers) (*site, *http.Cookie) {
 	t.Helper()
 

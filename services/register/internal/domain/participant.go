@@ -19,7 +19,7 @@ const (
 	MaxDescriptionLength               = 4000
 )
 
-// Status is the status of a brand or a software product.
+// Status applies to brands and software products.
 type Status string
 
 const (

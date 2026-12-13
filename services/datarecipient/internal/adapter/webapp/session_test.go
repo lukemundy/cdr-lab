@@ -21,10 +21,9 @@ import (
 )
 
 const (
-	brandID    = "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6"
-	cookieName = "__Host-member-session-" + brandID
-	memberID   = int64(42)
-	// The type of the 403 for a session cookie with no valid session.
+	brandID          = "dbf04ed4-2e24-4899-80ba-b63a9b09e1c6"
+	cookieName       = "__Host-member-session-" + brandID
+	memberID         = int64(42)
 	sessionEndedType = "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010"
 )
 
@@ -83,8 +82,6 @@ type result struct {
 	span map[string]string
 }
 
-// do validates the response against the OpenAPI document, and returns the attributes of the request's span.
-// browserAgent is the User-Agent of each test request.
 const browserAgent = "Mozilla/5.0 (X11; Linux x86_64) Firefox/146.0"
 
 func (s site) do(t *testing.T, method, path, body string, cookies ...*http.Cookie) result {

@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-// readInputs reads each service's image-input git pathspecs, by service directory name.
+// readInputs is keyed by service directory name.
 func readInputs(path string) (map[string][]string, error) {
 	data, err := os.ReadFile(path) //nolint:gosec // The path is a flag of a repository tool that a maintainer runs.
 	if err != nil {

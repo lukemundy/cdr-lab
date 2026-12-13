@@ -3,8 +3,6 @@ import { useEffect } from "react";
 
 import { getBrand, type Brand } from "./api/client";
 
-// Until the data recipient supplies the brand, and when it cannot, the pages say "This app" instead of the brand name,
-// and "our contact address" instead of the contact address.
 const fallbackName = "This app";
 const fallbackContactEmail = "our contact address";
 const noPhotos: readonly Brand["photos"][number][] = [];

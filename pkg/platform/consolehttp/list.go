@@ -9,8 +9,7 @@ import (
 	"strconv"
 )
 
-// The list parameters of a console API. The error messages do not contain the values, because a value can be the
-// data of a participant or a customer.
+// The error messages do not contain the values, because a value can be the data of a participant or a customer.
 
 const (
 	defaultPageSize = 25

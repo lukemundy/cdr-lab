@@ -44,7 +44,6 @@ func (h history) git(args ...string) string {
 	return strings.TrimSpace(string(out))
 }
 
-// commit writes the file and returns the full commit ID.
 func (h history) commit(path string) string {
 	h.t.Helper()
 

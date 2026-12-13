@@ -34,8 +34,6 @@ func newHolderBrandRequest(version, idFields string) string {
 	return `{"version": ` + version + `, ` + idFields + `, "status": "ACTIVE", ` + holderBrandFields + `}`
 }
 
-// seedForHolderBrands returns dh-1 with the brand dh-1-b1 and a brand with only the interim ID dh-1-i2, plus dh-2,
-// which is REMOVED. dr-1 is a data recipient with the brand dr-1-b1 and the software product sp-1.
 func seedForHolderBrands(t *testing.T) console.Ports {
 	t.Helper()
 
@@ -113,8 +111,6 @@ func TestAnAddOfADataHolderBrandWithOnlyAnInterimIDNeedsOnlyThePublicDetails(t *
 
 // Verifies: REG-1329
 func TestAnAddOfADataHolderBrandWithAnIdentifierThatADifferentRecordHasGivesAnErrorAtThatIdentifier(t *testing.T) {
-	// These IDs belong to a data holder, a data holder brand, an interim ID, a data recipient, a brand and a software
-	// product.
 	for _, id := range []string{"dh-1", "dh-1-b1", "dh-1-i2", "dh-2", "dr-1", "dr-1-b1", "sp-1"} {
 		for _, add := range []struct{ idFields, field string }{
 			{idFields: `"dataHolderBrandId": "` + id + `"`, field: "dataHolderBrandId"},

@@ -75,7 +75,6 @@ var (
 	)
 )
 
-// clustersOf returns the data clusters of a consent page, in page order.
 func clustersOf(p labtest.WebPage) []cluster {
 	clusters := []cluster{}
 
@@ -91,7 +90,7 @@ func clustersOf(p labtest.WebPage) []cluster {
 	return clusters
 }
 
-// choicesOf returns the label of each account that a consent page lets the consumer select, keyed by form value.
+// choicesOf is keyed by form value.
 func choicesOf(p labtest.WebPage) map[string]string {
 	choices := map[string]string{}
 	for _, choice := range accountChoice.FindAllStringSubmatch(p.Body, -1) {
@@ -115,7 +114,7 @@ func canConfirm(p labtest.WebPage) bool {
 	return strings.Contains(p.Body, `value="confirm"`)
 }
 
-// claimsFor returns the claims of a request object with the scopes, and with the sharing duration when it is not nil.
+// claimsFor omits the sharing duration when it is nil.
 func (c registeredClient) claimsFor(scope string, sharingDuration any) map[string]any {
 	claims := c.requestObjectClaims()
 	claims["scope"] = scope
@@ -127,7 +126,6 @@ func (c registeredClient) claimsFor(scope string, sharingDuration any) map[strin
 	return claims
 }
 
-// addAccount creates an account for the customer through the operator interface.
 func (a account) addAccount(displayName, accountNumber string) labtest.BankAccount {
 	a.t.Helper()
 
@@ -140,7 +138,6 @@ func (a account) addAccount(displayName, accountNumber string) labtest.BankAccou
 	})
 }
 
-// authenticate starts a flow, submits the customer number and the OTP, and returns the consent page.
 func (a account) authenticate(client registeredClient, claims map[string]any) labtest.WebPage {
 	a.t.Helper()
 

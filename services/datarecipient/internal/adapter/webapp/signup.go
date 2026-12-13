@@ -15,7 +15,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// maxBodyBytes exceeds any valid body, even at 4 bytes per character (web-app.md).
+// maxBodyBytes exceeds any valid body, even at 4 bytes per character.
 const maxBodyBytes = 16 << 10
 
 // The outcomes of an operation, in the span attribute app.outcome. No outcome reveals whether an address has a member.

@@ -36,9 +36,7 @@ import (
 
 const (
 	// The web app serves the callback of the authorisation flows.
-	callbackPath = "/connect/callback"
-	// noticeJTITable keeps the JWT IDs of the banks' notices (services/datarecipient/design/arrangement-revocation.md,
-	// DR-1224).
+	callbackPath   = "/connect/callback"
 	noticeJTITable = "consumed_notice_jtis"
 )
 
@@ -117,7 +115,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer 
 		Store: events, Ends: consents, Flows: consents, Banks: participation, Registrations: registrations,
 		CDR: cdr, Notices: consents, Receipts: sender, Now: time.Now,
 	}
-	// SSL_CERT_FILE sets the deployment's public CA as the system roots, as for the logos (DR-1226).
+	// SSL_CERT_FILE sets the deployment's public CA as the system roots, as for the logos.
 	noticeJWTs := banknotice.New(
 		participation, jtistore.New(pool, noticeJTITable, 0),
 		func() string {
@@ -149,8 +147,7 @@ func newParticipant(ctx context.Context, pool *pgxpool.Pool, cfg config, mailer 
 	}, nil
 }
 
-// newNotifications sends the CDR receipts and the 90-day notifications with the same mailer as the sign-up emails
-// (services/datarecipient/design/notifications.md).
+// newNotifications uses the same mailer as the sign-up emails.
 func newNotifications(
 	pool *pgxpool.Pool,
 	cfg config,
@@ -194,7 +191,6 @@ func (p participant) ports(cfg config) participantPorts {
 	}
 }
 
-// participantPorts are the parts of the participant that the listeners serve.
 type participantPorts struct {
 	JWKS        func() any
 	RedirectURI string

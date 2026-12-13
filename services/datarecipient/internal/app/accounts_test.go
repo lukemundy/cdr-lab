@@ -19,8 +19,7 @@ type collectedData struct {
 	accounts    map[string]app.CollectedAccount
 	err         error
 	pages       []app.PageRequest
-	// reads has the time of each read of collected data, for the access check of the store.
-	reads []time.Time
+	reads       []time.Time
 }
 
 var readTime = time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)

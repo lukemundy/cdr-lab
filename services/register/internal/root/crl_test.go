@@ -28,7 +28,6 @@ func crlRows(t *testing.T, pool *pgxpool.Pool) int {
 	return n
 }
 
-// startRegister returns the process of one Register start with the lab settings, on the database of pool.
 func startRegister(t *testing.T, pool *pgxpool.Pool) process {
 	t.Helper()
 

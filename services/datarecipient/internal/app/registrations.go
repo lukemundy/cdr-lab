@@ -19,7 +19,6 @@ type Registrar interface {
 	RegisterWith(ctx context.Context, issuer string, redirectURIs []string) (string, error)
 }
 
-// Registrations returns the client ID of the software product's registration at each bank.
 type Registrations struct {
 	store       RegistrationStore
 	registrar   Registrar

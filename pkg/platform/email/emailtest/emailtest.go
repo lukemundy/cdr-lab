@@ -20,7 +20,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Received is one message that the server received.
 type Received struct {
 	From, To string
 	Data     string
@@ -125,8 +124,7 @@ func readData(reader *bufio.Reader) string {
 type Email struct {
 	Received
 
-	Header mail.Header
-	// Raw is the data of the message as the server received it.
+	Header     mail.Header
 	Raw        string
 	Text       string
 	HTML       string
@@ -203,7 +201,6 @@ func readAll(t *testing.T, part *multipart.Part) string {
 	return string(data)
 }
 
-// PNG returns an empty PNG image of the given size.
 func PNG(width, height int) []byte {
 	var logo bytes.Buffer
 	if err := png.Encode(&logo, image.NewNRGBA(image.Rect(0, 0, width, height))); err != nil {

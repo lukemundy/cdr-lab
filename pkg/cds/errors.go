@@ -8,7 +8,6 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/jsonhttp"
 )
 
-// Error is a code of the CDS error list, with the title that the list gives for the code.
 type Error struct {
 	Code  string
 	Title string

@@ -9,7 +9,7 @@ import { type ConsentSummary, withdrawConsent } from "./api/client";
 import { recordSessionEnded, sessionKey } from "./session";
 import { deletionConsequences, withdrawalConsequences } from "./withdrawal";
 
-// After a notice from the bank, a withdrawal only deletes the data (DR-1256).
+// After a notice from the bank, a withdrawal only deletes the data.
 function wordsOf(consent: ConsentSummary) {
   const bank = consent.brandName;
   return consent.status === "ended_by_bank"
@@ -27,14 +27,12 @@ function wordsOf(consent: ConsentSummary) {
       };
 }
 
-// Withdrawing a consent on the dashboard (services/datarecipient/design/consumer-dashboard.md, DR-1179 to
-// DR-1185).
 export function WithdrawConsent({ consent }: { consent: ConsentSummary }) {
   const words = wordsOf(consent);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   // A refused withdrawal loads the consents when the dialog closes, so the dialog stays while the member reads
-  // the refusal (DR-1184).
+  // the refusal.
   const [refused, setRefused] = useState(false);
 
   async function confirm() {

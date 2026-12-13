@@ -32,32 +32,28 @@ const (
 	registeredRedirectURI = "https://recipient.example/callback"
 )
 
-// bank is a data holder authorisation server over mTLS, with two registered clients that share a JWKS server. The
-// bank's requests come from the first client.
+// The bank's requests come from the first of its two clients.
 type bank struct {
-	t          *testing.T
-	clients    dataHolderClients
-	dataHolder *authserver.DataHolder
-	cfg        authserver.DataHolderConfig
-	grants     *grantStore
-	revoked    *revokedTokenStore
-	// revokedRefresh holds the refresh token revocations that the service received.
-	revokedRefresh *refreshRevocations
-	// secure is the mTLS listener's handler.
+	t                *testing.T
+	clients          dataHolderClients
+	dataHolder       *authserver.DataHolder
+	cfg              authserver.DataHolderConfig
+	grants           *grantStore
+	revoked          *revokedTokenStore
+	revokedRefresh   *refreshRevocations
 	secure           http.Handler
 	tokenURL         string
 	parURL           string
 	introspectionURL string
 	revocationURL    string
 	arrangementURL   string
-	// publicURL is the base URL of the listener that has the authorisation endpoint.
-	publicURL   string
-	pages       *pages
-	statuses    *clientStatuses
-	issuer      string
-	signingKeys func(context.Context) ([]authserver.SigningKey, error)
-	http        *http.Client
-	// browser calls the public listener and does not follow a redirect.
+	publicURL        string
+	pages            *pages
+	statuses         *clientStatuses
+	issuer           string
+	signingKeys      func(context.Context) ([]authserver.SigningKey, error)
+	http             *http.Client
+	// browser does not follow a redirect.
 	browser *http.Client
 	cert    tls.Certificate
 	rsaKey  *rsa.PrivateKey
@@ -308,7 +304,6 @@ func TestAClientWhoseRegistrationDoesNotPermitTheRequestIsRefused(t *testing.T) 
 	}
 }
 
-// registerSigningAlg changes the token_endpoint_auth_signing_alg of the registered client.
 func (b *bank) registerSigningAlg(alg string) {
 	client := b.clients[registeredClientID]
 	client.TokenEndpointAuthSigningAlg = alg

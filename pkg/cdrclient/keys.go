@@ -82,7 +82,6 @@ func (c *Client) clientAssertion(clientID, issuer string) (string, error) {
 	return c.sign(claims)
 }
 
-// clientAuthentication returns the private_key_jwt form parameters for a token endpoint or a PAR endpoint.
 func (c *Client) clientAuthentication(clientID, issuer string) (url.Values, error) {
 	assertion, err := c.clientAssertion(clientID, issuer)
 	if err != nil {

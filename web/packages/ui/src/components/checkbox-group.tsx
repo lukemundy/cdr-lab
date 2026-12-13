@@ -9,14 +9,12 @@ export type CheckboxOption = { value: string; label: string };
 const noValues: readonly string[] = [];
 
 export type CheckboxGroupProps = {
-  // The legend of the group.
   label: string;
   name: string;
   options: readonly CheckboxOption[];
   defaultValue?: readonly string[] | undefined;
   description?: ReactNode;
-  // An error from the app or from the server for the values. In a form, the group also receives the error for its
-  // name.
+  // In a form, the group also receives the error for its name.
   error?: string | undefined;
   disabled?: boolean | undefined;
   className?: string | undefined;

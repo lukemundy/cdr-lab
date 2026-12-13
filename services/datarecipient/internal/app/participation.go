@@ -20,10 +20,8 @@ const (
 )
 
 type Register interface {
-	// Banks returns each data holder brand of the Register, in any status.
 	Banks(ctx context.Context) ([]domain.Bank, error)
 	DataRecipients(ctx context.Context) ([]DataRecipient, error)
-	// RecipientBaseURI returns the recipient_base_uri for a new SSA of the software product.
 	RecipientBaseURI(ctx context.Context) (string, error)
 }
 
@@ -35,7 +33,6 @@ type AfterRefresh struct {
 	Run  func(ctx context.Context, banks []domain.Bank) error
 }
 
-// DataRecipient is a legal entity of the Register, with its brand IDs.
 type DataRecipient struct {
 	AccreditationNumber string
 	BrandIDs            []string
@@ -43,8 +40,7 @@ type DataRecipient struct {
 
 var errNotReady = errors.New("no list of banks or accreditation number from the Register yet")
 
-// Participation keeps a copy of the banks, the brand's accreditation number and the recipient base URI, from the
-// Register.
+// Participation keeps the last copy of the data from the Register.
 type Participation struct {
 	register Register
 	steps    []AfterRefresh
@@ -168,7 +164,6 @@ func (p *Participation) Banks() []domain.Bank {
 	return slices.Clone(p.banks)
 }
 
-// Bank returns the offered bank with the brand ID.
 func (p *Participation) Bank(bankBrandID string) (domain.Bank, bool) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
@@ -188,7 +183,7 @@ func (p *Participation) AccreditationNumber() string {
 	return p.accreditation
 }
 
-// Brand returns the data holder brand with the ID from the last copy of the Register, in any status (DR-1220).
+// Brand returns a brand in any status.
 func (p *Participation) Brand(brandID string) (domain.Bank, bool) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
@@ -201,7 +196,7 @@ func (p *Participation) Brand(brandID string) (domain.Bank, bool) {
 	return p.brands[i], true
 }
 
-// RecipientBaseURI is empty until the first SSA (DR-1217).
+// RecipientBaseURI is empty until the first SSA.
 func (p *Participation) RecipientBaseURI() string {
 	p.mu.RLock()
 	defer p.mu.RUnlock()

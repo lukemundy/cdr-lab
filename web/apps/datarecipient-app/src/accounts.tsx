@@ -4,7 +4,7 @@ import { categoryLabel, formatAmount } from "@cdr-lab/web-platform/cds-format";
 
 import type { Account, Connection } from "./api/client";
 
-// No timeZone: the date is in the browser's time zone (packages/ui/design/content.md, UI-0147).
+// No timeZone: the date is in the browser's time zone.
 const dateFormat = new Intl.DateTimeFormat("en-AU", {
   day: "numeric",
   month: "long",
@@ -15,8 +15,6 @@ export function formatDate(dateTime: string): string {
   return dateFormat.format(new Date(dateTime));
 }
 
-// The balances of an account (services/datarecipient/design/accounts-and-transactions.md, DR-1104). A balance that the
-// bank did not supply is "Not set".
 export function Balances({ account }: { account: Account }) {
   return (
     <DescriptionList>
@@ -31,8 +29,7 @@ export function Balances({ account }: { account: Account }) {
   );
 }
 
-// The time of the last successful run and the end of the consent (DR-1102), or the first run in progress (DR-1103).
-// After a notice from the bank, the home page message shows the end of the consent (DR-1258).
+// After a notice from the bank, the home page message shows the end of the consent.
 export function CollectionStatus({ connection, brand }: { connection: Connection; brand: string }) {
   return (
     <>

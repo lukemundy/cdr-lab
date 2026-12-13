@@ -10,9 +10,7 @@ import { useBrand, usePageTitle } from "./brand";
 
 type Outcome = CallbackResult | "notValid" | "noSession" | "error";
 
-// The redirect URI page. It posts the bank's response to the API once, and removes the query from the page
-// address (services/datarecipient/design/authorisation.md, DR-0906). It shows a page for each outcome
-// of the flow (DR-0952).
+// The page posts the bank's response to the API once, and removes the query from its address.
 export function CallbackPage({ response }: { response: string | undefined }) {
   usePageTitle("Connect a bank");
   // The page removes the response from its address, so the first value is the bank's response.

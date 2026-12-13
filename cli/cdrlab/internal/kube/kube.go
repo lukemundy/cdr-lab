@@ -22,7 +22,6 @@ import (
 
 const TLSType = "kubernetes.io/tls"
 
-// ServiceAccountDir is where Kubernetes mounts the ServiceAccount's token, CA certificate and namespace.
 const ServiceAccountDir = "/var/run/secrets/kubernetes.io/serviceaccount"
 
 const (
@@ -49,7 +48,6 @@ func New(baseURL, namespace, tokenFile string, httpClient *http.Client) *Client 
 	return &Client{base: strings.TrimSuffix(baseURL, "/"), namespace: namespace, tokenFile: tokenFile, http: httpClient}
 }
 
-// InCluster returns a client for the pod's namespace, using the ServiceAccount files in dir.
 func InCluster(dir string) (*Client, error) {
 	host, port := os.Getenv("KUBERNETES_SERVICE_HOST"), os.Getenv("KUBERNETES_SERVICE_PORT")
 	if host == "" || port == "" {

@@ -39,8 +39,8 @@ type DataHolderBrandQuery struct {
 
 // DataHolderBrandReader returns the brands ordered by ID.
 type DataHolderBrandReader interface {
-	// DataHolderBrands returns the brands that are not REMOVED with the
-	// industry, or with any industry when industry is nil.
+	// DataHolderBrands returns the brands that are not REMOVED with the industry, or with any industry when industry is
+	// nil.
 	DataHolderBrands(ctx context.Context, industry *domain.Industry) ([]DataHolderBrandItem, error)
 }
 
@@ -58,8 +58,7 @@ type DataHolderItem struct {
 	DataHolder domain.DataHolder
 	// LastUpdated is the time of the data holder's last event, which includes changes to its brands.
 	LastUpdated time.Time
-	// Version is the data holder's stream version.
-	Version int64
+	Version     int64
 }
 
 type DataHolderPageQuery struct {

@@ -28,7 +28,6 @@ const (
 	hashedDir = "assets/"
 )
 
-// Settings describe the settings of one kind of UI, and name the UI in errors.
 type Settings struct {
 	// Name is the UI's name in errors, for example "console".
 	Name string

@@ -1,5 +1,5 @@
-// The first digits of each state's postcodes (services/datarecipient/design/sign-up.md, DR-0342). A postcode
-// with a different first digit might be a mistake, but some postcodes cover places on both sides of a border.
+// A postcode with a different first digit might be a mistake, but some postcodes cover places on both sides of a
+// border.
 const firstDigits: Readonly<Record<string, string>> = {
   ACT: "02",
   NSW: "1234",

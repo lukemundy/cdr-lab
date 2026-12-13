@@ -40,7 +40,7 @@ type object struct {
 	Data map[string][]byte `json:"data"`
 }
 
-// API is a fake of the Secrets of Namespace. It refuses a request that has no bearer Token.
+// API refuses a request that has no bearer Token.
 type API struct {
 	*httptest.Server
 
@@ -60,7 +60,6 @@ func New(t *testing.T) *API {
 	return newAPI(t, httptest.NewServer)
 }
 
-// NewTLS returns the fake with TLS, as a cluster's API server has.
 func NewTLS(t *testing.T) *API {
 	t.Helper()
 
@@ -86,7 +85,6 @@ func newAPI(t *testing.T, start func(http.Handler) *httptest.Server) *API {
 	return api
 }
 
-// CAPEM returns the CA certificate of a fake from NewTLS.
 func (a *API) CAPEM() []byte {
 	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: a.Certificate().Raw})
 }
@@ -101,7 +99,6 @@ func (a *API) Port() string {
 	return port
 }
 
-// Refuse makes each later request with the method for the Secret fail with the status.
 func (a *API) Refuse(method, name string, status int) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -139,7 +136,7 @@ func (a *API) Names() []string {
 	return names
 }
 
-// Calls returns the method and the Secret name of each request, for example "PUT tls".
+// Calls returns entries such as "PUT tls".
 func (a *API) Calls() []string {
 	a.mu.Lock()
 	defer a.mu.Unlock()

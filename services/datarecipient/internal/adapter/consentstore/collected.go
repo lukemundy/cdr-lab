@@ -10,7 +10,7 @@ import (
 )
 
 // replace makes the stored accounts and balances match the run's, and replaces each account's transactions in the run's
-// window (services/datarecipient/design/data-collection.md, DR-1017 and DR-1018).
+// window.
 func replace(ctx context.Context, tx pgx.Tx, consentID string, data domain.CollectedData) error {
 	bankIDs := make([]string, 0, len(data.Accounts))
 	for _, a := range data.Accounts {

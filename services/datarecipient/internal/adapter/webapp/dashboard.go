@@ -70,7 +70,7 @@ func listConsents(consents Consents, banks Banks, details MemberDetails, s sessi
 }
 
 // recordDashboardUse keeps the response, because access to the dashboard matters more than an unnecessary 90-day
-// notification (services/datarecipient/design/notifications.md, DR-1278).
+// notification.
 func recordDashboardUse(r *http.Request, err error) {
 	if err == nil {
 		return

@@ -25,8 +25,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// The values are invented, and a span has no other reason to contain them. The comparison ignores
-// case.
+// The values are invented, and a span has no other reason to contain them. The comparison ignores case.
 var identificationValues = []string{
 	"00063927", "63927", "kangaroo.paw@mail.test", "kangaroo.paw", "wallaroo.gone@mail.test", "wallaroo.gone",
 }
@@ -47,7 +46,6 @@ func (m *failingMail) Send(_ context.Context, to string, _ domain.Email) error {
 	return nil
 }
 
-// identificationFlow is one browser in one flow of the consumer pages, behind the data holder's server telemetry.
 type identificationFlow struct {
 	t       *testing.T
 	handler http.Handler

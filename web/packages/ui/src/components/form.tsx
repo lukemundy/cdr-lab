@@ -20,7 +20,6 @@ export type FieldErrorItem = { pointer: string; detail: string };
 
 export type FormRefusal = { problem: Problem; fieldErrors?: readonly FieldErrorItem[] | undefined };
 
-// design/forms-and-dialogs.md, UI-0332: a form that fails without problem details.
 const unexpectedProblem: Problem = {
   title: "The change did not complete",
   detail: "The change did not complete. Refresh the page to see the current state, then try again.",
@@ -49,9 +48,7 @@ function controlOf(form: HTMLFormElement, pointer: string): string | undefined {
 export type ErrorSummaryItem = { target?: string | undefined; message: string };
 
 export type ErrorSummaryProps = {
-  // The error of the form, which names no field.
   detail?: string | undefined;
-  // Each field that has an error: the id of its control and the text of its error message.
   errors: readonly ErrorSummaryItem[];
 };
 
@@ -108,11 +105,8 @@ export function ErrorSummary({ detail, errors }: ErrorSummaryProps) {
 }
 
 export type FormProps = {
-  // The accessible name of the form.
   label: string;
-  // The name of the action, for example "Save changes".
   submitLabel: string;
-  // The element of the Cancel link, for example a router link, back to the page that opened the form.
   cancel: ReactElement;
   // Resolves with a refusal to keep the form, or with undefined after a success. The form does not check the values.
   onSubmit: (data: FormData) => Promise<FormRefusal | undefined>;

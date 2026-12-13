@@ -5,7 +5,7 @@ export type IdentifierProps = {
   value: string;
   // The shown text, for example a BSB as "062-000". The copy button still copies `value`.
   display?: string;
-  // The name of the value, for example "legal entity ID". The copy button name is "Copy <label>".
+  // The copy button name is "Copy <label>".
   label: string;
   className?: string;
 };

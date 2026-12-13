@@ -25,7 +25,6 @@ func TestTheLabColoursAreTheColoursOfTheLabBrand(t *testing.T) {
 	}, email.Lab)
 }
 
-// labRoles resolves the lab brand's references to the primitive tokens, and returns the hex colour of each role.
 func labRoles(t *testing.T) map[string]string {
 	t.Helper()
 

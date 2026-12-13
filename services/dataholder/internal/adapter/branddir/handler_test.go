@@ -129,7 +129,7 @@ func TestTheConsoleGetsTheLogoAndTheMarkAsSVGFilesThatCannotRunAScript(t *testin
 }
 
 // The console content stays in the lab brand, so the stylesheet sets only the roles of the console shell, the
-// link and the primary action (web/packages/ui/design/tokens-and-brands.md, UI-0035).
+// link and the primary action.
 // Verifies: DH-1486
 func TestTheConsoleStylesSetOnlyTheRolesThatTheConsoleUses(t *testing.T) {
 	rec := get(t, serveConsoleBrand(t, validDir(t)), "/brand/console.css", nil)

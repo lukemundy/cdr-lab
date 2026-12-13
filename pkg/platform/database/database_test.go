@@ -18,7 +18,6 @@ import (
 
 const secret = "secret-argument-value"
 
-// query runs sql with arg, in a recorded parent span, and returns the spans.
 func query(t *testing.T, sql string, arg any) (tracetest.SpanStubs, error) {
 	t.Helper()
 
@@ -43,7 +42,7 @@ func query(t *testing.T, sql string, arg any) (tracetest.SpanStubs, error) {
 	return spans.GetSpans(), queryErr
 }
 
-// querySpan returns the query's span. The span of its prepare has a statement name.
+// The span of the prepare has a statement name.
 func querySpan(t *testing.T, spans tracetest.SpanStubs, sql string) tracetest.SpanStub {
 	t.Helper()
 

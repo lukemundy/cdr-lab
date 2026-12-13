@@ -7,7 +7,6 @@ import (
 
 type CreateDataHolder struct{ DataHolder DataHolder }
 
-// DataHolderDetails holds the fields of a data holder legal entity that a change replaces.
 type DataHolderDetails struct {
 	LegalEntityName string `json:"legalEntityName"`
 	LogoURI         string `json:"logoUri"`
@@ -19,7 +18,6 @@ type RemoveDataHolder struct{}
 
 type AddDataHolderBrand struct{ Brand DataHolderBrand }
 
-// DataHolderBrandDetails holds the fields of a data holder brand that a change replaces.
 type DataHolderBrandDetails struct {
 	BrandName      string         `json:"brandName"`
 	BrandGroup     string         `json:"brandGroup,omitempty"`

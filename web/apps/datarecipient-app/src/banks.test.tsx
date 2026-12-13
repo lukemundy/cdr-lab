@@ -62,7 +62,6 @@ test("the bank selection page lists each bank with its logo, or its initial with
   expect(items.nth(0).element().querySelector("img")).toBeNull();
 });
 
-// Invented data, as the data recipient returns it.
 const wattleConnection: Connection = {
   consentId: "c-1",
   bankBrandId: "wattle",

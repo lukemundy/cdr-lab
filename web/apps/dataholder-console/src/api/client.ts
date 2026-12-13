@@ -92,7 +92,7 @@ export async function listCustomers(query: CustomerQuery, signal: AbortSignal) {
   return data;
 }
 
-// Returns the new customer's number, taken from the path of the Location header.
+// The number comes from the path of the Location header.
 export async function createCustomer(create: CustomerCreate): Promise<string> {
   const { error, response } = await api.POST("/api/customers", { body: create });
   if (error) throw new ProblemError(error, response.status);

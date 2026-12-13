@@ -31,7 +31,7 @@ type composeCall struct {
 	issues int
 }
 
-// fakeCompose records each call, and the number of Register issues at the time of the call.
+// fakeCompose also records the number of Register issues at the time of each call.
 type fakeCompose struct {
 	register *registertest.Register
 	calls    []composeCall
@@ -76,7 +76,6 @@ func envValue(env []string, key string) (string, bool) {
 	return "", false
 }
 
-// labFiles is a compose project with a certificate list for the fake Register.
 func labFiles(t *testing.T, registerURL string) fstest.MapFS {
 	t.Helper()
 
@@ -112,7 +111,6 @@ func labFiles(t *testing.T, registerURL string) fstest.MapFS {
 	}
 }
 
-// newLab writes the harness's compose project, as a checkout has it.
 func newLab(t *testing.T, h *harness) string {
 	t.Helper()
 

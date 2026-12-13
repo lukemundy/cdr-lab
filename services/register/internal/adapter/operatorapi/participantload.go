@@ -28,8 +28,7 @@ func loadParticipants(loader ParticipantLoader) http.Handler {
 
 		load, err := loader.LoadParticipants(r.Context(), file)
 		// The errors from more than one legal entity can include a status rule. A record that is invalid on its own
-		// still
-		// returns 400, as for a single create.
+		// still returns 400, as for a single create.
 		if errors.Is(err, domain.ErrNotValid) {
 			problem.Write(w, http.StatusBadRequest, err.Error())
 			return

@@ -17,7 +17,6 @@ import (
 )
 
 type Config struct {
-	// Dir holds the CA set-up files.
 	Dir     string
 	Cert    string
 	Key     string

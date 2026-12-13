@@ -3,12 +3,12 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
-    // The result of the action that led to the page, for example closing an account (WCON-0029).
+    // The result of the action that led to the page, for example closing an account.
     status?: string;
   }
 }
 
-// PageHeading takes the focus and shows the status message after an action leads to the page (WCON-0029).
+// PageHeading takes the focus and shows the status message after an action leads to the page.
 export function PageHeading({ children }: { children: ReactNode }) {
   const status = useRouterState({ select: (state) => state.location.state.status });
   const heading = useRef<HTMLHeadingElement>(null);

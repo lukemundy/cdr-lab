@@ -41,7 +41,6 @@ func newLab(t *testing.T) lab {
 	}
 }
 
-// secretConfig is the config of a run with a Secret as the output.
 type secretConfig struct {
 	certissue.Config
 

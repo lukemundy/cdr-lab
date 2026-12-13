@@ -7,7 +7,6 @@ import (
 )
 
 const (
-	// TokenBytes is the size of the random part of a link: 256 bits.
 	TokenBytes = 32
 	// VerificationValidity is how long a verification link is valid, after the sign-up.
 	VerificationValidity = 24 * time.Hour

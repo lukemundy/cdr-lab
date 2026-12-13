@@ -14,7 +14,6 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/platform/database/databasetest"
 )
 
-// renewableTLSFiles are one listener's certificate file and key file.
 type renewableTLSFiles struct{ cert, key string }
 
 func newRenewableTLSFiles(t *testing.T, certSetting, keySetting string) renewableTLSFiles {
@@ -29,7 +28,6 @@ func newRenewableTLSFiles(t *testing.T, certSetting, keySetting string) renewabl
 	return files
 }
 
-// renew writes a new certificate and key, and returns the certificate's DER.
 func (f renewableTLSFiles) renew(t *testing.T) []byte {
 	t.Helper()
 

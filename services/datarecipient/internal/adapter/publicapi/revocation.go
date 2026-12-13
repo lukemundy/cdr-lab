@@ -16,8 +16,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/app"
 )
 
-// RevocationPath is the path of the CDR Arrangement Revocation endpoint on the recipient base URI
-// (services/datarecipient/design/arrangement-revocation.md, DR-1212).
 const RevocationPath = "/arrangements/revoke"
 
 const (
@@ -49,7 +47,7 @@ const (
 	noticeInvalidArrangement noticeOutcome = "invalid_arrangement"
 )
 
-// revocation ignores x-v and x-min-v, and its responses carry no x-v (DR-1213).
+// revocation ignores x-v and x-min-v, and its responses carry no x-v.
 func revocation(jwts NoticeJWTs, notices Notices) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -94,7 +92,7 @@ func revocation(jwts NoticeJWTs, notices Notices) http.HandlerFunc {
 	}
 }
 
-// authenticate returns the bearer JWT's brand ID, and sets it on the span (DR-1218 to DR-1226, DR-1235).
+// authenticate sets the bearer JWT's brand ID on the span.
 func authenticate(w http.ResponseWriter, r *http.Request, jwts NoticeJWTs) (string, bool) {
 	scheme, token, found := strings.Cut(r.Header.Get("Authorization"), " ")
 	if !found || !strings.EqualFold(scheme, "Bearer") || token == "" {
@@ -124,7 +122,6 @@ func authenticate(w http.ResponseWriter, r *http.Request, jwts NoticeJWTs) (stri
 	return bankBrandID, true
 }
 
-// arrangement returns the form's cdr_arrangement_id (DR-1227 to DR-1229).
 func arrangement(w http.ResponseWriter, r *http.Request, jwts NoticeJWTs, bankBrandID string) (string, bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxFormBytes)
 	if err := r.ParseForm(); err != nil {
@@ -162,7 +159,7 @@ func invalidField(w http.ResponseWriter, r *http.Request, e cds.Error, field str
 	cds.WriteError(w, http.StatusBadRequest, e, field)
 }
 
-// failed logs only the error types, because the error text can contain a JWT ID or an arrangement ID (DR-1235).
+// failed logs only the error types, because the error text can contain a JWT ID or an arrangement ID.
 func failed(w http.ResponseWriter, r *http.Request, err error) {
 	slog.ErrorContext(r.Context(), "notice failed", "error.type", problem.ErrorTypes(err))
 	cds.WriteError(w, http.StatusInternalServerError, cds.Unexpected, "The data recipient could not record the notice.")

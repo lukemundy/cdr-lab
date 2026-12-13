@@ -1,7 +1,5 @@
 // Package smtpmail sends the data recipient's emails through an SMTP server, with the data recipient's brand in the
 // header and the lab brand's colours in the body.
-//
-// The specification is services/datarecipient/design/email.md.
 package smtpmail
 
 import (
@@ -31,7 +29,6 @@ type Brand struct {
 	Header, HeaderText string
 }
 
-// HeaderColours returns the header colours from the hex colours of the brand's design system roles.
 func HeaderColours(roles map[string]string) (header, text string) {
 	return roles["brand"], roles["fg-on-brand"]
 }

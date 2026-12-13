@@ -19,7 +19,6 @@ const (
 
 var ErrLogoNotAccepted = errors.New("logo is not an SVG or PNG of 256 KiB or less")
 
-// Logo is a copy of a bank's logo.
 type Logo struct {
 	MediaType string
 	Data      []byte

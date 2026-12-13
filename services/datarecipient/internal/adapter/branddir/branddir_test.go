@@ -17,7 +17,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/adapter/branddir"
 )
 
-// validDir returns a copy of testdata/valid, which each test can change.
 func validDir(t *testing.T) fstest.MapFS {
 	t.Helper()
 

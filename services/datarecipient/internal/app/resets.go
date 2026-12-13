@@ -11,9 +11,9 @@ import (
 
 type ResetStore interface {
 	MemberFinder
-	// ReplacePasswordReset stores the reset in place of each earlier reset of the member.
+	// ReplacePasswordReset also deletes each earlier reset of the member.
 	ReplacePasswordReset(ctx context.Context, reset domain.PasswordReset) error
-	// PasswordReset returns the member of the reset for tokenHash, when the reset ends after now.
+	// PasswordReset returns false for a reset that ends at or before now.
 	PasswordReset(ctx context.Context, tokenHash [sha256.Size]byte, now time.Time) (domain.Member, bool, error)
 	// ResetPassword ends the reset of tokenHash and changes its member's password hash, in one transaction, when the
 	// reset ends after now. It returns ErrLinkNotValid when it does not.
@@ -38,8 +38,8 @@ type PasswordResets struct {
 	Random func(b []byte)
 }
 
-// Request sends the reset email when a member has the address. It returns a domain.ValidationError for an invalid
-// address, and ErrMailNotSent. The caller gives the same response for any other result.
+// Request sends no email when no member has the address. It returns a domain.ValidationError for an invalid address,
+// and ErrMailNotSent. The caller gives the same response for any other result.
 func (r PasswordResets) Request(ctx context.Context, address string) error {
 	email, err := domain.ParseEmailAddress(address)
 	if err != nil {
@@ -67,9 +67,8 @@ func (r PasswordResets) Request(ctx context.Context, address string) error {
 	return send(ctx, r.Mail, member.Email, r.emails().ResetEmail(token))
 }
 
-// Reset changes the password of the member that the link names, and ends all of the member's sessions. It returns
-// ErrLinkNotValid, a domain.ValidationError for a password that breaks the rules, and ErrMailNotSent after the change
-// when the email about the changed password fails.
+// Reset also ends all of the member's sessions. It returns ErrLinkNotValid, a domain.ValidationError for a password
+// that breaks the rules, and ErrMailNotSent after the change when the email about the changed password fails.
 func (r PasswordResets) Reset(ctx context.Context, verification Verification) error {
 	hash, ok := domain.HashToken(verification.Token)
 	if !ok {

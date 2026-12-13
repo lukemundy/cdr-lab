@@ -39,8 +39,7 @@ import (
 
 // All customer, account and arrangement data in this file is invented.
 
-// siteLab has the data holder's online bank site, consent APIs, stores and consent-token verification, with a
-// clock that moves only with advance.
+// The siteLab clock moves only with advance.
 type siteLab struct {
 	site         http.Handler
 	consentAPI   http.Handler
@@ -177,7 +176,6 @@ func newSiteLab(t *testing.T) siteLab {
 	}
 }
 
-// consent creates an arrangement of the registered client, and a grant for it.
 func (l siteLab) consent(t *testing.T, arrangementID string, accountIDs ...string) {
 	t.Helper()
 
@@ -201,7 +199,6 @@ func (l siteLab) consent(t *testing.T, arrangementID string, accountIDs ...strin
 
 func refreshToken(arrangementID string) string { return "refresh-" + arrangementID }
 
-// accessToken signs a token for the arrangement's grant with the data holder's key, bound to cert.
 func (l siteLab) accessToken(t *testing.T, arrangementID string, cert *x509.Certificate) string {
 	t.Helper()
 
@@ -257,7 +254,6 @@ func (l siteLab) accounts(t *testing.T) []siteCloseAccount {
 	return body.Accounts
 }
 
-// endsOfClose returns the body of a close, with the arrangements that the close action of the only account ends.
 func (l siteLab) endsOfClose(t *testing.T) string {
 	t.Helper()
 

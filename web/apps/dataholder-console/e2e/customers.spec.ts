@@ -143,7 +143,6 @@ test("the operator sorts the customers by the number of open accounts, in both d
       createCustomer({ lastName: `Bilby${name}`, emailAddress: `${name}.${i}@mail.test` }),
     ),
   );
-  // The customer at index i gets i open accounts.
   await Promise.all(
     created.flatMap((customer, i) =>
       Array.from({ length: i }, () =>
@@ -194,7 +193,6 @@ test("the list of customers passes the automated accessibility checks", async ({
   await expectNoAxeViolations(page);
 });
 
-// The computed colour of a console.css role, as the browser reports it.
 async function computedColour(page: Page, css: string, role: string): Promise<string> {
   const value = new RegExp(`--ds-color-${role}: ([^;]+);`).exec(css)?.[1];
   expect(value, role).toBeDefined();

@@ -23,7 +23,6 @@ var sydney = func() *time.Location {
 	return zone
 }()
 
-// runStarter is the job queue. A consent in inProgress has a run that has not ended.
 type runStarter struct {
 	started    []app.CollectionRequest
 	inProgress map[string]bool

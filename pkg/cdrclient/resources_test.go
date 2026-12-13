@@ -43,8 +43,6 @@ func customer() *cdrclient.CustomerPresent {
 	}
 }
 
-// pages serves the transaction pages with the request's x-v. Each page except the last has a next link with the next
-// page number.
 func (p *participants) pages(count int) {
 	p.handle("GET "+transactionsPath, func(w http.ResponseWriter, r *http.Request) {
 		page, err := strconv.Atoi(r.URL.Query().Get("page"))

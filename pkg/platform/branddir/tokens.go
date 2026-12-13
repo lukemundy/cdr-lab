@@ -86,7 +86,6 @@ func parseTokens(data []byte) (declarations []declaration, errs []error) {
 	return declarations, errs
 }
 
-// parseGroup returns the CSS value of each valid token in the group.
 func parseGroup(group tokenGroup, raw json.RawMessage) (map[string]string, []error) {
 	var members map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &members); err != nil {
@@ -271,7 +270,7 @@ func HexColours(data []byte) map[string]string {
 	return colours
 }
 
-// darkLightness is the OKLCH lightness of the page background below which a brand counts as dark (UI-0037).
+// A brand is dark when the OKLCH lightness of its page background is below darkLightness.
 const darkLightness = 0.5
 
 func darkPage(data []byte) bool {

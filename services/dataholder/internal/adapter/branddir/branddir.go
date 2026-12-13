@@ -1,8 +1,6 @@
 // Package branddir reads a data holder's brand directory, and serves the brand to the pages, the online bank
 // site and the operator console. The shared files and rules are in pkg/platform/branddir. This package adds the
 // data holder's files and rules.
-//
-// ADR 0023 (docs/adr/0023-give-the-brand-of-a-data-holder-as-a-strict-brand-directory.md) defines the contract.
 package branddir
 
 import (
@@ -23,23 +21,19 @@ const productsFile = "products.json"
 type Brand struct {
 	shared.Directory
 
-	// BSB is the bsb of accounts that a consumer opens on the online bank site.
-	BSB string
-	// Layout is the layout of the online bank site.
+	BSB    string
 	Layout string
-	// Products is the product catalogue of the brand, each product as JSON text.
+	// Products holds each product of the catalogue as JSON text.
 	Products [][]byte
 
-	// photos has the optional photos of the online bank site, by file name.
 	photos map[string][]byte
 }
 
-// Photos returns the file name of each brand photo, in order.
 func (b Brand) Photos() []string {
 	return slices.Sorted(maps.Keys(b.photos))
 }
 
-// ProductCheck validates the catalogue's products. Its error names each product and rule that fails.
+// ProductCheck returns an error that names each product and rule that fails.
 type ProductCheck func(products [][]byte) error
 
 type brandJSON struct {

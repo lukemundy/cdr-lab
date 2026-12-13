@@ -19,7 +19,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/register/internal/domain"
 )
 
-// withoutActions removes the version and every list of actions from a data recipient detail body.
 func withoutActions(t *testing.T, body string) string {
 	t.Helper()
 
@@ -81,7 +80,6 @@ func post(t *testing.T, ports console.Ports, target, body string) response {
 	return do(t, ports, req)
 }
 
-// The seed data recipient has an ACTIVE and an INACTIVE software product.
 func seedForActions(t *testing.T) console.Ports {
 	t.Helper()
 

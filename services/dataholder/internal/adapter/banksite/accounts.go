@@ -14,7 +14,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// AccountReader returns one customer's account data, using the functions of the consent APIs.
+// AccountReader must use the functions of the consent APIs, so that the site shows the same values.
 type AccountReader interface {
 	Accounts(ctx context.Context, customerNumber string) (app.CustomerAccounts, error)
 	// Balance and Transactions return app.ErrAccountNotFound when the account is not the customer's.

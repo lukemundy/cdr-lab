@@ -7,7 +7,7 @@ import { chromium, firefox, type Browser, type BrowserType, type Page } from "pl
 import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-// The CSP of each web UI (pkg/platform/consolehttp/DESIGN.md, CNSL-0007).
+// The CSP of each web UI (CNSL-0007).
 const csp = [
   "default-src 'self'",
   "script-src 'self'",

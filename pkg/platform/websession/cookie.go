@@ -13,7 +13,6 @@ func ValidName(name string) bool {
 	return token.MatchString(name)
 }
 
-// Sessions joins a store to one session cookie.
 type Sessions[S comparable] struct {
 	store    *Store[S]
 	name     string

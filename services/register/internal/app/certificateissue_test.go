@@ -155,7 +155,6 @@ func TestTheIssueIsRefusedForASoftwareProductThatDoesNotExist(t *testing.T) {
 	}
 }
 
-// seededWithBrands has the data holder dh-1 with dhb-1 (ACTIVE), dhb-inactive and interim-1 (no dataHolderBrandId).
 func seededWithBrands(t *testing.T) *memoryStore {
 	t.Helper()
 

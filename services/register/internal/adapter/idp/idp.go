@@ -62,7 +62,7 @@ var (
 	_ app.KeyReader  = (*Store)(nil)
 )
 
-// jwksOrder sorts a set's keys as the JWKS returns them: the signing key first.
+// The JWKS returns the signing key first.
 const jwksOrder = "ORDER BY CASE status WHEN 'signing' THEN 0 WHEN 'next' THEN 1 ELSE 2 END, key_id"
 
 func newKey() (id string, der []byte, err error) {
@@ -178,7 +178,7 @@ func applyKeyChange(ctx context.Context, tx pgx.Tx, change app.KeyChange) error 
 	return err
 }
 
-// SigningKeys returns a function that reads the set's keys, with the signing key first.
+// SigningKeys puts the signing key first.
 func (s *Store) SigningKeys(set app.KeySet) func(context.Context) ([]authserver.SigningKey, error) {
 	return func(ctx context.Context) ([]authserver.SigningKey, error) { return s.signingKeys(ctx, set) }
 }

@@ -17,7 +17,6 @@ import (
 )
 
 const (
-	// MaxSessions and SessionLifetime are the session store's limits (sign-in.md).
 	MaxSessions     = 10_000
 	SessionLifetime = 24 * time.Hour
 
@@ -185,7 +184,7 @@ func reset(resets Resets) http.HandlerFunc {
 }
 
 // mailFailed records an email that failed after the operation succeeded. The outcome stays the same for every address,
-// and the error status is for the operator (non-functional-requirements.md).
+// and the error status is for the operator.
 func mailFailed(r *http.Request, err error) {
 	setOutcome(r, outcomeSucceeded)
 

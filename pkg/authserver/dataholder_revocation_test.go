@@ -50,7 +50,6 @@ func (s *revokedTokenStore) TokenRevoked(_ context.Context, id string) (bool, er
 	return ok, nil
 }
 
-// revoke sends the request as the client with the ID clientID.
 func (b *bank) revoke(clientID, token string) reply {
 	b.t.Helper()
 
@@ -64,7 +63,6 @@ func (b *bank) revoke(clientID, token string) reply {
 	return b.post(b.revocationURL, form)
 }
 
-// signedByAnotherIssuer returns an access token from a different authorisation server for the registered client.
 func signedByAnotherIssuer(t *testing.T) string {
 	t.Helper()
 

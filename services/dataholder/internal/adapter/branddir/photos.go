@@ -26,7 +26,6 @@ var (
 	heroRatios   = map[string]float64{"meadow": 4.0 / 3, "ledger": 21.0 / 9, "horizon": 3, "updraft": 1}
 )
 
-// photoLimit returns the size limit of a photo in the contract, and false for a name that the contract does not list.
 func photoLimit(name string) (shared.Limit, bool) {
 	if name == heroFile {
 		return heroLimit, true

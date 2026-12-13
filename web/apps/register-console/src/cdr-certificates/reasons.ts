@@ -1,6 +1,5 @@
 import type { RevocationReason } from "../api/client";
 
-// The operator interface reasons in words (services/register/design/operator-console-actions.md).
 export const reasonWords = {
   unspecified: "Unspecified",
   keyCompromise: "Key compromise",

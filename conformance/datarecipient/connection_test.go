@@ -51,7 +51,6 @@ type bankCustomer struct {
 	description string
 }
 
-// newBankCustomer creates a customer of the default bank with one open account and one transaction.
 func newBankCustomer(t *testing.T) bankCustomer {
 	t.Helper()
 
@@ -75,7 +74,6 @@ func newBankCustomer(t *testing.T) bankCustomer {
 	return bankCustomer{customer: customer, account: account, description: description}
 }
 
-// signUp creates a member with member details and starts a session.
 func signUp(t *testing.T, app webApp) {
 	t.Helper()
 
@@ -123,8 +121,6 @@ func keysOf(values url.Values) []string {
 	return keys
 }
 
-// authoriseAtTheBank submits the customer number, the OTP and the account on the bank's pages, and returns the redirect
-// to the data recipient.
 func authoriseAtTheBank(t *testing.T, browser *labtest.Browser, target string, customer bankCustomer) labtest.WebPage {
 	t.Helper()
 
@@ -179,8 +175,6 @@ func collectedConnection(t *testing.T, app webApp, consentID string) connection 
 	return found
 }
 
-// connectTheDefaultBank gives a new member's consent, authorises it at the default bank as the customer, and returns
-// the consent ID.
 func connectTheDefaultBank(
 	t *testing.T, browser *labtest.Browser, app webApp, product softwareProduct, customer bankCustomer,
 ) string {

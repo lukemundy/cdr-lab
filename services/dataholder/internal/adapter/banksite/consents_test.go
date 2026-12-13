@@ -15,7 +15,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/dataholder/internal/domain"
 )
 
-// consents returns the consents of the customer signedIn.
 type consents struct {
 	list []app.Consent
 	err  error

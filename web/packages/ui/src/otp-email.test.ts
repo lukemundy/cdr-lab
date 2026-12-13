@@ -26,7 +26,6 @@ const goldenEmails = Object.entries(emails).map(([path, html]) => {
   return { name, html, logo };
 });
 
-// show puts the email in the document, with the email's logo part at the test server's URL.
 async function show({ html, logo }: (typeof goldenEmails)[number]) {
   const golden = new DOMParser().parseFromString(html, "text/html");
   for (const link of document.head.querySelectorAll("link[rel=stylesheet]")) link.remove();

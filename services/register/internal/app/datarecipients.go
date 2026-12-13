@@ -12,8 +12,7 @@ type DataRecipientItem struct {
 	// LastUpdated is the time of the data recipient's last event, which includes changes to its brands and software
 	// products.
 	LastUpdated time.Time
-	// Version is the data recipient's stream version.
-	Version int64
+	Version     int64
 }
 
 // DataRecipientReader returns every data recipient, ordered by legal entity ID.

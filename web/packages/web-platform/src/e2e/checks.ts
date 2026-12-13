@@ -28,7 +28,6 @@ async function waitForAnimations(page: Page) {
   });
 }
 
-// The value of the term in a description list (dl) in within.
 export function definitionOf(within: Page | Locator, term: string): Locator {
   return within
     .locator("dt", { hasText: new RegExp(`^${term}$`) })

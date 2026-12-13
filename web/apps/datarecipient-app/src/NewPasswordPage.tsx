@@ -13,8 +13,8 @@ import { usePageTitle } from "./brand";
 import { useLinkToken } from "./link-token";
 import { sessionKey } from "./session";
 
-// The token is in the reset link's fragment, which the browser does not send to the server
-// (services/datarecipient/design/sign-in.md, DR-0444). The page sends no request before the submit.
+// The token is in the reset link's fragment, which the browser does not send to the server. The page sends no
+// request before the submit.
 export function NewPasswordPage() {
   usePageTitle("Choose a new password");
   const { token, broken, setBroken } = useLinkToken("/new-password");

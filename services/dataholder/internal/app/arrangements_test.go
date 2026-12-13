@@ -38,7 +38,6 @@ func newArrangements(t *testing.T, now time.Time) (app.Arrangements, *memoryGran
 	return arrangementsWithSharing(t, time.Hour, now)
 }
 
-// arrangementsWithSharing returns the arrangement arrangement-1 of client-1, with the sharing duration.
 func arrangementsWithSharing(
 	t *testing.T,
 	sharingDuration time.Duration,
@@ -63,7 +62,6 @@ func arrangementsWithSharing(
 	}, grants, store
 }
 
-// memoryReader returns the arrangements of the store in the order of their confirmation.
 type memoryReader struct{ store *memoryStore }
 
 func (m memoryReader) ArrangementsOf(ctx context.Context, customerNumber string) ([]domain.ArrangementState, error) {

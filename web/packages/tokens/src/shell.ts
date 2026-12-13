@@ -1,7 +1,6 @@
 import Color from "colorjs.io";
 
-// The console shell colours, each a mix of two roles (web/packages/ui/design/layout.md, UI-0083). theme.css
-// exposes each one as a Tailwind colour.
+// Each console shell colour is a mix of two roles. theme.css exposes each one as a Tailwind colour.
 export interface ShellMix {
   id: string;
   role: string;
@@ -22,8 +21,7 @@ export function shellMixCSS({ id, role, percent, base }: ShellMix) {
   return `--color-${id.replace(".", "-")}: color-mix(in oklab, ${variable(role)} ${percent}%, ${variable(base)});`;
 }
 
-// The roles that a participant's brand supplies to its console (web/packages/ui/design/tokens-and-brands.md,
-// UI-0035). The data holder serves the same list (services/dataholder/internal/adapter/branddir, consoleProperties).
+// The data holder serves the same list (services/dataholder/internal/adapter/branddir, consoleProperties).
 export const participantConsoleRoles = [
   "color.brand",
   "color.fg-on-brand",
@@ -38,7 +36,7 @@ export const participantConsoleRoles = [
   "color.fg-on-primary",
 ];
 
-// consoleColor returns a role or a shell colour as the browser computes it: color-mix() in OKLab.
+// The result is the colour that the browser computes: color-mix() in OKLab.
 export function consoleColor(id: string, role: (id: string) => Color): Color {
   const mix = shellMixes.find((m) => m.id === id);
   if (!mix) return role(id);

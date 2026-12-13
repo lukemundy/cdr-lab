@@ -225,7 +225,7 @@ func executeCommand(
 
 func noContent(w http.ResponseWriter) { w.WriteHeader(http.StatusNoContent) }
 
-// writeResult writes a command's response. participant names the aggregate in a version conflict's detail.
+// participant names the aggregate in a version conflict's detail.
 func writeResult(
 	w http.ResponseWriter,
 	r *http.Request,

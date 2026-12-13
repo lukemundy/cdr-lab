@@ -22,7 +22,7 @@ yq = "4.54.3"
 PNPM_VERSION = '''{{ exec(command=`awk -F'"' '/^pnpm = /{print $2}' "` ~ config_root ~ `/mise.toml"`) }}'''
 # The profiles of the Compose commands other than cdrlab up, for example logs. cdrlab up sets its own profiles.
 COMPOSE_PROFILES = "{{ get_env(name='COMPOSE_PROFILES', default='telemetry') }}"
-# cdrlab runs the pinned Compose of [tools] (cli/cdrlab/design/compose-lab.md#cli-0136).
+# cdrlab runs the pinned Compose of [tools].
 CDRLAB_COMPOSE = "docker-compose"
 
 [vars]
@@ -119,7 +119,7 @@ done
 description = "Run golangci-lint"
 run = "golangci-lint run ./..."
 
-# The rules are in ADR 0024 and docs/spec/conventions.md.
+# docs/spec/conventions.md gives the rules.
 [tasks."lint:spec"]
 description = "Check the structure of the specifications that follow ADR 0024, the Verifies comments of the tests and the links with a fragment in the Markdown files"
 run = "go run ./tools/speccheck"
@@ -380,7 +380,7 @@ if [ "${usage_all_banks:-}" = true ]; then set -- "$@" -all-banks; fi
 if [ "${usage_all_recipients:-}" = true ]; then set -- "$@" -all-recipients; fi
 if [ "${usage_no_build:-}" = true ]; then set -- "$@" -no-build; fi
 if [ "${usage_no_telemetry:-}" = true ]; then set -- "$@" -no-telemetry; fi
-# lab/certificates.json lists the certificates (cli/cdrlab/design/compose-lab.md#cli-0147).
+# lab/certificates.json lists the certificates.
 go run ./cli/cdrlab/cmd/cdrlab up -source "$@" ${usage_service:-}
 """
 

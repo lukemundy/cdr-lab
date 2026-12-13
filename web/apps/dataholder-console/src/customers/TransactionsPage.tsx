@@ -16,7 +16,6 @@ import { customerQuery } from "./CustomerPage";
 
 const route = getRouteApi("/customers/$customerNumber/accounts/$accountId/transactions");
 
-// The fields that are not in a column, in the operator interface order. Each field with no value is left out.
 function otherFields(t: Transaction): [string, ReactNode][] {
   const identifier = (name: string, value: string) => (
     <Identifier value={value} label={`${name} of ${t.description}`} className="whitespace-nowrap" />
@@ -57,7 +56,6 @@ const columns = column.columns([
   column.display({
     id: "time",
     header: "Time",
-    // A posted transaction has its posting time, and a pending transaction its execution time.
     cell: ({ row }) => {
       const time = row.original.postingDateTime ?? row.original.executionDateTime;
       return time && <LocalTime value={time} />;

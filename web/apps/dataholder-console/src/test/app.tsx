@@ -30,7 +30,6 @@ export function renderApp(url: string) {
   return renderAppShell(createAppRouter(createMemoryHistory({ initialEntries: [url] })));
 }
 
-// All customer data in the tests is invented.
 export function customer(number: string, fields: Partial<CustomerSummary> = {}) {
   return {
     customerNumber: number,

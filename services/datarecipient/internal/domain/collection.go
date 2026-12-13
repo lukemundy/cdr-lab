@@ -6,7 +6,6 @@ import (
 	"time"
 )
 
-// CollectionTrigger is what started a collection run (services/datarecipient/design/data-collection.md, DR-1015).
 type CollectionTrigger string
 
 const (
@@ -15,7 +14,6 @@ const (
 	TriggerMember    CollectionTrigger = "member"
 )
 
-// CollectionFailure is the reason for a failed run (DR-1016).
 type CollectionFailure string
 
 const (
@@ -25,7 +23,7 @@ const (
 	ResponseNotValid         CollectionFailure = "response_not_valid"
 )
 
-// TransactionOverlap is the part of the last successful run that a later run fetches again (DR-1012).
+// TransactionOverlap is the part of the last successful run that a later run fetches again.
 const TransactionOverlap = 7 * day
 
 // ErrNotCollectable is a run of a consent that is not a current connection, or that needs attention.
@@ -56,7 +54,7 @@ type Transaction struct {
 	ExecutionDateTime time.Time
 }
 
-// EffectiveTime is the postingDateTime, or the executionDateTime of a transaction with no postingDateTime.
+// EffectiveTime falls back to the executionDateTime for a transaction with no postingDateTime.
 func (t Transaction) EffectiveTime() time.Time {
 	if !t.PostingDateTime.IsZero() {
 		return t.PostingDateTime
@@ -65,8 +63,8 @@ func (t Transaction) EffectiveTime() time.Time {
 	return t.ExecutionDateTime
 }
 
-// CollectedData is the data of one successful run. WindowStart is zero for a run that fetched the bank's default
-// window, so that the run replaces all stored transactions of each account.
+// CollectedData has a zero WindowStart for a run that fetched the bank's default window, so that the run replaces all
+// stored transactions of each account.
 type CollectedData struct {
 	Accounts     []Account
 	Balances     []Balance
@@ -110,7 +108,6 @@ type CollectionFailed struct {
 func (CollectionSucceeded) isConsentEvent() {}
 func (CollectionFailed) isConsentEvent()    {}
 
-// CollectionState is the part of a consent's state that the collection runs set.
 type CollectionState struct {
 	Runs               int
 	Successes          int
@@ -126,14 +123,11 @@ type CollectionState struct {
 	NeedsAttention       bool
 }
 
-// Collectable is true for a connection whose collection consent is current at the time and that does not need
-// attention (DR-1021, DR-1025, DR-1249).
 func (s ConsentState) Collectable(at time.Time) bool {
 	return s.CollectionCurrent(at) && !s.Collection.NeedsAttention
 }
 
-// TransactionWindowStart is zero before the first successful run, so that the run fetches the default window (DR-1011,
-// DR-1012).
+// TransactionWindowStart is zero before the first successful run, so that the run fetches the default window.
 func (s ConsentState) TransactionWindowStart() time.Time {
 	if s.Collection.LastSuccessStarted.IsZero() {
 		return time.Time{}
@@ -143,7 +137,7 @@ func (s ConsentState) TransactionWindowStart() time.Time {
 }
 
 // handleCollection checks the run's end, so that a run that ends after the collection consent ended records no outcome
-// and stores no data (DR-1197).
+// and stores no data.
 func handleCollection(state ConsentState, command ConsentCommand) ([]ConsentEvent, error) {
 	var (
 		event   ConsentEvent

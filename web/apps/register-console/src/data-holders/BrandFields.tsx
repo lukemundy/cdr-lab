@@ -22,8 +22,7 @@ function endpoint(label: string, name: Endpoint, loaded: DataHolderBrandChange |
   return uri(label, `endpointDetail/${name}`, loaded?.endpointDetail[name]);
 }
 
-// The fields that a change replaces, which are also the add fields except the identifiers and the status. Each endpoint
-// field's name is the JSON Pointer path of its value, so its field error shows at the field.
+// Each endpoint field's name is the JSON Pointer path of its value, so its field error shows at the field.
 export function BrandFields({ loaded }: { loaded?: DataHolderBrandChange | undefined }) {
   return (
     <>

@@ -14,7 +14,6 @@ import (
 
 const newPassword = "a new password for the quiet river"
 
-// memorySessions records each member whose sessions ended.
 type memorySessions struct{ ended []int64 }
 
 func (m *memorySessions) EndAllOf(memberID int64) { m.ended = append(m.ended, memberID) }

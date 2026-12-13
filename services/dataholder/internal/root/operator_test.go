@@ -500,7 +500,6 @@ func TestTheOperatorCreatesAndReadsTheTransactionsOfAnAccount(t *testing.T) {
 	})
 }
 
-// newArrangement creates the arrangement that a confirmed consent creates.
 func (l operatorLab) newArrangement(
 	t *testing.T,
 	customerNumber string,

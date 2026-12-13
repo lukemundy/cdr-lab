@@ -41,7 +41,6 @@ var (
 	fontURL        = regexp.MustCompile(`url\(([^)]+\.woff2)\)`)
 )
 
-// getAsset requires 200 and the content type for the URL, and returns the body.
 func getAsset(t *testing.T, target *url.URL, contentType string) string {
 	t.Helper()
 

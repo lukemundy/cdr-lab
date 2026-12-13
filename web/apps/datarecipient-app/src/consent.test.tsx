@@ -316,7 +316,6 @@ function serveCallback(status: number, body: object) {
 }
 
 // Verifies: DR-0906, DR-0917
-// runStatus is a connection whose first collection run is in progress.
 const runStatus = {
   expiresAt: "2027-02-27T08:00:00Z",
   collecting: true,

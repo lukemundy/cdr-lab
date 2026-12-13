@@ -18,7 +18,6 @@ import { browser } from "./navigation";
 
 type Of<K extends ConsentRecord["kind"]> = Extract<ConsentRecord, { kind: K }>;
 
-// Plain words for the enum values of the copy (services/datarecipient/design/copy-of-the-records.md).
 const triggers: Record<Of<"collection_succeeded">["trigger"], string> = {
   first: "First collection after the connection",
   scheduled: "Daily collection",
@@ -39,7 +38,7 @@ const notifications: Record<Of<"notification_sent">["notificationKind"], string>
   ninety_day: "90-day notification",
 };
 
-// The page shows the same records as the JSON file, in the same order (DR-1311).
+// The page shows the same records as the JSON file, in the same order.
 export function RecordsPage() {
   usePageTitle("Your records");
   const records = useQuery({
@@ -151,7 +150,6 @@ function Record({ record }: { record: ConsentRecord }) {
   );
 }
 
-// The name of each kind of record and its items (DR-1319 to DR-1328).
 function recordText(record: ConsentRecord): { name: string; items?: ReactNode } {
   switch (record.kind) {
     case "consent_given":
@@ -249,7 +247,7 @@ function recordText(record: ConsentRecord): { name: string; items?: ReactNode } 
   }
 }
 
-// The rule 9.3(2) records that the brand does not keep, with "None" and the reason (DR-1329 to DR-1331).
+// The rule 9.3(2) records that the brand does not keep, with "None" and the reason.
 function NoContent({ records }: { records: NoContentRecord[] }) {
   const heading = useId();
 

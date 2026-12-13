@@ -37,7 +37,7 @@ type Revocation struct {
 	Reason     ca.Reason
 }
 
-// CRL is a CRL of the mock CDR intermediate, in DER. The zero value means no CRL.
+// CRL is in DER. The zero value means no CRL.
 type CRL struct {
 	Number     int64
 	ThisUpdate time.Time

@@ -1,6 +1,4 @@
 // Package webapp serves the data recipient's web app: the embedded web UI and its API, on the web app listener.
-//
-// The specification is services/datarecipient/design/web-app.md.
 package webapp
 
 import (
@@ -36,31 +34,31 @@ func UI() fs.FS {
 }
 
 type Ports struct {
-	// BrandFiles adds the brand's stylesheet, logo, mark and photos; a test can leave it nil.
+	// BrandFiles can be nil in a test.
 	BrandFiles  func(*httproute.Routes)
 	BrandName   string
 	BrandPhotos []string
 	// ContactEmail is the address for withdrawing a consent and for requesting copies of records.
 	ContactEmail string
-	// CDRPolicyURL is the absolute URL of the web app's CDR policy page, for the copy of the records.
+	// CDRPolicyURL is absolute, for the copy of the records.
 	CDRPolicyURL string
-	// SignUps handles sign-up and email address verification; a test can leave it nil.
+	// SignUps can be nil in a test.
 	SignUps SignUps
-	// SignIns handles sign-in; a test can leave it nil. The session routes then have no handler.
+	// SignIns can be nil in a test. The session routes then have no handler.
 	SignIns SignIns
-	// Resets handles password reset; a test can leave it nil.
+	// Resets can be nil in a test.
 	Resets Resets
-	// Sessions holds the members' sessions. The password reset also ends them.
+	// The password reset also ends the Sessions.
 	Sessions *websession.Store[int64]
-	// BrandID is the instance's brand ID, which names the session cookie.
+	// BrandID names the session cookie.
 	BrandID string
-	// MemberDetails reads and saves the member details; a test can leave it nil. The routes need SignIns too.
+	// MemberDetails can be nil in a test. Its routes need SignIns too.
 	MemberDetails MemberDetails
-	// Banks handles bank selection; a test can leave it nil. The bank list needs SignIns and MemberDetails too.
+	// Banks can be nil in a test. The bank list needs SignIns and MemberDetails too.
 	Banks Banks
-	// Consents handles consents and the authorisation flow; a test can leave it nil. Its routes need Banks too.
+	// Consents can be nil in a test. Its routes need Banks too.
 	Consents Consents
-	// Withdrawals handles consent withdrawal; a test can leave it nil. Its route needs Consents too.
+	// Withdrawals can be nil in a test. Its route needs Consents too.
 	Withdrawals Withdrawals
 }
 

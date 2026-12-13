@@ -17,7 +17,6 @@ import {
   worker,
 } from "../test/app";
 
-// All account and consent data in the tests is invented.
 const budgetApp = { arrangementId: "arrangement-1", clientName: "Budget Buddy" };
 const taxApp = { arrangementId: "arrangement-2", clientName: "Tax Helper" };
 
@@ -29,7 +28,6 @@ const lastAccount = () =>
     actions: [{ action: "close", ends: [budgetApp, taxApp] }],
   });
 
-// serveCloses takes a respond callback for each close. The callback can change the accounts that the site API serves.
 function serveCloses(
   accounts: Account[],
   respond: (accountId: string, ends: string[]) => Response,

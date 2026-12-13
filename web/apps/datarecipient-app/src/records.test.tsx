@@ -17,7 +17,6 @@ import {
   worker,
 } from "./test/app";
 
-// An invented copy, as the data recipient returns it. The tests run in Australia/Perth (vitest.config.ts).
 const copy: RecordsCopy = {
   formatVersion: 1,
   brandName: "Fernleaf",

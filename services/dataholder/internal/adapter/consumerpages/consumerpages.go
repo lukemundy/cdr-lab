@@ -56,16 +56,14 @@ const (
 	stepConsent        step = "consent"
 )
 
-// flow is the state of one authorisation flow between two requests.
 type flow struct {
 	step step
 	// token is in the cookie of the browser that started the flow and in each form of the flow.
 	token string
 	// identifier is what the consumer entered: an email address or a customer number. It is only for a new OTP. After
 	// authentication, auth identifies the customer.
-	identifier string
-	auth       domain.Authentication
-	// authenticatedAt is the time the consumer entered the correct OTP.
+	identifier      string
+	auth            domain.Authentication
 	authenticatedAt time.Time
 }
 
@@ -115,11 +113,9 @@ type view struct {
 	Step   int
 	Action string
 	Token  string
-	// Notice tells the consumer the result of the last form.
 	Notice string
 	// CanResend is false when the flow sent its last OTP.
-	CanResend bool
-	// ValidMinutes is the time for which an OTP is valid.
+	CanResend    bool
 	ValidMinutes int
 	Consent      consentView
 }
@@ -168,7 +164,6 @@ const (
 	endDateLayout = "2 January 2006"
 )
 
-// consentStep holds the values of one request at the OTP step or the consent step.
 type consentStep struct {
 	in           authserver.Interaction
 	registration domain.Registration
@@ -233,7 +228,6 @@ func unavailable(ctx context.Context, err error) authserver.Outcome {
 	return authserver.Deny(authserver.TemporarilyUnavailable)
 }
 
-// identify takes the email address or the customer number, and sends the first OTP.
 func (p Pages) identify(w http.ResponseWriter, r *http.Request, current flow, page view) authserver.Outcome {
 	identifier := strings.TrimSpace(r.PostFormValue("identifier"))
 	if r.PostFormValue(actionField) != actionContinue || identifier == "" {
@@ -447,7 +441,6 @@ func browserToken(w http.ResponseWriter, r *http.Request) string {
 	return token
 }
 
-// sameBrowser is true when the form comes from a page of this flow in the browser that started the flow.
 func sameBrowser(r *http.Request, token string) bool {
 	cookie, err := r.Cookie(cookieName)
 	if err != nil {

@@ -2,11 +2,11 @@ package domain
 
 import "time"
 
-// NinetyDays is 90 × 24 hours, regardless of time zone (DR-1279).
+// NinetyDays is 90 × 24 hours, regardless of time zone.
 const NinetyDays = 90 * 24 * time.Hour
 
 // NinetyDayFrom returns the clock's start from the events only, because the dashboard use is a time that belongs to the
-// member (DR-1279). It gives false when the events end the consent.
+// member. It gives false when the events end the consent.
 func (s ConsentState) NinetyDayFrom(agreedAt time.Time) (time.Time, bool) {
 	if s.Outcome != ConsentAuthorised || s.Withdrawn || s.Expired {
 		return time.Time{}, false
@@ -15,7 +15,7 @@ func (s ConsentState) NinetyDayFrom(agreedAt time.Time) (time.Time, bool) {
 	return latest(agreedAt, s.Notified[NinetyDayNotification]), true
 }
 
-// NinetyDayTimes are the member's times that start a consent's clock, together with the events (DR-1279).
+// NinetyDayTimes are the member's times that start a consent's clock, together with the events.
 type NinetyDayTimes struct {
 	AgreedAt        time.Time
 	DashboardUsedAt time.Time
@@ -49,7 +49,7 @@ func latest(a, b time.Time) time.Time {
 	return a
 }
 
-// NinetyDayItem is one consent in a 90-day notification. It has no ID and no member data (DR-1290).
+// NinetyDayItem has no ID and no member data.
 type NinetyDayItem struct {
 	BankName string
 	// ExpiresAt is the end of the use consent.
@@ -61,8 +61,7 @@ func NewNinetyDayItem(state ConsentState, bankName string) NinetyDayItem {
 	return NinetyDayItem{BankName: bankName, ExpiresAt: state.ExpiresAt, CollectionEnded: state.CollectionEnded}
 }
 
-// NinetyDayEmail lists each due consent of one member (DR-1282 to DR-1284, DR-1296). The subject has no consent data
-// (DR-1301).
+// NinetyDayEmail puts no consent data in the subject.
 func (c EmailContext) NinetyDayEmail(items []NinetyDayItem) Email {
 	brand := c.BrandName
 	paragraphs := []string{

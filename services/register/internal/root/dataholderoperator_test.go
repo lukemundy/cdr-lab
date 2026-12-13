@@ -51,7 +51,6 @@ func send(t *testing.T, handlers map[int]http.Handler, method, path, body string
 	return serveOperatorHost(t, handlers, operatorHost, method, path, authorisedOperator(), []byte(body))
 }
 
-// sendOK checks the success status and returns the public view of the data holders after the request.
 func sendOK(t *testing.T, handlers map[int]http.Handler, method, path, body string, want int) holderView {
 	t.Helper()
 
@@ -61,8 +60,6 @@ func sendOK(t *testing.T, handlers map[int]http.Handler, method, path, body stri
 	return observeHolders(t, handlers)
 }
 
-// holderView is the data holders on the public APIs: the brand names on Get Data Holder Brands Summary by brand ID or
-// interim ID, the statuses on Get Data Holder Statuses, and the ETag of each API.
 type holderView struct {
 	brandNames   map[string]string
 	statuses     map[string]string

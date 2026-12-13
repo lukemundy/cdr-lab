@@ -41,7 +41,6 @@ func newRecipientJSON() string {
 	}`
 }
 
-// productNames returns the name of each software product on Get Data Recipients, keyed by ID.
 func productNames(t *testing.T, handlers map[int]http.Handler) map[string]string {
 	t.Helper()
 
@@ -73,7 +72,6 @@ func productNames(t *testing.T, handlers map[int]http.Handler) map[string]string
 	return names
 }
 
-// changeRecipient checks the success status and that the public APIs show the statuses after the request.
 func changeRecipient(
 	t *testing.T,
 	handlers map[int]http.Handler,

@@ -33,7 +33,6 @@ var readyParticipant = participantPorts{
 	Ready:       func(context.Context) error { return nil },
 }
 
-// buildListeners returns the internal, web app and public listeners for the settings of setServe.
 func buildListeners(t *testing.T, p participantPorts) []httpserver.Listener {
 	t.Helper()
 

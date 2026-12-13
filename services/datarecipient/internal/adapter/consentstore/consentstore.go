@@ -29,7 +29,7 @@ var (
 	_ app.NotificationStore    = Store{}
 )
 
-// FirstRuns inserts the first collection run job of a connection. customer is nil for a connection with no flow record.
+// FirstRuns gets a nil customer for a connection with no flow record.
 type FirstRuns interface {
 	InsertFirstRunTx(ctx context.Context, tx pgx.Tx, consentID string, customer *cdrclient.CustomerPresent) error
 }
@@ -106,8 +106,8 @@ func (p projection) project(
 		return err
 	}
 
-	// A connection with no recorded run needs its first run (DR-0916). The job is unique, so a later append before the
-	// run ends inserts no second run.
+	// A connection with no recorded run needs its first run. The job is unique, so a later append before the run ends
+	// inserts no second run.
 	if !state.Collectable(recorded[len(recorded)-1].RecordedAt) || state.Collection.Runs > 0 {
 		return nil
 	}
@@ -282,7 +282,6 @@ func (s Store) ConsentsToEnd(ctx context.Context, at time.Time) ([]string, error
 	return pgx.CollectRows(rows, pgx.RowTo[string])
 }
 
-// DeleteConnectionData deletes the transactions and their accounts.
 func (s Store) DeleteConnectionData(ctx context.Context, consentID string) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, "DELETE FROM collected_accounts WHERE consent_id = $1", consentID); err != nil {

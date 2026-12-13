@@ -25,7 +25,6 @@ type Readers interface {
 	app.DataRecipientReader
 }
 
-// KeySource returns the signing keys for Software Statement Assertions.
 type KeySource func(context.Context) ([]authserver.SigningKey, error)
 
 func Register(mux *http.ServeMux, readers Readers, ssaKeys KeySource, baseURL string) {
@@ -99,7 +98,7 @@ func dataHolderBrandsSummary(baseURL string, brands app.DataHolderBrandReader) h
 	})
 }
 
-// holderIndustry returns a nil industry for all industries.
+// A nil industry means all industries.
 func holderIndustry(r *http.Request) (*domain.Industry, bool) {
 	v := r.PathValue("industry")
 	if v == "all" {
@@ -254,7 +253,6 @@ func recipientIndustry(next http.Handler) http.Handler {
 	})
 }
 
-// list serves an unpaginated list.
 func list[I, T any](baseURL string, read func(context.Context) ([]I, error), convert func(I) T) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		items, err := read(r.Context())

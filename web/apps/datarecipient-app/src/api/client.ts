@@ -25,7 +25,6 @@ export async function verifySignUp(token: string, password: string) {
   if (error) throw new ProblemError(error, response.status);
 }
 
-// The type of the 403 for a session cookie whose session ended (pkg/platform/problem/DESIGN.md, PROB-0010).
 export const sessionEndedType =
   "https://github.com/lukemundy/cdr-lab/blob/main/pkg/platform/problem/DESIGN.md#prob-0010" as const;
 
@@ -90,7 +89,6 @@ export async function giveConsent(consent: ConsentRequest): Promise<string> {
   return data.consentId;
 }
 
-// startAuthorisation returns the URL of the bank's authorisation endpoint.
 export async function startAuthorisation(consentId: string): Promise<string> {
   const { data, error, response } = await api.POST("/api/consents/{consentId}/authorisation", {
     params: { path: { consentId } },

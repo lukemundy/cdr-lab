@@ -78,7 +78,7 @@ func (l *BankLogos) Logo(bankBrandID string) (Logo, bool) {
 	return logo, ok
 }
 
-// SelectableBank is a bank on the bank selection page. With no logo, the web app shows the initial of the name.
+// SelectableBank can have no logo. The web app then shows the initial of the name.
 type SelectableBank struct {
 	BrandID string
 	Name    string
@@ -90,7 +90,7 @@ type BankSelection struct {
 	Logos         *BankLogos
 }
 
-// Banks returns the offered banks in alphabetical order of name, ignoring case.
+// Banks sorts by name, ignoring case.
 func (s BankSelection) Banks() []SelectableBank {
 	banks := s.Participation.Banks()
 	selectable := make([]SelectableBank, 0, len(banks))

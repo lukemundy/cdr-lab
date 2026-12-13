@@ -29,7 +29,6 @@ const bankAccountID = "acc-7f3e1b2c"
 
 var signedIn = time.Date(2026, 11, 29, 7, 30, 0, 0, time.UTC)
 
-// bank serves the resource APIs with the test's bodies, and records each request's query and x-v.
 type bank struct {
 	server *httptest.Server
 

@@ -1,7 +1,5 @@
 // Package branddir reads a data recipient's brand directory. The shared files and rules are in pkg/platform/branddir.
 // This package adds the data recipient's photos.
-//
-// The specification is services/datarecipient/design/brand.md.
 package branddir
 
 import (
@@ -17,8 +15,7 @@ type photo struct {
 	rule  shared.PhotoRule
 }
 
-// photos lists the web app's optional photos, by file name. The widths give a sharp photo on a screen with a pixel
-// ratio of 2.
+// photos has widths that give a sharp photo on a screen with a pixel ratio of 2.
 var photos = map[string]photo{
 	"hero.webp": {
 		limit: shared.Limit{Bytes: 256 << 10, Text: "256 KiB"},
@@ -33,11 +30,9 @@ var photos = map[string]photo{
 type Brand struct {
 	shared.Directory
 
-	// photos holds the brand's photos, by file name.
 	photos map[string][]byte
 }
 
-// Photos lists the file name of each of the brand's photos, in order.
 func (b Brand) Photos() []string {
 	return slices.Sorted(maps.Keys(b.photos))
 }

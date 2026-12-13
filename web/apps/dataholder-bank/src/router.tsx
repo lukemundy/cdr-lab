@@ -61,8 +61,6 @@ function Layout() {
   );
 }
 
-// Each page shows the accounts, the data sharing and a sign-out control when the consumer is signed in, or a link to
-// the sign-in page when not.
 function SessionNavItem() {
   const session = useSession();
   const queryClient = useQueryClient();
@@ -126,7 +124,6 @@ const openAccountRoute = createRoute({
   component: OpenAccountPage,
 });
 
-// The sign-up and sign-in pages show the brand's hero photo next to the form.
 const heroPhoto = <BrandPhoto file="hero.webp" eager />;
 
 const signUpRoute = createRoute({

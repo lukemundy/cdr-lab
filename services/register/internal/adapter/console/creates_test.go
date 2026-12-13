@@ -86,7 +86,6 @@ func TestACreateGivesTheLocationOfAnIdentifierWithCharactersOfAPath(t *testing.T
 
 // Verifies: REG-1329
 func TestACreateWithALegalEntityIDThatADifferentRecordHasGivesAnErrorAtTheLegalEntityID(t *testing.T) {
-	// These IDs belong to a data recipient, a data holder, a brand and a software product.
 	for _, id := range []string{"dr-1", "dh-1", "dr-1-b1", "sp-1"} {
 		ports := seedForCreates(t)
 
@@ -231,7 +230,6 @@ func TestACreateMakesADataHolderWithNoBrandsAndGivesItsPath(t *testing.T) {
 
 // Verifies: REG-1329
 func TestACreateOfADataHolderWithALegalEntityIDThatADifferentRecordHasGivesAnErrorAtTheLegalEntityID(t *testing.T) {
-	// These IDs belong to a data holder, a data recipient, a brand and a software product.
 	for _, id := range []string{"dh-1", "dr-1", "dr-1-b1", "sp-1"} {
 		ports := seedForCreates(t)
 

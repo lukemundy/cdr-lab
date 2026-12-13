@@ -42,7 +42,6 @@ type noticeBrands struct{ bank domain.Bank }
 
 func (n noticeBrands) Brand(id string) (domain.Bank, bool) { return n.bank, id == n.bank.BrandID }
 
-// fixedNotices returns err for each notice.
 type fixedNotices struct{ err error }
 
 func (f fixedNotices) ReceiveNotice(context.Context, string, string) error { return f.err }

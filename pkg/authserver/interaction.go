@@ -54,7 +54,6 @@ type Consent struct {
 	SharingEndsAt time.Time
 }
 
-// Outcome is the answer of ConsumerPages to one Interaction.
 type Outcome struct {
 	state   any
 	denial  Denial
@@ -77,7 +76,6 @@ func Approve(consent Consent) Outcome {
 	return Outcome{consent: &consent}
 }
 
-// Continues returns the state that the outcome stores, and false when the outcome ends the flow.
 func (o Outcome) Continues() (state any, ok bool) {
 	return o.state, o.denial == "" && o.consent == nil
 }
@@ -90,7 +88,6 @@ func (o Outcome) Approved() (Consent, bool) {
 	return *o.consent, true
 }
 
-// ConsumerPages serves the pages of an authorisation flow.
 type ConsumerPages interface {
 	Interact(w http.ResponseWriter, r *http.Request, in Interaction) Outcome
 	// Refused writes the page for a request that the authorisation server refuses without redirecting to the software

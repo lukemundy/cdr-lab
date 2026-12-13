@@ -36,7 +36,6 @@ func parEndpoint(t *testing.T, client registeredClient) string {
 	return endpoint.(string)
 }
 
-// requestObjectClaims returns the claims of a request object that the data holder accepts.
 func (c registeredClient) requestObjectClaims() map[string]any {
 	challenge := sha256.Sum256([]byte(rand.Text() + rand.Text()))
 	now := time.Now()
@@ -58,7 +57,6 @@ func (c registeredClient) requestObjectClaims() map[string]any {
 	}
 }
 
-// parForm returns the form of a PAR request: a client assertion for the PAR endpoint and the signed request object.
 func (c registeredClient) parForm(t *testing.T, requestObject string) url.Values {
 	t.Helper()
 
@@ -76,7 +74,6 @@ func (c registeredClient) signRequestObject(t *testing.T, claims map[string]any)
 	return labtest.SignJWT(t, jose.PS256, recipientKeys(t).RSA, "rsa", claims)
 }
 
-// push sends the claims as a request object that the software product signs.
 func (c registeredClient) push(t *testing.T, claims map[string]any) labtest.TokenReply {
 	t.Helper()
 

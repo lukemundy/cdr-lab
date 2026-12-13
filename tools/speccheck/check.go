@@ -98,7 +98,6 @@ type libraryRow struct {
 	line    int
 }
 
-// spec is one specification file.
 type spec struct {
 	path      string
 	component string
@@ -265,7 +264,6 @@ func (c *checker) readRegistry() bool {
 	return true
 }
 
-// outsideFences calls fn for each line that is not in a fenced code block, with its line number.
 func outsideFences(lines []string, fn func(n int, line string)) {
 	fence := ""
 
@@ -289,7 +287,6 @@ func outsideFences(lines []string, fn func(n int, line string)) {
 	}
 }
 
-// readSpec records the definitions of a specification file and checks its structure.
 func (c *checker) readSpec(p, component string) {
 	lines, ok := c.readLines(p)
 	if !ok {
@@ -333,8 +330,6 @@ func (c *checker) readSpec(p, component string) {
 	}
 }
 
-// readStructure reads the sections of a file: the requirements, the judgements, the withdrawn list and the
-// library table.
 func (c *checker) readStructure(s *spec) {
 	section := ""
 	judgementID := ""
@@ -477,8 +472,7 @@ func isSeparatorRow(cells []string) bool {
 	return !slices.ContainsFunc(cells, func(cell string) bool { return strings.Trim(cell, "-: ") != "" })
 }
 
-// readTableRow reads one row of a requirement table. inBody is false until the header and the separator row of the
-// table have been read.
+// inBody is false until readTableRow has read the header and the separator row of the table.
 func (c *checker) readTableRow(s *spec, n int, line string, inBody *bool) {
 	cells := tableCells(line)
 

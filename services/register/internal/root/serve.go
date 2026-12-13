@@ -221,7 +221,6 @@ func issueSecureCertificate(ctx context.Context, cfg config) (*cds.ServerCertifi
 	return secureCert, nil
 }
 
-// operatorPorts gives the operator interface the write model's actions and the read model's reads.
 type operatorPorts struct {
 	app.Operator
 	app.DataRecipientDetailReader

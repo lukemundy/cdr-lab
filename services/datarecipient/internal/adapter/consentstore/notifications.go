@@ -9,7 +9,7 @@ import (
 )
 
 // ConsentsWithDueNotifications returns the consents for which the projection's domain rule found a notification that
-// the stream does not record (services/datarecipient/design/notifications.md, DR-1287).
+// the stream does not record.
 func (s Store) ConsentsWithDueNotifications(ctx context.Context) ([]string, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT consent_id::text FROM consents WHERE notification_due ORDER BY given_at`)
@@ -21,14 +21,14 @@ func (s Store) ConsentsWithDueNotifications(ctx context.Context) ([]string, erro
 }
 
 // WithConsentLock holds a session advisory lock on the consent, on one connection, while send runs, so that a request
-// and a job in another process do not send the same notification (DR-1289).
+// and a job in another process do not send the same notification.
 func (s Store) WithConsentLock(
 	ctx context.Context, consentID string, send func(ctx context.Context) error,
 ) (bool, error) {
 	return s.withLock(ctx, "notification/"+consentID, send)
 }
 
-// WithMemberLock holds the member's lock, so that two senders do not send the same 90-day notification (DR-1289).
+// WithMemberLock holds the member's lock, so that two senders do not send the same 90-day notification.
 func (s Store) WithMemberLock(ctx context.Context, memberID int64, send func(ctx context.Context) error) (bool, error) {
 	return s.withLock(ctx, "ninety-day/"+strconv.FormatInt(memberID, 10), send)
 }

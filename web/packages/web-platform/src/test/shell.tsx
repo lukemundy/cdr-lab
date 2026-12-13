@@ -18,7 +18,7 @@ export function setUpConsoleTests(worker: MockWorker) {
   beforeAll(async () => {
     await worker.start({ quiet: true });
   });
-  // A console is for desktop browsers, at 1280 CSS px or more (the Presentation of the console in each DESIGN.md).
+  // A console is for desktop browsers, at 1280 CSS px or more.
   beforeEach(async () => {
     await page.viewport(1280, 800);
   });

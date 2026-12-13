@@ -16,7 +16,6 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// namedRedgumBank has the name that a notification uses.
 var namedRedgumBank = domain.Bank{BrandID: "redgum", Name: "Redgum Bank", Issuer: "https://redgum-bank:8281"}
 
 // clockedEvents records each event at the time of now, as the event store records the append time.

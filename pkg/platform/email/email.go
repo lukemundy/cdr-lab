@@ -83,14 +83,13 @@ type Logo struct {
 type Message struct {
 	To      string
 	Subject string
-	// Text is the plain text part. The sender changes each line ending to CRLF.
+	// The sender changes each line ending to CRLF.
 	Text string
 	// HTML is the HTML part, which refers to the logo with the cid: URL of Logo.
 	HTML []byte
 }
 
-// NewSender returns a Sender that sends each email from settings' address, with brandName as the display name, and with
-// logoPNG, which is twice the height of the logo in the HTML part.
+// NewSender uses brandName as the display name. logoPNG is twice the height of the logo in the HTML part.
 func NewSender(settings Settings, brandName string, logoPNG []byte) (Sender, error) {
 	logo, err := png.DecodeConfig(bytes.NewReader(logoPNG))
 	if err != nil {

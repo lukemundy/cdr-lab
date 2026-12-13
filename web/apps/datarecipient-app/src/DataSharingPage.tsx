@@ -17,8 +17,6 @@ import { WithdrawConsent } from "./WithdrawConsent";
 
 type Status = ConsentSummary["status"];
 
-// The text and tone of the status badge for each state (services/datarecipient/design/consumer-dashboard.md,
-// DR-1162 to DR-1167 and DR-1254).
 const statuses: Record<
   Status,
   { label: string; tone: StatusBadgeProps["tone"]; current: boolean }
@@ -32,15 +30,13 @@ const statuses: Record<
   not_connected: { label: "Not connected", tone: "neutral", current: false },
 };
 
-// The term for the end time of each ended state (DR-1165 to DR-1167).
 const endTerms: Partial<Record<Status, string>> = {
   expired: "Expired",
   withdrawn: "Withdrawn",
   not_connected: "Ended",
 };
 
-// The query runs at each page load, so the page shows the state at the time of the request
-// (services/datarecipient/design/consumer-dashboard.md, DR-1160).
+// The query runs at each page load, so the page shows the state at the time of the request.
 export function DataSharingPage() {
   usePageTitle("Data sharing");
   const { name, contactEmail } = useBrand();
@@ -77,7 +73,7 @@ export function DataSharingPage() {
   );
 }
 
-// The server returns the JSON file as an attachment with its file name, so the download is a plain link (DR-1308).
+// The server returns the JSON file as an attachment with its file name, so the download is a plain link.
 function YourRecords({ contactEmail }: { contactEmail: string }) {
   const id = useId();
 
@@ -169,7 +165,7 @@ function ConsentCard({ consent }: { consent: ConsentSummary }) {
   );
 }
 
-// The time of the bank's notice shows even after the consent ends (DR-1255).
+// The time of the bank's notice shows even after the consent ends.
 function EndItems({ consent }: { consent: ConsentSummary }) {
   return (
     <>
@@ -214,7 +210,7 @@ function EndOfConsent({ consent }: { consent: ConsentSummary }) {
 
 type ConsentText = ReturnType<typeof consentText>;
 
-// The words of the consent page that the member agreed to (DR-1168).
+// The words of the consent page that the member agreed to.
 function Cluster({ cluster, text }: { cluster: DataCluster; text: ConsentText }) {
   const language =
     cluster.scope === "bank:transactions:read" ? text.transactionCluster : text.accountCluster;

@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// eachPage returns each page of the flow, and the refused pages, for a data holder with the brand name.
 func eachPage(t *testing.T, bank string) map[string]page {
 	t.Helper()
 

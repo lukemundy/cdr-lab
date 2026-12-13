@@ -1,8 +1,6 @@
 import type { ProductCategory } from "../api/client";
 import { loanProductCategoryValues, revolvingProductCategoryValues } from "../api/schema.gen";
 
-// The value that the consumer provides when opening a lending product, with the name of its field in the site API
-// (services/dataholder/design/online-bank-site-accounts.md). A deposit product has none.
 export type OpenValue = { name: "creditLimit" | "loanAmount"; label: string; description: string };
 
 const creditLimit: OpenValue = {

@@ -24,7 +24,7 @@ const (
 	verifierBytes         = 32
 )
 
-// ErrInvalidResponse is an authorisation response that the library refuses. The flow must not continue.
+// ErrInvalidResponse means that the flow must not continue.
 var ErrInvalidResponse = errors.New("cdrclient: authorisation response is not valid")
 
 type AuthorisationRequest struct {
@@ -32,13 +32,13 @@ type AuthorisationRequest struct {
 	Issuer      string
 	ClientID    string
 	RedirectURI string
-	// Scopes are all the request object's scopes, with openid.
+	// Scopes include openid.
 	Scopes          []string
 	SharingDuration time.Duration
 }
 
-// AuthorisationFlow is a flow after the pushed authorisation request. The service stores State, Nonce and CodeVerifier
-// on the server, and sends the browser to AuthorisationURL.
+// AuthorisationFlow values State, Nonce and CodeVerifier stay on the server. The service sends the browser to
+// AuthorisationURL.
 type AuthorisationFlow struct {
 	AuthorisationURL string
 	State            string
@@ -155,8 +155,8 @@ type AuthorisationResponse struct {
 	ErrorDescription string
 }
 
-// ValidateAuthorisationResponse validates the redirect's response parameter. Each fault in the response wraps
-// ErrInvalidResponse. Other errors are failures to fetch the data holder's JWKS.
+// ValidateAuthorisationResponse wraps ErrInvalidResponse for each fault in the response. Other errors are failures to
+// fetch the data holder's JWKS.
 func (c *Client) ValidateAuthorisationResponse(
 	ctx context.Context, response string, check ResponseCheck,
 ) (AuthorisationResponse, error) {

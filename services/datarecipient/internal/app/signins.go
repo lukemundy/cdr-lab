@@ -15,7 +15,7 @@ var ErrNotSignedIn = errors.New("incorrect email address or password")
 
 type MemberFinder interface {
 	Member(ctx context.Context, emailKey string) (domain.Member, bool, error)
-	// RecordSignIn stores the sign-in time for the x-fapi-auth-date of the collection runs (DR-1007).
+	// RecordSignIn stores the sign-in time for the x-fapi-auth-date of the collection runs.
 	RecordSignIn(ctx context.Context, memberID int64, at time.Time) error
 }
 
@@ -28,7 +28,6 @@ type SignIns struct {
 	DummyHash string
 }
 
-// SignIn returns the member's ID, or ErrNotSignedIn.
 func (s SignIns) SignIn(ctx context.Context, address, password string) (int64, error) {
 	member, found, err := s.member(ctx, address)
 	if err != nil {

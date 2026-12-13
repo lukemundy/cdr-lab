@@ -13,7 +13,6 @@ import (
 	"github.com/lukemundy/cdr-lab/pkg/ca"
 )
 
-// Secret is a TLS Secret with the certificate chain, the key and the CDR CA bundle.
 type Secret struct {
 	client *kube.Client
 	name   string
@@ -62,7 +61,7 @@ func (s *Secret) Save(ctx context.Context, chain []*x509.Certificate, keyPEM []b
 	return s.client.Create(ctx, kube.Secret{Name: s.name, Type: kube.TLSType, Data: data})
 }
 
-// Files is a certificate file with the chain and a key file. With a user-supplied CSR, Key is empty.
+// Files has an empty Key when the user supplies the CSR.
 type Files struct {
 	Cert    string
 	Key     string

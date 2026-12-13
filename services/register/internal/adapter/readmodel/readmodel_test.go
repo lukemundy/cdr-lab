@@ -113,8 +113,8 @@ func TestAProjectionReplacesTheRowsOfTheStreamFromItsState(t *testing.T) {
 		recipient("dr-2", domain.DataRecipientActive, []domain.SoftwareProduct{product("sp-3", domain.Active)}),
 	}}))
 
-	// A second import event is not a valid command result. It produces a new
-	// state for the stream with no other event types.
+	// A second import event is not a valid command result. It produces a new state for the stream with no other event
+	// types.
 	changed := recipient(
 		"dr-1",
 		domain.DataRecipientSuspended,
@@ -192,8 +192,8 @@ func TestADataRecipientHasTheStateAndTimeOfItsLastEvent(t *testing.T) {
 	}}))
 	first := lastRecordedAt(t, pool, "dr-1")
 
-	// A second import event is not a valid command result. It produces a new
-	// state for the stream with no other event types.
+	// A second import event is not a valid command result. It produces a new state for the stream with no other event
+	// types.
 	changed := recipient(
 		"dr-1",
 		domain.DataRecipientSuspended,
@@ -331,8 +331,8 @@ func TestADataHolderProjectionReplacesTheRowOfTheStreamFromItsState(t *testing.T
 		holder("dh-1", domain.DataHolderActive, []domain.Industry{domain.Banking}),
 	}}))
 
-	// A second import event is not a valid command result. It produces a new
-	// state for the stream with no other event types.
+	// A second import event is not a valid command result. It produces a new state for the stream with no other event
+	// types.
 	changed := holder("dh-1", domain.DataHolderRemoved, []domain.Industry{domain.Energy})
 	data, err := app.DataHolderType.Encode([]domain.DataHolderEvent{domain.DataHolderImported{DataHolder: changed}})
 	require.NoError(t, err)
@@ -434,8 +434,8 @@ func TestADataHolderProjectionReplacesTheBrandsOfTheStream(t *testing.T) {
 		holder("dh-1", domain.DataHolderActive, []domain.Industry{domain.Banking}, []domain.Industry{domain.Energy}),
 	}}))
 
-	// A second import event is not a valid command result. It produces a new
-	// state for the stream with no other event types.
+	// A second import event is not a valid command result. It produces a new state for the stream with no other event
+	// types.
 	changed := holder("dh-1", domain.DataHolderActive, []domain.Industry{domain.Telco})
 	data, err := app.DataHolderType.Encode([]domain.DataHolderEvent{domain.DataHolderImported{DataHolder: changed}})
 	require.NoError(t, err)
@@ -554,7 +554,6 @@ func registeredBrandsOf(items []app.RegisteredDataHolderBrandItem) []string {
 	return ids
 }
 
-// seedRegisteredBrands returns brands in each status, one interim brand, and the time before the load.
 func seedRegisteredBrands(t *testing.T) (*readmodel.Queries, time.Time) {
 	t.Helper()
 	store, pool := newStore(t)

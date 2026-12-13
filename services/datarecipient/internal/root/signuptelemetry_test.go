@@ -47,7 +47,6 @@ func recordTelemetry(t *testing.T) (*tracetest.SpanRecorder, *sdkmetric.ManualRe
 	return spans, metrics, &logs
 }
 
-// webAppWithMail returns the web app listener for a configuration with the SMTP server, and the pool of its database.
 func webAppWithMail(t *testing.T, server *emailtest.Server) (httpserver.Listener, func(string) string) {
 	t.Helper()
 
@@ -89,7 +88,6 @@ func postJSON(t *testing.T, listener httpserver.Listener, path, body string, sta
 	require.Equal(t, status, rec.Code, "%s: %s", path, rec.Body.String())
 }
 
-// verificationToken reads the token from the text part of the next email.
 func verificationToken(t *testing.T, server *emailtest.Server) string {
 	t.Helper()
 

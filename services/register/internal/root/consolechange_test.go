@@ -125,7 +125,6 @@ func TestASoftwareProductThatTheOperatorAddsInTheConsoleGetsAnSSA(t *testing.T) 
 	assert.Equal(t, "https://recipient.example/jwks", signer.claims[0].JWKSURI)
 }
 
-// callerToken returns a token for the software product, with the scope of the Register APIs.
 type callerToken string
 
 func (c callerToken) VerifyAccessToken(context.Context, string, *x509.Certificate) (authserver.AccessToken, error) {

@@ -56,8 +56,8 @@ func (d *DataHolder) arrangementRevocation(w http.ResponseWriter, r *http.Reques
 	}
 }
 
-// authenticate returns the ID of the client, or the library's refusal. The library exports no client authentication, so
-// the assertion goes to its revocation endpoint, with the request URI of this endpoint as a valid audience.
+// The library exports no client authentication, so authenticate sends the assertion to the library's revocation
+// endpoint, with the request URI of this endpoint as a valid audience.
 func (d *DataHolder) authenticate(r *http.Request) (string, *recorder) {
 	revoking := &revokingClient{}
 

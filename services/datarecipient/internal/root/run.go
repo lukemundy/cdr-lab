@@ -30,7 +30,7 @@ const (
 	telemetryShutdownTimeout = 3 * time.Second
 )
 
-// Run runs the subcommand of the arguments, which are the command-line arguments without the program name.
+// Run takes the command-line arguments without the program name.
 func Run(ctx context.Context, args []string) error {
 	serving := len(args) == 0 || (len(args) == 1 && args[0] == "serve")
 

@@ -16,7 +16,6 @@ import {
 const main = () => page.getByRole("main");
 const field = (name: string) => main().getByLabelText(name, { exact: true });
 
-// fillDetails enters a valid invented value in each field.
 async function fillDetails() {
   await userEvent.fill(field("Given names"), "Alex");
   await userEvent.fill(field("Family name"), "Citizen");

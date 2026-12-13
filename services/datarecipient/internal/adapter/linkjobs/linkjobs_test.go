@@ -19,9 +19,8 @@ import (
 )
 
 type deletions struct {
-	done chan struct{}
-	err  error
-	// resets is the number of password resets deleted.
+	done   chan struct{}
+	err    error
 	resets int
 }
 

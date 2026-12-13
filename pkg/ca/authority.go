@@ -17,14 +17,14 @@ import (
 const (
 	rootValidityYears         = 20
 	intermediateValidityYears = 10
-	// leafValidityMonths is the validity of a production CDR certificate from the CDR Intermediate CA 2025.
+	// The same as a production CDR certificate from the CDR Intermediate CA 2025.
 	leafValidityMonths = 13
 )
 
 type Authority struct {
 	Certificate *x509.Certificate
 	Key         crypto.Signer
-	// CRLURL is the URL of this authority's CRL, which each certificate that it issues includes.
+	// Each certificate that the authority issues includes CRLURL.
 	CRLURL string
 }
 
@@ -72,7 +72,6 @@ func NewLab(keys LabKeys, now time.Time) (Lab, error) {
 	return Lab{CDRRoot: cdrRoot, CDRIntermediate: cdrIntermediate, PublicRoot: publicRoot}, nil
 }
 
-// NewCDR returns the mock CDR root and the mock CDR intermediate that it signs.
 func NewCDR(rootKey, intermediateKey crypto.Signer, now time.Time) (root, intermediate Authority, err error) {
 	root, err = newRoot(cdrRootSubject, rootKey, now)
 	if err != nil {
@@ -109,7 +108,7 @@ func newRoot(subject pkix.Name, key crypto.Signer, now time.Time) (Authority, er
 	return Authority{Certificate: cert, Key: key}, err
 }
 
-// Issue returns a CDR certificate for a CSR that follows the CDS profile.
+// Issue refuses a CSR that ValidateCSR refuses.
 func (a Authority) Issue(csr *x509.CertificateRequest, kind Kind, now time.Time) (*x509.Certificate, error) {
 	if err := ValidateCSR(csr, kind); err != nil {
 		return nil, err
@@ -152,7 +151,7 @@ func subjectKeyID(pub crypto.PublicKey) ([]byte, error) {
 	return sum[:], nil
 }
 
-// IssuePublicServer returns a TLS server certificate for lab hosts, with the first name as the subject CN.
+// IssuePublicServer uses the first name as the subject CN.
 func (a Authority) IssuePublicServer(key crypto.PublicKey, names []string, now time.Time) (*x509.Certificate, error) {
 	if len(names) == 0 {
 		return nil, errors.New("at least one DNS name is required")

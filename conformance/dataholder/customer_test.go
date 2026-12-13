@@ -43,7 +43,6 @@ func userInfoURL(t *testing.T, client registeredClient) string {
 	return endpoint.(string)
 }
 
-// resourceHeader returns every header that a request to the resource base URI needs.
 func resourceHeader(token string) http.Header {
 	return http.Header{
 		"Authorization":    {"Bearer " + token},
@@ -52,7 +51,6 @@ func resourceHeader(token string) http.Header {
 	}
 }
 
-// secureRequest sends a request to the mTLS listener with the client certificate cert.
 func secureRequest(
 	t *testing.T,
 	cert tls.Certificate,
@@ -123,7 +121,6 @@ func decodeJSON(t *testing.T, resp response) map[string]any {
 	return body
 }
 
-// errorTitles maps each error code that these tests use to its title in the CDS error list.
 var errorTitles = map[string]string{
 	"urn:au-cds:error:cds-all:Authorisation/InvalidArrangement":        "Invalid Consent Arrangement",
 	"urn:au-cds:error:cds-all:Field/Missing":                           "Missing Required Field",
@@ -150,7 +147,6 @@ func requireRefusedToken(t *testing.T, resp response, wwwAuthenticate string) {
 	assert.Empty(t, resp.body)
 }
 
-// newAccountWithoutFirstName is a customer with only a last name.
 func newAccountWithoutFirstName(t *testing.T) account {
 	t.Helper()
 

@@ -18,8 +18,7 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// Args has the consent ID as its only unique field, so that a connection has one run at a time
-// (services/datarecipient/design/data-collection.md, DR-1008).
+// Args has the consent ID as its only unique field, so that a connection has one run at a time.
 type Args struct {
 	ConsentID string                   `json:"consentId"      river:"unique"`
 	Trigger   domain.CollectionTrigger `json:"trigger"`
@@ -30,7 +29,7 @@ type Args struct {
 
 func (Args) Kind() string { return "collection_run" }
 
-// InsertOpts sets no retry, because a failed run waits for the next run (DR-1023).
+// InsertOpts sets no retry, because a failed run waits for the next run.
 func (Args) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{MaxAttempts: 1, UniqueOpts: river.UniqueOpts{ByArgs: true, ByState: []rivertype.JobState{
 		rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRunning,
@@ -74,7 +73,7 @@ type Worker struct {
 	Runs Runs
 }
 
-// Work puts the run's trigger and outcome on the job's span (DR-0020).
+// Work puts the run's trigger and outcome on the job's span.
 func (w Worker) Work(ctx context.Context, job *river.Job[Args]) error {
 	span := trace.SpanFromContext(ctx)
 	span.SetAttributes(attribute.String("app.collection.trigger", string(job.Args.Trigger)))

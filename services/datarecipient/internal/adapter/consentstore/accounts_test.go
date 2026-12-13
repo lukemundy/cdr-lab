@@ -17,7 +17,6 @@ var everyday = domain.Account{
 	BankAccountID: "acc-1", DisplayName: "Everyday", ProductCategory: "TRANS_AND_SAVINGS_ACCOUNTS",
 }
 
-// connectWithTransactions connects the first consent, with the transaction cluster.
 func connectWithTransactions(t *testing.T, events *eventstore.Store) {
 	t.Helper()
 

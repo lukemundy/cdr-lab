@@ -10,28 +10,24 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// ErrNeedsAttention is a request to run a connection that needs attention (DR-1021).
 var ErrNeedsAttention = errors.New("connection needs attention")
 
-// ScheduledConnection is a current connection that does not need attention. LastScheduledAt is nil before its first
-// scheduled run.
+// ScheduledConnection has a nil LastScheduledAt before its first scheduled run.
 type ScheduledConnection struct {
 	ConsentID       string
 	LastScheduledAt *time.Time
 }
 
 type ScheduleStore interface {
-	// CurrentConnections returns the connections whose collection consent is current at the time.
+	// CurrentConnections leaves out the connections that need attention.
 	CurrentConnections(ctx context.Context, at time.Time) ([]ScheduledConnection, error)
 }
 
-// RunStarter starts a collection run. It returns false when the connection has a run that has not ended (DR-1008).
+// RunStarter returns false when the connection has a run that has not ended.
 type RunStarter interface {
 	StartRun(ctx context.Context, req CollectionRequest) (bool, error)
 }
 
-// CollectionSchedule starts each connection's scheduled run (services/datarecipient/design/data-collection.md, DR-1000
-// to DR-1002).
 type CollectionSchedule struct {
 	Connections ScheduleStore
 	Runs        RunStarter
@@ -76,15 +72,15 @@ func (s CollectionSchedule) StartDue(ctx context.Context) (int, error) {
 	return started, errors.Join(errs...)
 }
 
-// MemberRun is the answer to a member's request for new data. AvailableAt is when the member can start a run, if the
-// request started none (DR-1005), and zero when a run is in progress.
+// MemberRun has the time when the member can start a run in AvailableAt, if the request started none, and zero when a
+// run is in progress.
 type MemberRun struct {
 	Started     bool
 	AvailableAt time.Time
 }
 
-// RequestRun starts a run that the member is present for (DR-1004 to DR-1006). It returns domain.ErrConsentNotFound for
-// a consent that is not a current connection of the member, and ErrNeedsAttention.
+// RequestRun returns domain.ErrConsentNotFound for a consent that is not a current connection of the member, and
+// ErrNeedsAttention.
 func (c Consents) RequestRun(
 	ctx context.Context, memberID int64, consentID string, customer cdrclient.CustomerPresent, full bool,
 ) (MemberRun, error) {
@@ -95,7 +91,7 @@ func (c Consents) RequestRun(
 
 	now := c.Now()
 
-	// A consent is not current from its expiry time, even before the end of consents records the expiry (DR-1249).
+	// A consent is not current from its expiry time, even before the end of consents records the expiry.
 	if state.MemberID != memberID || state.Outcome != domain.ConsentAuthorised || state.Expired ||
 		!now.Before(state.ExpiresAt) {
 		return MemberRun{}, domain.ErrConsentNotFound

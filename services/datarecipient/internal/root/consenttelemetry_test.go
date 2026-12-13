@@ -41,21 +41,18 @@ import (
 
 // The fake bank's values are invented, so that a span has no other reason to contain them.
 const (
-	flowBankBrandID  = "d7385786-d8b1-4d4b-bb80-b21616df1a4d"
-	flowClientID     = "client-of-fernleaf-at-wattle"
-	flowCode         = "code-quokkaword"
-	flowAccessToken  = "access-numbatword"
-	flowRefreshToken = "refresh-bilbyword"
-	// flowRefreshedToken is the access token from a refresh.
+	flowBankBrandID    = "d7385786-d8b1-4d4b-bb80-b21616df1a4d"
+	flowClientID       = "client-of-fernleaf-at-wattle"
+	flowCode           = "code-quokkaword"
+	flowAccessToken    = "access-numbatword"
+	flowRefreshToken   = "refresh-bilbyword"
 	flowRefreshedToken = "access-dunnartword"
 	flowArrangementID  = "8c4e1f2a-6b3d-4e5f-9a0b-7c6d5e4f3a2b"
-	// flowClientIP is the member's browser address in the flow's requests.
-	flowClientIP = "198.51.100.77"
-	// The fake bank's collected data.
-	flowAccountID   = "acc-wombatword"
-	flowDescription = "Echidna Espresso Bar"
-	flowAmount      = "-4321.87"
-	flowBalance     = "98765.43"
+	flowClientIP       = "198.51.100.77"
+	flowAccountID      = "acc-wombatword"
+	flowDescription    = "Echidna Espresso Bar"
+	flowAmount         = "-4321.87"
+	flowBalance        = "98765.43"
 )
 
 // fakeBank is a data holder with a flow's endpoints on one TLS server. It records the state and nonce of the last
@@ -191,7 +188,6 @@ func (b *fakeBank) sign(claims map[string]any) string {
 	return token
 }
 
-// response is the bank's JARM response to the redirect URI, with the code of the flow.
 func (b *fakeBank) response() string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -246,7 +242,6 @@ func selfSignedCertificate(t *testing.T) fixedCertificate {
 	return fixedCertificate{cert: tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}}
 }
 
-// flowRegister returns the fake bank as the Register's only bank.
 type flowRegister struct{ issuer string }
 
 func (f flowRegister) Banks(context.Context) ([]domain.Bank, error) {
@@ -293,8 +288,6 @@ func (f *firstRuns) InsertFirstRunTx(
 	return nil
 }
 
-// webAppWithBank returns the web app listener with a database's consents, and the fake bank as the only bank. It also
-// returns the collection runs and the first runs that the projection inserts.
 func webAppWithBank(
 	t *testing.T, server *emailtest.Server, bank *fakeBank,
 ) (httpserver.Listener, app.Collections, *firstRuns) {
@@ -373,8 +366,7 @@ func jsonField(t *testing.T, rec *httptest.ResponseRecorder, name string) string
 	return value
 }
 
-// assertClientIPOnlyAsThePeer permits the client IP address only in the peer attributes of an HTTP server span, which
-// ADR 0006 permits.
+// assertClientIPOnlyAsThePeer permits the client IP address only in the peer attributes of an HTTP server span.
 func assertClientIPOnlyAsThePeer(t *testing.T, spans *tracetest.SpanRecorder, ip string) {
 	t.Helper()
 

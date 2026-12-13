@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	// testBrandID is the test data holder brand in services/register/seed/example.json (CONF-0072). No service runs it:
+	// testBrandID is the test data holder brand in services/register/seed/example.json. No service runs it:
 	// this package's JWKS server serves its keys.
 	testBrandID    = "190d9834-ca17-4118-bbc2-6c55053bccd4"
 	revocationPath = "/arrangements/revoke"
@@ -92,7 +92,7 @@ type noticeReply struct {
 	body   []byte
 }
 
-// requireCDSError checks the CDS error format of the response (DR-1216). An empty detail is not checked.
+// requireCDSError does not check an empty detail.
 func (r noticeReply) requireCDSError(t *testing.T, status int, code, detail string) {
 	t.Helper()
 	require.Equal(t, status, r.status, string(r.body))
@@ -114,7 +114,6 @@ func (r noticeReply) requireCDSError(t *testing.T, status int, code, detail stri
 	}
 }
 
-// requireUnauthorised checks a 401 with no body (DR-1216, DR-1218, DR-1219).
 func (r noticeReply) requireUnauthorised(t *testing.T, challenge string) {
 	t.Helper()
 	require.Equal(t, http.StatusUnauthorized, r.status, string(r.body))
@@ -122,7 +121,7 @@ func (r noticeReply) requireUnauthorised(t *testing.T, challenge string) {
 	assert.Empty(t, r.body)
 }
 
-// send sets no x-v header, because the endpoint has no version (DR-1213).
+// send sets no x-v header, because the endpoint has no version.
 func send(t *testing.T, method, endpoint, authorization, contentType, body string) noticeReply {
 	t.Helper()
 
@@ -149,8 +148,7 @@ func send(t *testing.T, method, endpoint, authorization, contentType, body strin
 	return noticeReply{status: resp.StatusCode, header: resp.Header, body: data}
 }
 
-// revocationEndpoint is the endpoint URL, built from the recipient base URI in the Register record (DR-1217). It is
-// also the aud of a valid JWT (DR-1222).
+// revocationEndpoint is also the aud of a valid JWT.
 func revocationEndpoint(t *testing.T) string {
 	t.Helper()
 
@@ -189,7 +187,7 @@ func (b testBrand) sendSigned(t *testing.T, n notice, bearer, arrangement signer
 
 // newTestBrand serves the test data holder brand's JWKS. Before the first check, it sends notices for an unknown
 // arrangement until one gets 422, because the data recipient knows the brand only after its copy of the Register
-// updates (CONF-0074).
+// updates.
 func newTestBrand(t *testing.T) testBrand {
 	t.Helper()
 

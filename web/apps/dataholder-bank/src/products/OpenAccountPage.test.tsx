@@ -25,7 +25,6 @@ const opened = account("account-new", {
   balance: { currentBalance: "0.00", availableBalance: "0.00", creditLimit: "0.00" },
 });
 
-// serveOpen responds with the opened account and records the body of each request.
 function serveOpen(bodies: unknown[]) {
   worker.use(
     http.post("/api/accounts", async ({ request, response }) => {

@@ -42,8 +42,7 @@ type loadAccount struct {
 }
 
 // Load adds all or nothing. It returns one domain.ValidationError with the errors of all records, even those of a
-// customer
-// that exists, and a LoadRecordError for a record that a create refuses.
+// customer that exists, and a LoadRecordError for a record that a create refuses.
 func (c Customers) Load(ctx context.Context, load domain.CustomerLoad) ([]LoadResult, error) {
 	customers, err := c.checkLoad(ctx, load, c.Now().UTC())
 	if err != nil {

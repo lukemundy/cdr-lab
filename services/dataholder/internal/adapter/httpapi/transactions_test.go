@@ -24,7 +24,6 @@ var (
 	postedAt         = time.Date(2026, 10, 15, 1, 30, 0, 0, time.UTC)
 )
 
-// accountTransactions records the last filter.
 type accountTransactions struct {
 	filter app.TransactionFilter
 }

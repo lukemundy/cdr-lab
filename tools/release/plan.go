@@ -46,7 +46,7 @@ type releasePlan struct {
 	Changelog       string          `json:"changelog"`
 }
 
-// planImage is the image of a service. The release copies Source@Digest to Target:ImageTag.
+// The release copies Source@Digest to Target:ImageTag.
 type planImage struct {
 	Name   string `json:"name"`
 	Commit string `json:"commit"`
@@ -73,7 +73,7 @@ type planConfig struct {
 	client      *http.Client
 }
 
-// makePlan runs each check for a release of rev, and returns the facts that the release steps need. It pushes nothing.
+// makePlan pushes nothing.
 func makePlan(ctx context.Context, cfg planConfig, rev string) (releasePlan, error) {
 	targetPrefix, err := targetPrefix(cfg)
 	if err != nil {
@@ -139,7 +139,7 @@ func makePlan(ctx context.Context, cfg planConfig, rev string) (releasePlan, err
 	return p, nil
 }
 
-// targetPrefix returns the repository prefix that the release pushes to. A rehearsal never pushes to the release names.
+// targetPrefix never gives the release names for a rehearsal.
 func targetPrefix(cfg planConfig) (string, error) {
 	switch cfg.mode {
 	case modeCheck, modeRelease:
@@ -241,7 +241,6 @@ func planImages(ctx context.Context, cfg planConfig, commit, targetPrefix string
 	return images, nil
 }
 
-// charts returns the name of each chart directory in the checked-out commit.
 func charts(repo gitRepo) ([]string, error) {
 	files, err := filepath.Glob(filepath.Join(repo.dir, "charts", "*", "Chart.yaml"))
 	if err != nil {

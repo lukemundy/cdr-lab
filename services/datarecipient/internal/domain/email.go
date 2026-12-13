@@ -1,6 +1,5 @@
 package domain
 
-// Paths of the web app that the emails link to.
 const (
 	VerificationPath = "/verify-email"
 	SignInPath       = "/sign-in"
@@ -13,21 +12,17 @@ type Link struct {
 	URL  string
 }
 
-// Email is the content of an email. The mailer adds the password statement and the demonstration statement.
+// Email has no password statement and no demonstration statement, because the mailer adds them.
 type Email struct {
 	// Subject has no token and no link.
 	Subject    string
 	Heading    string
 	Paragraphs []string
-	// Lists come after the paragraph at their index in Paragraphs.
-	Lists []List
-	// Button is the main link of the email.
-	Button Link
-	// Links come after the button.
-	Links []Link
+	Lists      []List
+	Button     Link
+	Links      []Link
 }
 
-// List is a titled list of items, for example a data cluster and its permissions.
 type List struct {
 	Title string
 	Items []string
@@ -35,8 +30,6 @@ type List struct {
 	After int
 }
 
-// EmailContext holds the brand name and the base URI for an email's links. The notifications also need the brand's
-// accreditation number and contact address.
 type EmailContext struct {
 	BrandName string
 	// BaseURI is the base URI of the web app, with no trailing slash.
@@ -45,7 +38,7 @@ type EmailContext struct {
 	ContactAddress      string
 }
 
-// VerificationEmail has the verification link, with the token in the fragment.
+// VerificationEmail puts the token in the link's fragment.
 func (c EmailContext) VerificationEmail(token Token) Email {
 	brand, baseURI := c.BrandName, c.BaseURI
 
@@ -80,7 +73,7 @@ func (c EmailContext) MemberEmail() Email {
 	}
 }
 
-// ResetEmail has the reset link, with the token in the fragment.
+// ResetEmail puts the token in the link's fragment.
 func (c EmailContext) ResetEmail(token Token) Email {
 	return Email{
 		Subject: "Reset your password for " + c.BrandName,

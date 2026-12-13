@@ -1,5 +1,4 @@
-// CDS value formats for a UI, in Australian English (packages/ui/design/content.md). A value that does not match its
-// format shows as it is, so the page never hides data.
+// A value that does not match its format shows as it is, so the page never hides data.
 
 const locale = "en-AU";
 
@@ -44,8 +43,7 @@ export type ProductCategory =
   | "RESIDENTIAL_MORTGAGES"
   | "TRADE_FINANCE";
 
-// A plain-language label for each category, based on the meaning that the CDS defines (CDS: Product Categories). The
-// Record type fails the build when a category has no label.
+// The Record type fails the build when a category has no label.
 export const categoryLabels: Record<ProductCategory, string> = {
   REGULATED_TRUST_ACCOUNTS: "Trust accounts for regulated businesses",
   TERM_DEPOSITS: "Term deposits",

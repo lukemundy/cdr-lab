@@ -153,7 +153,6 @@ func (f fakeRegistration) Ensure(context.Context, domain.Bank) (string, error) {
 	return bankClient, f.err
 }
 
-// fakeBank is the CDR client library and the bank. It accepts each response, and returns its result.
 type fakeBank struct {
 	parErr      error
 	responseErr error
@@ -201,7 +200,6 @@ type consentsTest struct {
 	now      time.Time
 }
 
-// sentReceipts records the consent of each call to SendDue, and returns err.
 type sentReceipts struct {
 	consents []string
 	err      error

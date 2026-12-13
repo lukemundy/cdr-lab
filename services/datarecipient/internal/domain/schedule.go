@@ -7,15 +7,14 @@ import (
 )
 
 const (
-	// lowTrafficEnd is the end of the low traffic period, which starts at midnight
-	// (services/datarecipient/design/data-collection.md, DR-1000).
+	// lowTrafficEnd is the end of the low traffic period, which starts at midnight.
 	lowTrafficEnd = 6 * time.Hour
-	// MemberRunInterval is the shortest time between two runs that the member is present for (DR-1005).
+	// MemberRunInterval is the shortest time between two runs that the member is present for.
 	MemberRunInterval = 15 * time.Second
 )
 
 // ScheduledOffset is when a connection's scheduled run happens after midnight. The hash of the random consent ID gives
-// a random time that never changes (DR-1001).
+// a random time that never changes.
 func ScheduledOffset(consentID string) time.Duration {
 	sum := sha256.Sum256([]byte(consentID))
 	seconds := binary.BigEndian.Uint64(sum[:8]) % uint64(lowTrafficEnd/time.Second)
@@ -46,7 +45,6 @@ func ScheduledRunDue(consentID string, lastScheduled, now time.Time) bool {
 	return lastYear != year || lastMonth != month || lastDay != day
 }
 
-// MemberRunAvailableAt is when the member can start a run (DR-1005).
 func (s ConsentState) MemberRunAvailableAt() time.Time {
 	if s.Collection.LastAttendedStarted.IsZero() {
 		return time.Time{}

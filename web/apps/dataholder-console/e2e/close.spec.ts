@@ -34,7 +34,6 @@ test("the operator closes an account and then the last open account of a custome
   await page.goto(`/customers/${customer.customerNumber}`);
   await page.getByRole("button", { name: "Show all accounts" }).click();
 
-  // The second close targets the last open account.
   await closeInConsole(page, `Everyday ${name}`);
   await closeInConsole(page, `Saver ${name}`);
 });

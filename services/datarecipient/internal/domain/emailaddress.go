@@ -7,7 +7,6 @@ import (
 
 const maxEmailAddressLength = 254
 
-// EmailAddress is an email address that follows the sign-up rules.
 type EmailAddress struct {
 	// Address is the address as the consumer entered it, which the emails go to.
 	Address string
@@ -30,7 +29,7 @@ func ParseEmailAddress(address string) (EmailAddress, error) {
 	return EmailAddress{Address: address, Key: strings.ToLower(address)}, nil
 }
 
-// LocalPart is the part of the key before the last @.
+// LocalPart splits the key at the last @.
 func (a EmailAddress) LocalPart() string {
 	if at := strings.LastIndex(a.Key, "@"); at >= 0 {
 		return a.Key[:at]

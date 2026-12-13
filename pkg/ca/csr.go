@@ -39,7 +39,7 @@ var (
 	countryCode = regexp.MustCompile(`^[A-Z]{2}$`)
 )
 
-// hostNameRules returns an error for each host name rule of the PKI DESIGN.md that name breaks, with field in the text.
+// hostNameRules puts field in the text of each error.
 func hostNameRules(field, name string, maxLength int) []error {
 	var errs []error
 
@@ -140,7 +140,7 @@ func keyName(k any) string {
 	}
 }
 
-// NewCSR returns a PEM CSR in the CDS profile, for the subject O and CN. It refuses a CSR that ValidateCSR refuses.
+// NewCSR refuses a CSR that ValidateCSR refuses.
 func NewCSR(key crypto.Signer, kind Kind, commonName, organisation string, dnsNames []string) ([]byte, error) {
 	der, err := x509.CreateCertificateRequest(rand.Reader, &x509.CertificateRequest{
 		Subject: pkix.Name{

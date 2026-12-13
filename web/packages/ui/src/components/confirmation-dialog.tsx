@@ -17,7 +17,6 @@ export type ConfirmationDialogProps = {
   trigger?: ReactElement;
   open?: boolean;
   title: string;
-  // The name of the confirm button, for example "Suspend".
   action: string;
   effects: ReactNode[];
   irreversible?: boolean;

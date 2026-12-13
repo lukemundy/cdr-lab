@@ -1,5 +1,4 @@
-// Package banknotice verifies a bank's self-signed notice JWTs at the CDR Arrangement Revocation endpoint
-// (services/datarecipient/design/arrangement-revocation.md, DR-1218 to DR-1228).
+// Package banknotice verifies a bank's self-signed notice JWTs at the CDR Arrangement Revocation endpoint.
 package banknotice
 
 import (
@@ -18,13 +17,13 @@ import (
 	"github.com/lukemundy/cdr-lab/services/datarecipient/internal/domain"
 )
 
-// Leeway is the clock difference that the data recipient accepts in the time claims (DR-1223).
+// Leeway is the clock difference that the data recipient accepts in the time claims.
 const Leeway = 30 * time.Second
 
 var algorithms = []jose.SignatureAlgorithm{jose.PS256, jose.ES256}
 
 type Brands interface {
-	// Brand returns the data holder brand from the last copy of the Register, in any status.
+	// Brand returns a brand in any status.
 	Brand(brandID string) (domain.Bank, bool)
 }
 
@@ -36,13 +35,13 @@ type JTIs interface {
 type Verifier struct {
 	brands Brands
 	jtis   JTIs
-	// audience is the endpoint's URL, from the SSA. It is empty before the first SSA.
+	// audience is empty before the first SSA.
 	audience func() string
 	keys     *keyCache
 	now      func() time.Time
 }
 
-// New fetches a bank's JWKS with client, which must trust only the deployment's public CAs (DR-1226).
+// New fetches a bank's JWKS with client, which must trust only the deployment's public CAs.
 func New(brands Brands, jtis JTIs, audience func() string, client *http.Client, now func() time.Time) *Verifier {
 	return &Verifier{
 		brands: brands, jtis: jtis, audience: audience, now: now,
@@ -63,7 +62,7 @@ func (v *Verifier) VerifyBearer(ctx context.Context, token string) (string, bool
 	return outcome(brandID, err)
 }
 
-// VerifyArrangement refuses the bearer JWT's JWT ID, because the store keeps it (DR-1228).
+// VerifyArrangement refuses the bearer JWT's JWT ID, because the store keeps it.
 func (v *Verifier) VerifyArrangement(ctx context.Context, bankBrandID, token string) (string, bool, error) {
 	var claims arrangementClaims
 
@@ -132,7 +131,6 @@ func (v *Verifier) verify(ctx context.Context, issuer, token string, into any) (
 	return brand.BrandID, nil
 }
 
-// validClaims checks the signature, iss and sub, aud, the time claims and the presence of jti (DR-1220 to DR-1224).
 func (v *Verifier) validClaims(parsed *jwt.JSONWebToken, key *jose.JSONWebKey, into any) (jwt.Claims, bool) {
 	var claims jwt.Claims
 

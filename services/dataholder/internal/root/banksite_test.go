@@ -212,7 +212,6 @@ func decode(t *testing.T, mux *http.ServeMux, target, version string, into any) 
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), into))
 }
 
-// canonical returns each JSON value with sorted keys and no white space, so that equal values are equal strings.
 func canonical(t *testing.T, values []json.RawMessage) []string {
 	t.Helper()
 

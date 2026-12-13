@@ -7,7 +7,6 @@ import { signOut } from "./api/client";
 import { useBrand } from "./brand";
 import { memberDetailsKey, sessionKey, useSession } from "./session";
 
-// The header and footer of each page (services/datarecipient/design/web-app.md, Presentation and Statements).
 export function Shell({ children }: { children: ReactNode }) {
   const { name } = useBrand();
   const main = useRef<HTMLElement>(null);
@@ -61,8 +60,6 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-// When the member is signed in, the header shows the home page, the consumer dashboard, the member details page and
-// the sign-out control (services/datarecipient/design/web-app.md, DR-0221).
 function SessionNavItems() {
   const session = useSession();
   const queryClient = useQueryClient();

@@ -18,8 +18,7 @@ type Withdrawals interface {
 	Withdraw(ctx context.Context, memberID int64, consentID string) (app.WithdrawalResult, error)
 }
 
-// withdrawConsent returns 204 even when the revocation at the bank fails, because the withdrawal is recorded
-// (services/datarecipient/design/consent.md, DR-1200).
+// withdrawConsent returns 204 even when the revocation at the bank fails, because the withdrawal is recorded.
 func withdrawConsent(withdrawals Withdrawals, details MemberDetails, s sessions) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		memberID, ok := memberWithDetails(w, r, s, details)
@@ -47,7 +46,7 @@ func withdrawConsent(withdrawals Withdrawals, details MemberDetails, s sessions)
 	}
 }
 
-// recordWithdrawal logs only the error types, because an error's text can contain the cdr_arrangement_id (DR-1195).
+// recordWithdrawal logs only the error types, because an error's text can contain the cdr_arrangement_id.
 func recordWithdrawal(r *http.Request, method domain.WithdrawalMethod, result app.WithdrawalResult) {
 	span := trace.SpanFromContext(r.Context())
 	span.SetAttributes(attribute.String("app.withdrawal.method", string(method)))
@@ -64,8 +63,7 @@ func recordWithdrawal(r *http.Request, method domain.WithdrawalMethod, result ap
 	recordReceipt(r, result.ReceiptError)
 }
 
-// recordReceipt records a CDR receipt that failed to send, without changing the response
-// (services/datarecipient/design/notifications.md, DR-1286). An SMTP error's text can contain the address.
+// recordReceipt does not change the response. An SMTP error's text can contain the address.
 func recordReceipt(r *http.Request, err error) {
 	if err == nil {
 		return

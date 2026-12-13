@@ -52,7 +52,6 @@ func saver() domain.Product {
 	}
 }
 
-// numbersInUse returns ErrAccountExists for each account number in used.
 type numbersInUse struct {
 	*fakeCustomerStore
 	used map[string]bool
