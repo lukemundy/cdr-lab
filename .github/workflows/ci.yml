@@ -1,13 +1,10 @@
 name: ci
 
 on:
+  # No paths-ignore: each change needs a run, because the ruleset of main requires the ci-gate job.
   push:
     branches: [main]
-    # The changes job skips the other jobs for a Markdown-only change, because the spec job checks Markdown.
-    paths-ignore: &paths-ignore
-      - renovate.json
   pull_request:
-    paths-ignore: *paths-ignore
   # A weekly scan of the lock files for new advisories. The schedule runs only the audit job.
   schedule:
     - cron: "0 20 * * 0"
@@ -166,6 +163,9 @@ jobs:
 
       - name: Check the Go and Node image versions
         run: mise run lint:versions
+
+      - name: Check that the ci-gate job needs every job
+        run: mise run lint:ci
 
       # Only main saves a cache, so that a pull request cannot change the cache that other runs use.
       - name: Save the Go and golangci-lint caches
@@ -1098,3 +1098,39 @@ jobs:
 
       - name: Scan the lock files
         run: mise run audit
+
+  # The ruleset of main requires this job in place of the path-filtered jobs. always() makes it fail in a cancelled run,
+  # because GitHub counts a skipped required check as passed. A new job must go in its needs (mise run lint:ci).
+  ci-gate:
+    needs:
+      - changes
+      - lint
+      - test
+      - images
+      - conformance
+      - web
+      - register-image
+      - register-image-publish
+      - chart
+      - chart-publish
+      - cluster
+      - cdr-lab-chart-publish
+      - dataholder-image
+      - dataholder-image-publish
+      - datarecipient-image
+      - datarecipient-image-publish
+      - cdrlab-image
+      - cdrlab-image-publish
+      - spec
+      - audit
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the results of the jobs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          jq --raw-output 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          jq --exit-status 'all(.[]; .result == "success" or .result == "skipped")' <<<"$NEEDS" >/dev/null
