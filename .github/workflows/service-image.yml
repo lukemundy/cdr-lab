@@ -59,7 +59,7 @@ jobs:
       - name: Install Mise
         uses: ./.github/actions/install-mise
         with:
-          cache-save: ${{ github.event_name == 'push' }}
+          cache-save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
 
       # The up task compiles cdrlab, so this job restores the conformance cache, which the conformance job saves.
       - name: Restore the Go caches
@@ -138,7 +138,7 @@ jobs:
       - name: Install Mise
         uses: ./.github/actions/install-mise
         with:
-          cache-save: ${{ github.event_name == 'push' }}
+          cache-save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
 
       - name: Publish the image
         id: publish
