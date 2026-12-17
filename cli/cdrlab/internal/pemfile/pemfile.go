@@ -21,7 +21,7 @@ const (
 // Write replaces the file with a rename, so that a reader sees the earlier file or the new file, never a partial file.
 // It creates the file's directory when it is absent.
 func Write(path string, data []byte, perm os.FileMode) error {
-	if err := os.MkdirAll(filepath.Dir(path), dirMode); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), dirMode); err != nil { //nolint:gosec // G301: see dirMode
 		return err
 	}
 
