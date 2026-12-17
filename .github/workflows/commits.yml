@@ -29,7 +29,7 @@ jobs:
       - name: Install Mise
         uses: ./.github/actions/install-mise
         with:
-          cache-save: ${{ github.event_name == 'push' }}
+          cache-save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
 
       # cog stops with an error when git has no user identity.
       - name: Set git identity

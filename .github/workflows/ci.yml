@@ -59,7 +59,7 @@ jobs:
         name: Install Mise
         uses: ./.github/actions/install-mise
         with:
-          cache-save: ${{ github.event_name == 'push' }}
+          cache-save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
 
       # tools/ci gives the rules, and mise run ci:changes runs them locally.
       - name: Find the changed inputs
@@ -103,7 +103,9 @@ jobs:
       # Only main saves a cache, so that a pull request cannot change the cache that other runs use.
       - &save-cache
         name: Save the caches
-        if: github.event_name == 'push' && steps.cache.outputs.cache-hit != 'true'
+        if: >-
+          github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+          steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.cache.outputs.path }}
