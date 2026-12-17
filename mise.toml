@@ -1,7 +1,7 @@
 [tools]
 # mise run lint:versions checks that the Go and Node images have these versions.
 go = "1.27.5"
-golangci-lint = "2.15.0"
+golangci-lint = "2.16.0"
 cocogitto = "7.0.0"
 docker-compose = "5.8.1"
 # Pin Node and pnpm only here, not in web/ too.
