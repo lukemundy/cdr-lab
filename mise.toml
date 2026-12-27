@@ -15,7 +15,7 @@ syft = "1.58.0"
 cosign = "3.1.7"
 kind = "0.33.0"
 kubectl = "1.38.0"
-yq = "4.54.3"
+yq = "4.55.1"
 # actionlint runs shellcheck on the run: steps of the workflows when shellcheck is on PATH.
 actionlint = "1.7.12"
 shellcheck = "0.12.0"
