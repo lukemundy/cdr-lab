@@ -14,7 +14,7 @@
     "build": "node src/build-consumer-pages.ts"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0",
+    "@base-ui/react": "1.10.0",
     "@cdr-lab/tokens": "workspace:*",
     "@tanstack/react-table": "9.3.6",
     "class-variance-authority": "0.7.1",
