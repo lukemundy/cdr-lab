@@ -25,6 +25,6 @@ runs:
     - name: Install mise
       uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
       with:
-        version: 2026.12.16
+        version: 2026.12.19
         cache_save: ${{ inputs.cache-save }}
         cache_key: "{{cache_key_prefix}}-{{platform}}-{{version}}-p{{cache_period}}-${{ steps.tools.outputs.hash }}"
