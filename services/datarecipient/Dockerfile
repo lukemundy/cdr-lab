@@ -1,7 +1,7 @@
 # Keep this stage the same in each service Dockerfile, so that BuildKit builds it once for all images.
 # Keep the Node version the same as in mise.toml; mise run lint checks it.
 # The web output does not depend on the target platform, so the stage runs on the build platform.
-FROM --platform=$BUILDPLATFORM docker.io/library/node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS web
+FROM --platform=$BUILDPLATFORM docker.io/library/node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS web
 
 # mise.toml pins pnpm, and compose.yaml takes its version from the environment that mise sets.
 ARG PNPM_VERSION
