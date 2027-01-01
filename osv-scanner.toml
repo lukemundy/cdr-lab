@@ -1,11 +1,6 @@
 # Each ignore states its reason and an end date, so that the scan reports the advisory again if no fix arrives.
 
 [[IgnoredVulns]]
-id = "GHSA-g3hv-75wg-m249"
-ignoreUntil = 2026-12-30
-reason = "minimatch 5.1.9 does not have the affected code (firstPhasePreProcess, optimizationLevel). Only openapi-typescript uses it, through @redocly/openapi-core 1.x, which needs the minimatch 5 API. The repository gives all its glob patterns."
-
-[[IgnoredVulns]]
-id = "GHSA-fc5q-39xc-vjpf"
-ignoreUntil = 2026-12-30
-reason = "picomatch 4.0.7 has no fixed version. Only the build and test tools use it (Vite, tinyglobby, @rolldown/plugin-babel), and the repository gives all their glob patterns, so no attacker supplies an extglob."
+id = "GHSA-fjhj-hvgg-j937"
+effectiveUntil = 2027-01-31
+reason = "False positive. The OTLP exporters in go.mod have the fix (1.48.0, and 0.24.0 for logs). The advisory also names the base module otlptrace, which was affected only before 1.3.0, but its OSV record has no upper limit and thus matches each later version."
