@@ -1,0 +1,61 @@
+name: openid-conformance
+
+on:
+  workflow_dispatch:
+  # This workflow cannot be a required check, because GitHub starts no run for a pull request that changes none of these
+  # paths.
+  pull_request:
+    paths:
+      - .github/workflows/openid-conformance.yml
+      - compose.yaml
+      - conformance/openid/**
+      - go.mod
+      - pkg/authserver/**
+      - services/dataholder/internal/adapter/consumerpages/**
+      - services/dataholder/internal/adapter/grantstore/**
+      - "!**/*.md"
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run that it replaces, and other runs never share a group.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+# The lab starts with no telemetry (mise run up --no-telemetry). These values apply the same setting to the other
+# Compose commands.
+env:
+  COMPOSE_PROFILES: ""
+  LAB_OTLP_ENDPOINT: ""
+
+jobs:
+  openid-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Mise
+        uses: ./.github/actions/install-mise
+
+      - name: Restore the Go caches
+        uses: ./.github/actions/restore-go-cache
+        with:
+          kind: conformance
+
+      # Compose does not start the mail sink with the bank, but the bank needs it to send each one-time password.
+      - name: Start the lab deployment
+        env:
+          BUILD_ID: ${{ github.run_id }}
+        run: mise run up --no-telemetry register wattle-bank mail
+
+      - name: Run the OpenID conformance suite
+        run: CONFORMANCE_GO_CACHE="$HOME/.cache/conformance-go" mise run openid-conformance
+
+      - name: Show the service logs
+        if: failure()
+        run: docker-compose logs

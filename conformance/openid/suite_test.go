@@ -147,6 +147,9 @@ type finding struct {
 	Src    string `json:"src"`
 	Result string `json:"result"`
 	Msg    string `json:"msg"`
+	// Error and Actual are raw JSON, because their types depend on the check.
+	Error  json.RawMessage `json:"error"`
+	Actual json.RawMessage `json:"actual"`
 }
 
 func (s suite) findings(moduleID string) []finding {
