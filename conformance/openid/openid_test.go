@@ -68,7 +68,7 @@ func TestTheDataHolderPassesTheFAPI1AdvancedPlanWithTheCDRProfile(t *testing.T) 
 		switch {
 		case info.Status != statusFinished, info.Result == resultFailed, info.Result == resultWarning:
 			for _, f := range s.findings(id) {
-				t.Logf("    %s %s: %.200s %s%s", f.Result, f.Src, f.Msg, f.Error, f.Actual)
+				t.Logf("    %s %s: %.200s (error: %s, actual: %s)", f.Result, f.Src, f.Msg, f.Error, f.Actual)
 			}
 
 			failed = append(failed, module.TestModule)
