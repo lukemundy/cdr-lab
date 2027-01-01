@@ -170,7 +170,7 @@ CI also runs the suite against the umbrella chart in a kind cluster ([ADR 0036](
 mise run cluster:up && mise run cluster:conformance; mise run cluster:down
 ```
 
-`mise run openid-conformance` runs the FAPI 1.0 Advanced test plan of the [OpenID conformance suite](https://gitlab.com/openid/conformance-suite), with the Australian CDR profile, against the data holder ([ADR 0001](docs/adr/0001-auth-server-library.md)). It needs a new lab, and it does not run in CI.
+`mise run openid-conformance` runs the FAPI 1.0 Advanced test plan of the [OpenID conformance suite](https://gitlab.com/openid/conformance-suite), with the Australian CDR profile, against the data holder ([ADR 0001](docs/adr/0001-auth-server-library.md)). It needs a new lab. The `openid-conformance` workflow also runs it: on request, and for a pull request that changes the authorisation server.
 
 ## Cluster deployment
 

@@ -44,7 +44,7 @@ flowchart LR
 
 ## Non-goals
 
-- The OpenID conformance run (build tag `openid`, `mise run openid-conformance`). It runs the OpenID Foundation's test plan and does not run in CI ([README][readme]).
+- The OpenID conformance run (build tag `openid`, `mise run openid-conformance`). It runs the OpenID Foundation's test plan, in its own workflow ([README][readme]).
 - Interfaces the CDR does not define: the operator interfaces, the health probes and the operator consoles. Each service's Go tests cover them, and the browser tests cover the UIs ([ADR 0019][adr-0019]).
 - The request objects, client assertions, registration JWTs and headers that a data recipient sends to a data holder. Only a data holder sees them, and the suite has no test data holder that a data recipient can connect to.
 - The data holder's [fixed OTPs](../services/dataholder/design/consumer-authentication.md#dh-1264). They are a lab-only test feature that [no chart provides](../services/dataholder/design/deployment.md#dh-1353), so a test of them cannot pass in [every environment](#conf-0059). The data holder's Go tests cover them.
