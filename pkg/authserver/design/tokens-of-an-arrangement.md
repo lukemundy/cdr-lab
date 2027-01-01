@@ -13,7 +13,8 @@ This area covers the tokens of a CDR arrangement at the data holder authorisatio
   - The `redirect_uri` does not match.
   - The `code_verifier` does not match.
 - <a id="auth-0203"></a>**AUTH-0203** A second use of a code revokes the tokens that the first use issued. ([RFC 6749, section 4.1.2][rfc6749-code])
-- <a id="auth-0204"></a>**AUTH-0204** When the server refuses a token request for a code that it knows, the code ends. Every later request with that code returns 400 with `invalid_grant`. ([Judgement: a refused token request ends the code](#auth-0232))
+- <a id="auth-0204"></a>**AUTH-0204** When the server refuses a token request from the client that the code belongs to, the code ends. Every later request with that code returns 400 with `invalid_grant`. ([Judgement: a refused token request ends the code](#auth-0232))
+- <a id="auth-0258"></a>**AUTH-0258** When the server refuses a token request from a different client, the code and the tokens issued for it do not change. ([Judgement: a refused token request ends the code](#auth-0232))
 
 ## Token response of an arrangement
 
@@ -70,7 +71,7 @@ This area covers the tokens of a CDR arrangement at the data holder authorisatio
 
 - Kind: choice
 - Basis: Step 3.3. The CDS requires only that the server refuses a used code ([CDS: Access Token][cds-access-token]). RFC 6749 recommends revocation for a second use ([section 4.1.2][rfc6749-code]). RFC 7636 specifies only the error for a `code_verifier` that does not match ([section 4.6][rfc7636-verify]). The ACCC leaves the response to the data holder ([CDR Support: Failure to obtain token within Authorisation Code expiry period][support-code-expiry]).
-- Reason: No source requires a second attempt, and one attempt is the least complex. A valid code with a mismatched `code_verifier` can show that a different party obtained the code.
+- Reason: No source requires a second attempt, and one attempt is the least complex. A valid code with a mismatched `code_verifier` can show that a different party obtained the code. A request from a different client has no effect, because that client cannot get tokens with the code, and it must not be able to stop the sharing that the consumer approved.
 
 ### <a id="auth-0233"></a>AUTH-0233 The access token expires at the end of the sharing
 

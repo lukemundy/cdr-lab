@@ -111,11 +111,17 @@ func TestAnExchangeThatFailsEndsTheCode(t *testing.T) {
 	requireInvalidGrant(t, recipient.exchangeAs(clientID, a))
 }
 
-// Verifies: AUTH-0202
-func TestACodeOfADifferentClientGivesInvalidGrant(t *testing.T) {
+// Verifies: AUTH-0202, AUTH-0258
+func TestACodeOfADifferentClientGivesInvalidGrantAndDoesNotChange(t *testing.T) {
 	_, recipient := newAuthServer(t)
+	a := recipient.authorise(sharing)
 
-	requireInvalidGrant(t, recipient.exchangeAs(otherClientID, recipient.authorise(sharing)))
+	requireInvalidGrant(t, recipient.exchangeAs(otherClientID, a))
+	tokens := recipient.exchange(a)
+
+	requireInvalidGrant(t, recipient.exchangeAs(otherClientID, a))
+	refreshed := recipient.refreshAs(clientID, tokens["refresh_token"].(string))
+	require.Equal(t, http.StatusOK, refreshed.status, refreshed.body)
 }
 
 // Verifies: AUTH-0202

@@ -38,6 +38,7 @@ func (s *Store) SaveGrant(ctx context.Context, grant authserver.Grant) error {
 		ON CONFLICT (grant_id) DO UPDATE SET
 			revoked_at = EXCLUDED.revoked_at,
 			code_consumed_at = EXCLUDED.code_consumed_at,
+			refresh_token = EXCLUDED.refresh_token,
 			certificate_thumbprint = EXCLUDED.certificate_thumbprint`,
 		grant.ID, grant.ClientID, grant.Subject, grant.Scopes, grant.ArrangementID,
 		int64(grant.SharingDuration/time.Second), grant.AuthenticatedAt, grant.SharingEndsAt, grant.CreatedAt,

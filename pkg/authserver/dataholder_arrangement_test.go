@@ -192,12 +192,15 @@ func TestARevocationWithAClientAuthenticationThatFailsGivesInvalidClient(t *test
 	badAudience := b.form(assertion)
 	badAudience.Set("cdr_arrangement_id", a.consent.ArrangementID)
 
-	for name, r := range map[string]rawReply{
-		"no client assertion": b.rawPost(b.arrangementURL, form),
-		"wrong audience":      b.rawPost(b.arrangementURL, badAudience),
+	for name, tt := range map[string]struct {
+		reply       rawReply
+		description string
+	}{
+		"no client assertion": {b.rawPost(b.arrangementURL, form), "could not identify the client"},
+		"wrong audience":      {b.rawPost(b.arrangementURL, badAudience), "invalid client"},
 	} {
-		require.Equal(t, http.StatusUnauthorized, r.status, name+": "+r.body)
-		assert.JSONEq(t, `{"error": "invalid_client", "error_description": "invalid client"}`, r.body, name)
+		require.Equal(t, http.StatusUnauthorized, tt.reply.status, name+": "+tt.reply.body)
+		assert.JSONEq(t, `{"error": "invalid_client", "error_description": "`+tt.description+`"}`, tt.reply.body, name)
 	}
 
 	assert.True(t, b.grants.only(t).RevokedAt.IsZero())
