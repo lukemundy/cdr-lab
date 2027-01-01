@@ -18,7 +18,7 @@ CREATE TABLE grants (
     redirect_uri text NOT NULL,
     nonce text NOT NULL,
     code_challenge text NOT NULL,
-    -- NULL for a consent without a sharing duration.
+    -- NULL until the client exchanges the code, and always NULL for a consent without a sharing duration.
     refresh_token text,
     -- Empty until the client exchanges the code.
     certificate_thumbprint text NOT NULL,

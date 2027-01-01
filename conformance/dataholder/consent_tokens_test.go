@@ -320,7 +320,6 @@ func TestARefreshTokenIsIssuedOnlyForASharingDurationOfMoreThanZero(t *testing.T
 
 func TestACodeExchangeThatIsNotValidGivesInvalidGrantAndEndsTheCode(t *testing.T) {
 	client := registered(t, allScopesProduct)
-	other := registered(t, registrationTestProduct)
 	customer := newEligibleAccount(t)
 
 	tests := map[string]func(authorisation) labtest.TokenReply{
@@ -335,9 +334,6 @@ func TestACodeExchangeThatIsNotValidGivesInvalidGrantAndEndsTheCode(t *testing.T
 			form.Set("code_verifier", rand.Text()+rand.Text())
 
 			return client.tokenRequest(t, tokenEndpoint(t, client), form)
-		},
-		"code of a different client": func(a authorisation) labtest.TokenReply {
-			return other.tokenRequest(t, tokenEndpoint(t, other), a.exchangeForm())
 		},
 	}
 	for name, exchange := range tests {
@@ -354,6 +350,17 @@ func TestACodeExchangeThatIsNotValidGivesInvalidGrantAndEndsTheCode(t *testing.T
 
 		requireTokenError(t, unknown.exchange(t), http.StatusBadRequest, "invalid_grant")
 	})
+}
+
+func TestACodeOfADifferentClientGivesInvalidGrantAndDoesNotChange(t *testing.T) {
+	client := registered(t, allScopesProduct)
+	other := registered(t, registrationTestProduct)
+	consent := newEligibleAccount(t).consents(client, noAccountScope, ninetyDays)
+
+	refused := other.tokenRequest(t, tokenEndpoint(t, other), consent.exchangeForm())
+
+	requireTokenError(t, refused, http.StatusBadRequest, "invalid_grant")
+	assert.NotEmpty(t, consent.tokens(t)["refresh_token"])
 }
 
 func TestARefreshTokenThatTheSoftwareProductCannotUseIsRefusedAndIsNotActive(t *testing.T) {

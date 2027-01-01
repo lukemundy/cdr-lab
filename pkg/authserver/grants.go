@@ -39,6 +39,7 @@ type Grant struct {
 	Nonce         string
 	CodeChallenge string
 
+	// RefreshToken is empty until the client exchanges the code.
 	RefreshToken string
 	// CertificateThumbprint is the SHA-256 thumbprint of the client certificate from the last token request.
 	CertificateThumbprint string

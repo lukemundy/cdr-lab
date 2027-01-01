@@ -105,6 +105,21 @@ func TestASecondSaveReplacesTheStateOfTheGrant(t *testing.T) {
 	assert.Equal(t, exchanged, saved)
 }
 
+func TestARefreshTokenThatTheExchangeIssuesIsSaved(t *testing.T) {
+	store := grantstore.New(newPool(t))
+	exchanged := grant("1")
+	exchanged.RefreshToken = ""
+	require.NoError(t, store.SaveGrant(t.Context(), exchanged))
+
+	exchanged.CodeConsumedAt = confirmedAt.Add(10 * time.Second)
+	exchanged.RefreshToken = "refresh-1"
+	require.NoError(t, store.SaveGrant(t.Context(), exchanged))
+
+	saved, err := store.GrantByRefreshToken(t.Context(), "refresh-1")
+	require.NoError(t, err)
+	assert.Equal(t, exchanged, saved)
+}
+
 func TestTwoGrantsCannotHaveOneCodeOrOneRefreshToken(t *testing.T) {
 	store := grantstore.New(newPool(t))
 	require.NoError(t, store.SaveGrant(t.Context(), grant("1")))
